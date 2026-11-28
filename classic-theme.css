@@ -29,20 +29,20 @@
   --default-ring-width: 1px;
   --color-root-bg-light: var(--color-surface-50);
   --color-root-bg-dark: var(--color-surface-950);
-  /* Raspberry, as the iOS app. 500 (#c0346f) takes white text, 5.3:1; text on
-     the page uses 700 (8.3:1) in light mode and 300 (9.4:1) in dark mode;
-     indicators 600 / 400 (6.5:1, 6.4:1). */
+  /* Raspberry, as the iOS app. 500 (#d11d6f) takes white text, 5.1:1; text on
+     the page uses 700 (8:1) in light mode and 300 (9.6:1) in dark mode;
+     indicators 600 / 400 (6.3:1, 6.6:1). */
   --color-primary-50: oklch(97.2% 0.015 1.5);
-  --color-primary-100: oklch(93.6% 0.033 359.2);
-  --color-primary-200: oklch(88.5% 0.064 358.9);
-  --color-primary-300: oklch(81% 0.115 359.8);
-  --color-primary-400: oklch(71.1% 0.167 359.7);
-  --color-primary-500: oklch(55.3% 0.182 359.5);
-  --color-primary-600: oklch(49.3% 0.173 359.5);
-  --color-primary-700: oklch(43.3% 0.155 359.5);
-  --color-primary-800: oklch(37.4% 0.131 359.9);
-  --color-primary-900: oklch(31.3% 0.109 359.8);
-  --color-primary-950: oklch(25.4% 0.091 359.7);
+  --color-primary-100: oklch(93.5% 0.033 1.4);
+  --color-primary-200: oklch(88.5% 0.065 1.6);
+  --color-primary-300: oklch(81.5% 0.11 1.1);
+  --color-primary-400: oklch(72% 0.183 0.8);
+  --color-primary-500: oklch(56.6% 0.215 0.9);
+  --color-primary-600: oklch(50.7% 0.204 1.1);
+  --color-primary-700: oklch(44.7% 0.179 1.2);
+  --color-primary-800: oklch(38.7% 0.155 1.1);
+  --color-primary-900: oklch(32.8% 0.129 0.8);
+  --color-primary-950: oklch(26.7% 0.108 0.6);
   --color-primary-contrast-dark: var(--color-surface-950);
   --color-primary-contrast-light: oklch(100% 0 0);
   --color-primary-contrast-50: var(--color-primary-contrast-dark);

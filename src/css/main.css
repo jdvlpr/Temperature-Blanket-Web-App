@@ -259,16 +259,13 @@ input[type='date'].input::-webkit-date-and-time-value {
 /* Raspberry buttons in the classic theme: a hover of their own instead of
    Skeleton's brightness filter, moving away from the page: a deeper raspberry
    (primary 600) on a light page, a brighter one on a dark page. The white text
-   passes on both (6.8:1, 4.75:1). The same as the iOS app's main buttons. */
+   passes on both (6.5:1, 4.6:1). The same as the iOS app's main buttons. */
 @media (hover: hover) {
   [data-theme='classic']
     :is(.btn, .btn-icon, .chip, button, a).preset-filled-primary-500:hover:not(
       :disabled
     ) {
-    background-color: light-dark(
-      var(--color-primary-600),
-      oklch(58% 0.19 359.5)
-    );
+    background-color: light-dark(var(--color-primary-600), oklch(59% 0.22 1));
     filter: none;
   }
 }

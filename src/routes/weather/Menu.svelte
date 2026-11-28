@@ -50,7 +50,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             role="button"
             tabindex="0"
             data-active={id === weatherState.activeLocationID}
-            class="bg-surface-200 dark:bg-surface-800 rounded-container data-[active=true]:bg-primary-200-800 mx-auto flex w-full max-w-(--breakpoint-lg) flex-1 items-start justify-center gap-2 p-2 shadow-sm"
+            class="bg-surface-200 dark:bg-surface-800 rounded-container data-[active=true]:bg-primary-200-800 data-[active=true]:ring-primary-600-400 mx-auto flex w-full max-w-(--breakpoint-lg) flex-1 items-start justify-center gap-2 p-2 shadow-sm data-[active=true]:ring-2"
             title="View this Location"
             onclick={async () => {
               weatherState.activeLocationID = id;
