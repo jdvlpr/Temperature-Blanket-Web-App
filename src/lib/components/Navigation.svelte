@@ -130,12 +130,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     class="relative flex w-full justify-around max-lg:mx-2 max-lg:mb-2"
     bind:this={containerFn}
   >
-    <!-- The chosen section. A 1px ring, the lightest step that clears 3:1
-    against the bar in every theme (Hamlindigo light 800 = 3.4:1, Modern dark
-    400 = 4.1:1); the pale fill alone is under 2:1. Its text stays dark (950
+    <!-- The chosen section. A 1px ring, each theme's lightest step that clears
+    3:1 against the bar (--nav-ring in main.css; dark 400, Modern's 4.1:1 the
+    least); the pale fill alone is under 2:1. Its text stays dark (950
     on 100 7:1+, 50 on 900 4.6:1+), as theme-colored text fails in most themes -->
     <div
-      class="bg-primary-100 dark:bg-primary-900 inset-ring-primary-800-400 rounded-container absolute top-1.5 bottom-2 z-0 shadow-sm inset-ring
+      class="bg-primary-100 dark:bg-primary-900 dark:inset-ring-primary-400 rounded-container absolute top-1.5 bottom-2 z-0 shadow-sm inset-ring inset-ring-(--nav-ring)
         transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
       style="left: {indicator.left}px; width: {indicator.width}px;"
     ></div>
