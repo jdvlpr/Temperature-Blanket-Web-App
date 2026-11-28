@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   (loaded with them, so cards ask nothing more).
 -->
 <script lang="ts">
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import { resolve } from '$app/paths';
   import { lastingOrigin } from '#lib/constants/site.js';
   import { galleryStars } from '#lib/accounts/gallery-stars.svelte.js';
@@ -123,6 +124,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   href: openHref,
                   // The planner reads the project from the URL it starts with
                   reload: !!project,
+                  // Counts a view of the page, as opening it would
+                  onselect: () => void countGalleryView(postId),
                 },
               ]
             : []),

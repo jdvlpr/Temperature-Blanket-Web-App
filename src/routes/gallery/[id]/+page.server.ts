@@ -150,7 +150,7 @@ async function getProject(event: Parameters<PageServerLoad>[0]) {
     return { project: null };
   }
 
-  // Views are counted by the page in the browser (recordPageView does nothing
+  // Views are counted by the page in the browser (countGalleryView does nothing
   // on the server)
 
   // Modify the project url origin to match the event url's origin

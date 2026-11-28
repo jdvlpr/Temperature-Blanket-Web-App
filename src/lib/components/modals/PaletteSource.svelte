@@ -34,7 +34,7 @@ Gallery (each with the toolbar its page has), or Gradients -->
   import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
   import { libraryFilters } from '#lib/state/library-filters.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
-  import { recordPageView } from '#lib/utils/gallery-utils.js';
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import { onMount } from 'svelte';
 
@@ -149,7 +149,7 @@ Gallery (each with the toolbar its page has), or Gradients -->
         oncount={(count) =>
           ({ total: starredTotal, matching: starredMatching } = count)}
         onuse={(palette) => {
-          recordPageView(palette.postId);
+          void countGalleryView(palette.postId);
           updateGauge({ _colors: palette.colors, _schemeId: 'Custom' });
         }}
       />
@@ -164,7 +164,7 @@ Gallery (each with the toolbar its page has), or Gradients -->
     <YarnPaletteGallery
       mode="use"
       onuse={(palette) => {
-        recordPageView(palette.postId);
+        void countGalleryView(palette.postId);
         updateGauge({ _colors: palette.colors, _schemeId: 'Custom' });
       }}
     />

@@ -15,7 +15,7 @@
 
 // The signed-in account's stars: gallery pages starred to find again under
 // the Gallery's Starred (and in the Open and Get Colors dialogs). Private bookmarks, never views. Loaded when the first star or the
-// Starred list shows (not on every page: requests are shared by everyone on the
+// Starred list shows, or a gallery view is counted (gallery-views.ts) (not on every page: requests are shared by everyone on the
 // free plan), again on focus at most once a minute while one shows, and only
 // ever for the account signed in now.
 

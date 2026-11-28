@@ -40,7 +40,7 @@ first. The open one is marked, not a button. -->
     getPaletteFallbackName,
     type GalleryPalette,
   } from '#lib/utils/color-utils.js';
-  import { recordPageView } from '#lib/utils/gallery-utils.js';
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import { savedOn } from '#lib/utils/saved-line.js';
   import { onMount } from 'svelte';
   import { paletteAutosave, savePaletteNow } from './autosave.svelte';
@@ -86,7 +86,7 @@ first. The open one is marked, not a button. -->
   // A starred one, as a copy named after its page
   async function openStarred(palette: GalleryPalette) {
     await savePaletteNow();
-    recordPageView(palette.postId);
+    void countGalleryView(palette.postId);
     yarnPageState.openCopy(palette.colors, palette.page.title);
     dialog.close();
   }

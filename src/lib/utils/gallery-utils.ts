@@ -561,14 +561,20 @@ export async function fetchProjectsWithLink(
   }
 }
 
+/**
+ * Adds a view to a gallery page's totals. Call `countGalleryView`
+ * (accounts/gallery-views.ts), which skips the account's own pages and
+ * repeats the same day. Kept alive, so a page load right after can't cancel it.
+ */
 export const recordPageView = async (id: string | number) => {
   if (dev || !browser) return;
   await fetch(
     `${PUBLIC_WORDPRESS_BASE_URL}/wp-json/wordpress-popular-posts/v2/views/${id}`,
     {
       method: 'POST',
+      keepalive: true,
     },
-  );
+  ).catch(() => {});
 };
 
 /** The orders a gallery can show in: newest first, or oldest (Newest reversed) */

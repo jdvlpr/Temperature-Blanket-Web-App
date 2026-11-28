@@ -54,7 +54,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     getProjectParametersFromURLHash,
     getTitleFromLocationsMeta,
   } from '#lib/utils/project-utils.svelte.js';
-  import { recordPageView } from '#lib/utils/gallery-utils.js';
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
+  import { untrack } from 'svelte';
   import { isCustomGalleryWeather } from '#lib/utils/gallery-weather.js';
   import {
     decodeHtmlEntities,
@@ -129,7 +130,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Counts a view for Popular, in the browser (once per project shown)
   $effect(() => {
-    if (project) recordPageView(page.params.id ?? '');
+    const id = page.params.id ?? '';
+    if (project) untrack(() => void countGalleryView(id));
   });
   // Null when the project has no usable coordinates, which hides the link.
   let globeLink = $derived(

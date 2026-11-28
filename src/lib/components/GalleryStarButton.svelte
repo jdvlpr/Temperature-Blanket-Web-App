@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { page } from '$app/state';
   import { galleryStars } from '#lib/accounts/gallery-stars.svelte.js';
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import { backHereOnClick, signInHref } from '#lib/accounts/redirect.js';
   import { account } from '#lib/accounts/summary.svelte.js';
   import type { GalleryPostKind } from '#lib/server/gallery/store.js';
@@ -53,6 +54,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   async function toggle() {
     if (busy) return;
     const now = await galleryStars.toggle(postId, kind);
+    // A star that saved counts a view of the page
+    if (now) void countGalleryView(postId);
     if (labelled && now !== null) announcement = now ? 'Starred' : 'Unstarred';
   }
 

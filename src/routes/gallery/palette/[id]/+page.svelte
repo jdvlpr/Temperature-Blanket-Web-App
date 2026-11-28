@@ -41,7 +41,6 @@ with them. -->
   } from '#lib/utils/gallery-match-utils.js';
   import {
     fetchProjectsWithLink,
-    recordPageView,
     type GalleryProjectNode,
   } from '#lib/utils/gallery-utils.js';
   import { getTitleTextFromLocationsMeta } from '#lib/utils/project-utils.svelte.js';
@@ -52,7 +51,8 @@ with them. -->
   import { streamed } from '#lib/utils/streamed.svelte.js';
   import { decodeHtmlEntities, pluralize } from '#lib/utils/string-utils.js';
   import { ArrowLeftIcon, PlusIcon, SwatchBookIcon } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import type { PageData } from './$types';
   import GalleryPageHeader from '../../GalleryPageHeader.svelte';
   import GalleryYarnLines from '../../GalleryYarnLines.svelte';
@@ -104,7 +104,8 @@ with them. -->
   );
   // Counts a view for Popular, in the browser (once per palette shown)
   $effect(() => {
-    if (galleryPalette) recordPageView(galleryPalette.databaseId);
+    const id = galleryPalette?.databaseId;
+    if (id) untrack(() => void countGalleryView(id));
   });
 
   // The projects with these colors, a page at a time (they come after the
