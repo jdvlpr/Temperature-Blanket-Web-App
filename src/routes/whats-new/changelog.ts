@@ -40,6 +40,18 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
+                text: `55 colorways, and every Cascade 220 colorway now shows its shade number`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=cascade-220_solids_and_heathers&v=7.2.0" class="link">Cascade - 220 Solids & Heathers</a>',
+              },
+            ],
+            version: '7.2.0',
+          },
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
                 text: `228 colorways`,
                 title:
                   'Added New Yarn: <a href="/yarn-colorway-finder?f=jamiesons_of_shetland-spindrift&v=7.1.0" class="link">Jamieson\'s of Shetland - Spindrift</a>',
