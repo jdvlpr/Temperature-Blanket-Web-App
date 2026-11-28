@@ -27,6 +27,9 @@
   --typo-anchor--focus--text-decoration-line: none;
   --default-border-width: 1px;
   --default-ring-width: 1px;
+  /* The page background's top-right glow stays the old amber, a sunny corner
+     beside the blue one (app.html) */
+  --page-glow: oklch(84.5% 0.127 78.8);
   --color-root-bg-light: var(--color-surface-50);
   --color-root-bg-dark: var(--color-surface-950);
   /* Raspberry, as the iOS app. 500 (#d11d6f) takes white text, 5.1:1; text on
