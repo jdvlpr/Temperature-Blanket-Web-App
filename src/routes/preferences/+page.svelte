@@ -171,7 +171,7 @@ doesn't fit -->
           class={[
             'flex shrink-0 snap-center flex-col items-center gap-1 rounded p-2 text-xs whitespace-nowrap',
             selected
-              ? 'bg-primary-200 dark:bg-primary-800 ring-primary-600-400 shadow-sm ring-2'
+              ? 'bg-primary-200 dark:bg-primary-800 inset-ring-primary-600-400 shadow-sm inset-ring-2'
               : 'hover:bg-surface-200-800',
           ]}
           aria-pressed={selected}

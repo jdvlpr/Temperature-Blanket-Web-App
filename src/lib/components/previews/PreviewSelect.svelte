@@ -120,7 +120,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             class={[
               'relative mx-1 shrink-0 snap-center rounded p-2',
               id === previews.activeId
-                ? 'bg-primary-200 dark:bg-primary-800 ring-primary-600-400 selected shadow-sm ring-2'
+                ? 'bg-primary-200 dark:bg-primary-800 inset-ring-primary-600-400 selected shadow-sm inset-ring-2'
                 : 'hover:bg-surface-100-900',
             ]}
             id={previews.activeId === id ? 'active-preview-button' : ''}
