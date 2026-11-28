@@ -26,7 +26,8 @@ import type { Brand } from '#lib/types/yarn-types.js';
 
 /** The header the app sends its key in (APP_YARNS_KEY, a Worker secret). */
 export const APP_KEY_HEADER = 'x-app-key';
-/** Downloads from one IP address in an hour (an install checks once a day). */
+/** Downloads from one IP address in an hour (304s aren't counted; an install
+ * downloads once per app update or yarn change). */
 export const APP_YARNS_PER_IP = 30;
 
 export interface AppYarnCatalog {

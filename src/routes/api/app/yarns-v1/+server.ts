@@ -15,7 +15,8 @@
 
 // The yarn catalog for the iPhone app (shape in #lib/server/app-yarns.ts).
 // Only the app gets it: requests without its key (APP_YARNS_KEY) get a 404,
-// there are no CORS headers, and one IP address gets APP_YARNS_PER_IP an hour.
+// there are no CORS headers, and one IP address gets APP_YARNS_PER_IP downloads
+// an hour.
 // The public yarn API is /api/yarn-colorways.
 // An If-None-Match naming the current ETag gets an empty 304.
 
@@ -40,6 +41,12 @@ export const GET: RequestHandler = async ({ request }) => {
   if (!appKeyMatches(request.headers.get(APP_KEY_HEADER), env?.APP_YARNS_KEY))
     return new Response('Not found', { status: 404, headers: PRIVATE });
 
+  const { body, etag } = await appYarnCatalogResponse(version);
+  const headers = { ...PRIVATE, ETag: etag };
+  if (etagMatches(request.headers.get('if-none-match'), etag))
+    return new Response(null, { status: 304, headers });
+
+  // Only downloads count (a D1 write each), not the daily checks answered 304
   const ip = request.headers.get('cf-connecting-ip');
   // No address under plain vite dev
   if (ip && env?.DB) {
@@ -51,11 +58,6 @@ export const GET: RequestHandler = async ({ request }) => {
         headers: { ...PRIVATE, 'Retry-After': '3600' },
       });
   }
-
-  const { body, etag } = await appYarnCatalogResponse(version);
-  const headers = { ...PRIVATE, ETag: etag };
-  if (etagMatches(request.headers.get('if-none-match'), etag))
-    return new Response(null, { status: 304, headers });
   return new Response(body, {
     headers: { ...headers, 'Content-Type': 'application/json' },
   });
