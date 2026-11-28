@@ -1,0 +1,126 @@
+// Copyright (c) 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+// The yarn catalog the iPhone app downloads (GET /api/app/yarns-v1), so new
+// yarns reach it without an App Store update. The same shape the app carries
+// in TBCore/Resources/yarns.json:
+//   { version, brands: [{ id, name, yarns: [{ id, name, w?, sources: [{
+//     site, href, accessed, gone?, colors: [[name, hex, href?], …] }] }] }] }
+// "v1" in the route is this shape: a new shape gets a new route, so old apps
+// keep working.
+
+import chroma from 'chroma-js';
+import type { Brand } from '#lib/types/yarn-types.js';
+
+/** The header the app sends its key in (APP_YARNS_KEY, a Worker secret). */
+export const APP_KEY_HEADER = 'x-app-key';
+/** Downloads from one IP address in an hour (an install checks once a day). */
+export const APP_YARNS_PER_IP = 30;
+
+export interface AppYarnCatalog {
+  version: string;
+  brands: {
+    id: string;
+    name: string;
+    yarns: {
+      id: string;
+      name: string;
+      w?: string;
+      sources: {
+        site: string;
+        href: string;
+        accessed: string;
+        gone?: string;
+        colors: string[][];
+      }[];
+    }[];
+  }[];
+}
+
+export function buildAppYarnCatalog(
+  brands: Brand[],
+  version: string,
+): AppYarnCatalog {
+  return {
+    version,
+    brands: brands.map((brand) => ({
+      id: brand.id,
+      name: brand.name,
+      yarns: brand.yarns.map((yarn) => ({
+        id: yarn.id,
+        name: yarn.name,
+        ...(yarn.weightId && { w: yarn.weightId }),
+        sources: yarn.colorways.map((colorway) => ({
+          site: colorway.source.name,
+          href: colorway.source.href,
+          accessed: colorway.source.accessed,
+          ...(colorway.source.unavailable && {
+            gone: colorway.source.unavailable,
+          }),
+          colors: colorway.colors.map((color) => {
+            // Hex codes normalised the way the web app does it on load
+            const hex = color.hex ? chroma(color.hex).hex() : '#ffffff';
+            const entry = [color.name ?? '', hex];
+            if (color.variant_href) entry.push(color.variant_href);
+            return entry;
+          }),
+        })),
+      })),
+    })),
+  };
+}
+
+/** Whether the key sent matches, comparing every character either way. */
+export function appKeyMatches(
+  sent: string | null,
+  expected: string | undefined,
+): boolean {
+  if (!sent || !expected) return false;
+  const a = new TextEncoder().encode(sent);
+  const b = new TextEncoder().encode(expected);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
+  return diff === 0;
+}
+
+/** Whether an If-None-Match header names this ETag. */
+export function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
+  if (!ifNoneMatch) return false;
+  return ifNoneMatch
+    .split(',')
+    .map((tag) => tag.trim().replace(/^W\//, ''))
+    .includes(etag);
+}
+
+let built: Promise<{ body: string; etag: string }> | null = null;
+
+/** The catalog as JSON with its ETag, built once per Worker instance. */
+export function appYarnCatalogResponse(
+  version: string,
+): Promise<{ body: string; etag: string }> {
+  built ??= (async () => {
+    const { brands } = await import('#lib/data/yarns/brands.js');
+    const body = JSON.stringify(buildAppYarnCatalog(brands, version));
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(body),
+    );
+    const hex = Array.from(new Uint8Array(digest), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+    return { body, etag: `"${hex.slice(0, 32)}"` };
+  })();
+  return built;
+}

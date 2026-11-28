@@ -47,6 +47,8 @@ declare global {
         TURNSTILE_SECRET_KEY?: string;
         // The beta's feedback readers (/beta/feedback): account emails, comma-separated; a secret
         BETA_FEEDBACK_OWNERS?: string;
+        // The iPhone app's key for its yarn catalog (/api/app/yarns-v1); a secret
+        APP_YARNS_KEY?: string;
       };
       ctx?: { waitUntil(promise: Promise<unknown>): void };
       caches?: CacheStorage;

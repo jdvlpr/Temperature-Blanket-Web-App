@@ -18,7 +18,8 @@
 // - Runtime secrets (BETTER_AUTH_SECRET, GOOGLE_CLIENT_SECRET,
 //   RAVELRY_CLIENT_SECRET, TURNSTILE_SECRET_KEY for guests' beta feedback with
 //   PUBLIC_TURNSTILE_SITE_KEY at build time, BETA_FEEDBACK_OWNERS: the emails
-//   that may read it on /beta/feedback): `wrangler secret put <NAME> --config wrangler.production.jsonc`.
+//   that may read it on /beta/feedback, APP_YARNS_KEY: the iPhone app's key for
+//   /api/app/yarns-v1, the same as in the app): `wrangler secret put <NAME> --config wrangler.production.jsonc`.
 //   Deploys keep them.
 //
 // The adapter builds for Workers in Workers Builds (WORKERS_CI), writing the
