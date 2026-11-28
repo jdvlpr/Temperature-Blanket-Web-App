@@ -224,7 +224,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     for (const part of [element, ...element.children])
       part.animate(
         [
-          { boxShadow: 'inset 0 0 0 100vmax var(--color-primary-500)' },
+          // Light enough that the row's text stays readable as it flashes
+          {
+            boxShadow:
+              'inset 0 0 0 100vmax color-mix(in oklab, var(--color-primary-500) 35%, transparent)',
+          },
           { boxShadow: 'inset 0 0 0 100vmax transparent' },
         ],
         { duration: 900, easing: 'ease-out' },

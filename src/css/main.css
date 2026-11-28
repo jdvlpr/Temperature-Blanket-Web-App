@@ -256,15 +256,19 @@ input[type='date'].input::-webkit-date-and-time-value {
   }
 }
 
-/* Amber buttons in the classic theme: the light amber (primary 500) brightened
-   turns lemon yellow, and dimmed in dark mode a muddy tan. A color of their own
-   instead, moving away from the page: a deeper amber on a light page, a paler
-   one (primary 200) on a dark page. The slate text passes on both (9.4:1,
-   12.6:1). The same as the iOS app's main buttons. */
+/* Raspberry buttons in the classic theme: a hover of their own instead of
+   Skeleton's brightness filter, moving away from the page: a deeper raspberry
+   (primary 600) on a light page, a brighter one on a dark page. The white text
+   passes on both (6.8:1, 4.75:1). The same as the iOS app's main buttons. */
 @media (hover: hover) {
   [data-theme='classic']
-    :is(.btn, .btn-icon, .chip, button, a).preset-filled-primary-500:hover:not(:disabled) {
-    background-color: light-dark(oklch(80% 0.138 75), var(--color-primary-200));
+    :is(.btn, .btn-icon, .chip, button, a).preset-filled-primary-500:hover:not(
+      :disabled
+    ) {
+    background-color: light-dark(
+      var(--color-primary-600),
+      oklch(58% 0.19 359.5)
+    );
     filter: none;
   }
 }
