@@ -16,7 +16,7 @@
     "height": 463
   },
   "download/pdf-options": {
-    "width": 1269,
+    "width": 1280,
     "height": 1274
   },
   "library-and-account/project-menu": {
@@ -24,23 +24,23 @@
     "height": 1371
   },
   "preview/rows": {
-    "width": 925,
-    "height": 1125
+    "width": 936,
+    "height": 1139
   },
   "library-and-account/card-menu": {
     "width": 241,
     "height": 247
   },
   "gauges-and-ranges/edit-range": {
-    "width": 959,
+    "width": 970,
     "height": 1192
   },
   "choose-ranges/days-in-ranges": {
-    "width": 959,
+    "width": 970,
     "height": 1192
   },
   "match-your-yarn/choose-colorways": {
-    "width": 1269,
+    "width": 1280,
     "height": 1288
   },
   "knit-along-all-year/future-days": {
@@ -48,7 +48,7 @@
     "height": 583
   },
   "rain-snow-sunshine/rain-gauge": {
-    "width": 959,
+    "width": 970,
     "height": 712
   },
   "version-7/site-menu": {
@@ -80,11 +80,11 @@
     "height": 720
   },
   "explore/colorway-finder": {
-    "width": 975,
+    "width": 986,
     "height": 1036
   },
   "explore/gallery": {
-    "width": 975,
+    "width": 986,
     "height": 1036
   },
   "palette-creator/palette": {
@@ -93,7 +93,7 @@
   },
   "publish-and-share/publish-dialog": {
     "width": 448,
-    "height": 453
+    "height": 557
   },
   "print-and-track/progress": {
     "width": 800,
@@ -112,7 +112,7 @@
     "height": 720
   },
   "what-is-a-temperature-blanket/gauge": {
-    "width": 959,
+    "width": 970,
     "height": 940
   },
   "match-your-yarn/colors-from-photo": {
