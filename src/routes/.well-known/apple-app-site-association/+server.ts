@@ -39,8 +39,6 @@ const components = [
   // Palettes (with colors or blank) and the yarn finder
   { '/': '/yarn', comment: 'Palette links' },
   { '/': '/yarn-colorway-finder', comment: 'Yarn finder' },
-  // A place's forecast
-  { '/': '/weather', '?': { id: '?*' }, comment: 'Forecast links' },
   // My Library
   { '/': '/my-projects', comment: 'My Projects' },
   { '/': '/my-palettes', comment: 'My Palettes' },
