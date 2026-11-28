@@ -35,6 +35,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   const BUTTON =
     'btn btn-lg preset-filled-primary-500 gap-1 shadow-sm sm:w-fit';
+  // Check for Updates is an occasional extra, so a soft pink instead of the
+  // main raspberry: dark raspberry text on pale pink (8.7:1), pale pink on
+  // deep raspberry in dark mode (10.7:1), a step deeper on hover
+  const QUIET_BUTTON =
+    'btn btn-lg gap-1 shadow-sm sm:w-fit bg-primary-100 text-primary-800 hover:bg-primary-200 dark:bg-primary-900 dark:text-primary-100 dark:hover:bg-primary-800 hover:filter-none';
+  const checking = $derived(kept && !weatherDays.newDaysCount);
 </script>
 
 <!-- New project: Get Weather Data; saved, days waiting: Add N New Days;
@@ -62,7 +68,7 @@ saved, none waiting: Check for Updates -->
   {/if}
 {:else}
   <button
-    class={BUTTON}
+    class={checking ? QUIET_BUTTON : BUTTON}
     onclick={() => {
       if (kept) weatherSearch.start({ mode: 'again' });
       else if (weather.isUserEdited)

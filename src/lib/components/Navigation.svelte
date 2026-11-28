@@ -131,7 +131,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     bind:this={containerFn}
   >
     <div
-      class="bg-primary-500 rounded-container absolute top-1.5 bottom-2 z-0 shadow-sm
+      class="bg-primary-100 dark:bg-primary-900 inset-ring-primary-600-400 rounded-container absolute top-1.5 bottom-2 z-0 shadow-sm inset-ring-2
         transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
       style="left: {indicator.left}px; width: {indicator.width}px;"
     ></div>
@@ -145,7 +145,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           onclick={() => goToProjectSection(index)}
           data-active={active}
           data-no-weather={!weather.data}
-          class="hover:data-[no-weather=false]:data-[active=false]:text-surface-950-50 data-[active=true]:text-primary-contrast-500 text-surface-700-300 z-10 flex w-full min-w-0 flex-col items-center justify-center p-2 transition-colors duration-200 disabled:opacity-30 data-[active=false]:data-[no-weather=true]:opacity-50"
+          class="hover:data-[no-weather=false]:data-[active=false]:text-surface-950-50 data-[active=true]:text-surface-950-50 text-surface-700-300 z-10 flex w-full min-w-0 flex-col items-center justify-center p-2 transition-colors duration-200 disabled:opacity-30 data-[active=false]:data-[no-weather=true]:opacity-50"
         >
           <!-- Measured for the indicator. Below 300px wide, just the icons,
           so all four still fit (the labels still name them) -->
