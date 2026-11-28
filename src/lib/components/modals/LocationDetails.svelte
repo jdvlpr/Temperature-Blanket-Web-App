@@ -1,11 +1,19 @@
 <script lang="ts">
   import type { LocationType } from '#lib/types/location-types.js';
+  import {
+    featureKind,
+    formatFeatureName,
+  } from '#lib/utils/location-utils.svelte.js';
   import { GlobeIcon, MapPinnedIcon, PersonStandingIcon } from '@lucide/svelte';
 
   interface Props {
     location: LocationType;
   }
   let { location }: Props = $props();
+
+  // Plain words (saved projects may still have an icon's markup in front)
+  const featureName = $derived(formatFeatureName(location.fclName ?? ''));
+  const FeatureIcon = $derived(featureKind(featureName)?.icon);
 </script>
 
 <div class="mt-8 mb-2 flex flex-col gap-4 p-2 lg:p-4">
@@ -19,12 +27,16 @@
     </h4>
   </div>
   <div class="flex w-full flex-col gap-4">
-    {#if location.fclName}
+    {#if featureName}
       <div>
         <MapPinnedIcon class="icon-sm relative -top-[1px] mr-1 inline" /> Location
         Type:
         <p class="badge bg-surface-100-900 text-base">
-          {location.fclName}
+          {#if FeatureIcon}<FeatureIcon
+              class="icon-sm"
+              aria-hidden="true"
+            />{/if}
+          {featureName}
         </p>
       </div>
     {/if}
