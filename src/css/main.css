@@ -663,9 +663,11 @@ th div {
 }
 
 .text-gradient {
-  @apply from-secondary-400 to-secondary-800 dark:from-secondary-50 dark:to-secondary-200 bg-linear-to-br box-decoration-clone bg-clip-text text-transparent dark:text-transparent;
-  /* Light mode starts at 400, not the pale 200 (2.2:1 on white): every part
-  passes 4.5:1 (400 is 4.9:1 on white), as the iOS app's titles.
+  --gradient-start: color-mix(in oklch, var(--color-secondary-300), var(--color-secondary-400));
+  @apply from-(--gradient-start) to-secondary-900 dark:from-secondary-50 dark:to-secondary-200 bg-linear-to-br box-decoration-clone bg-clip-text text-transparent dark:text-transparent;
+  /* Light mode starts halfway between 300 and 400 (3.8:1 on the page in the
+  classic theme), not the pale 200 (2.2:1): big headings pass 3:1, as the
+  iOS app's titles.
   The gradient is painted only inside the box, and Fraunces' descenders
   (y, g, p) hang below its tight heading line height */
   padding-bottom: 0.15em;
