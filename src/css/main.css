@@ -284,20 +284,21 @@ input[type='date'].input::-webkit-date-and-time-value {
 }
 
 /* Segmented controls, as on iOS: the chosen option is a raised piece on a gray
-   track (white, or surface-700 on a dark page) with a soft shadow, never a dark
-   fill or the theme's color. No light/gray fill passes 3:1 against its track
-   in every theme without the text failing, so the piece's 1px edge does:
-   surface-700 on the surface-200 track (≥ 3.2:1 in all six themes),
-   surface-300 on the surface-950 one (≥ 4.6:1). Its text is semibold and full
-   strength; the others' medium, still ≥ 4.6:1 on the track. One track for
-   every control: don't give one a bg-* class. `.segments` and `.segment` give
-   links the same look (CollectionNav: pages, not a choice), the current one
-   `aria-current`. */
+   track (white, or surface-700 on a dark page) with a soft shadow, never a
+   dark fill or the theme's color. No light/gray fill passes 3:1 against its
+   track in every theme without the text failing, so the piece's 1px edge does:
+   surface-600 on the surface-100 track (≥ 3.3:1 in all six themes),
+   surface-300 on the surface-950 one (≥ 4.6:1). The edge is as soft as 3:1
+   against its track allows; a darker track would need a darker edge. Its text
+   is semibold and full strength; the others' medium, still ≥ 4.6:1 on the
+   track. One track for every control: don't give one a bg-* class. `.segments`
+   and `.segment` give links the same look (CollectionNav: pages, not a
+   choice), the current one `aria-current`. */
 @layer components {
   [data-scope='radio-group'][data-part='control'],
   .segments {
     background-color: light-dark(
-      var(--color-surface-200),
+      var(--color-surface-100),
       var(--color-surface-950)
     );
   }
@@ -315,14 +316,14 @@ input[type='date'].input::-webkit-date-and-time-value {
     background-color: light-dark(white, var(--color-surface-700));
     color: light-dark(var(--color-surface-950), var(--color-surface-50));
     box-shadow:
-      0 0 0 1px light-dark(var(--color-surface-700), var(--color-surface-300)),
+      0 0 0 1px light-dark(var(--color-surface-600), var(--color-surface-300)),
       0 1px 3px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5));
   }
 
   [data-scope='radio-group'][data-part='item-text'],
   .segment {
     font-weight: var(--font-weight-medium);
-    color: light-dark(var(--color-surface-900), var(--color-surface-300));
+    color: light-dark(var(--color-surface-800), var(--color-surface-300));
     &:is([data-state='checked'], [aria-current='page']) {
       font-weight: var(--font-weight-semibold);
       color: light-dark(var(--color-surface-950), var(--color-surface-50));
