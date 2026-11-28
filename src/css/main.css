@@ -287,9 +287,9 @@ input[type='date'].input::-webkit-date-and-time-value {
    track (white, or surface-700 on a dark page) with a soft shadow, never a dark
    fill or the theme's color. No light/gray fill passes 3:1 against its track
    in every theme without the text failing, so the piece's 1px edge does:
-   surface-700 on the surface-200 track (≥ 3.3:1 in all six themes),
+   surface-700 on the surface-200 track (≥ 3.2:1 in all six themes),
    surface-300 on the surface-950 one (≥ 4.6:1). Its text is semibold and full
-   strength; the others' medium, still ≥ 4.9:1 on the track. One track for
+   strength; the others' medium, still ≥ 4.6:1 on the track. One track for
    every control: don't give one a bg-* class. `.segments` and `.segment` give
    links the same look (CollectionNav: pages, not a choice), the current one
    `aria-current`. */
