@@ -110,7 +110,7 @@ Gallery (each with the toolbar its page has), or Gradients -->
 >
   {#if !inProject && source !== 'gradients'}
     <p class="text-surface-700-300 px-2 pb-2 text-sm">
-      Choosing one replaces this palette's colors (Undo puts them back).
+      Replace this palette's colors with the selected palette.
       {#if source === 'saved'}
         To edit a saved palette itself, use <span class="font-bold"
           >Palette › Open…</span

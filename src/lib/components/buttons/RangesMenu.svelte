@@ -314,7 +314,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >
             {#if options.isCustomRanges}
               <p class="text-surface-700-300 max-w-64 px-2 py-1 text-xs">
-                Choosing one replaces your edited ranges. Undo puts them back.
+                Choosing one replaces your edited ranges.
               </p>
             {/if}
             <!-- Automatic choices, then (set apart, as in other menus)
