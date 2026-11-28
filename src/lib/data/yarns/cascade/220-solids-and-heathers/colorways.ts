@@ -3,10 +3,9 @@ import type { Colorway } from '#lib/types/yarn-types.js';
 const colorways: Colorway[] = [
   {
     source: {
-      accessed: '2022-03-15',
+      accessed: '2026-11-28',
       name: 'cascadeyarns.com',
-      unavailable: '2023-01-02',
-      href: 'http://www.cascadeyarns.com/cascade-Cascade220.htm',
+      href: 'https://www.cascadeyarns.com/product/cascade-220',
     },
     colors: [
       {
@@ -20,10 +19,6 @@ const colorways: Colorway[] = [
       {
         hex: '#a05c52',
         name: 'Crabapple',
-      },
-      {
-        hex: '#541a19',
-        name: 'Auburn Heather',
       },
       {
         hex: '#551223',
@@ -62,16 +57,8 @@ const colorways: Colorway[] = [
         name: 'Nectarine',
       },
       {
-        hex: '#ea7351',
-        name: 'Bright Nectarine',
-      },
-      {
         hex: '#a84732',
         name: "Jack O'lantern",
-      },
-      {
-        hex: '#9f3019',
-        name: 'Burnt Orange',
       },
       {
         hex: '#571e0f',
@@ -92,18 +79,6 @@ const colorways: Colorway[] = [
       {
         hex: '#cb430a',
         name: 'Blaze',
-      },
-      {
-        hex: '#d3862e',
-        name: 'California Poppy',
-      },
-      {
-        hex: '#d49d40',
-        name: 'Flax',
-      },
-      {
-        hex: '#dbac2a',
-        name: 'Gold',
       },
       {
         hex: '#ef9c0c',
@@ -134,10 +109,6 @@ const colorways: Colorway[] = [
         name: 'Citron',
       },
       {
-        hex: '#7d953c',
-        name: 'Primavera',
-      },
-      {
         hex: '#848a34',
         name: 'Leaf Green',
       },
@@ -159,7 +130,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#758b62',
-        name: 'Grean Tea',
+        name: 'Green Tea',
       },
       {
         hex: '#233a28',
@@ -186,24 +157,12 @@ const colorways: Colorway[] = [
         name: 'Christmas Green',
       },
       {
-        hex: '#34654d',
-        name: 'Jade Heather',
-      },
-      {
         hex: '#013431',
         name: 'Hunter Green',
       },
       {
         hex: '#415e5d',
         name: 'Silver Spruce Heather',
-      },
-      {
-        hex: '#6d8b61',
-        name: 'Aventurine Heather',
-      },
-      {
-        hex: '#97c5b1',
-        name: 'Mint',
       },
       {
         hex: '#355f59',
@@ -222,10 +181,6 @@ const colorways: Colorway[] = [
         name: 'Aqua Haze',
       },
       {
-        hex: '#4d8785',
-        name: 'Mineral Blue',
-      },
-      {
         hex: '#3a454e',
         name: 'Stonewash',
       },
@@ -240,14 +195,6 @@ const colorways: Colorway[] = [
       {
         hex: '#104f5e',
         name: 'Pacific',
-      },
-      {
-        hex: '#095d6b',
-        name: 'Caribbean',
-      },
-      {
-        hex: '#49a4c1',
-        name: 'Aqua',
       },
       {
         hex: '#064463',
@@ -274,10 +221,6 @@ const colorways: Colorway[] = [
         name: 'Stratosphere',
       },
       {
-        hex: '#5073ad',
-        name: 'Deep Periwinkle',
-      },
-      {
         hex: '#718394',
         name: 'Blue Quartz Heather',
       },
@@ -292,10 +235,6 @@ const colorways: Colorway[] = [
       {
         hex: '#39475e',
         name: 'Smoke Blue',
-      },
-      {
-        hex: '#778692',
-        name: 'Faded Denim',
       },
       {
         hex: '#394d73',
@@ -319,7 +258,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#55779f',
-        name: 'Robbin Egg Blue',
+        name: 'Robin Egg Blue',
       },
       {
         hex: '#1b3575',
@@ -354,10 +293,6 @@ const colorways: Colorway[] = [
         name: 'Mystic Purple',
       },
       {
-        hex: '#231d3a',
-        name: 'Prism Violet',
-      },
-      {
         hex: '#1b162f',
         name: 'Italian Plum',
       },
@@ -368,10 +303,6 @@ const colorways: Colorway[] = [
       {
         hex: '#7257b7',
         name: 'Deep Lavender',
-      },
-      {
-        hex: '#91759f',
-        name: 'Lilac Mist',
       },
       {
         hex: '#3c2a8c',
@@ -442,24 +373,8 @@ const colorways: Colorway[] = [
         name: 'Cerise',
       },
       {
-        hex: '#bb344f',
-        name: 'Azalea',
-      },
-      {
-        hex: '#be5463',
-        name: 'Shrimp',
-      },
-      {
         hex: '#9a373c',
         name: 'Flamingo Heather',
-      },
-      {
-        hex: '#443f52',
-        name: 'Liberty Heather',
-      },
-      {
-        hex: '#686866',
-        name: 'Storm Cloud',
       },
       {
         hex: '#868a99',
@@ -502,16 +417,12 @@ const colorways: Colorway[] = [
         name: 'Greystone Heather',
       },
       {
-        hex: '#271816',
-        name: 'Chocolate',
-      },
-      {
         hex: '#1d1819',
         name: 'Van Dyke Brown',
       },
       {
         hex: '#342519',
-        name: 'Cocolate Heather',
+        name: 'Chocolate Heather',
       },
       {
         hex: '#816653',
@@ -562,10 +473,6 @@ const colorways: Colorway[] = [
         name: 'Olive Oil',
       },
       {
-        hex: '#6e682f',
-        name: 'Dried Herb',
-      },
-      {
         hex: '#706f5b',
         name: 'Sparrow',
       },
@@ -614,12 +521,114 @@ const colorways: Colorway[] = [
         name: 'Smoke Heather',
       },
       {
-        hex: '#4c6869',
-        name: 'Country Green',
-      },
-      {
         hex: '#1f2c30',
         name: 'Pine Grove',
+      },
+    ],
+  },
+  {
+    source: {
+      accessed: '2022-03-15',
+      name: 'cascadeyarns.com',
+      unavailable: '2023-01-02',
+      href: 'http://www.cascadeyarns.com/cascade-Cascade220.htm',
+    },
+    colors: [
+      {
+        hex: '#541a19',
+        name: 'Auburn Heather',
+      },
+      {
+        hex: '#ea7351',
+        name: 'Bright Nectarine',
+      },
+      {
+        hex: '#9f3019',
+        name: 'Burnt Orange',
+      },
+      {
+        hex: '#d3862e',
+        name: 'California Poppy',
+      },
+      {
+        hex: '#d49d40',
+        name: 'Flax',
+      },
+      {
+        hex: '#dbac2a',
+        name: 'Gold',
+      },
+      {
+        hex: '#7d953c',
+        name: 'Primavera',
+      },
+      {
+        hex: '#34654d',
+        name: 'Jade Heather',
+      },
+      {
+        hex: '#6d8b61',
+        name: 'Aventurine Heather',
+      },
+      {
+        hex: '#97c5b1',
+        name: 'Mint',
+      },
+      {
+        hex: '#4d8785',
+        name: 'Mineral Blue',
+      },
+      {
+        hex: '#095d6b',
+        name: 'Caribbean',
+      },
+      {
+        hex: '#49a4c1',
+        name: 'Aqua',
+      },
+      {
+        hex: '#5073ad',
+        name: 'Deep Periwinkle',
+      },
+      {
+        hex: '#778692',
+        name: 'Faded Denim',
+      },
+      {
+        hex: '#231d3a',
+        name: 'Prism Violet',
+      },
+      {
+        hex: '#91759f',
+        name: 'Lilac Mist',
+      },
+      {
+        hex: '#bb344f',
+        name: 'Azalea',
+      },
+      {
+        hex: '#be5463',
+        name: 'Shrimp',
+      },
+      {
+        hex: '#443f52',
+        name: 'Liberty Heather',
+      },
+      {
+        hex: '#686866',
+        name: 'Storm Cloud',
+      },
+      {
+        hex: '#271816',
+        name: 'Chocolate',
+      },
+      {
+        hex: '#6e682f',
+        name: 'Dried Herb',
+      },
+      {
+        hex: '#4c6869',
+        name: 'Country Green',
       },
     ],
   },
