@@ -256,6 +256,19 @@ input[type='date'].input::-webkit-date-and-time-value {
   }
 }
 
+/* Amber buttons in the classic theme: the light amber (primary 500) brightened
+   turns lemon yellow, and dimmed in dark mode a muddy tan. A color of their own
+   instead, moving away from the page: a deeper amber on a light page, a paler
+   one (primary 200) on a dark page. The slate text passes on both (9.4:1,
+   12.6:1). The same as the iOS app's main buttons. */
+@media (hover: hover) {
+  [data-theme='classic']
+    :is(.btn, .btn-icon, .chip, button, a).preset-filled-primary-500:hover:not(:disabled) {
+    background-color: light-dark(oklch(80% 0.138 75), var(--color-primary-200));
+    filter: none;
+  }
+}
+
 /* Stacked segmented controls: the box takes the container's corners and its
    options follow them (less its padding), as menus do, so a tall box isn't a
    pill with pills inside it. */

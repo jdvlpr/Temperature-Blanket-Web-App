@@ -40,7 +40,7 @@
   --color-primary-800: oklch(46.5% 0.105 54);
   --color-primary-900: oklch(38.5% 0.085 52);
   --color-primary-950: oklch(33% 0.072 50);
-  --color-primary-contrast-dark: var(--color-primary-950);
+  --color-primary-contrast-dark: var(--color-surface-950);
   --color-primary-contrast-light: var(--color-primary-50);
   --color-primary-contrast-50: var(--color-primary-contrast-dark);
   --color-primary-contrast-100: var(--color-primary-contrast-dark);
