@@ -33,6 +33,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import type { Color } from '#lib/types/yarn-types.js';
   import { CircleCheckIcon, CircleIcon } from '@lucide/svelte';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
+  import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
+  import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayKey,
     iconColorOn,
@@ -55,7 +57,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Joined, a card is a square in the block, with no border of its own
   let cardClass = $derived(joined ? '' : 'card border');
 
-  // A track for the match and "No longer available" only when some card
+  // A track for the match and "Link unavailable" only when some card
   // has one, so there's no empty track (and its gap) on every card
   let hasExtras = $derived(
     colorways.some(
@@ -94,7 +96,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   ></span>
 {/snippet}
 
-<!-- One per track: name, yarn, then match and "No longer available" -->
+<!-- One per track: name, yarn, then match and "Link unavailable" -->
 {#snippet details(colorway: Color & { delta?: number })}
   {@const match = matchPercent(colorway)}
   <span class="leading-tight font-semibold text-pretty">
@@ -114,8 +116,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </span>
       {/if}
       {#if colorway.unavailable}
+        <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu's
+        Link Unavailable… says the same -->
         <span class="{mutedText(filled)} text-xs leading-tight">
-          No longer available
+          {#if selection}
+            Link unavailable
+          {:else}
+            <HelpIcon
+              topic="link-unavailable"
+              props={linkUnavailableProps(colorway)}
+              title="Link unavailable: where this color came from"
+            >
+              {#snippet text()}Link unavailable{/snippet}
+            </HelpIcon>
+          {/if}
         </span>
       {/if}
     </span>

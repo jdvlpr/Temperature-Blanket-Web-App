@@ -21,6 +21,8 @@ export type YarnOption = {
   colorways: number;
   /** Every colorway's link is gone */
   unavailable: boolean;
+  /** How many of its colorways' links are gone (0 for a brand) */
+  unavailableColorways: number;
 };
 
 export const brandValue = (brandId: string) => `brand:${brandId}`;
@@ -32,6 +34,13 @@ const weightName = (id?: string) =>
 
 const countColorways = (yarn: Brand['yarns'][number]) =>
   yarn.colorways.reduce((sum, colorway) => sum + colorway.colors.length, 0);
+
+const countUnavailable = (yarn: Brand['yarns'][number]) =>
+  yarn.colorways.reduce(
+    (sum, colorway) =>
+      sum + (colorway.source?.unavailable ? colorway.colors.length : 0),
+    0,
+  );
 
 /** Every brand with yarns of the weight (any weight without one) */
 export function buildYarnOptions(
@@ -60,6 +69,7 @@ export function buildYarnOptions(
         value: brandValue(brand.id),
         colorways: brandColorways,
         unavailable: false,
+        unavailableColorways: 0,
       },
       ...yarns.map((yarn) => ({
         ...common,
@@ -72,9 +82,20 @@ export function buildYarnOptions(
         unavailable: yarn.colorways.every(
           (colorway) => colorway.source?.unavailable,
         ),
+        unavailableColorways: countUnavailable(yarn),
       })),
     ];
   });
+}
+
+/** For a yarn with some (not all) colorways' links gone: "20 colorways with
+ * unavailable links"; otherwise undefined */
+export function unavailableColorwaysNote(option: YarnOption) {
+  if (option.unavailable || !option.unavailableColorways) return undefined;
+  const count = option.unavailableColorways;
+  return count === 1
+    ? '1 colorway with an unavailable link'
+    : `${count} colorways with unavailable links`;
 }
 
 /** How an option reads in the field once picked */

@@ -44,11 +44,12 @@ Gallery, which has its own page, and the Globe (opened from the Gallery). -->
     </li>
     <li>
       <span class="font-bold">Filters</span> narrow it down by yarn weight and colorway
-      name.
+      name, and can hide colorways with unavailable links.
     </li>
     <li>
       Sort the results, and switch between a grid and a list. Each colorway's ⋮
-      has its shop link and copies its name or hex code.
+      has its shop link (or, when that page is gone, where its colors came from)
+      and copies its name or hex code.
     </li>
   </ul>
   <DocsShot

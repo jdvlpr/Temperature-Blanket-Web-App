@@ -33,6 +33,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import type { Color } from '#lib/types/yarn-types.js';
   import { CircleCheckIcon, CircleIcon } from '@lucide/svelte';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
+  import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
+  import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayKey,
     iconColorOn,
@@ -92,8 +94,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {colorway.brandName} · {colorway.yarnName}
     </span>
     {#if colorway.unavailable}
+      <!-- Its ? only where the row isn't a button itself; there, the ⋮ menu's
+      Link Unavailable… says the same -->
       <span class="{mutedText(filled)} text-xs leading-tight">
-        No longer available
+        {#if selection}
+          Link unavailable
+        {:else}
+          <HelpIcon
+            topic="link-unavailable"
+            props={linkUnavailableProps(colorway)}
+            title="Link unavailable: where this color came from"
+          >
+            {#snippet text()}Link unavailable{/snippet}
+          </HelpIcon>
+        {/if}
       </span>
     {/if}
     <!-- Under the name where the list is narrow, so the name keeps its room -->

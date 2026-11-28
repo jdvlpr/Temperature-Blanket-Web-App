@@ -15,7 +15,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   A yarn colorway's "more" menu (⋮): buy it (a shopping cart, marking an
-  affiliate link) or view it on the site it's listed on, then copy its name or hex
+  affiliate link) or view it on the site it's listed on (or, when that page is
+  gone, Link Unavailable: where its colors came from), then copy its name or hex
   code, each showing what it copies, then Where This Color Is From (Yarn
   Sources, searched for its yarn). On the page's surface it's a plain icon
   button. On the yarn's color (a card or row filled with it), it's the same
@@ -32,6 +33,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     EllipsisVerticalIcon,
     ExternalLinkIcon,
     InfoIcon,
+    Link2OffIcon,
     ShoppingCartIcon,
     Trash2Icon,
   } from '@lucide/svelte';
@@ -47,6 +49,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     HTMLButtonAttributes,
   } from 'svelte/elements';
   import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
+  import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
   import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
   import {
     colorwayLink,
@@ -122,6 +125,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'remove') onremove?.();
     else if (details.value === 'yarn-sources')
       openYarnSources({ search: sourceSearch, opener: trigger });
+    else if (details.value === 'link-unavailable')
+      openLinkUnavailable(colorway, trigger);
   }}
 >
   <Menu.Trigger
@@ -171,6 +176,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
               </a>
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
             {/snippet}
+          </Menu.Item>
+          <Menu.Separator />
+        {:else if colorway.unavailable}
+          <!-- In its link's place: where its colors came from, and why the page is gone -->
+          <Menu.Item value="link-unavailable" class={menuItemClass}>
+            <Link2OffIcon aria-hidden="true" />
+            <span>Link Unavailable…</span>
           </Menu.Item>
           <Menu.Separator />
         {/if}

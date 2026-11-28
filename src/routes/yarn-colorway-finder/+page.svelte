@@ -26,6 +26,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selectedYarnId = $state('');
     selectedYarnWeightId: YarnWeight['id'] | '' = $state('');
     search = $state('');
+    /** Leave out colorways whose source page is gone */
+    hideUnavailable = $state(false);
     hex = $state('');
     /** The chosen sort; null follows the search (best match with a color) */
     sort = $state<ColorwaySort | null>(null);
@@ -97,7 +99,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let accordionState: string[] = $state([]);
 
-  // Yarn Weight and Colorway Name sit behind the Filters button
+  // Yarn Weight, Colorway Name and Hide Unavailable Links sit behind the Filters button
   let filtersOpen = $state(false);
   let filtersButton = $state<FiltersButton>();
   // Yarn Weight only shows until a yarn is chosen
@@ -121,6 +123,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {
             label: `Name: ${yarnColorwayFinderState.search}`,
             remove: () => (yarnColorwayFinderState.search = ''),
+          },
+        ]
+      : []),
+    ...(yarnColorwayFinderState.hideUnavailable
+      ? [
+          {
+            label: 'Hide unavailable links',
+            remove: () => (yarnColorwayFinderState.hideUnavailable = false),
           },
         ]
       : []),
@@ -155,6 +165,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }
     if (urlParams.has('n'))
       yarnColorwayFinderState.search = urlParams.get('n') ?? '';
+    yarnColorwayFinderState.hideUnavailable = urlParams.get('hu') === '1';
     const sort = urlParams.get('s');
     if (isColorwaySort(sort)) yarnColorwayFinderState.sort = sort;
     yarnColorwayFinderState.reversed = urlParams.get('r') === '1';
@@ -187,6 +198,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selectedYarnId,
     selectedYarnWeightId,
     search,
+    hideUnavailable,
     hex,
     sort,
     reversed,
@@ -195,6 +207,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selectedYarnId: string;
     selectedYarnWeightId: YarnWeight['id'] | '';
     search: string;
+    hideUnavailable: boolean;
     hex: string;
     sort: ColorwaySort | null;
     reversed: boolean;
@@ -214,10 +227,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
     if (hex) params.c = hex.includes('#') ? hex.substring(1) : hex;
     if (search) params.n = search;
+    if (hideUnavailable) params.hu = '1';
     if (sort && sort !== finderDefaultSort(!!hex)) params.s = sort;
     if (reversed) params.r = '1';
 
-    if (params.f || params.fw || params.c || params.n || params.s || params.r) {
+    if (
+      params.f ||
+      params.fw ||
+      params.c ||
+      params.n ||
+      params.hu ||
+      params.s ||
+      params.r
+    ) {
       params.v = version;
       url += '?';
       url += new URLSearchParams(params).toString();
@@ -257,8 +279,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   /** The colorways that pass the filters and the name search, in catalog order */
   let filtered = $derived.by(() => {
     if (!isLoaded) return [];
-    const { selectedBrandId, selectedYarnId, selectedYarnWeightId } =
-      yarnColorwayFinderState;
+    const {
+      selectedBrandId,
+      selectedYarnId,
+      selectedYarnWeightId,
+      hideUnavailable,
+    } = yarnColorwayFinderState;
     const find = yarnColorwayFinderState.search.toLowerCase();
     return getColorwaysWithAffiliateLinks().filter(
       (colorway) =>
@@ -266,6 +292,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         (!selectedYarnId || colorway.yarnId === selectedYarnId) &&
         (!selectedYarnWeightId ||
           colorway.yarnWeightId === selectedYarnWeightId) &&
+        (!hideUnavailable || !colorway.unavailable) &&
         (!find || (colorway.name ?? '').toLowerCase().includes(find)),
     );
   });
@@ -305,6 +332,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       selectedYarnId: yarnColorwayFinderState.selectedYarnId,
       selectedYarnWeightId: yarnColorwayFinderState.selectedYarnWeightId,
       search: yarnColorwayFinderState.search,
+      hideUnavailable: yarnColorwayFinderState.hideUnavailable,
       hex: yarnColorwayFinderState.hex,
       sort: yarnColorwayFinderState.sort,
       reversed: yarnColorwayFinderState.reversed && canReverse(sort),
@@ -464,6 +492,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {/if}
                 </div>
               </div>
+
+              <label
+                class="col-span-12 flex w-fit cursor-pointer items-center gap-2 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  class="checkbox"
+                  bind:checked={yarnColorwayFinderState.hideUnavailable}
+                />
+                <span>Hide colorways with unavailable links</span>
+              </label>
             </div>
 
             {#if !filtersOpen}

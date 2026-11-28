@@ -28,7 +28,14 @@ the dialog just as it was). The same text is on its Guides & Help page. -->
     topic,
     title = `Help: ${HELP_TOPICS[topic].title}`,
     text,
-  }: { topic: HelpTopicId; title?: string; text?: Snippet } = $props();
+    props,
+  }: {
+    topic: HelpTopicId;
+    title?: string;
+    text?: Snippet;
+    /** For a topic that takes them (e.g. Link Unavailable: a colorway's source) */
+    props?: Record<string, unknown>;
+  } = $props();
 
   function open(event: MouseEvent) {
     const opener = event.currentTarget as HTMLElement;
@@ -37,11 +44,11 @@ the dialog just as it was). The same text is on its Guides & Help page. -->
       dialog.type === 'component' &&
       opener.closest('[role="dialog"]')
     )
-      dialog.showHelp(topic, opener);
+      dialog.showHelp(topic, opener, props);
     else
       dialog.trigger({
         type: 'component',
-        component: { ref: HelpView, props: { topic } },
+        component: { ref: HelpView, props: { topic, props } },
         options: { title: HELP_TOPICS[topic].title },
       });
   }

@@ -13,36 +13,67 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 If not, see <https://www.gnu.org/licenses/>. -->
 
-<!-- Help text, shown in a help dialog and on its Guides & Help page. Yarn
-Sources opens in place in a dialog (Back returns to what was open), and
+<!-- Help text, shown in a help dialog and on its Guides & Help page. Opened
+for one colorway (its ⋮ menu, or the ? beside its "Link unavailable"), it
+takes that colorway's source and starts with where its colors came from.
+Yarn Sources opens in place in a dialog (Back returns to what was open), and
 goes to Data Sources & Credits from the page. -->
 
 <script lang="ts">
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
+  import { stringToDate } from '#lib/utils/date-utils.js';
+  import type { TISO8601DateString } from '#lib/types/weather-types.js';
+
+  let {
+    site,
+    accessed,
+    href,
+  }: {
+    /** The site the colors were read from, e.g. "cascadeyarns.com" */
+    site?: string;
+    /** The day they were read (YYYY-MM-DD) */
+    accessed?: TISO8601DateString;
+    /** The page they came from, gone now */
+    href?: string;
+  } = $props();
 </script>
 
 <div class="flex flex-col gap-2">
+  {#if site && accessed}
+    <p>
+      Colors read from {site} on {stringToDate(accessed).toLocaleDateString(
+        undefined,
+        { timeZone: 'UTC', dateStyle: 'medium' },
+      )}.
+      {#if href}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the yarn maker's own (old) page -->
+        <a {href} class="link" target="_blank" rel="noopener noreferrer"
+          >The webpage</a
+        > is no longer available.
+      {:else}
+        The webpage is no longer available.
+      {/if}
+    </p>
+  {/if}
   <p>
-    <span class="font-bold">Link Unavailable</span> means the yarn's own web page,
-    where its colors came from, can't be found anymore. The yarn may have been discontinued
-    or renamed, or its website may have changed.
+    The page these colors came from has moved or been taken down. One or more
+    colorways may have been renamed, or the yarn may no longer be made.
   </p>
-  <p>
-    Its colors are still here, so projects that use it keep working. For a new
-    project, you may want a yarn you can still buy.
-  </p>
-  <p>
-    Each yarn's source and the day its colors were found are in
-    <a
-      href="/documentation/credits#yarn-sources"
-      class="link"
-      onclick={(event) => {
-        if (!dialog.opened || !event.currentTarget.closest('[role="dialog"]'))
-          return;
-        event.preventDefault();
-        openYarnSources({ opener: event.currentTarget });
-      }}>Yarn Sources</a
-    >.
-  </p>
+  <p>The colors stay here, so projects that use them keep working.</p>
+  {#if !site}
+    <p>
+      Each yarn's source and the day its colors were found are in
+      <a
+        href="/documentation/credits#yarn-sources"
+        class="link"
+        onclick={(event) => {
+          if (!dialog.opened || !event.currentTarget.closest('[role="dialog"]'))
+            return;
+          event.preventDefault();
+          openYarnSources({ opener: event.currentTarget });
+        }}>Yarn Sources</a
+      >.
+    </p>
+  {/if}
 </div>

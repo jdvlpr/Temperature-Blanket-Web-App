@@ -130,25 +130,19 @@ picker). Loads the yarn data when it shows. -->
                   {/if}
                 </p>
                 {#each yarn.colorways as { source, colors } (source.href)}
+                  <!-- A page that's gone still links, so its address shows -->
                   <p class="text-surface-700-300">
-                    {#if source.unavailable}
-                      {colors.length}
-                      {pluralize('colorway', colors.length)} from {source.name},
-                      accessed {date(source.accessed)} (unavailable since {date(
-                        source.unavailable,
-                      )})
-                    {:else}
-                      <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn makers' own pages -->
-                      <a
-                        href={source.href}
-                        class="link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >{colors.length}
-                        {pluralize('colorway', colors.length)} from {source.name}</a
-                      >, accessed {date(source.accessed)}
-                      <!-- eslint-enable svelte/no-navigation-without-resolve -->
-                    {/if}
+                    <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn makers' own pages -->
+                    <a
+                      href={source.href}
+                      class="link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{colors.length}
+                      {pluralize('colorway', colors.length)} from {source.name}</a
+                    >, accessed {date(source.accessed)}{#if source.unavailable}.
+                      The webpage is no longer available.{/if}
+                    <!-- eslint-enable svelte/no-navigation-without-resolve -->
                   </p>
                 {/each}
               </li>

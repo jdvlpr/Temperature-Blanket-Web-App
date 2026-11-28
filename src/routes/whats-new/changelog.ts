@@ -44,6 +44,12 @@ export const entries: ChangelogItemGroup[] = [
                 title:
                   'Added Colorways: <a href="/yarn-colorway-finder?f=cascade-220_solids_and_heathers&v=7.2.0" class="link">Cascade - 220 Solids & Heathers</a>',
               },
+              {
+                IconComponent: SwatchBookIcon,
+                tag: 'feature',
+                text: `A colorway whose web page is gone now says "Link unavailable". Its ⋮ menu shows where its colors came from, with a link to the old page. In the <a href="/yarn-colorway-finder" class="link">Yarn Colorway Finder</a>, Filters can hide these colorways, and the yarn picker says how many of a yarn's colorways have unavailable links.`,
+                title: 'Clearer Unavailable Links',
+              },
             ],
             version: '7.2.0',
           },

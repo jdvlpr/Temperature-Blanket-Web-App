@@ -6,6 +6,7 @@ import {
   highlightParts,
   optionLabel,
   searchTerms,
+  unavailableColorwaysNote,
 } from './yarn-search';
 
 const colorway = (count: number, unavailable = false) => ({
@@ -64,6 +65,42 @@ describe('buildYarnOptions', () => {
       colorways: 3,
     });
     expect(options[2].unavailable).toBe(true);
+  });
+
+  it('counts colorways whose links are gone, noting a yarn with some', () => {
+    const mixed = [
+      {
+        id: 'cascade',
+        name: 'Cascade',
+        yarns: [
+          {
+            id: 'one',
+            name: 'One',
+            weightId: 'w',
+            colorways: [colorway(5), colorway(2, true)],
+          },
+          {
+            id: 'two',
+            name: 'Two',
+            weightId: 'w',
+            colorways: [colorway(5), colorway(1, true)],
+          },
+        ],
+      },
+    ] as unknown as Brand[];
+    const [brand, one, two] = buildYarnOptions(mixed);
+    expect(brand.unavailableColorways).toBe(0);
+    expect(one).toMatchObject({ unavailable: false, unavailableColorways: 2 });
+    expect(unavailableColorwaysNote(one)).toBe(
+      '2 colorways with unavailable links',
+    );
+    expect(unavailableColorwaysNote(two)).toBe(
+      '1 colorway with an unavailable link',
+    );
+    // All gone says Link Unavailable instead; none gone says nothing
+    const all = buildYarnOptions(brands);
+    expect(unavailableColorwaysNote(all[2])).toBeUndefined();
+    expect(unavailableColorwaysNote(all[1])).toBeUndefined();
   });
 
   it('keeps to a yarn weight, counting within it', () => {

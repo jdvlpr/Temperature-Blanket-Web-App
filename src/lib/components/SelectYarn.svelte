@@ -34,6 +34,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     highlightParts,
     optionLabel,
     searchTerms,
+    unavailableColorwaysNote,
     yarnValue,
     type YarnOption,
   } from '#lib/utils/yarn-search.js';
@@ -140,6 +141,10 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
   );
   let selectedLabel = $derived(
     selectedOption ? optionLabel(selectedOption) : '',
+  );
+  /** "20 colorways with unavailable links", for a yarn with some gone */
+  let selectedNote = $derived(
+    selectedOption ? unavailableColorwaysNote(selectedOption) : undefined,
   );
 
   let placeholder = $derived.by(() => {
@@ -326,6 +331,10 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
                   {#if yarn.unavailable}
                     <span class="text-sm italic opacity-60"
                       >Link Unavailable</span
+                    >
+                  {:else if unavailableColorwaysNote(yarn)}
+                    <span class="text-sm italic opacity-60"
+                      >{unavailableColorwaysNote(yarn)}</span
                     >
                   {/if}
                 </span>
@@ -588,12 +597,18 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     </label>
   {/if}
 
-  {#if selectedOption && (selectedOption.unavailable || showSources)}
+  {#if selectedOption && (selectedOption.unavailable || selectedNote || showSources)}
     <div class="flex w-fit flex-wrap items-end gap-x-3 gap-y-1">
       {#if selectedOption.unavailable}
         <HelpIcon topic="link-unavailable">
           {#snippet text()}
             <span class="font-normal">Link Unavailable</span>
+          {/snippet}
+        </HelpIcon>
+      {:else if selectedNote}
+        <HelpIcon topic="link-unavailable">
+          {#snippet text()}
+            <span class="font-normal">{selectedNote}</span>
           {/snippet}
         </HelpIcon>
       {/if}
