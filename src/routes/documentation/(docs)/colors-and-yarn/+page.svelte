@@ -235,11 +235,7 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
     and each colorway is one average color of what is often a mix. Check the
     real yarn before you buy a lot of it.
   </p>
-  <p>
-    Links with a shopping cart go to where the yarn is sold. Buying through some
-    of them supports this site at no extra cost to you. Yarn names and colorways
-    belong to their companies.
-  </p>
+  <p>Yarn names and colorways belong to their companies.</p>
   <p>
     Is a yarn missing? <a href="/yarn-search-request" class="link"
       >Ask for it to be added</a

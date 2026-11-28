@@ -49,18 +49,15 @@ export const linkSite = (href: string): string | undefined => {
   }
 };
 
-/** Where a colorway can be bought (an affiliate link) or viewed, and the
- * site that is, or null when it's not sold anymore or has no link */
+/** Where a colorway can be viewed, and the site that is, or null when its
+ * page is gone or it has no link of its own. Affiliate links aren't used. */
 export const colorwayLink = (
   colorway: Color,
-): { href: string; isAffiliate: boolean; site?: string } | null => {
+): { href: string; site?: string } | null => {
   if (colorway.unavailable) return null;
-  if (colorway.affiliate_variant_href)
-    return { href: colorway.affiliate_variant_href, isAffiliate: true };
   if (colorway.variant_href)
     return {
       href: colorway.variant_href,
-      isAffiliate: false,
       // Often a shop rather than the maker, so name the site itself
       site: linkSite(colorway.variant_href),
     };

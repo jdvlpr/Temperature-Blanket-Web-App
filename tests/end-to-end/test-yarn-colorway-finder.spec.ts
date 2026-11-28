@@ -78,7 +78,7 @@ test.describe('Yarn Colorway Finder', () => {
     await more.click();
 
     const link = page.getByRole('menuitem', {
-      name: /Buy this colorway|View on |View this colorway/,
+      name: /View on |View this colorway/,
     });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('target', '_blank');
@@ -101,7 +101,7 @@ test.describe('Yarn Colorway Finder', () => {
     await moreMenuButtons(page).first().focus();
     await page.keyboard.press('Enter');
     const link = page.getByRole('menuitem', {
-      name: /Buy this colorway|View on |View this colorway/,
+      name: /View on |View this colorway/,
     });
     await expect(link).toBeVisible();
 
@@ -120,7 +120,7 @@ test.describe('Yarn Colorway Finder', () => {
     await moreMenuButtons(page).first().click();
     await expect(
       page.getByRole('menuitem', {
-        name: /Buy this colorway|View on |View this colorway/,
+        name: /View on |View this colorway/,
       }),
     ).toBeVisible();
     await expect(

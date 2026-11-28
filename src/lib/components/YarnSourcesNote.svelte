@@ -15,7 +15,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- One line under pages showing yarn colors: they're approximate, Yarn
 Sources (the help, in a dialog, with where each yarn's colors came from and
-the affiliate and trademark notes) and Data Sources & Credits. `children`
+the trademark note) and Data Sources & Credits. `children`
 goes first, for the page's own attributions. -->
 
 <script lang="ts">

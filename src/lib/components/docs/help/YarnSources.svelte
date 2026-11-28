@@ -18,7 +18,6 @@ and on Data Sources & Credits -->
 
 <script lang="ts">
   import YarnSourcesList from '#lib/components/YarnSourcesList.svelte';
-  import { ShoppingCartIcon } from '@lucide/svelte';
 
   let { search = '' }: { search?: string } = $props();
 </script>
@@ -32,11 +31,7 @@ and on Data Sources & Credits -->
       colorway names and trademarks belong to their companies.
     </p>
     <p>
-      Buying through a link with a cart <ShoppingCartIcon
-        class="icon-sm relative -top-px inline"
-        aria-label="shopping cart"
-      /> supports the developer at no extra cost to you. If a yarn is missing, anyone
-      can ask for it with the
+      If a yarn is missing, anyone can ask for it with the
       <!-- In a new tab, so nothing open in a dialog is left behind -->
       <a href="/yarn-search-request" target="_blank" class="link"
         >yarn request form<span class="sr-only"> (opens in a new tab)</span></a

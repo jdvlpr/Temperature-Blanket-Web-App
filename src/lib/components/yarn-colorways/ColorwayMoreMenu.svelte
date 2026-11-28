@@ -14,8 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  A yarn colorway's "more" menu (⋮): buy it (a shopping cart, marking an
-  affiliate link) or view it on the site it's listed on (or, when that page is
+  A yarn colorway's "more" menu (⋮): view it on the site it's listed on (or, when that page is
   gone, Link Unavailable: where its colors came from), then copy its name or hex
   code, each showing what it copies, then Where This Color Is From (Yarn
   Sources, searched for its yarn). On the page's surface it's a plain icon
@@ -34,7 +33,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ExternalLinkIcon,
     InfoIcon,
     Link2OffIcon,
-    ShoppingCartIcon,
     Trash2Icon,
   } from '@lucide/svelte';
   import InsertColorIcon from '#lib/components/buttons/InsertColorIcon.svelte';
@@ -89,11 +87,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!link) return null;
     return {
       ...link,
-      label: link.isAffiliate
-        ? 'Buy this colorway'
-        : link.site
-          ? `View on ${link.site}`
-          : 'View this colorway',
+      label: link.site ? `View on ${link.site}` : 'View this colorway',
     };
   });
 
@@ -157,21 +151,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {#if link.isAffiliate}
-                  <ShoppingCartIcon aria-hidden="true" />
-                {:else}
-                  <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
-                {/if}
-                {#if link.isAffiliate}
-                  <span class="flex flex-col">
-                    <span>{link.label}</span>
-                    <span class="text-surface-700-300 text-xs">
-                      Supports the developer at no extra cost
-                    </span>
-                  </span>
-                {:else}
-                  <span>{link.label}</span>
-                {/if}
+                <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
+                <span>{link.label}</span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
