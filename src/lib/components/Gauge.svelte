@@ -17,32 +17,37 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { focusGaugeColor } from '#lib/components/GaugeCustomizer.svelte';
   import PaletteStrip from '#lib/components/PaletteStrip.svelte';
   import SelectNumberOfColors from '#lib/components/SelectNumberOfColors.svelte';
-  import PaletteSource, {
-    type PaletteSourceKind,
-  } from '#lib/components/modals/PaletteSource.svelte';
-  import ChooseColorways from '#lib/components/modals/ChooseColorways.svelte';
-  import GetPaletteFromImage from '#lib/components/modals/GetPaletteFromImage.svelte';
-  import PasteColors from '#lib/components/modals/PasteColors.svelte';
-  import RandomPalette from '#lib/components/modals/RandomPalette.svelte';
   import SortMenu from '#lib/components/SortMenu.svelte';
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
   import RangesMenu from '#lib/components/buttons/RangesMenu.svelte';
   import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
   import {
-    getSortedPalette,
-    reverseColors,
-    shuffleColors,
-  } from '#lib/utils/color-utils.js';
-  import { drawerState, dialog } from '#lib/state/page-state.svelte.js';
-  import { previewHighlight } from '#lib/state/preview-state.svelte.js';
-  import { historyChange } from '#lib/utils/feedback.svelte.js';
-  import type { Color } from '#lib/types/yarn-types.js';
-  import type { GaugeSettingsType } from '#lib/types/gauge-types.js';
+    menuContentClass,
+    menuItemClass,
+    menuPositioning,
+  } from '#lib/components/menu-styles.js';
+  import ChooseColorways from '#lib/components/modals/ChooseColorways.svelte';
+  import GetPaletteFromImage from '#lib/components/modals/GetPaletteFromImage.svelte';
+  import PaletteSource, {
+    type PaletteSourceKind,
+  } from '#lib/components/modals/PaletteSource.svelte';
+  import PasteColors from '#lib/components/modals/PasteColors.svelte';
+  import RandomPalette from '#lib/components/modals/RandomPalette.svelte';
   import {
     createGaugeColors,
     showDaysInRange,
   } from '#lib/state/gauges-state.svelte.js';
+  import { dialog, drawerState } from '#lib/state/page-state.svelte.js';
+  import { previewHighlight } from '#lib/state/preview-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
+  import type { GaugeSettingsType } from '#lib/types/gauge-types.js';
+  import type { Color } from '#lib/types/yarn-types.js';
+  import {
+    getSortedPalette,
+    reverseColors,
+    shuffleColors,
+  } from '#lib/utils/color-utils.js';
+  import { historyChange } from '#lib/utils/feedback.svelte.js';
   import {
     BlendIcon,
     BookmarkIcon,
@@ -50,15 +55,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CircleCheckIcon,
     ClipboardPasteIcon,
     ImageIcon,
-    ImportIcon,
     LandmarkIcon,
+    RefreshCwIcon,
     ShuffleIcon,
   } from '@lucide/svelte';
-  import {
-    menuContentClass,
-    menuItemClass,
-    menuPositioning,
-  } from '#lib/components/menu-styles.js';
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
 
   let {
@@ -304,7 +304,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class={toolbarButtonClass}
           title="Get Colors from Palettes, Preset Gradients, Yarn, an Image, and More"
         >
-          <ImportIcon />
+          <RefreshCwIcon />
           <span class="flex items-center gap-1"
             >Get Colors <ChevronDownIcon class="icon-sm" /></span
           >
