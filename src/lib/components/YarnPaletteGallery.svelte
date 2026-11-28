@@ -56,9 +56,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let scrollContainer: HTMLDivElement | undefined = $state();
   let showScrollToTopButton = $state(false);
   let totalPalettes = $state<string | undefined>();
-  /** The latest request: answers to older ones (the sort or filters changed meanwhile) are dropped */
-  let request = 0;
-
   const signedIn = $derived(
     __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
   );
@@ -147,7 +144,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         yarnId: yarnPaletteGalleryState.filteredYarnId,
       }),
     });
-    if (id !== request) return false;
+    if (id !== yarnPaletteGalleryState.request) return false;
     // The gallery can't sort by Popular yet (an older plugin): say Newest
     if (results.popularUnavailable) yarnPaletteGalleryState.orderBy = 'DESC';
     yarnPaletteGalleryState.gallery.pageInfo = results.pageInfo;
@@ -156,13 +153,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
     // Which colors are yarns comes from the yarn data
     await ensureYarnData();
-    if (id !== request) return false;
+    if (id !== yarnPaletteGalleryState.request) return false;
     showPalettes();
     return true;
   }
 
   async function search() {
-    const id = ++request;
+    const id = ++yarnPaletteGalleryState.request;
     yarnPaletteGalleryState.projects = [];
     yarnPaletteGalleryState.palettes = [];
     loading = true;
@@ -170,9 +167,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       if (await fetchPage(id))
         yarnPaletteGalleryState.loadedFor = galleryFilters.key;
     } catch (e) {
-      if (id === request) console.error('Search failed:', e);
+      if (id === yarnPaletteGalleryState.request)
+        console.error('Search failed:', e);
     } finally {
-      if (id === request) loading = false;
+      if (id === yarnPaletteGalleryState.request) loading = false;
     }
   }
 
@@ -313,15 +311,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class="btn preset-filled m-auto my-4 flex"
           disabled={!hasNextPage}
           onclick={async () => {
-            const id = ++request;
+            const id = ++yarnPaletteGalleryState.request;
             loading = true;
             try {
               await fetchPage(id, endCursor);
             } catch (e) {
-              if (id === request)
+              if (id === yarnPaletteGalleryState.request)
                 console.error('Could not load more palettes', e);
             } finally {
-              if (id === request) loading = false;
+              if (id === yarnPaletteGalleryState.request) loading = false;
             }
           }}
         >

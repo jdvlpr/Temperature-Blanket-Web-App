@@ -48,9 +48,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let scrollContainer: HTMLDivElement | undefined = $state();
   let projectsList = $state();
   let totalProjects: number | string | undefined = $state(0);
-  /** The latest request: answers to older ones (the sort or filters changed meanwhile) are dropped */
-  let request = 0;
-
   const signedIn = $derived(
     __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
   );
@@ -182,14 +179,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   async function search() {
     {
-      const id = ++request;
+      const id = ++galleryState.request;
       galleryState.projects = [];
       galleryState.displayedProjects = [];
       loading = true;
 
       try {
         let results = await fetchPage();
-        if (id !== request) return;
+        if (id !== galleryState.request) return;
         noteSort(results);
 
         galleryState.gallery.pageInfo = results.pageInfo;
@@ -204,9 +201,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
         galleryState.displayedProjects = getFilteredProjects();
         galleryState.loadedFor = galleryFilters.key;
       } catch (e) {
-        if (id === request) console.error('Search failed:', e);
+        if (id === galleryState.request) console.error('Search failed:', e);
       } finally {
-        if (id === request) loading = false;
+        if (id === galleryState.request) loading = false;
       }
     }
   }
@@ -371,11 +368,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
             class="btn preset-filled-primary-500 m-auto my-4 flex"
             disabled={!hasNextPage}
             onclick={async () => {
-              const id = ++request;
+              const id = ++galleryState.request;
               loading = true;
               try {
                 let results = await fetchPage(endCursor);
-                if (id !== request) return;
+                if (id !== galleryState.request) return;
                 galleryState.gallery.pageInfo = results.pageInfo;
                 galleryState.projects.push(
                   ...results.edges.flatMap((item) => item.node),
@@ -383,10 +380,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 galleryState.projects = galleryState.projects;
                 galleryState.displayedProjects = getFilteredProjects();
               } catch (e) {
-                if (id === request)
+                if (id === galleryState.request)
                   console.error('Could not load more projects', e);
               } finally {
-                if (id === request) loading = false;
+                if (id === galleryState.request) loading = false;
               }
             }}
           >

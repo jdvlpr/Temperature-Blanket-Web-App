@@ -111,6 +111,12 @@ class SharedFilters {
   }
   /** The filters this page's results were found with */
   loadedFor = $state<string | null>(null);
+  /**
+   * The latest request for these results: answers to older ones are dropped.
+   * Kept here, not in the page, since the results are shared: a page left
+   * mid-load and opened again mustn't add the first load's answer too.
+   */
+  request = 0;
   getYarnSearch = getYarnSearch;
 }
 
