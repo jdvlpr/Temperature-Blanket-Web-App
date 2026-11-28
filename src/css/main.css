@@ -288,18 +288,19 @@ input[type='date'].input::-webkit-date-and-time-value {
    dark fill or the theme's color. No light/gray fill passes 3:1 against its
    track in every theme without the text failing, so the piece's 1px edge does:
    surface-600 on the surface-100 track (≥ 3.3:1 in all six themes),
-   surface-300 on the surface-950 one (≥ 4.6:1). The edge is as soft as 3:1
+   surface-300 on the surface-900 one (≥ 3.8:1). The edge is as soft as 3:1
    against its track allows; a darker track would need a darker edge. Its text
-   is semibold and full strength; the others' medium, still ≥ 4.6:1 on the
-   track. One track for every control: don't give one a bg-* class. `.segments`
-   and `.segment` give links the same look (CollectionNav: pages, not a
-   choice), the current one `aria-current`. */
+   is semibold and full strength; the others' medium, still ≥ 4.9:1 on the
+   track. One track for every control, a step off the cards and dialogs it sits
+   on (surface-50 / 950, CARD_BOX): don't give one a bg-* class, or put one on
+   a surface-100 / 900 card. `.segments` and `.segment` give links the same
+   look (CollectionNav: pages, not a choice), the current one `aria-current`. */
 @layer components {
   [data-scope='radio-group'][data-part='control'],
   .segments {
     background-color: light-dark(
       var(--color-surface-100),
-      var(--color-surface-950)
+      var(--color-surface-900)
     );
   }
 
@@ -323,7 +324,7 @@ input[type='date'].input::-webkit-date-and-time-value {
   [data-scope='radio-group'][data-part='item-text'],
   .segment {
     font-weight: var(--font-weight-medium);
-    color: light-dark(var(--color-surface-800), var(--color-surface-300));
+    color: light-dark(var(--color-surface-800), var(--color-surface-200));
     &:is([data-state='checked'], [aria-current='page']) {
       font-weight: var(--font-weight-semibold);
       color: light-dark(var(--color-surface-950), var(--color-surface-50));

@@ -252,7 +252,7 @@ site does -->
           Appearance
         </h3>
         <div
-          class="bg-surface-100 dark:bg-surface-900 rounded-container flex flex-col gap-4 border border-gray-300 p-4 dark:border-gray-700"
+          class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex flex-col gap-4 p-4"
         >
           <SegmentsScroller collapse>
             {#snippet children(iconsOnly)}
@@ -275,9 +275,7 @@ site does -->
                 >
                 <!-- flex-row! keeps the options side by side: Skeleton stacks them
                 under any vertical group -->
-                <SegmentedControl.Control
-                  class="w-full min-w-max flex-row!"
-                >
+                <SegmentedControl.Control class="w-full min-w-max flex-row!">
                   <SegmentedControl.Indicator />
                   {#each THEMES as mode (mode.id)}
                     <SegmentedControl.Item
@@ -348,7 +346,7 @@ site does -->
           Yarn
         </h3>
         <div
-          class="bg-surface-100 dark:bg-surface-900 rounded-container flex flex-col border border-gray-300 p-4 dark:border-gray-700"
+          class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex flex-col p-4"
         >
           <!-- The yarn picker fills in the default yarn itself. A yarn
             sets it, clearing the picker removes it, and a brand alone
@@ -380,7 +378,7 @@ site does -->
           Motion
         </h3>
         <div
-          class="bg-surface-100 dark:bg-surface-900 rounded-container divide-surface-200-800 flex flex-col divide-y border border-gray-300 dark:border-gray-700"
+          class="bg-surface-50 dark:bg-surface-950 rounded-container card-border divide-surface-200-800 flex flex-col divide-y"
         >
           <ToggleSwitch
             bare
