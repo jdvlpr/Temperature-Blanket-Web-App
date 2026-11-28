@@ -276,7 +276,7 @@ site does -->
                 <!-- flex-row! keeps the options side by side: Skeleton stacks them
                 under any vertical group -->
                 <SegmentedControl.Control
-                  class="bg-surface-50-950 w-full min-w-max flex-row!"
+                  class="w-full min-w-max flex-row!"
                 >
                   <SegmentedControl.Indicator />
                   {#each THEMES as mode (mode.id)}

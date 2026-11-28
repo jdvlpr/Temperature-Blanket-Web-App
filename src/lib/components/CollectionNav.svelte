@@ -15,9 +15,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   Projects | Yarn Palettes, between two pages that list the same kind of
-  things (My Library, the Gallery, an owner's gallery page). Two pill links,
-  each to its own page, the current one filled. A count, when given, follows
-  each label.
+  things (My Library, the Gallery, an owner's gallery page). Two links, each
+  to its own page, that look like a segmented control (`.segments`, main.css):
+  the current one a raised piece on the track. Links, not a choice, so they
+  open in a new tab and say they're pages. Equal widths, so the semibold
+  current one moves nothing; the whole width on phones. A count, when given,
+  follows each label.
   It sits in the page at the top on every screen size.
 -->
 <script lang="ts">
@@ -58,16 +61,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <nav aria-label={label}>
-  <ul class="flex flex-wrap gap-2">
+  <ul class="segments inline-grid grid-cols-2 max-sm:grid max-sm:w-full">
     {#each items as { key, href, text, count } (key)}
       {@const isCurrent = key === current}
-      <li class="flex">
+      <li class="flex min-w-0">
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the page -->
         <a
           {href}
           data-sveltekit-preload-data="hover"
           aria-current={isCurrent ? 'page' : undefined}
-          class={['btn gap-1', isCurrent ? 'preset-filled' : 'preset-tonal']}
+          class="segment btn w-full gap-1"
         >
           {#if key === 'palettes'}
             <!-- The yarn ball, as in Create › Palette -->
@@ -82,10 +85,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </span>
             {#if typeof count === 'number'}
               <span
-                class={[
-                  'rounded-full px-1.5 text-xs tabular-nums',
-                  isCurrent ? 'bg-surface-50-950/20' : 'bg-surface-200-800/60',
-                ]}
+                class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
                 aria-hidden="true">{count}</span
               >
               <span class="sr-only">({count})</span>

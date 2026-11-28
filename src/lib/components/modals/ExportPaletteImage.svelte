@@ -309,7 +309,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (ok) copied.trigger();
   }
 
-  const segmentClass = 'bg-surface-100 dark:bg-surface-900 w-full';
+  const segmentClass = 'w-full';
   const toggleGroupClass =
     'bg-surface-100 dark:bg-surface-900 rounded-container divide-surface-200-800 flex flex-col divide-y border border-gray-300 dark:border-gray-700';
 </script>

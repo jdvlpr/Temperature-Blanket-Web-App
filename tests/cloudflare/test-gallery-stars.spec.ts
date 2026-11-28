@@ -107,7 +107,7 @@ test("a gallery project is starred from its card, found under the Gallery's Star
   // My Library has no Starred
   await page.goto('/my-projects');
   await expect(
-    page.getByRole('navigation', { name: 'Projects to show' }),
+    page.getByRole('radiogroup', { name: 'Projects to show' }),
   ).toHaveCount(0);
 
   // The Gallery's Starred, from an old link (and the address tidied), or its

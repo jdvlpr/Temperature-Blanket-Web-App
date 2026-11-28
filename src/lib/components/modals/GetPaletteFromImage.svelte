@@ -377,7 +377,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     >
                   {/if}
                   <SegmentedControl.Control
-                    class="bg-surface-100 dark:bg-surface-900 min-w-max"
+                    class="min-w-max"
                   >
                     <SegmentedControl.Indicator />
                     <SegmentedControl.Item

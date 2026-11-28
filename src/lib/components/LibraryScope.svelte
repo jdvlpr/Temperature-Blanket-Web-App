@@ -15,12 +15,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   Mine | Starred in a dialog (the Open picker, Get Colors' My Palettes):
-  what's saved, or gallery pages starred to find again. Small pill buttons
-  like CollectionNav's, centered, each with a count when known. (My Library's
-  pages have no Starred: the Gallery's Starred toggle has those.)
+  what's saved, or gallery pages starred to find again. A segmented control
+  (one Tab stop, arrow keys between the two; its look is shared, main.css),
+  centered, its two sides equal so the semibold chosen one moves nothing, the
+  whole width on phones. Each side has a count when known. (My Library's pages
+  have no Starred: the Gallery's Starred toggle has those.)
 -->
 <script lang="ts">
   import { StarIcon, UserRoundIcon } from '@lucide/svelte';
+  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 
   let {
     starred,
@@ -35,66 +38,47 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onselect: (starred: boolean) => void;
     mineCount?: number | null;
     starredCount?: number | null;
-    /** Names the links for screen readers, e.g. "Projects to show" */
+    /** Names the choice for screen readers, e.g. "Projects to show" */
     label: string;
   } = $props();
 
   const items = $derived([
+    { value: 'mine', icon: UserRoundIcon, text: 'Mine', count: mineCount },
     {
-      key: 'mine',
-      starred: false,
-      icon: UserRoundIcon,
-      text: 'Mine',
-      count: mineCount,
-      current: !starred,
-    },
-    {
-      key: 'starred',
-      starred: true,
+      value: 'starred',
       icon: StarIcon,
       text: 'Starred',
       count: starredCount,
-      current: starred,
     },
   ]);
 </script>
 
-{#snippet face(
-  Icon: typeof StarIcon,
-  text: string,
-  count: number | null | undefined,
-  current: boolean,
-)}
-  <Icon aria-hidden="true" />
-  <span>{text}</span>
-  {#if typeof count === 'number'}
-    <span
-      class={[
-        'rounded-full px-1.5 text-xs tabular-nums',
-        current ? 'bg-surface-50-950/20' : 'bg-surface-200-800/60',
-      ]}
-      aria-hidden="true">{count}</span
-    >
-    <span class="sr-only">({count})</span>
-  {/if}
-{/snippet}
-
-<nav class="px-2" aria-label={label}>
-  <ul class="flex flex-wrap justify-center gap-2">
-    {#each items as { key, starred: side, icon, text, count, current } (key)}
-      <li class="flex">
-        <button
-          type="button"
-          aria-pressed={current}
-          onclick={() => onselect(side)}
-          class={[
-            'btn btn-sm gap-1',
-            current ? 'preset-filled' : 'preset-tonal',
-          ]}
-        >
-          {@render face(icon, text, count, current)}
-        </button>
-      </li>
+<SegmentedControl
+  class="items-center px-2"
+  value={starred ? 'starred' : 'mine'}
+  onValueChange={(e) => {
+    if (e.value === 'mine' || e.value === 'starred')
+      onselect(e.value === 'starred');
+  }}
+>
+  <SegmentedControl.Label class="sr-only">{label}</SegmentedControl.Label>
+  <SegmentedControl.Control class="grid grid-cols-2 max-sm:w-full">
+    <SegmentedControl.Indicator />
+    {#each items as { value, icon: Icon, text, count } (value)}
+      <SegmentedControl.Item {value} class="min-w-0">
+        <SegmentedControl.ItemText class="flex items-center gap-1">
+          <Icon class="shrink-0" aria-hidden="true" />
+          <span>{text}</span>
+          {#if typeof count === 'number'}
+            <span
+              class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
+              aria-hidden="true">{count}</span
+            >
+            <span class="sr-only">({count})</span>
+          {/if}
+        </SegmentedControl.ItemText>
+        <SegmentedControl.ItemHiddenInput />
+      </SegmentedControl.Item>
     {/each}
-  </ul>
-</nav>
+  </SegmentedControl.Control>
+</SegmentedControl>
