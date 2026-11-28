@@ -132,7 +132,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               class={[
                 'flex size-8 items-center justify-center rounded-full ring-1 ring-black/25',
                 on &&
-                  'ring-primary-500 ring-offset-surface-100-900 ring-2 ring-offset-2',
+                  'ring-primary-600-400 ring-offset-surface-100-900 ring-2 ring-offset-2',
               ]}
               style:background-color={color.hex}
               style:color={color.hex ? getTextColor(color.hex) : undefined}

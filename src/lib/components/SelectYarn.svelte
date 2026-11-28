@@ -552,7 +552,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
             <Combobox.Content
               class={[
                 listClass,
-                'border-primary-500 rounded-container z-9999 max-h-[min(30rem,var(--available-height))] w-(--reference-width) max-w-[calc(100vw-2rem)] min-w-72 gap-0 border p-0 shadow-lg',
+                'border-primary-600-400 rounded-container z-9999 max-h-[min(30rem,var(--available-height))] w-(--reference-width) max-w-[calc(100vw-2rem)] min-w-72 gap-0 border p-0 shadow-lg',
               ]}
             >
               {#snippet element(attributes)}

@@ -188,7 +188,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <p>No palettes match these filters.</p>
       <button
         type="button"
-        class="btn preset-tonal-primary border-primary-500 border"
+        class="btn preset-tonal-primary border-primary-600-400 border"
         onclick={() => ownerFilters.clear()}
       >
         <XIcon />

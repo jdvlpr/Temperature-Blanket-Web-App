@@ -1102,7 +1102,7 @@ fills from each day's neighbors whether shown or not. -->
           'cursor-cell scroll-mt-10 scroll-ml-40',
           changed && !selected && CELL_TINT.changed,
           selected && CELL_TINT.selected,
-          isCursor && 'outline-primary-500 outline-2 -outline-offset-2',
+          isCursor && 'outline-primary-600-400 outline-2 -outline-offset-2',
         ]}
         onpointerdown={(ev) => onpointerdown(ev, at, c)}
         onpointerenter={() => onpointerenter(at, c)}

@@ -73,7 +73,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <!-- On, it's the theme's brand color, like a checked checkbox. Its corners
     follow the roundness preference; keyboard focus outlines it like a field. -->
     <div
-      class="bg-surface-300-700 after:bg-surface-50 after:border-surface-300 peer-checked:after:border-surface-50 peer-focus-visible:outline-primary-500 rounded-base after:rounded-base h-6 w-11 shrink-0 peer-checked:bg-(--color-brand-light) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:border after:transition-all after:content-[''] peer-checked:after:translate-x-full in-data-[motion=reduce]:after:transition-none motion-reduce:after:transition-none dark:peer-checked:bg-(--color-brand-dark)"
+      class="bg-surface-300-700 after:bg-surface-50 after:border-surface-300 peer-checked:after:border-surface-50 peer-focus-visible:outline-primary-600-400 rounded-base after:rounded-base h-6 w-11 shrink-0 peer-checked:bg-(--color-brand-light) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:border after:transition-all after:content-[''] peer-checked:after:translate-x-full in-data-[motion=reduce]:after:transition-none motion-reduce:after:transition-none dark:peer-checked:bg-(--color-brand-dark)"
     ></div>
   </div>
 </label>

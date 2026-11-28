@@ -38,7 +38,7 @@ beside the page on wide screens, and at the top of the Contents sheet. -->
               '-ml-0.5 block border-l-2 py-1 pr-2 transition-colors',
               section.level === 3 ? 'pl-6' : 'pl-3',
               current
-                ? 'border-primary-500 font-bold'
+                ? 'border-primary-600-400 font-bold'
                 : 'border-transparent opacity-80 hover:opacity-100',
             ]}
             aria-current={current ? 'location' : undefined}

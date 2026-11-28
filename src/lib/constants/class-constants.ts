@@ -17,7 +17,7 @@
 // The browser's focus outline is drawn outside the element, so the list cuts
 // it off. This draws it inside the row instead.
 export const ROW_FOCUS =
-  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500';
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600-400';
 
 // A palette or project as a card, wherever they're listed: a box in the page's
 // own color, outlined by its border. Its colors take rounded-*-nested corners,
@@ -62,7 +62,7 @@ export const OPEN_NOW_STACK_ROW =
 // disabled the whole group fades, not just the field (whose own fade is undone
 // so it isn't faded twice).
 export const FIELD_GROUP =
-  'field-group gap-0 [&>.label:first-child]:pr-0! overflow-hidden rounded-base bg-surface-50-950 outline-1 -outline-offset-1 outline-surface-300-700 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary-500 *:rounded-none! *:[box-shadow:none]! has-[>.input:disabled]:cursor-not-allowed has-[>.input:disabled]:opacity-50 has-[>.input:disabled]:*:opacity-100!';
+  'field-group gap-0 [&>.label:first-child]:pr-0! overflow-hidden rounded-base bg-surface-50-950 outline-1 -outline-offset-1 outline-surface-300-700 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary-600-400 *:rounded-none! *:[box-shadow:none]! has-[>.input:disabled]:cursor-not-allowed has-[>.input:disabled]:opacity-50 has-[>.input:disabled]:*:opacity-100!';
 
 // An icon at the start of a select (or any field), as far in as a field
 // group's icon cell puts its icon. The select needs pl-11, so its text starts

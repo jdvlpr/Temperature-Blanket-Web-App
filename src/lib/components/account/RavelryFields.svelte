@@ -958,7 +958,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {/each}
           <li class="min-w-0">
             <label
-              class="border-surface-300-700 hover:bg-surface-100-900 has-[:focus-visible]:outline-primary-500 flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed p-1 text-center text-xs transition-colors has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50 has-[:focus-visible]:outline-2"
+              class="border-surface-300-700 hover:bg-surface-100-900 has-[:focus-visible]:outline-primary-600-400 flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed p-1 text-center text-xs transition-colors has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50 has-[:focus-visible]:outline-2"
             >
               <ImagePlusIcon aria-hidden="true" />Add Photos
               <input

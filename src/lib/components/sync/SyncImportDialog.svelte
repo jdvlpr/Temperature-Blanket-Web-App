@@ -165,7 +165,7 @@ someone asks to add them from My Library (`later`). -->
   aria-labelledby="sync-import-title"
 >
   <div class="flex items-start gap-3">
-    <CloudUploadIcon class="text-primary-500 mt-1 shrink-0" />
+    <CloudUploadIcon class="text-primary-600-400 mt-1 shrink-0" />
     <div class="flex flex-col gap-1">
       {#if step}<p class="text-sm opacity-70">{step}</p>{/if}
       <h2

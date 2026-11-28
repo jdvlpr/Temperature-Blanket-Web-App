@@ -389,7 +389,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <p>No projects match these filters.</p>
     <button
       type="button"
-      class="btn preset-tonal-primary border-primary-500 border"
+      class="btn preset-tonal-primary border-primary-600-400 border"
       onclick={() => filters.clear()}
     >
       <XIcon />

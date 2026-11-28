@@ -73,10 +73,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       if (!selected) return '';
       return filled
         ? 'outline-2 -outline-offset-4 outline-current'
-        : 'ring-primary-500 ring-2 ring-inset';
+        : 'ring-primary-600-400 ring-2 ring-inset';
     }
     if (!selected) return 'border-surface-200-800';
-    return `border-primary-500 ring-primary-500 ring-2 ${filled ? 'ring-offset-surface-50-950 ring-offset-2' : ''}`;
+    return `border-primary-600-400 ring-primary-600-400 ring-2 ${filled ? 'ring-offset-surface-50-950 ring-offset-2' : ''}`;
   }
 </script>
 

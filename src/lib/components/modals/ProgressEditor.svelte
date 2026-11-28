@@ -165,7 +165,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
       <!-- The day; tapping it opens the date picker -->
       <div
-        class="rounded-container focus-within:ring-primary-500 relative min-w-0 grow focus-within:ring-2"
+        class="rounded-container focus-within:ring-primary-600-400 relative min-w-0 grow focus-within:ring-2"
       >
         <span
           class={[

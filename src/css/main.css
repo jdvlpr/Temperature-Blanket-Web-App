@@ -535,7 +535,7 @@ th div {
 }
 
 .autocomplete {
-  @apply bg-surface-50 dark:bg-surface-950 border-primary-500 rounded-container z-1000 overflow-hidden border shadow-lg;
+  @apply bg-surface-50 dark:bg-surface-950 border-primary-600-400 rounded-container z-1000 overflow-hidden border shadow-lg;
 
   & > div {
     @apply bg-surface-50 dark:bg-surface-950 border-surface-100-900 cursor-pointer border-y px-2 py-3;

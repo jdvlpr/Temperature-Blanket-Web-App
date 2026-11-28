@@ -209,7 +209,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class={[
             'rounded-container flex flex-col gap-1 border p-2',
             openMeteoModel === value && sourceName === 'Open-Meteo'
-              ? 'border-primary-500 bg-primary-100/50 dark:bg-primary-950/30'
+              ? 'border-primary-600-400 bg-primary-100/50 dark:bg-primary-950/30'
               : 'border-transparent',
           ]}
         >

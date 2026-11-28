@@ -325,7 +325,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {:else}
     <form class="flex flex-col gap-4" onsubmit={submitCode} in:safeSlide>
       <div class="flex flex-col items-center gap-1 text-center">
-        <MailCheckIcon class="text-primary-500 size-10" />
+        <MailCheckIcon class="text-primary-600-400 size-10" />
         <h3 class="h4">Check your email</h3>
         {#if signUpsPaused}
           <p>

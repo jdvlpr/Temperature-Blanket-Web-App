@@ -350,7 +350,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         class={[
           'card flex flex-col items-center gap-3 p-6 text-center transition-colors',
           draggingFile
-            ? 'preset-tonal-primary outline-primary-500 outline-2 outline-dashed'
+            ? 'preset-tonal-primary outline-primary-600-400 outline-2 outline-dashed'
             : 'preset-outlined-surface-300-700 hover:bg-surface-100-900',
         ]}
         onclick={() => input?.click()}

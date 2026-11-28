@@ -288,7 +288,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <!-- A card rather than a button so the photo credit links can sit
         inside it; the title button covers the whole card -->
         <div
-          class="card preset-outlined-surface-300-700 hover:bg-surface-100-900 has-[:focus-visible]:outline-primary-500 relative flex flex-col items-center gap-3 p-6 text-center transition-colors has-[:focus-visible]:outline-2"
+          class="card preset-outlined-surface-300-700 hover:bg-surface-100-900 has-[:focus-visible]:outline-primary-600-400 relative flex flex-col items-center gap-3 p-6 text-center transition-colors has-[:focus-visible]:outline-2"
         >
           <ShuffleIcon class="size-10 opacity-70" />
           <button
@@ -315,7 +315,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class={[
             'card flex flex-col items-center gap-3 p-6 text-center transition-colors',
             draggingFile
-              ? 'preset-tonal-primary outline-primary-500 outline-2 outline-dashed'
+              ? 'preset-tonal-primary outline-primary-600-400 outline-2 outline-dashed'
               : 'preset-outlined-surface-300-700 hover:bg-surface-100-900',
           ]}
           onclick={() => input?.click()}
@@ -654,7 +654,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                         class={[
                           'size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] transition-transform hover:scale-110',
                           current &&
-                            'outline-primary-500 outline-2 outline-offset-2',
+                            'outline-primary-600-400 outline-2 outline-offset-2',
                         ]}
                         style="background:{option.hex}"
                         title="{option.brandName} - {option.yarnName}: {option.name}"

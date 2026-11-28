@@ -70,7 +70,7 @@ items (the preview's Download Image). -->
   triggerClass={[
     'btn w-fit whitespace-pre-wrap',
     isPrimary
-      ? 'bg-primary-50-950 border-primary-500 hover:preset-tonal-primary border'
+      ? 'bg-primary-50-950 border-primary-600-400 hover:preset-tonal-primary border'
       : 'hover:preset-tonal-surface data-[state=open]:preset-tonal-surface',
   ].join(' ')}
 >
