@@ -356,7 +356,7 @@ site does -->
               >Default Yarn</span
             >
             <p class="mb-1 text-sm opacity-70">
-              Chosen first where no yarn is, like for colors with none assigned
+              Yarn colorways will default to this yarn
             </p>
             {#key yarnPickerKey}
               <SelectYarn
