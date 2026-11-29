@@ -20,7 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   the current one a raised piece on the track. Links, not a choice, so they
   open in a new tab and say they're pages. Equal widths, so the semibold
   current one moves nothing; the whole width on phones. A count, when given,
-  follows each label.
+  follows each label, shortened on phones (15K).
   It sits in the page at the top on every screen size.
 -->
 <script lang="ts">
@@ -44,6 +44,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     label: string;
   } = $props();
 
+  // 15,039 → 15K, 8,322 → 8.3K; under 1,000 as is
+  const shortCount = new Intl.NumberFormat(undefined, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+
   const items = $derived([
     {
       key: 'projects',
@@ -64,6 +70,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <ul class="segments inline-grid grid-cols-2 max-sm:grid max-sm:w-full">
     {#each items as { key, href, text, count } (key)}
       {@const isCurrent = key === current}
+      <!-- The smallest phones: a count in the thousands takes the icon's room -->
+      {@const iconClass =
+        typeof count === 'number' && count >= 1000
+          ? 'max-[22.5rem]:hidden'
+          : ''}
       <li class="flex min-w-0">
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the page -->
         <a
@@ -74,9 +85,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
         >
           {#if key === 'palettes'}
             <!-- The yarn ball, as in Create › Palette -->
-            <Icon iconNode={yarnBall} aria-hidden="true" />
+            <Icon iconNode={yarnBall} aria-hidden="true" class={iconClass} />
           {:else}
-            <ThermometerSunIcon aria-hidden="true" />
+            <ThermometerSunIcon aria-hidden="true" class={iconClass} />
           {/if}
           <span class="flex items-center gap-1">
             <span>
@@ -84,9 +95,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 Palettes{:else}{text}{/if}
             </span>
             {#if typeof count === 'number'}
+              <!-- Phones: short ("15K", "8.3K"), so a big count fits half the width -->
               <span
                 class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
-                aria-hidden="true">{count.toLocaleString()}</span
+                aria-hidden="true"
+                ><span class="max-sm:hidden">{count.toLocaleString()}</span
+                ><span class="sm:hidden">{shortCount.format(count)}</span></span
               >
               <span class="sr-only">({count.toLocaleString()})</span>
             {/if}
