@@ -408,10 +408,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <div class="flex flex-col gap-2">
         <p class="text-xl font-bold">Map imagery on the Globe page</p>
         <p>
-          The <a href="/globe" class="link">Globe</a> page draws the Earth's surface
-          using map tiles served by NASA's Global Imagery Browse Services (GIBS),
-          part of NASA's Earth Observing System Data and Information System. These
-          images are public domain and require no account or key.
+          The <a href="/globe" class="link">Globe</a> page draws the Earth's surface,
+          with place names and borders, using map tiles served by NASA's Global Imagery
+          Browse Services (GIBS), part of NASA's Earth Observing System Data and Information
+          System. These images are public domain and require no account or key.
         </p>
         <p>
           Because your browser requests these tiles directly from NASA, NASA

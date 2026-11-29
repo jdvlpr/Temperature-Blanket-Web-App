@@ -38,6 +38,12 @@ import {
 /** Unit disc, facing +Z; scaled per marker. Shared by every marker. */
 const geometry = new CircleGeometry(1, 32);
 
+/** Draw order: the dots go after the names and borders over the imagery
+ * (globe-reference.ts), which are drawn without a depth test. So the dots are
+ * see-through materials too (fully opaque), since three.js draws every opaque
+ * material before any see-through one, whatever its order. */
+export const DISC_RENDER_ORDER = 3;
+
 /** One material per colour, shared by every marker of that colour. */
 const materials = new Map<string, MeshBasicMaterial>();
 
@@ -47,6 +53,7 @@ function materialFor(color: string): MeshBasicMaterial {
     material = new MeshBasicMaterial({
       color,
       side: DoubleSide,
+      transparent: true,
       // The disc lies exactly on the surface, so without a depth bias it
       // would flicker in and out of the imagery tiles (z-fighting). A bias
       // pulls it forward in depth only — it still sits flat, with no height.
@@ -60,7 +67,9 @@ function materialFor(color: string): MeshBasicMaterial {
 }
 
 export function createDisc(color: string): Object3D {
-  return new Mesh(geometry, materialFor(color));
+  const disc = new Mesh(geometry, materialFor(color));
+  disc.renderOrder = DISC_RENDER_ORDER;
+  return disc;
 }
 
 const DISC_NORMAL = new Vector3(0, 0, 1);

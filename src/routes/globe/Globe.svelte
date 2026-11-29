@@ -38,6 +38,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     applyImagery,
     whenFirstTileLoads,
   } from './globe-imagery';
+  import { REFERENCE_ATTRIBUTION, addReferenceLayers } from './globe-reference';
 
   import {
     MIN_ALTITUDE,
@@ -772,6 +773,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         // Surface imagery. Kept out of the constructor chain because the
         // tile-engine methods are absent from globe.gl's type definitions.
         applyImagery(globeState.globe);
+        // Names and borders over it, like a satellite map's hybrid view
+        addReferenceLayers(globeState.globe);
 
         // three-globe reports itself ready the moment a tile url is set,
         // without waiting for imagery, and the engine parks a black sphere
@@ -910,7 +913,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </p>
       <!-- Required by the imagery licence; see globe-imagery.ts. -->
       <p class="text-surface-400-600 text-xs">
-        Imagery: {IMAGERY.attribution}
+        Imagery: {IMAGERY.attribution}.
+        <a
+          href={REFERENCE_ATTRIBUTION.href}
+          class="link"
+          rel="noreferrer noopener"
+          target="_blank">{REFERENCE_ATTRIBUTION.text}</a
+        >
       </p>
       {#if globeState.updatedAt}
         <p class="text-surface-400-600 text-xs">
