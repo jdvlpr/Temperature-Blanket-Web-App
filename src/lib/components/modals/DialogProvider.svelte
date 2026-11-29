@@ -45,7 +45,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!dialog.opened) return;
     const root = document.documentElement;
     scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
-    stableGutter = getComputedStyle(root).scrollbarGutter.startsWith('stable');
+    // getPropertyValue, not .scrollbarGutter: browsers without
+    // scrollbar-gutter (Safari before 18.2) have no such property and would
+    // throw; this gives '' there, the same as no stable gutter
+    stableGutter = getComputedStyle(root)
+      .getPropertyValue('scrollbar-gutter')
+      .startsWith('stable');
   });
   const closingRight = $derived(
     !dialog.opened && scrollbarWidth ? `right: -${scrollbarWidth}px;` : '',
