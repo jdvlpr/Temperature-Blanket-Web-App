@@ -15,7 +15,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
   import { CARD_BOX, PALETTE_LIST } from '#lib/constants/class-constants.js';
-  import { PUBLIC_WORDPRESS_BASE_URL } from '$app/env/public';
   import { gallerySortMenu } from '#lib/utils/gallery-utils.js';
   import GalleryPaletteCard from '#lib/components/GalleryPaletteCard.svelte';
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
@@ -31,6 +30,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/color-utils.js';
   import { PlusIcon, XIcon } from '@lucide/svelte';
   import { onMount } from 'svelte';
+  import { galleryTotals } from '#lib/state/gallery-totals.svelte.js';
   import { galleryOwners } from '#lib/state/gallery-owners.svelte.js';
   import { galleryBlocks } from '#lib/accounts/gallery-blocks.svelte.js';
   import {
@@ -55,7 +55,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let loading = $state(true);
   let scrollContainer: HTMLDivElement | undefined = $state();
   let showScrollToTopButton = $state(false);
-  let totalPalettes = $state<string | undefined>();
   const signedIn = $derived(
     __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
   );
@@ -100,17 +99,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
       { threshold: 0 },
     );
     if (scrollContainer) scrollObserver.observe(scrollContainer);
-
-    // How many there are (none shown from a gallery without palettes)
-    try {
-      const response = await fetch(
-        `${PUBLIC_WORDPRESS_BASE_URL}/wp-json/wp/v2/palettes?per_page=1&_=${Date.now()}`,
-      );
-      const total = response.ok ? response.headers.get('x-wp-total') : null;
-      totalPalettes = total !== null ? (+total).toLocaleString() : undefined;
-    } catch {
-      totalPalettes = undefined;
-    }
+    // How many there are, for Get Colors (the Gallery page's are in its
+    // switcher); none shown from a gallery without palettes
+    if (mode === 'use') galleryTotals.refresh();
   });
 
   let hasNextPage = $derived(
@@ -235,8 +226,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
               : `${starredCount.matching} of ${starredCount.total}`} starred
           {/if}
         </p>
-      {:else if totalPalettes !== undefined}
-        <p class="text-xs">{totalPalettes} total</p>
+      {:else if mode === 'use' && galleryTotals.palettes !== null}
+        <p class="text-xs">{galleryTotals.palettes.toLocaleString()} total</p>
       {/if}
       <CollectionToolbar
         kind="palette"

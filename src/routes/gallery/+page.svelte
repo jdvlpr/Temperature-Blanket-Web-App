@@ -22,10 +22,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { resolve } from '$app/paths';
   import { PUBLIC_BASE_URL } from '$app/env/public';
   import AppShell from '#lib/components/AppShell.svelte';
-  import CollectionNav from '#lib/components/CollectionNav.svelte';
   import { PAGE, PAGE_WIDE } from '#lib/constants/class-constants.js';
   import { gallerySection } from '#lib/storage/library-section.svelte.js';
   import Gallery from './Gallery.svelte';
+  import GalleryHeader from './GalleryHeader.svelte';
 
   // Starred from the link, before the gallery asks for its first page
   const starredLink = showsStarred(page.url);
@@ -62,13 +62,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <AppShell pageName="Project Gallery">
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'mb-8 flex flex-col justify-start gap-2']}>
-      <h1 class="h1 text-gradient mt-4">Gallery</h1>
-      <CollectionNav
-        label="Gallery"
-        current="projects"
-        projectsHref={resolve('/gallery')}
-        palettesHref={resolve('/gallery/palettes')}
-      />
+      <GalleryHeader current="projects" />
       <Gallery />
     </main>
   {/snippet}

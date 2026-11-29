@@ -86,9 +86,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {#if typeof count === 'number'}
               <span
                 class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
-                aria-hidden="true">{count}</span
+                aria-hidden="true">{count.toLocaleString()}</span
               >
-              <span class="sr-only">({count})</span>
+              <span class="sr-only">({count.toLocaleString()})</span>
             {/if}
           </span>
         </a>

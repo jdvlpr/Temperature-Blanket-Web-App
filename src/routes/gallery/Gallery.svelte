@@ -29,9 +29,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/gallery-utils.js';
   import { getTitleTextFromLocationsMeta } from '#lib/utils/project-utils.svelte.js';
   import { decodeHtmlEntities } from '#lib/utils/string-utils.js';
-  import { PUBLIC_WORDPRESS_BASE_URL } from '$app/env/public';
   import { resolve } from '$app/paths';
-  import { EarthIcon, PlusIcon, XIcon } from '@lucide/svelte';
+  import { PlusIcon, XIcon } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { masonry } from '#lib/state/attachments/masonry.js';
   import { galleryOwners } from '#lib/state/gallery-owners.svelte.js';
@@ -47,7 +46,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let showScrollToTopButton = $state();
   let scrollContainer: HTMLDivElement | undefined = $state();
   let projectsList = $state();
-  let totalProjects: number | string | undefined = $state(0);
   const signedIn = $derived(
     __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
   );
@@ -88,17 +86,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
 
     if (scrollContainer) scrollObserver.observe(scrollContainer);
-
-    const url = `${PUBLIC_WORDPRESS_BASE_URL}/wp-json/wp/v2/projects?_=${new Date().getTime()}`;
-    const response = await fetch(url);
-    const headers = response.headers;
-    const totalProjectsHeader = headers.get('x-wp-total');
-    totalProjects =
-      totalProjectsHeader !== null ? +totalProjectsHeader : undefined;
-    totalProjects =
-      totalProjects !== undefined && typeof totalProjects === 'number'
-        ? totalProjects.toLocaleString()
-        : undefined;
   });
 
   let hasNextPage = $derived(galleryState.gallery?.pageInfo?.hasNextPage);
@@ -228,30 +215,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:this={scrollContainer}
       class="flex scroll-mt-[70px] flex-wrap items-end"
     >
-      <div class="mb-2 flex w-full items-center gap-2">
-        {#if starredOn}
-          <p class="text-xs" aria-live="polite">
-            {#if starredCount}
-              {starredCount.matching === starredCount.total
-                ? starredCount.total
-                : `${starredCount.matching} of ${starredCount.total}`} starred
-            {/if}
-          </p>
-        {:else if totalProjects === 0}
-          <p class="animate-pulse text-xs">...</p>
-        {:else if totalProjects !== undefined}
-          <p class="text-xs">
-            {totalProjects} total
-          </p>
-          <a
-            href="/globe"
-            class="btn btn-sm hover:preset-tonal-surface items-center gap-1"
-          >
-            <EarthIcon />
-            View Globe
-          </a>
-        {/if}
-      </div>
+      <!-- The whole gallery's count is in the switcher above (GalleryHeader) -->
+      {#if starredOn}
+        <p class="mb-2 w-full text-left text-xs" aria-live="polite">
+          {#if starredCount}
+            {starredCount.matching === starredCount.total
+              ? starredCount.total
+              : `${starredCount.matching} of ${starredCount.total}`} starred
+          {/if}
+        </p>
+      {/if}
 
       <CollectionToolbar
         kind="project"

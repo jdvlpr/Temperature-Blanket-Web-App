@@ -14,11 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { PUBLIC_BASE_URL } from '$app/env/public';
   import AppShell from '#lib/components/AppShell.svelte';
   import { PAGE, PAGE_WIDE } from '#lib/constants/class-constants.js';
-  import CollectionNav from '#lib/components/CollectionNav.svelte';
   import YarnPaletteGallery from '#lib/components/YarnPaletteGallery.svelte';
   import { gallerySection } from '#lib/storage/library-section.svelte.js';
   import { replaceState } from '$app/navigation';
@@ -36,6 +34,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     gallerySection.value = 'palettes';
     if (starredLink) replaceState(withoutStarred(page.url), page.state);
   });
+  import GalleryHeader from '../GalleryHeader.svelte';
 </script>
 
 <svelte:head>
@@ -60,13 +59,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <AppShell pageName="Yarn Palette Gallery">
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'mb-8 flex flex-col justify-start gap-2']}>
-      <h1 class="h1 text-gradient mt-4">Gallery</h1>
-      <CollectionNav
-        label="Gallery"
-        current="palettes"
-        projectsHref={resolve('/gallery')}
-        palettesHref={resolve('/gallery/palettes')}
-      />
+      <GalleryHeader current="palettes" />
       <YarnPaletteGallery />
     </main>
   {/snippet}
