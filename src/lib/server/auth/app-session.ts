@@ -125,9 +125,12 @@ export type AppSessionContext = {
       userId: string,
     ): Promise<{ token: string; expiresAt: Date } | null>;
     deleteSession(token: string): Promise<unknown>;
-    findUserById(
-      userId: string,
-    ): Promise<{ id: string; name: string; email: string } | null>;
+    findUserById(userId: string): Promise<{
+      id: string;
+      name: string;
+      email: string;
+      image?: string | null;
+    } | null>;
   };
 };
 
@@ -155,7 +158,8 @@ export type AppSession = {
   /** What the app sends as `Authorization: Bearer` */
   token: string;
   expiresAt: number;
-  user: { id: string; name: string; email: string };
+  /** `image`: the account's photo (from Google), or null */
+  user: { id: string; name: string; email: string; image: string | null };
 };
 
 /**
@@ -203,7 +207,12 @@ export async function createAppSession(
   return {
     token: await signToken(session.token, context.secret),
     expiresAt: new Date(session.expiresAt).getTime(),
-    user: { id: user.id, name: user.name, email: user.email },
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      image: user.image ?? null,
+    },
   };
 }
 

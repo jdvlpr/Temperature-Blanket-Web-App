@@ -195,6 +195,8 @@ test('the app renames the account and signs out everywhere', async ({
     await app.get('/api/account/app-session', { headers })
   ).json();
   expect(Date.parse(me.user.createdAt)).toBeLessThanOrEqual(Date.now());
+  // No photo for an emailed-code account; Google sign-in fills it in
+  expect(me.user.image).toBeNull();
 
   const renamed = await app.patch('/api/account/app-session', {
     headers,

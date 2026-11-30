@@ -509,7 +509,13 @@ export async function handleAuthRequest(
 export async function requireAccount(event: RequestEvent): Promise<
   | {
       auth: Auth;
-      user: { id: string; email: string; name: string; createdAt: Date };
+      user: {
+        id: string;
+        email: string;
+        name: string;
+        image?: string | null;
+        createdAt: Date;
+      };
     }
   | Response
 > {

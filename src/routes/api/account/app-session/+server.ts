@@ -16,7 +16,7 @@
 // The iPhone app's session (see $lib/server/auth/app-session).
 //
 //   POST   { code, verifier } → { token, expiresAt, user }   signs the app in
-//   GET    (Bearer)           → { user }                      who it's signed in as
+//   GET    (Bearer)           → { user }                      who it's signed in as (with the photo, if any)
 //   PATCH  (Bearer) { name }  → { user }                      changes the display name
 //   DELETE (Bearer)           → 204                           signs the app out
 //   DELETE (Bearer) ?everywhere=1 → 204                       signs out every device and browser
@@ -51,9 +51,17 @@ export const GET: RequestHandler = async (event) => {
   const { requireAccount } = await import('#lib/server/auth/index.js');
   const account = await requireAccount(event);
   if (account instanceof Response) return account;
-  const { id, name, email, createdAt } = account.user;
+  const { id, name, email, image, createdAt } = account.user;
   return Response.json(
-    { user: { id, name, email, createdAt: createdAt.toISOString() } },
+    {
+      user: {
+        id,
+        name,
+        email,
+        image: image ?? null,
+        createdAt: createdAt.toISOString(),
+      },
+    },
     { headers: NO_STORE },
   );
 };
@@ -94,9 +102,17 @@ export const PATCH: RequestHandler = async (event) => {
   });
   const after = await requireAccount(event);
   if (after instanceof Response) return after;
-  const { id, name, email, createdAt } = after.user;
+  const { id, name, email, image, createdAt } = after.user;
   return Response.json(
-    { user: { id, name, email, createdAt: createdAt.toISOString() } },
+    {
+      user: {
+        id,
+        name,
+        email,
+        image: image ?? null,
+        createdAt: createdAt.toISOString(),
+      },
+    },
     { headers: NO_STORE },
   );
 };
