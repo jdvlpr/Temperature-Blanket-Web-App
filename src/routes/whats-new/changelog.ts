@@ -38,6 +38,18 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
+                icon: ICONS.wrench,
+                instructions: `If a week in your project shows an average that looks too low, open the project and choose Check for Updates to add the days that have come in since you saved it.`,
+                tag: 'fix',
+                text: `With weather grouped by week, a week still missing some days (because the weather was saved partway through it, or it hasn't happened yet) had its average divided by all seven days, so the average could come out lower than the low. Now a week's average, rain, snow and daytime count only the days that have data, and a week with no data shows a dash instead of 0. Its colors in your pattern follow.`,
+                title: 'Weekly Averages Fixed',
+              },
+            ],
+            version: '7.2.1',
+          },
+          {
+            notes: [
+              {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
                 text: `55 colorways, and every Cascade 220 colorway now shows its shade number`,

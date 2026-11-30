@@ -38,6 +38,7 @@ import {
   millimetersToInches,
 } from '#lib/utils/unit-utils.svelte.js';
 import { getWeatherTargets } from '#lib/utils/weather-utils.svelte.js';
+import { summarizeWeek } from '#lib/utils/weather-week.js';
 import { daylightHours } from '#lib/utils/daylight-utils.js';
 import {
   fetchOpenMeteo,
@@ -95,114 +96,7 @@ class WeatherClass {
       const daysInWeek = _weatherWithWeek.filter(
         (day) => day.weekId === weekId,
       );
-      const weekData = { ...daysInWeek[0] };
-
-      // Calculate aggregated values for the week
-      daysInWeek.forEach((day, i) => {
-        if (i === 0) return; // Skip the first day because it is the weekData object
-
-        // Update max temperature for the week if a higher value is found
-        if (
-          (day.tmax.metric ?? -Infinity) > (weekData.tmax.metric ?? -Infinity)
-        )
-          weekData.tmax.metric = day.tmax.metric;
-        if (
-          (day.tmax.imperial ?? -Infinity) >
-          (weekData.tmax.imperial ?? -Infinity)
-        )
-          weekData.tmax.imperial = day.tmax.imperial;
-
-        // Calculate average temperature for the week
-        weekData.tavg.metric =
-          (weekData.tavg.metric ?? 0) + (day.tavg.metric ?? 0);
-        weekData.tavg.imperial =
-          (weekData.tavg.imperial ?? 0) + (day.tavg.imperial ?? 0);
-
-        // Update min temperature for the week if a lower value is found
-        if ((day.tmin.metric ?? Infinity) < (weekData.tmin.metric ?? Infinity))
-          weekData.tmin.metric = day.tmin.metric;
-        if (
-          (day.tmin.imperial ?? Infinity) < (weekData.tmin.imperial ?? Infinity)
-        )
-          weekData.tmin.imperial = day.tmin.imperial;
-
-        // Calculate aggregated precipitation for the week
-        weekData.prcp.metric =
-          (weekData.prcp.metric ?? 0) + (day.prcp.metric ?? 0);
-        weekData.prcp.imperial =
-          (weekData.prcp.imperial ?? 0) + (day.prcp.imperial ?? 0);
-
-        // Update snowfall for the week if every day is from Meteostat
-        if (isEveryDayFromMeteostat) {
-          if (
-            (day.snow.metric ?? -Infinity) > (weekData.snow.metric ?? -Infinity)
-          )
-            weekData.snow.metric = day.snow.metric;
-          if (
-            (day.snow.imperial ?? -Infinity) >
-            (weekData.snow.imperial ?? -Infinity)
-          )
-            weekData.snow.imperial = day.snow.imperial;
-        } else {
-          // Calculate aggregated snowfall for the week
-          weekData.snow.metric =
-            (weekData.snow.metric ?? 0) + (day.snow.metric ?? 0);
-          weekData.snow.imperial =
-            (weekData.snow.imperial ?? 0) + (day.snow.imperial ?? 0);
-        }
-
-        // Calculate average daylight for the week
-        weekData.dayt.metric =
-          (weekData.dayt.metric ?? 0) + (day.dayt.metric ?? 0);
-        weekData.dayt.imperial =
-          (weekData.dayt.imperial ?? 0) + (day.dayt.imperial ?? 0);
-      });
-
-      // Calculate average temperature for the week
-      weekData.tavg.metric =
-        typeof weekData.tavg.metric === 'number'
-          ? displayNumber(weekData.tavg.metric / daysInWeek.length)
-          : null;
-      weekData.tavg.imperial =
-        typeof weekData.tavg.imperial === 'number'
-          ? displayNumber(weekData.tavg.imperial / daysInWeek.length)
-          : null;
-
-      // Format precipitation values
-      weekData.prcp.metric =
-        typeof weekData.prcp.metric === 'number'
-          ? displayNumber(weekData.prcp.metric)
-          : null;
-      weekData.prcp.imperial =
-        typeof weekData.prcp.imperial === 'number'
-          ? displayNumber(weekData.prcp.imperial)
-          : null;
-
-      // Format snowfall values if not every day is from Meteostat
-      if (!isEveryDayFromMeteostat) {
-        weekData.snow.metric =
-          typeof weekData.snow.metric === 'number'
-            ? displayNumber(weekData.snow.metric)
-            : null;
-        weekData.snow.imperial =
-          typeof weekData.snow.imperial === 'number'
-            ? displayNumber(weekData.snow.imperial)
-            : null;
-      }
-
-      // Calculate average daylight for the week
-      weekData.dayt.metric =
-        typeof weekData.dayt.metric === 'number'
-          ? displayNumber(weekData.dayt.metric / daysInWeek.length)
-          : null;
-      weekData.dayt.imperial =
-        typeof weekData.dayt.imperial === 'number'
-          ? displayNumber(weekData.dayt.imperial / daysInWeek.length)
-          : null;
-
-      return {
-        ...weekData,
-      };
+      return summarizeWeek(daysInWeek, isEveryDayFromMeteostat);
     });
 
     return _weather;
