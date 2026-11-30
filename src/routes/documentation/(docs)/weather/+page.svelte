@@ -76,7 +76,7 @@ HELP_TOPICS). -->
   </p>
   <DocsClip
     src="weather/check-for-updates"
-    alt="On the Location step, the pointer presses Check for Updates. Update Weather Data opens: Update Past Days says 5 days in the project would change color, and Open-Meteo has newer values for 8 days. Its switch is turned on, and Choose which days to update opens All Changes, each changed value over the saved one struck through, like 7.4 over 3.4, +4. Filters › New color shows 5 of the 8 days. Back, then Update 8 Days: the dialog closes and the message says Updated 8 days."
+    alt="On the Location step, the pointer presses Check for Updates. Update Weather Data opens: Update Past Days says Open-Meteo refined 8 days and 5 days in the project would change color. Its switch is turned on, and Review changes opens All Changes, each changed value over the saved one struck through, like 7.4 over 3.4, +4. Filters › New color shows 5 of the 8 days. Back, then Update 8 Days: the dialog closes and the message says Updated 8 days."
     caption="Checking a saved project for updates."
   />
   <ul class="ml-6 list-disc space-y-1">
@@ -85,17 +85,16 @@ HELP_TOPICS). -->
       off, the new days are offered again next time.
     </li>
     <li>
-      <span class="font-bold">Update Past Days:</span> off to start. Weather
-      sources often correct past days as more station reports come in. It says
-      how many days in your project would change color, and which source has
-      newer values. If none would, you'll just see a short note with
-      <span class="font-bold">Review changes</span>.
+      <span class="font-bold">Update Past Days:</span> off to start. Weather sources
+      often correct past days as more station reports come in. It says which source
+      refined how many days, and whether any colors in your project would change (and
+      how many days if so).
     </li>
     <li>
-      <span class="font-bold">Choose which days to update</span> (or Review
-      changes) opens <span class="font-bold">All Changes</span>: every changed
-      day, the new value over the saved one and how much it changed. Filters
-      narrow the list (<span class="font-bold">New color</span>,
+      <span class="font-bold">Review changes</span> opens
+      <span class="font-bold">All Changes</span>: every changed day, the new
+      value over the saved one and how much it changed. Filters narrow the list
+      (<span class="font-bold">New color</span>,
       <span class="font-bold">Now settled</span>,
       <span class="font-bold">Was missing</span>,
       <span class="font-bold">Now missing</span>, temperatures or rain and snow

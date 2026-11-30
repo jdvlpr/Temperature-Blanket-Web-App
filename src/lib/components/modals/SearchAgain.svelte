@@ -14,10 +14,10 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Check for Updates' choices, nothing changing until Save. New days lead
-(Add N new days, on). Changed saved days are scaled to what they mean for this
-blanket: when none changes color, a short note and Review changes; when some
-do, the Update Past Days card (every changed saved day not kept before, off to
-start), led by how many days change color. Either opens View All Changes: the
+(Add N new days, on). Changed saved days are one Update Past Days card every
+time (every changed saved day not kept before, off to start; picking days
+changes its switch, never the layout): "<source> refined N days", then whether
+any colors in the blanket change and how many. Its Review changes opens All Changes: the
 same dialog, full size, as a sheet of every changed day (new value over the
 saved one, struck through), filtered by chips, its days picked one by one.
 When a day would change color, how far it's made (the project's progress),
@@ -241,21 +241,21 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
       ? `${fresh.length} ${pluralize('day', fresh.length)}`
       : `${fresh.length} saved ${pluralize('day', fresh.length)}`,
   );
-  // Nothing in the blanket changes color: a short note, not a card
-  const quiet = $derived(colorChanges.length === 0 && use.size === 0);
-
-  // What matters to the blanket first, then why, calmly (the sizes of the
-  // changes are in View All Changes)
+  // What changed and what it means for the blanket, then why, calmly (the
+  // sizes of the changes are in Review changes). The same card every time:
+  // picking days changes its switch, never the layout
   const updateSummary = $derived(
     [
-      colorCount
-        ? `${colorCount} ${pluralize('day', colorCount)} ${madeColorCount ? 'not made yet ' : 'in the project '}would change color.`
-        : madeColorCount
-          ? 'No colors in the days not made yet would change.'
-          : 'No colors in the project would change.',
+      `${sources} refined ${savedDays}. ${
+        colorCount
+          ? `${colorCount} ${pluralize('day', colorCount)} ${madeColorCount ? 'not made yet ' : 'in the project '}would change color.`
+          : madeColorCount
+            ? 'No colors change in the days not made yet.'
+            : 'No colors in the project change.'
+      }`,
       madeColorCount &&
         `${madeColorCount} ${madeColorCount === 1 ? 'day you’ve made stays' : 'days you’ve made stay'} as ${madeColorCount === 1 ? 'it is' : 'they are'}.`,
-      `${sources} has newer values for ${savedDays}. ${whyChanged}`,
+      whyChanged,
     ]
       .filter(Boolean)
       .map((line) => `<span class="mt-1 block first:mt-0">${line}</span>`)
@@ -617,64 +617,39 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
       {/if}
     {/snippet}
 
-    {#if quiet}
-      <!-- Nothing in the blanket changes color: just say so -->
-      <div
-        class="flex flex-col items-start gap-2 px-2"
-        data-testid="past-days-note"
-      >
-        <p class="text-sm">
-          {sources} refined {savedDays}. No colors in the project change.
-          {#if placeDays}{whyChanged}{/if}
-        </p>
-        {@render notes()}
-        <button
-          type="button"
-          class="anchor inline-flex w-fit items-center gap-1 text-sm"
-          onclick={openSheet}
+    <div class="flex flex-col gap-3 pb-4">
+      <ToggleSwitch
+        label="Update Past Days"
+        details={pickedByHand
+          ? `${use.size} of ${all.length} changed ${pluralize('day', all.length)} picked`
+          : updateSummary}
+        checked={use.size > 0}
+        onchange={(e) =>
+          setUpdate((e.currentTarget as HTMLInputElement).checked)}
+      />
+      <div class="">{@render notes()}</div>
+      {#if colorChanges.length && progress.madeThrough}
+        <div
+          class="flex flex-wrap items-center justify-start gap-2 px-4 text-sm"
+          data-testid="again-progress"
         >
-          Review changes <ChevronRightIcon class="icon-sm" />
-        </button>
-      </div>
-    {:else}
-      <div class=" flex flex-col gap-3 pb-4">
-        <ToggleSwitch
-          label="Update Past Days"
-          details={pickedByHand
-            ? `${use.size} of ${all.length} changed ${pluralize('day', all.length)} picked`
-            : updateSummary}
-          checked={use.size > 0}
-          onchange={(e) =>
-            setUpdate((e.currentTarget as HTMLInputElement).checked)}
-        />
-        <div class="">{@render notes()}</div>
-        {#if colorChanges.length && progress.madeThrough}
-          <div
-            class="flex flex-wrap items-center justify-start gap-2 px-4 text-sm"
-            data-testid="again-progress"
+          <span>
+            Made through {shortDay(progress.madeThrough)}: those days stay as
+            they are.
+          </span>
+          <button
+            type="button"
+            class="btn btn-sm preset-tonal"
+            onclick={openProgressView}
           >
-            <span>
-              Made through {shortDay(progress.madeThrough)}: those days stay as
-              they are.
-            </span>
-            <button
-              type="button"
-              class="btn btn-sm preset-tonal"
-              onclick={openProgressView}
-            >
-              Change…
-            </button>
-          </div>
-        {/if}
-        <button
-          type="button"
-          class="btn preset-tonal w-fit"
-          onclick={openSheet}
-        >
-          Choose which days to update <ChevronRightIcon />
-        </button>
-      </div>
-    {/if}
+            Change…
+          </button>
+        </div>
+      {/if}
+      <button type="button" class="btn preset-tonal w-fit" onclick={openSheet}>
+        Review changes <ChevronRightIcon />
+      </button>
+    </div>
 
     {#if autoGauges.length}
       <p class="text-surface-700-300 mx-auto text-sm">

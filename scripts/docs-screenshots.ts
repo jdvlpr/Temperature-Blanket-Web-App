@@ -892,7 +892,7 @@ const CLIPS: Clip[] = [
       await clickOn(
         page,
         dialog(page).getByRole('button', {
-          name: /Choose which days to update/,
+          name: /Review changes/,
         }),
         700,
       );

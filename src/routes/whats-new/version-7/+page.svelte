@@ -193,7 +193,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </p>
             <DocsClip
               src="weather/check-for-updates"
-              alt="On the Location step, the pointer presses Check for Updates. Update Weather Data opens: Update Past Days says 5 days in the project would change color, and Open-Meteo has newer values for 8 days. Its switch is turned on, and Choose which days to update opens All Changes, each changed value over the saved one struck through, like 7.4 over 3.4, +4. Filters › New color shows 5 of the 8 days. Back, then Update 8 Days: the dialog closes and the message says Updated 8 days."
+              alt="On the Location step, the pointer presses Check for Updates. Update Weather Data opens: Update Past Days says Open-Meteo refined 8 days and 5 days in the project would change color. Its switch is turned on, and Review changes opens All Changes, each changed value over the saved one struck through, like 7.4 over 3.4, +4. Filters › New color shows 5 of the 8 days. Back, then Update 8 Days: the dialog closes and the message says Updated 8 days."
               caption="Checking a saved project for updates."
             />
             <p>
