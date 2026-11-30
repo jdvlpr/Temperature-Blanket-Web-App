@@ -156,7 +156,8 @@ Ravelry need accounts, so show only in builds with them. -->
       to see everything. Starred projects and palettes are also under
       <span class="font-bold">Open…</span>, and starred palettes in
       <span class="font-bold">Get Colors</span>, under
-      <span class="font-bold">My Palettes</span>.
+      <span class="font-bold">Palette Gallery</span>: press
+      <span class="font-bold">Starred</span> there too.
     </p>
     <p>
       Stars are private: only you see them, and they don't count as views. A

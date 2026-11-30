@@ -36,12 +36,13 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
   <p>The <span class="font-bold">Get Colors</span> menu has:</p>
   <ul class="ml-6 list-disc space-y-1">
     <li>
-      <span class="font-bold">My Palettes:</span> palettes you've saved{#if __ACCOUNTS_ENABLED__},
-        and ones you've starred in the gallery{/if}.
+      <span class="font-bold">My Palettes:</span> palettes you've saved.
     </li>
     <li>
-      <span class="font-bold">Palette Gallery:</span> palettes shared by everyone,
-      with the gallery's search, filters and sorting.
+      <span class="font-bold">Palette Gallery:</span> palettes shared by
+      everyone, with the gallery's search, filters and sorting{#if __ACCOUNTS_ENABLED__}.
+        Press <span class="font-bold">Starred</span> beside Sort to see only the ones
+        you've starred{/if}.
     </li>
     <li>
       <span class="font-bold">Preset Gradients:</span> smooth color combinations in

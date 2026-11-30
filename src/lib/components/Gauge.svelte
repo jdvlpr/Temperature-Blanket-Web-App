@@ -143,9 +143,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {
       value: 'saved',
       label: 'My Palettes',
-      details: inProject
-        ? 'Saved and starred'
-        : 'Copy colors from a saved or starred one',
+      details: inProject ? 'Ones you saved' : 'Copy colors from one you saved',
       icon: BookmarkIcon,
     },
     {

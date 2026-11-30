@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Mine | Starred in a dialog (the Open picker, Get Colors' My Palettes):
+  Mine | Starred in the Open dialogs:
   what's saved, or gallery pages starred to find again. A segmented control
   (one Tab stop, arrow keys between the two; its look is shared, main.css),
   centered, its two sides equal so the semibold chosen one moves nothing, the

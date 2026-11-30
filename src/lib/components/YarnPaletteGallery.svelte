@@ -41,8 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // On the gallery page each palette opens its page; in Get Colors' Palette Gallery
   // (`mode="use"`) choosing one uses it (`onuse`), with the same search,
-  // filters, sort and view as the gallery page, but no Starred: Get Colors'
-  // My Palettes has the starred ones
+  // filters, sort, view and Starred as the gallery page
   let {
     mode = 'page',
     onuse,
@@ -58,8 +57,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const signedIn = $derived(
     __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
   );
-  const canStar = $derived(mode === 'page' && signedIn);
-  // Starred (the Gallery page, signed in): the palettes starred, read by ID,
+  const canStar = $derived(signedIn);
+  // Starred (signed in): the palettes starred, read by ID,
   // in place of the gallery's; the gallery isn't asked again until it's off
   const starredOn = $derived(canStar && galleryFilters.starred);
   let starredCount = $state<{ total: number; matching: number } | null>(null);
@@ -267,6 +266,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         filters={galleryStarredFilters}
         oncount={(count) => (starredCount = count)}
         onshowall={() => setStarred(false)}
+        {onuse}
       />
     {:else}
       <div class={grid ? gridClass : listClass}>

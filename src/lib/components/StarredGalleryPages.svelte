@@ -22,7 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   stays until the next visit and can be put back. Pages the gallery doesn't
   return (taken down, or hidden while in their owner's Trash) aren't shown,
   but their stars are kept in case they come back. Signed out, it asks to
-  sign in. With `onuse` (Get Colors' My Palettes, the Palette menu's Open,
+  sign in. With `onuse` (Get Colors' Palette Gallery, the Palette menu's Open,
   palettes), choosing a palette uses it instead of opening its page; with
   `onopen` (the Project menu's Open, projects), a project's card links to a
   copy of it, opened by `onopen`, and has no ⋮ menu. With `layout="rows"`
