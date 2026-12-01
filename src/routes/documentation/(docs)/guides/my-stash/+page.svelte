@@ -1,0 +1,223 @@
+<!-- Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+
+This file is part of Temperature-Blanket-Web-App.
+
+Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
+
+Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+If not, see <https://www.gnu.org/licenses/>. -->
+
+<!-- My Stash: the colorway menus' Add to / Remove from My Stash, the finder's
+Select, Add All to My Stash (Palette panel, My Palettes cards), My Library's
+Stash page (StashYarnList, StashYarnScreen, Add Yarn), the Only My Stash filter
+(finder, Change Color, Choose Colorways), GetPaletteFromImage's My Stash Only
+and RandomPalette's Use My Stash. Needs accounts, so the steps show only in
+builds with them.
+TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
+
+<script lang="ts">
+  import RelatedReference from '#lib/components/docs/RelatedReference.svelte';
+</script>
+
+{#if __ACCOUNTS_ENABLED__}
+  <p>
+    My Stash is the list of yarn colorways you own. Mark the ones you have, and
+    the Yarn Colorway Finder can show only those, and a palette can be made from
+    them.
+  </p>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="what-you-need" class="text-2xl font-bold">What You Need</h2>
+    <ul class="ml-6 list-disc space-y-1">
+      <li>
+        A free account. My Stash is saved to it, so it's the same on every phone
+        and computer you sign in on, even if you add yarn while offline.
+      </li>
+      <li>
+        Yarn from the catalog. Custom colors, and yarn that isn't listed, can't
+        go in My Stash.
+        <a href="/yarn-search-request" class="link"
+          >Ask for a yarn to be added</a
+        >.
+      </li>
+    </ul>
+    <p>
+      Without an account you can look around, but adding to My Stash asks you to
+      sign in.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="add" class="text-2xl font-bold">Add Yarn You Own</h2>
+    <h3 class="text-lg font-bold">One Colorway at a Time</h3>
+    <p>
+      On any colorway, in the Yarn Colorway Finder, in
+      <span class="font-bold">Change Color</span> and
+      <span class="font-bold">Choose Colorways</span>, or on a color in a
+      palette, press its <span class="font-bold">⋮</span> menu and choose
+      <span class="font-bold">Add to My Stash</span>. Colorways you own show
+      <span class="font-bold">In My Stash</span>. To take one out, choose
+      <span class="font-bold">Remove from My Stash</span>.
+    </p>
+    <h3 class="text-lg font-bold">Many at Once With Select</h3>
+    <ol class="ml-6 list-decimal space-y-1">
+      <li>
+        Open the <a href="/yarn-colorway-finder" class="link"
+          >Yarn Colorway Finder</a
+        >, choose your yarn, and press <span class="font-bold">Select</span>.
+      </li>
+      <li>
+        Check every colorway you own. The ones already in My Stash start
+        checked, so uncheck any you no longer have. The bar pinned to the bottom
+        of the screen counts your changes, like "3 to add, 1 to remove". Your
+        choices stay as you scroll or change filters.
+      </li>
+      <li>
+        Press <span class="font-bold">Done</span> to save them together, or
+        <span class="font-bold">Cancel</span> to leave My Stash as it was.
+      </li>
+    </ol>
+    <h3 class="text-lg font-bold">From a Palette</h3>
+    <p>
+      To add every catalog colorway in a palette, choose
+      <span class="font-bold">Add All to My Stash</span> in the
+      <span class="font-bold">Palette</span> menu, or in the ⋮ menu of a palette
+      in <span class="font-bold">My Library</span>. Colors that aren't catalog
+      yarn are skipped, and you're told how many.
+    </p>
+    <h3 class="text-lg font-bold">By Yarn, in My Library</h3>
+    <ol class="ml-6 list-decimal space-y-1">
+      <li>
+        Open <span class="font-bold">My Library</span>, then
+        <span class="font-bold">Stash</span>.
+      </li>
+      <li>
+        Press <span class="font-bold">Add Yarn</span>, and search for the yarn
+        by brand, yarn or colorway name.
+      </li>
+      <li>
+        The Yarn Colorway Finder opens on that yarn in Select. Check the
+        colorways you own and press <span class="font-bold">Done</span>. You
+        come back to your Stash list.
+      </li>
+    </ol>
+    <p>
+      Every change shows what happened, with <span class="font-bold">Undo</span
+      >.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="your-stash" class="text-2xl font-bold">See Your Stash</h2>
+    <p>
+      <span class="font-bold">My Library</span>,
+      <span class="font-bold">Stash</span>
+      lists your yarns, each with swatches of the colorways you own. Sort them by
+      name or by <span class="font-bold">Recently Added</span>. Press a yarn to
+      see only your colorways of it. There you can remove colorways, or press
+      <span class="font-bold">Select More</span> to check off more.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="only-my-stash" class="text-2xl font-bold">Show Only Your Yarn</h2>
+    <p>
+      In the Yarn Colorway Finder, press <span class="font-bold">Filters</span>
+      and check <span class="font-bold">Only My Stash</span>. It works with the
+      brand, weight and color filters, and shows as a chip you can remove. The
+      same checkbox is in <span class="font-bold">Change Color</span> and
+      <span class="font-bold">Choose Colorways</span>, so you can build a
+      palette from what you have.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="use-in-palettes" class="text-2xl font-bold">
+      Make a Palette From Your Stash
+    </h2>
+    <h3 class="text-lg font-bold">Match a Photo to Your Yarn</h3>
+    <ol class="ml-6 list-decimal space-y-1">
+      <li>
+        Press <span class="font-bold">Get Colors</span>, then
+        <span class="font-bold">From an Image</span>, and choose a photo.
+      </li>
+      <li>
+        Press <span class="font-bold">Yarn</span>, turn on
+        <span class="font-bold">Match to Yarn Colors</span>, then turn on
+        <span class="font-bold">My Stash Only</span>.
+      </li>
+    </ol>
+    <p>
+      Each color shows the closest colorway you own. If My Stash has fewer
+      colorways than the palette has colors, Auto Palette picks fewer colors,
+      and colors you pick by hand may share a colorway. The switch says so.
+    </p>
+    <h3 class="text-lg font-bold">Random Colors From Your Stash</h3>
+    <p>
+      Press <span class="font-bold">Get Colors</span>, then
+      <span class="font-bold">Random</span>, and turn on
+      <span class="font-bold">Use My Stash</span>. Locked colors stay. If My
+      Stash has fewer colorways than colors, some repeat.
+    </p>
+    <p>
+      If a switch is dimmed, it says why underneath: you're not signed in, My
+      Stash is empty, or none of its colorways are still listed.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="limit" class="text-2xl font-bold">The 2,000 Limit</h2>
+    <p>
+      My Stash holds up to 2,000 colorways. After that, adding says "My Stash
+      holds up to 2,000 colorways" and nothing more is added. Remove some to
+      make room.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="no-longer-listed" class="text-2xl font-bold">No Longer Listed</h2>
+    <p>
+      Yarn catalogs change. If a colorway is renamed or its swatch is updated,
+      My Stash still finds it. If a colorway is taken out of the catalog
+      altogether, it stays in your Stash, shown with a
+      <span class="font-bold">No longer listed</span> note and its saved name and
+      color. It isn't used by the filter or in a palette, and you can remove it.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 id="if-something-goes-wrong" class="text-2xl font-bold">
+      If Something Goes Wrong
+    </h2>
+    <h3 class="text-lg font-bold">I added something by mistake</h3>
+    <p>
+      Press <span class="font-bold">Undo</span> in the message that follows.
+    </p>
+    <h3 class="text-lg font-bold">A colorway I added isn't in the list</h3>
+    <p>
+      <span class="font-bold">Only My Stash</span> works together with the other filters,
+      so a brand, weight or color filter can hide it. Remove the chips to see everything
+      you own. My Stash is saved to your account, so a change can take a moment to
+      show on another device.
+    </p>
+    <h3 class="text-lg font-bold">My yarn isn't in the catalog</h3>
+    <p>
+      <a href="/yarn-search-request" class="link">Ask for it to be added</a>.
+      Until then it can't go in My Stash, but you can still pick its colors by
+      hand.
+    </p>
+  </section>
+{:else}
+  <p>
+    My Stash needs an account, which isn't available on this version of the
+    site.
+  </p>
+{/if}
+
+<RelatedReference slugs={['colors-and-yarn', 'library-and-account']} />
