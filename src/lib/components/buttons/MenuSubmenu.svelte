@@ -39,6 +39,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** A lucide icon before the label, like the menu's other items, or a
      * short mark in its place (e.g. the current choice's, like "[)") */
     icon?: typeof ChevronRightIcon | string;
+    /** Classes for a lucide `icon`, e.g. `invisible` to keep its space */
+    iconClass?: string;
     /** More under the choice, e.g. a palette strip */
     below?: Snippet;
     children: Snippet;
@@ -49,6 +51,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     label,
     current,
     icon: RowIcon,
+    iconClass = '',
     below,
     children: choices,
   }: Props = $props();
@@ -93,7 +96,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       aria-hidden="true">{RowIcon}</span
     >
   {:else if RowIcon}
-    <RowIcon class="shrink-0" aria-hidden="true" />
+    <RowIcon class="shrink-0 {iconClass}" aria-hidden="true" />
   {/if}
   <span class="flex min-w-0 flex-1 flex-col">
     <span>{label}</span>

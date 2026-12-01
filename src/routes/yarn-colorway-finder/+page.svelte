@@ -117,6 +117,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ListChecksIcon,
     PackageMinusIcon,
     PackagePlusIcon,
+    Link2OffIcon,
+    PackageIcon,
     PaletteIcon,
     PlusIcon,
     SearchIcon,
@@ -188,6 +190,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {
             kind: 'toggle' as const,
             label: 'In My Stash',
+            icon: PackageIcon,
             checked: yarnColorwayFinderState.onlyStash,
             onchange: (checked: boolean) =>
               (yarnColorwayFinderState.onlyStash = checked),
@@ -197,6 +200,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {
       kind: 'toggle',
       label: 'Hide unavailable links',
+      icon: Link2OffIcon,
       checked: yarnColorwayFinderState.hideUnavailable,
       onchange: (checked) =>
         (yarnColorwayFinderState.hideUnavailable = checked),

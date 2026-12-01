@@ -14,37 +14,39 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Search, filters, sort and view for a list of projects or palettes: the
-  Gallery's, and My Library's. It only holds the values; the page finds what
-  matches (the Gallery asks the server on `onchange`, My Library filters what's
-  saved here). Search always shows; Show (`statuses`), Yarn, Pattern Type and
-  `filters` sit behind the Filters button, open while any are on, and show as
-  removable chips while closed. With `starred` bound (the Gallery, signed
-  in), a Starred toggle comes first: only the pages starred, apart from the
-  filters (no chip, not counted, nor cleared: the toggle shows it's on). Sort, View, then Filters last, so the panel
-  always opens right below the button, even when the row wraps on phones. With `showFilters` off, only View and the page's actions show, for
-  short lists. `viewMenu` off drops View (My Stash's list has no grid).
+  Search, yarn, sort, view and filters for a list of projects or palettes:
+  the Gallery's, My Library's and My Stash's. It only holds the values; the
+  page finds what matches (the Gallery asks the server on `onchange`, My
+  Library filters what's saved here). Search and Yarn show on the page,
+  side by side on wide screens (a menu can't hold a text field). The rest is
+  one View menu (ListOptions): Sort (Popular's period as a submenu, `submenu`),
+  Display (Show as list), then Filter: Show (`statuses`) and Pattern Type as
+  submenus, and Clear Filters. Those filters show as removable chips under
+  the row while on, and count on the button ("View · 2"). With `starred`
+  bound (the Gallery, signed in), a Starred toggle comes first: only the
+  pages starred, apart from the filters (no chip, not counted, nor cleared:
+  the toggle shows it's on). With `showFilters` off, only Display and the
+  page's actions show, for short lists. `viewMenu` off drops Show as list
+  (My Stash's list has no grid).
 -->
 <script lang="ts" generics="T extends string, S extends string = string">
-  import { FIELD_GROUP, FIELD_ICON } from '#lib/constants/class-constants.js';
+  import { FIELD_GROUP } from '#lib/constants/class-constants.js';
   import SelectYarn from '#lib/components/SelectYarn.svelte';
-  import SortSelectMenu from '#lib/components/SortSelectMenu.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
-  import FilterChips, {
-    yarnChipLabel,
-  } from '#lib/components/FilterChips.svelte';
-  import FiltersButton from '#lib/components/buttons/FiltersButton.svelte';
+  import ListOptions, {
+    type ListFilter,
+  } from '#lib/components/buttons/ListOptions.svelte';
+  import FilterChips from '#lib/components/FilterChips.svelte';
   import { previews } from '#lib/state/preview-state.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import {
     EarthIcon,
     EyeIcon,
-    Grid3x3,
+    Grid3x3Icon,
     SearchIcon,
     StarIcon,
     XIcon,
   } from '@lucide/svelte';
-  import { untrack, type ComponentProps, type Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
 
   let {
     kind,
@@ -72,7 +74,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     showFilters = true,
     disabled = false,
     onchange,
-    filters,
     actions,
   }: {
     /** What's listed, for the "Only" filter's description */
@@ -99,38 +100,27 @@ If not, see <https://www.gnu.org/licenses/>. -->
     reversed?: boolean;
     onreverse?: (reversed: boolean) => void;
     canReverse?: (sort: T) => boolean;
-    /** One sort's own choices, e.g. Popular's period (see SortSelectMenu) */
-    submenu?: ComponentProps<typeof SortSelectMenu<T>>['submenu'];
+    /** One sort's own choices, e.g. Popular's period (see ListOptions) */
+    submenu?: ComponentProps<typeof ListOptions<T>>['submenu'];
     layout?: PageLayout;
-    /** Offers View; off for a list that is only rows (My Stash) */
+    /** Offers Show as list; off for a list that is only rows (My Stash) */
     viewMenu?: boolean;
-    /** Off for short lists: just View and the actions */
+    /** Off for short lists: just Display and the actions */
     showFilters?: boolean;
     disabled?: boolean;
     /** Any search or filter changed (not sort or view) */
     onchange?: () => void;
-    /** More filters, after the built-in ones */
-    filters?: Snippet;
     /** The page's buttons, at the end of the row, e.g. New Project */
     actions?: Snippet;
   } = $props();
 
   const id = $props.id();
   const searchId = `${id}-search`;
-  const panelId = `${id}-filters`;
   const hasPattern = $derived(patternType !== undefined);
-  // Anything to put behind the Filters button
   const hasStatus = $derived(!!statuses && statuses.length > 1);
-  const hasHidden = $derived(hasStatus || yarn || hasPattern || !!filters);
 
   const allStatus = $derived(statuses?.[0]?.value);
   const statusOn = $derived(hasStatus && status !== allStatus);
-  const hasYarn = $derived(yarn && !!(brandId || yarnId));
-  const activeCount = $derived(
-    (statusOn ? 1 : 0) +
-      (hasYarn ? 1 : 0) +
-      (hasPattern && patternType ? 1 : 0),
-  );
 
   // A choice no longer offered (e.g. On Ravelry on Palettes) starts over
   $effect(() => {
@@ -138,10 +128,51 @@ If not, see <https://www.gnu.org/licenses/>. -->
       status = allStatus;
   });
 
-  // Open while a filter is on, e.g. arriving from a yarn link
-  let open = $state(untrack(() => activeCount > 0));
-  let filtersButton = $state<FiltersButton>();
+  let viewOptions = $state<ListOptions<T>>();
 
+  const patternChoices = $derived([
+    { value: '', label: 'Any Pattern' },
+    ...previews.all.map(({ name, wpTagSlug }) => ({
+      value: wpTagSlug,
+      label: name,
+    })),
+  ]);
+
+  // Show and Pattern Type, in the View menu's Filter section
+  const listFilters = $derived<ListFilter[]>([
+    ...(hasStatus && statuses
+      ? [
+          {
+            kind: 'choice' as const,
+            label: 'Show',
+            icon: EyeIcon,
+            current: status ?? '',
+            choices: statuses,
+            onchoose: (value: string) => {
+              status = value as S;
+              onchange?.();
+            },
+          },
+        ]
+      : []),
+    ...(hasPattern
+      ? [
+          {
+            kind: 'choice' as const,
+            label: 'Pattern Type',
+            icon: Grid3x3Icon,
+            current: patternType ?? '',
+            choices: patternChoices,
+            onchoose: (value: string) => {
+              patternType = value;
+              onchange?.();
+            },
+          },
+        ]
+      : []),
+  ]);
+
+  // Yarn shows on the page, so it has no chip (as the finder's)
   const chips = $derived([
     ...(statusOn
       ? [
@@ -151,24 +182,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
           },
         ]
       : []),
-    ...(hasYarn
-      ? [
-          {
-            label: yarnChipLabel(brandId, yarnId, onlyThisYarn),
-            remove: () => {
-              brandId = '';
-              yarnId = '';
-              onlyThisYarn = false;
-            },
-          },
-        ]
-      : []),
     ...(hasPattern && patternType
       ? [
           {
             label:
-              previews.all.find((preview) => preview.wpTagSlug === patternType)
-                ?.name ?? 'Pattern',
+              patternChoices.find(({ value }) => value === patternType)
+                ?.label ?? 'Pattern',
             remove: () => (patternType = ''),
           },
         ]
@@ -178,43 +197,60 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <div class="flex w-full flex-col gap-2">
   {#if showFilters}
-    <div class="label w-full text-left">
-      <label class="label-text" for={searchId}>{searchLabel}</label>
-      <div class={[FIELD_GROUP, 'grid-cols-[auto_1fr_auto]']}>
-        <span class="label label-text" aria-hidden="true"
-          >{#if searchIcon === 'earth'}<EarthIcon />{:else}<SearchIcon
-            />{/if}</span
-        >
-        <input
-          id={searchId}
-          type="text"
-          class="input w-full truncate"
-          autocomplete="off"
-          placeholder={searchPlaceholder}
-          bind:value={search}
-          oninput={() => onchange?.()}
-        />
-
-        {#if search}
-          <button
-            type="button"
-            class="btn hover:preset-tonal-surface"
-            title="Clear Search"
-            aria-label="Clear Search"
-            onclick={() => {
-              search = '';
-              onchange?.();
-            }}
+    <div class="grid w-full grid-cols-12 items-start gap-x-4 gap-y-2 text-left">
+      <div class={['label col-span-12 w-full', yarn && 'lg:col-span-5']}>
+        <label class="label-text" for={searchId}>{searchLabel}</label>
+        <div class={[FIELD_GROUP, 'grid-cols-[auto_1fr_auto]']}>
+          <span class="label label-text" aria-hidden="true"
+            >{#if searchIcon === 'earth'}<EarthIcon />{:else}<SearchIcon
+              />{/if}</span
           >
-            <XIcon />
-          </button>
-        {/if}
+          <input
+            id={searchId}
+            type="text"
+            class="input w-full truncate"
+            autocomplete="off"
+            placeholder={searchPlaceholder}
+            bind:value={search}
+            oninput={() => onchange?.()}
+          />
+
+          {#if search}
+            <button
+              type="button"
+              class="btn hover:preset-tonal-surface"
+              title="Clear Search"
+              aria-label="Clear Search"
+              onclick={() => {
+                search = '';
+                onchange?.();
+              }}
+            >
+              <XIcon />
+            </button>
+          {/if}
+        </div>
       </div>
+
+      {#if yarn}
+        <div class="col-span-12 w-full lg:col-span-7">
+          <SelectYarn
+            preselectDefaultYarn={false}
+            {disabled}
+            bind:selectedBrandId={brandId}
+            bind:selectedYarnId={yarnId}
+            onselectautocomplete={() => onchange?.()}
+            bind:only={onlyThisYarn}
+            ononlychange={() => onchange?.()}
+            onlyKind={kind}
+            showSources={false}
+          />
+        </div>
+      {/if}
     </div>
   {/if}
 
-  <!-- The page's actions at the end, as beside a heading (first on phones,
-    so they never come between Filters and its panel below) -->
+  <!-- The page's actions at the end, as beside a heading (first on phones) -->
   <div
     class={[
       'my-2 flex w-full flex-wrap items-center gap-2',
@@ -247,28 +283,30 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span class="max-sm:hidden" aria-hidden="true">Starred</span>
         </button>
       {/if}
-      {#if showFilters}
-        <SortSelectMenu
-          options={sortOptions}
-          current={sort}
-          {disabled}
+      {#if showFilters || viewMenu}
+        <!-- Show as list only with `viewMenu` -->
+        <ListOptions
+          bind:this={viewOptions}
+          sorts={showFilters ? sortOptions : undefined}
+          {sort}
           {onsort}
           {reversed}
           {onreverse}
           {canReverse}
           {submenu}
-          compact
-        />
-      {/if}
-      {#if viewMenu}
-        <ViewMenu bind:value={layout} compact={showFilters} />
-      {/if}
-      {#if showFilters && hasHidden}
-        <FiltersButton
-          bind:this={filtersButton}
-          bind:open
-          count={activeCount}
-          controls={panelId}
+          bind:layout={
+            () => (viewMenu ? layout : undefined),
+            (value) => {
+              if (value) layout = value;
+            }
+          }
+          filters={showFilters ? listFilters : []}
+          count={showFilters ? chips.length : 0}
+          onclear={() => {
+            chips.forEach((chip) => chip.remove());
+            onchange?.();
+          }}
+          {disabled}
         />
       {/if}
     </div>
@@ -279,79 +317,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   </div>
 
-  {#if showFilters && hasHidden}
-    <div
-      id={panelId}
-      hidden={!open}
-      class="grid w-full grid-cols-12 items-start gap-4 text-left"
-    >
-      {#if yarn}
-        <div class="col-span-12 w-full md:col-span-7">
-          <SelectYarn
-            preselectDefaultYarn={false}
-            {disabled}
-            bind:selectedBrandId={brandId}
-            bind:selectedYarnId={yarnId}
-            onselectautocomplete={() => onchange?.()}
-            bind:only={onlyThisYarn}
-            ononlychange={() => onchange?.()}
-            onlyKind={kind}
-            showSources={false}
-          />
-        </div>
-      {/if}
-
-      {#if hasPattern}
-        <label class="label col-span-12 w-full md:col-span-5">
-          <span class="label-text">Pattern Type</span>
-          <div class="relative flex items-center">
-            <Grid3x3 class={FIELD_ICON} />
-            <select
-              {disabled}
-              class="select truncate pl-11"
-              bind:value={patternType}
-              onchange={() => onchange?.()}
-            >
-              <option value="">Any Pattern</option>
-              {#each previews.all as { name, wpTagSlug } (wpTagSlug)}
-                <option value={wpTagSlug}>{name}</option>
-              {/each}
-            </select>
-          </div>
-        </label>
-      {/if}
-
-      {#if hasStatus}
-        <label class="label col-span-12 w-full md:col-span-5">
-          <span class="label-text">Show</span>
-          <div class="relative flex items-center">
-            <EyeIcon class={FIELD_ICON} />
-            <select
-              {disabled}
-              class="select truncate pl-11"
-              bind:value={status}
-              onchange={() => onchange?.()}
-            >
-              {#each statuses ?? [] as { value, label } (value)}
-                <option {value}>{label}</option>
-              {/each}
-            </select>
-          </div>
-        </label>
-      {/if}
-
-      {@render filters?.()}
-    </div>
-
-    {#if !open}
-      <FilterChips
-        {chips}
-        {disabled}
-        onremove={() => {
-          onchange?.();
-          filtersButton?.focus();
-        }}
-      />
-    {/if}
+  {#if showFilters}
+    <FilterChips
+      {chips}
+      {disabled}
+      onremove={() => {
+        onchange?.();
+        viewOptions?.focus();
+      }}
+    />
   {/if}
 </div>

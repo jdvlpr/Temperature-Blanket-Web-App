@@ -14,18 +14,23 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script module lang="ts">
+  import type { CheckIcon as LucideIcon } from '@lucide/svelte';
+
   /** A filter in the View menu: one that's on or off, or a few choices (in a
    * submenu, as Yarn Weight) */
   export type ListFilter =
     | {
         kind: 'toggle';
         label: string;
+        /** Before the label, as every Display and Filter row has */
+        icon?: typeof LucideIcon;
         checked: boolean;
         onchange: (checked: boolean) => void;
       }
     | {
         kind: 'choice';
         label: string;
+        icon?: typeof LucideIcon;
         current: string;
         choices: readonly { value: string; label: string }[];
         onchoose: (value: string) => void;
@@ -34,15 +39,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   One View menu for a list, as the iPhone's pull-down menus, in three
-  sections named in their divider lines: Sort (choosing the current one again
-  reverses it, with an arrow beside it), View (Show as list, Fill backgrounds,
-  Space between), then Filters: the page's
-  `filters` and Clear Filters. A menu, so it opens over the page and never
-  moves the list; text searches stay on the page, since a menu can't hold a
-  text field. `focus()` is for after a chip removes a filter.
+  sections named in their divider lines (MenuSectionLabel): Sort (choosing
+  the current one again reverses it, with an arrow beside it; `submenu` gives
+  one sort its own choices, e.g. Popular's period), Display (Show as list
+  when `layout` is bound, Fill backgrounds, Space between, then the page's
+  own rows, `children`), then Filter: the page's `filters` and Clear Filters.
+  A menu, so it opens over the page and never moves the list; text searches
+  and the yarn picker stay on the page, since a menu can't hold a text field.
+  `focus()` is for after a chip removes a filter.
 -->
 <script lang="ts" generics="T extends string">
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
+  import MenuSectionLabel from '#lib/components/buttons/MenuSectionLabel.svelte';
   import MenuSubmenu from '#lib/components/buttons/MenuSubmenu.svelte';
   import { setSpaced, spaced } from '#lib/components/item-spacing.js';
   import {
@@ -62,9 +70,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ArrowUpIcon,
     CheckIcon,
     ChevronDownIcon,
+    LayoutListIcon,
     ListFilterIcon,
+    PaintBucketIcon,
+    SeparatorHorizontalIcon,
+    SeparatorVerticalIcon,
   } from '@lucide/svelte';
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import type { Snippet } from 'svelte';
 
   let {
     label = 'View',
@@ -74,15 +87,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
     reversed = false,
     onreverse,
     canReverse = () => true,
-    layout = $bindable('grid'),
+    submenu,
+    layout = $bindable(),
     fillOption = false,
     filters = [],
     count = 0,
     onclear,
+    disabled = false,
+    children,
   }: {
     label?: string;
     /** Offers the sorts when given */
-    sorts?: readonly { value: T; label: string }[];
+    /** Each sort, with a few words under it on what it does, if any */
+    sorts?: readonly { value: T; label: string; details?: string }[];
     sort?: T;
     onsort?: (sort: T) => void;
     reversed?: boolean;
@@ -90,7 +107,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onreverse?: (reversed: boolean) => void;
     /** Whether a sort can be reversed; all can by default */
     canReverse?: (sort: T) => boolean;
-    layout: PageLayout;
+    /** One sort's own choices, in a submenu on its row; choosing one also
+     * chooses that sort */
+    submenu?: {
+      option: T;
+      current: string;
+      choices: readonly { value: string; label: string }[];
+      onchoose: (value: string) => void;
+    };
+    /** Offers Show as list when bound */
+    layout?: PageLayout;
     /** Offers Fill backgrounds and Space between */
     fillOption?: boolean;
     filters?: readonly ListFilter[];
@@ -98,6 +124,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     count?: number;
     /** Turns every filter off */
     onclear?: () => void;
+    disabled?: boolean;
+    /** The page's own Display rows, after the built-in ones */
+    children?: Snippet;
   } = $props();
 
   const drill = provideMenuDrill();
@@ -107,21 +136,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let isReversed = $derived(
     !!onreverse && !!sort && reversed && canReverse(sort),
   );
-  let isSpaced = $derived(spaced(layout));
+  let isSpaced = $derived(spaced(layout ?? 'grid'));
+  let hasDisplay = $derived(layout !== undefined || fillOption || !!children);
+  let submenuLabel = $derived(
+    submenu?.choices.find((choice) => choice.value === submenu.current)
+      ?.label ?? '',
+  );
 
   export function focus() {
     holder?.querySelector('button')?.focus();
   }
 </script>
 
-<!-- A section's name, very small, set into the line above it -->
-{#snippet sectionLabel(text: string)}
-  <Menu.ItemGroupLabel
-    class="text-surface-700-300 flex items-center gap-2 px-2 pt-2 pb-1 text-[0.6875rem] leading-none font-semibold tracking-wider uppercase"
-  >
-    <span>{text}</span>
-    <span aria-hidden="true" class="bg-surface-300-700 h-px flex-1"></span>
-  </Menu.ItemGroupLabel>
+{#snippet sortLabel(label: string, details?: string)}
+  <span class="flex min-w-0 flex-1 flex-col">
+    <span>{label}</span>
+    {#if details}
+      <span class="text-surface-700-300 text-xs">{details}</span>
+    {/if}
+  </span>
 {/snippet}
 
 <span bind:this={holder} class="contents">
@@ -134,7 +167,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       if (value === 'clear-filters') onclear?.();
     }}
   >
-    <Menu.Trigger class={menuTriggerClass}>
+    <Menu.Trigger class={menuTriggerClass} {disabled}>
       <ListFilterIcon aria-hidden="true" />
       <span
         >{label}{#if count}<span aria-hidden="true"> · {count}</span><span
@@ -147,74 +180,111 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <Portal>
       <Menu.Positioner class={drillPositionerClass}>
         <Menu.Content class="{menuContentClass} pointer-events-auto min-w-64">
-          {#if sorts?.length && sort && onsort && drill.showsMenu}
+          {#if sorts?.length && sort && onsort}
             <Menu.ItemGroup>
-              {@render sectionLabel('Sort')}
+              {#if drill.showsMenu}
+                <MenuSectionLabel text="Sort" />
+              {/if}
               <span id="{uid}-reverse" class="sr-only"
                 >Choose again to reverse</span
               >
               {#each sorts as option (option.value)}
                 {@const current = option.value === sort}
                 {@const reversible = !!onreverse && canReverse(option.value)}
-                <!-- The current one again reverses it, as on the iPhone -->
-                <Menu.OptionItem
-                  type="radio"
-                  value="sort-{option.value}"
-                  checked={current}
-                  onCheckedChange={() => {
-                    if (current && reversible) onreverse?.(!isReversed);
-                    else onsort(option.value);
-                  }}
-                  class={menuItemClass}
-                  aria-describedby={current && reversible
-                    ? `${uid}-reverse`
-                    : undefined}
-                  aria-label={current && isReversed
-                    ? `${option.label}, reversed`
-                    : undefined}
-                  title={current && reversible
-                    ? 'Choose again to reverse'
-                    : undefined}
-                >
-                  <CheckIcon
-                    class="shrink-0 {current ? '' : 'invisible'}"
-                    aria-hidden="true"
-                  />
-                  <span class="min-w-0 flex-1">{option.label}</span>
-                  {#if current && reversible}
-                    {#if isReversed}
-                      <ArrowUpIcon
-                        class="icon-sm shrink-0"
-                        aria-hidden="true"
-                      />
-                    {:else}
-                      <ArrowDownIcon
-                        class="icon-sm shrink-0"
-                        aria-hidden="true"
-                      />
+                {#if submenu?.option === option.value}
+                  <!-- A check where the other sorts have theirs -->
+                  <MenuSubmenu
+                    label={option.label}
+                    current={submenuLabel}
+                    icon={CheckIcon}
+                    iconClass={current ? '' : 'invisible'}
+                  >
+                    {#each submenu.choices as choice (choice.value)}
+                      {@const checked =
+                        current && choice.value === submenu.current}
+                      <Menu.OptionItem
+                        type="radio"
+                        value="sort-{option.value}-{choice.value}"
+                        {checked}
+                        onCheckedChange={() => {
+                          // The choice first, so the sort is found with it
+                          submenu.onchoose(choice.value);
+                          if (!current) onsort(option.value);
+                        }}
+                        class={menuItemClass}
+                      >
+                        <span class="min-w-0 flex-1">{choice.label}</span>
+                        <CheckIcon
+                          class="shrink-0 {checked ? '' : 'invisible'}"
+                          aria-hidden="true"
+                        />
+                      </Menu.OptionItem>
+                    {/each}
+                  </MenuSubmenu>
+                {:else if drill.showsMenu}
+                  <!-- The current one again reverses it, as on the iPhone -->
+                  <Menu.OptionItem
+                    type="radio"
+                    value="sort-{option.value}"
+                    checked={current}
+                    onCheckedChange={() => {
+                      if (current && reversible) onreverse?.(!isReversed);
+                      else onsort(option.value);
+                    }}
+                    class={menuItemClass}
+                    aria-describedby={current && reversible
+                      ? `${uid}-reverse`
+                      : undefined}
+                    aria-label={current && isReversed
+                      ? `${option.label}, reversed`
+                      : undefined}
+                    title={current && reversible
+                      ? 'Choose again to reverse'
+                      : undefined}
+                  >
+                    <CheckIcon
+                      class="shrink-0 {current ? '' : 'invisible'}"
+                      aria-hidden="true"
+                    />
+                    {@render sortLabel(option.label, option.details)}
+                    {#if current && reversible}
+                      {#if isReversed}
+                        <ArrowUpIcon
+                          class="icon-sm shrink-0"
+                          aria-hidden="true"
+                        />
+                      {:else}
+                        <ArrowDownIcon
+                          class="icon-sm shrink-0"
+                          aria-hidden="true"
+                        />
+                      {/if}
                     {/if}
-                  {/if}
-                </Menu.OptionItem>
+                  </Menu.OptionItem>
+                {/if}
               {/each}
             </Menu.ItemGroup>
           {/if}
 
-          {#if drill.showsMenu}
+          {#if hasDisplay && drill.showsMenu}
             <Menu.ItemGroup>
-              {@render sectionLabel('Display')}
+              <MenuSectionLabel text="Display" />
               <!-- Stay open, so the check shows it took -->
-              <Menu.OptionItem
-                type="checkbox"
-                value="list"
-                checked={layout === 'list'}
-                closeOnSelect={false}
-                onCheckedChange={(checked) =>
-                  (layout = checked ? 'list' : 'grid')}
-                class={menuItemClass}
-              >
-                <span class="min-w-0 flex-1">Show as list</span>
-                <MenuCheckbox checked={layout === 'list'} />
-              </Menu.OptionItem>
+              {#if layout !== undefined}
+                <Menu.OptionItem
+                  type="checkbox"
+                  value="list"
+                  checked={layout === 'list'}
+                  closeOnSelect={false}
+                  onCheckedChange={(checked) =>
+                    (layout = checked ? 'list' : 'grid')}
+                  class={menuItemClass}
+                >
+                  <LayoutListIcon class="shrink-0" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">Show as list</span>
+                  <MenuCheckbox checked={layout === 'list'} />
+                </Menu.OptionItem>
+              {/if}
               {#if fillOption}
                 <Menu.OptionItem
                   type="checkbox"
@@ -224,6 +294,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   onCheckedChange={(checked) => (fillWithColor.on = checked)}
                   class={menuItemClass}
                 >
+                  <PaintBucketIcon class="shrink-0" aria-hidden="true" />
                   <span class="min-w-0 flex-1">Fill backgrounds</span>
                   <MenuCheckbox checked={fillWithColor.on} />
                 </Menu.OptionItem>
@@ -233,25 +304,39 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   value="spaced"
                   checked={isSpaced}
                   closeOnSelect={false}
-                  onCheckedChange={(checked) => setSpaced(layout, checked)}
+                  onCheckedChange={(checked) =>
+                    setSpaced(layout ?? 'grid', checked)}
                   class={menuItemClass}
                 >
+                  {#if layout === 'list'}
+                    <SeparatorHorizontalIcon
+                      class="shrink-0"
+                      aria-hidden="true"
+                    />
+                  {:else}
+                    <SeparatorVerticalIcon
+                      class="shrink-0"
+                      aria-hidden="true"
+                    />
+                  {/if}
                   <span class="min-w-0 flex-1">Space between</span>
                   <MenuCheckbox checked={isSpaced} />
                 </Menu.OptionItem>
               {/if}
+              {@render children?.()}
             </Menu.ItemGroup>
           {/if}
 
           {#if filters.length}
             <Menu.ItemGroup>
               {#if drill.showsMenu}
-                {@render sectionLabel('Filter')}
+                <MenuSectionLabel text="Filter" />
               {/if}
               {#each filters as filter (filter.label)}
                 {#if filter.kind === 'choice'}
                   <MenuSubmenu
                     label={filter.label}
+                    icon={filter.icon}
                     current={filter.choices.find(
                       (choice) => choice.value === filter.current,
                     )?.label ?? ''}
@@ -282,6 +367,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     onCheckedChange={(checked) => filter.onchange(checked)}
                     class={menuItemClass}
                   >
+                    {#if filter.icon}
+                      <filter.icon class="shrink-0" aria-hidden="true" />
+                    {/if}
                     <span class="min-w-0 flex-1">{filter.label}</span>
                     <MenuCheckbox checked={filter.checked} />
                   </Menu.OptionItem>
