@@ -20,6 +20,7 @@
 
 import { browser } from '$app/env';
 import { account } from '#lib/accounts/summary.svelte.js';
+import { LEGACY_YARN_IDS } from '#lib/data/yarns/legacy-yarn-ids.js';
 import {
   buildCatalogIndex,
   colorwayKey,
@@ -436,7 +437,12 @@ class MyStashState {
       const listed = resolution?.status === 'listed' ? resolution : null;
       const base = listed?.colorway ?? entry;
       const brandId = base.brandId;
-      const yarnId = base.yarnId;
+      // A not-listed entry may carry a yarn id from before a rename: group it
+      // under the current one, with the yarn's other colorways
+      const yarnId = listed
+        ? base.yarnId
+        : ((index?.legacyYarnIds ?? LEGACY_YARN_IDS)[brandId]?.[base.yarnId] ??
+          base.yarnId);
       const key = `${brandId}|${yarnId}`;
       let yarn = byYarn.get(key);
       if (!yarn) {

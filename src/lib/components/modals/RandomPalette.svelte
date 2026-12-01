@@ -21,7 +21,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SelectYarn from '#lib/components/SelectYarn.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import SaveAndCloseButtons from '#lib/components/modals/SaveAndCloseButtons.svelte';
-  import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
+  import ToggleSwitch from '#lib/components/buttons/ToggleSwitch.svelte';
+  import {
+    ensureYarnData,
+    getColorwaysWithAffiliateLinks,
+  } from '#lib/data/yarns/colorways.svelte.js';
+  import {
+    stashPool,
+    stashPoolAvailability,
+    stashRandomSizeNote,
+  } from '#lib/stash/match.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { STASH_ON } from '#lib/utils/stash-actions.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import SortSelectMenu from '#lib/components/SortSelectMenu.svelte';
@@ -39,11 +50,48 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let { numberOfColors, updateGauge } = $props();
 
   let yarnDataReady = $state(false);
+  /** My Stash and the catalog have loaded, so it can be used */
+  let stashReady = $state(false);
   onMount(() => {
     ensureYarnData().then(() => {
       yarnDataReady = true;
     });
+    if (STASH_ON && myStash.signedIn)
+      myStash
+        .load()
+        .then(() => (stashReady = true))
+        .catch(() => {
+          // The catalog didn't load: My Stash stays unavailable, with its reason
+        });
   });
+
+  /** Use My Stash was asked for (see `usingStash`) */
+  let useStash = $state(false);
+  // Whether random colors can come from My Stash, and if not, why
+  const stashChoice = $derived(
+    stashPoolAvailability({
+      signedIn: myStash.signedIn,
+      ready: stashReady && myStash.ready,
+      yarns: myStash.yarns,
+    }),
+  );
+  /** Colors come from My Stash: asked for, and still possible */
+  const usingStash = $derived(useStash && stashChoice.available);
+  const stashDetails = $derived.by(() => {
+    if (!stashChoice.available) return stashChoice.reason;
+    const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} you own`;
+    return usingStash
+      ? `Picking from the ${owned}.`
+      : `Pick from the ${owned}, instead of a yarn.`;
+  });
+  const stashSizeNote = $derived(
+    usingStash
+      ? stashRandomSizeNote(
+          stashChoice.available ? stashChoice.count : 0,
+          numberOfColors,
+        )
+      : null,
+  );
 
   let debounceTimer: number | undefined;
   const debounce = (callback: () => void, time: number) => {
@@ -127,11 +175,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }, 10);
   }
   let colorways = $derived(
-    getColorways({
-      selectedBrandId,
-      selectedYarnId,
-      selectedYarnWeightId,
-    }),
+    usingStash
+      ? stashPool(myStash.yarns, getColorwaysWithAffiliateLinks())
+      : getColorways({
+          selectedBrandId,
+          selectedYarnId,
+          selectedYarnWeightId,
+        }),
   );
 
   $effect(() => {
@@ -140,6 +190,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     void selectedYarnWeightId;
     void numberOfColors;
     void yarnDataReady;
+    void usingStash;
     getRandomColors();
   });
 </script>
@@ -162,24 +213,46 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <div class="px-4 pt-2 pb-2 sm:pb-4">
   <div class="grid w-full grid-cols-12 items-end justify-center gap-4">
-    <div
-      class="order-1 col-span-full w-full md:col-span-9"
-      class:md:col-span-full={!!selectedBrandId && !!selectedYarnId}
-    >
-      <SelectYarn
-        bind:selectedBrandId
-        bind:selectedYarnId
-        {selectedYarnWeightId}
+    {#if STASH_ON}
+      <!-- A disabled switch says why in its own text, so screen readers hear
+      the reason with the name -->
+      <div class="order-1 col-span-full w-full">
+        <ToggleSwitch
+          label="Use My Stash"
+          details={stashDetails}
+          disabled={!stashChoice.available}
+          checked={usingStash}
+          onchange={(e) =>
+            (useStash = (e.currentTarget as HTMLInputElement).checked)}
+        />
+        {#if stashSizeNote}
+          <p class="text-surface-700-300 px-4 pt-1 text-sm" role="status">
+            {stashSizeNote}
+          </p>
+        {/if}
+      </div>
+    {/if}
+
+    {#if !usingStash}
+      <div
+        class="order-1 col-span-full w-full md:col-span-9"
+        class:md:col-span-full={!!selectedBrandId && !!selectedYarnId}
+      >
+        <SelectYarn
+          bind:selectedBrandId
+          bind:selectedYarnId
+          {selectedYarnWeightId}
+        />
+      </div>
+
+      <DefaultYarnSuggestion
+        {selectedBrandId}
+        {selectedYarnId}
+        class="order-2 col-span-full md:order-3"
       />
-    </div>
+    {/if}
 
-    <DefaultYarnSuggestion
-      {selectedBrandId}
-      {selectedYarnId}
-      class="order-2 col-span-full md:order-3"
-    />
-
-    {#if yarnDataReady}
+    {#if yarnDataReady && !usingStash}
       {#key selectedBrandId}
         <div
           class="order-3 col-span-full w-full md:order-2 md:col-span-3"
@@ -233,7 +306,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <SaveAndCloseButtons
   disabled={!yarnDataReady}
   onSave={() => {
-    yarnUses.record(selectedBrandId, selectedYarnId);
+    if (!usingStash) yarnUses.record(selectedBrandId, selectedYarnId);
     updateGauge({
       _colors: randomPalette.map((color) => {
         delete color.locked;

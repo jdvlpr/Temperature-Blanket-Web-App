@@ -14,7 +14,12 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 import { MAXIMUM_COLORWAYS_MATCHES_FOR_IMAGES } from '#lib/constants/color-constants.js';
-import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
+import {
+  ensureYarnData,
+  getColorwaysWithAffiliateLinks,
+} from '#lib/data/yarns/colorways.svelte.js';
+import { stashPool, stashPoolAvailability } from '#lib/stash/match.js';
+import { myStash } from '#lib/storage/stash.svelte.js';
 import { defaultYarn } from '#lib/state/page-state.svelte.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import {
@@ -99,6 +104,7 @@ type Session = {
   brandId?: string;
   yarnId?: string;
   yarnWeightId?: string;
+  stashOnly?: boolean;
 };
 
 // The last photo and palette, so closing and reopening the modal during a
@@ -146,6 +152,14 @@ export class ImagePaletteState {
   selectedBrandId = $state<string | undefined>();
   selectedYarnId = $state<string | undefined>();
   selectedYarnWeightId = $state<string | undefined>();
+  /** Match only to colorways in My Stash (asked for; see `usingStash`) */
+  stashOnly = $state(false);
+  /** My Stash and the catalog have loaded, so it can be used */
+  stashReady = $state(false);
+  /** Colors are being matched to My Stash: asked for, and still possible */
+  usingStash = $state(false);
+  /** How many colorways the colors are matched among */
+  candidateCount = $state(0);
   /** The photo, downscaled. Replaced (not mutated) so the canvas redraws. */
   pixels = $state.raw<ImageData | null>(null);
   /** A small preview of the photo, for continuing with it later */
@@ -191,6 +205,8 @@ export class ImagePaletteState {
   async init() {
     await ensureYarnData();
     if (this.#destroyed) return;
+    await this.#loadStash();
+    if (this.#destroyed) return;
     if (defaultYarn.value) {
       const details = stringToBrandAndYarnDetails(defaultYarn.value);
       this.selectedBrandId = details.brandId ?? undefined;
@@ -234,6 +250,7 @@ export class ImagePaletteState {
         brandId: this.selectedBrandId,
         yarnId: this.selectedYarnId,
         yarnWeightId: this.selectedYarnWeightId,
+        stashOnly: this.stashOnly,
       };
     this.#engine?.destroy();
   }
@@ -386,6 +403,7 @@ export class ImagePaletteState {
     this.selectedBrandId = saved.brandId;
     this.selectedYarnId = saved.yarnId;
     this.selectedYarnWeightId = saved.yarnWeightId;
+    this.stashOnly = !!saved.stashOnly;
     await this.#updateColorways();
     await this.#engine!.setImage({
       data: saved.pixels.data,
@@ -412,7 +430,7 @@ export class ImagePaletteState {
   async autoPalette() {
     if (!this.#engine || !this.pixels) return;
     if (this.mode === 'yarn' && !this.#index.length) {
-      this.warningMessage = 'No colorways match the selected yarn.';
+      this.warningMessage = this.#noColorwaysMessage();
       return;
     }
     this.infoMessage = null;
@@ -767,6 +785,29 @@ export class ImagePaletteState {
     this.selectedBrandId = brandId;
     this.selectedYarnId = yarnId;
     this.selectedYarnWeightId = yarnWeightId;
+    await this.#refilter();
+  }
+
+  /** Match only to colorways in My Stash (or back to the yarn filter) */
+  async setStashOnly(on: boolean) {
+    this.stashOnly = on;
+    if (on) await this.#loadStash();
+    await this.#refilter();
+  }
+
+  /** My Stash, and the catalog it's matched against, ready to use */
+  async #loadStash() {
+    if (!myStash.signedIn) return;
+    try {
+      await myStash.load();
+      this.stashReady = true;
+    } catch {
+      // The catalog didn't load: My Stash stays unavailable, with its reason
+    }
+  }
+
+  /** The candidate colorways changed: match the picked colors to the new ones */
+  async #refilter() {
     await this.#updateColorways();
     if (!this.pixels) return;
     if (!this.points.length) {
@@ -774,7 +815,7 @@ export class ImagePaletteState {
       return;
     }
     if (!this.#index.length) {
-      this.warningMessage = 'No colorways match the selected yarn.';
+      this.warningMessage = this.#noColorwaysMessage();
       return;
     }
     this.warningMessage = null;
@@ -782,14 +823,32 @@ export class ImagePaletteState {
     this.#rematch({ onlyMissing: false });
   }
 
+  #noColorwaysMessage() {
+    return this.usingStash
+      ? 'No colorways in My Stash.'
+      : 'No colorways match the selected yarn.';
+  }
+
   async #updateColorways() {
+    // My Stash instead of the yarn filter, while it can be used (signed out
+    // meanwhile, or emptied, falls back to the yarn filter)
+    this.usingStash =
+      this.stashOnly &&
+      stashPoolAvailability({
+        signedIn: myStash.signedIn,
+        ready: this.stashReady && myStash.ready,
+        yarns: myStash.yarns,
+      }).available;
     this.#index = indexColorways(
-      getColorways({
-        selectedBrandId: this.selectedBrandId,
-        selectedYarnId: this.selectedYarnId,
-        selectedYarnWeightId: this.selectedYarnWeightId,
-      }),
+      this.usingStash
+        ? stashPool(myStash.yarns, getColorwaysWithAffiliateLinks())
+        : getColorways({
+            selectedBrandId: this.selectedBrandId,
+            selectedYarnId: this.selectedYarnId,
+            selectedYarnWeightId: this.selectedYarnWeightId,
+          }),
     );
+    this.candidateCount = this.#index.length;
     await this.#engine?.setCandidates({ labs: colorwayOklabs(this.#index) });
   }
 
@@ -884,6 +943,6 @@ export class ImagePaletteState {
 
   #tellFewerColors() {
     const n = this.points.length;
-    this.infoMessage = `This image only has ${n} distinct ${n === 1 ? 'color' : 'colors'}${this.mode === 'yarn' ? ' for this yarn' : ''}.`;
+    this.infoMessage = `This image only has ${n} distinct ${n === 1 ? 'color' : 'colors'}${this.mode === 'yarn' ? (this.usingStash ? ' for My Stash' : ' for this yarn') : ''}.`;
   }
 }

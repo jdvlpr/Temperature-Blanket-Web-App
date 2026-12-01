@@ -259,6 +259,37 @@ describe('My Stash', () => {
     expect(swap).toMatchObject({ added: 1, removed: 1, refusedForLimit: 0 });
   });
 
+  it('groups a not listed entry with a legacy yarn id under the current yarn id', async () => {
+    myStash.setCatalog([
+      ...CATALOG,
+      color('drops', 'baby_merino', '#aaaaaa', 'Sky'),
+    ]);
+    vi_mockStore.data.set('stash_colorways', [
+      entry('1', {
+        brandId: 'drops',
+        yarnId: 'baby_merino',
+        hex: '#aaaaaa',
+        name: 'Sky',
+      }),
+      entry('2', {
+        brandId: 'drops',
+        yarnId: 'baby-merino',
+        hex: '#bbbbbb',
+        name: 'Discontinued',
+      }),
+    ]);
+    await myStash.refresh();
+    expect(myStash.yarns.map((y) => [y.yarnId, y.yarnName])).toEqual([
+      ['baby_merino', 'BABY_MERINO'],
+    ]);
+    expect(
+      myStash.yarns[0].colorways.map((c) => [c.name, c.yarnId, c.listed]),
+    ).toEqual([
+      ['Discontinued', 'baby_merino', false],
+      ['Sky', 'baby_merino', true],
+    ]);
+  });
+
   it('lists by brand then yarn, with current names, and not listed entries as saved', async () => {
     vi_mockStore.data.set('stash_colorways', [
       entry('1', GAMMA),

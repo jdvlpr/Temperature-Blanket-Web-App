@@ -52,9 +52,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   interface Props {
     colorways: (Color & { delta?: number })[];
     selection?: ColorwaySelection;
+    /** The "In My Stash" badge on owned colorways; off where everything shown is owned */
+    showStashBadge?: boolean;
   }
 
-  let { colorways, selection }: Props = $props();
+  let { colorways, selection, showStashBadge = true }: Props = $props();
 
   $effect(() => {
     if (STASH_ON) loadStash();
@@ -117,7 +119,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </span>
     {/if}
-    <StashBadge {colorway} class="mt-0.5" />
+    {#if showStashBadge}<StashBadge {colorway} class="mt-0.5" />{/if}
     <!-- Under the name where the list is narrow, so the name keeps its room -->
     {#if match !== undefined}{@render matchPill(
         match,

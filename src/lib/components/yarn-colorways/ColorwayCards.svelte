@@ -53,9 +53,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   interface Props {
     colorways: (Color & { delta?: number })[];
     selection?: ColorwaySelection;
+    /** The "In My Stash" badge on owned colorways; off where everything shown is owned */
+    showStashBadge?: boolean;
   }
 
-  let { colorways, selection }: Props = $props();
+  let { colorways, selection, showStashBadge = true }: Props = $props();
 
   let filled = $derived(fillWithColor.on);
   let joined = $derived(!spaced('grid'));
@@ -66,7 +68,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (STASH_ON) loadStash();
   });
   const owned = (colorway: Color) =>
-    STASH_ON && myStash.has(stashRef(colorway));
+    showStashBadge && STASH_ON && myStash.has(stashRef(colorway));
   // A track for the match, "In My Stash" and "Link unavailable" only when some
   // card has one, so there's no empty track (and its gap) on every card
   let hasExtras = $derived(
@@ -120,7 +122,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <!-- Its track stays when this card has neither, if another has one -->
   {#if match !== undefined || colorway.unavailable || owned(colorway)}
     <span class="flex flex-col items-start gap-1 pt-1">
-      <StashBadge {colorway} />
+      {#if showStashBadge}<StashBadge {colorway} />{/if}
       {#if match !== undefined}
         <span
           class="bg-surface-200-800 text-surface-950-50 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums"

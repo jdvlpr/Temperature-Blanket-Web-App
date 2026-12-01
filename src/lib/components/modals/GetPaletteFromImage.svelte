@@ -38,6 +38,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/features/image-palette/select.js';
   import { ALL_YARN_WEIGHTS } from '#lib/constants/color-constants.js';
   import { getBrands } from '#lib/data/yarns/colorways.svelte.js';
+  import {
+    stashPhotoSizeNote,
+    stashPoolAvailability,
+  } from '#lib/stash/match.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { STASH_ON } from '#lib/utils/stash-actions.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import type { GaugeSettingsType } from '#lib/types/gauge-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -117,6 +123,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Which yarn the colors are matched to, said briefly
   let yarnDetails = $derived.by(() => {
     if (!palette.yarnReady) return 'Closest yarn colorways';
+    if (palette.usingStash) return 'Closest colorways from My Stash';
     const brand = getBrands().find(
       (brand) => brand.id === palette.selectedBrandId,
     );
@@ -135,6 +142,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
         ? `Closest ${colorways}`
         : 'Closest colorways from any yarn';
   });
+  // Whether the colors can be matched to My Stash, and if not, why
+  const stashChoice = $derived(
+    stashPoolAvailability({
+      signedIn: myStash.signedIn,
+      ready: palette.stashReady && myStash.ready,
+      yarns: myStash.yarns,
+    }),
+  );
+  const stashDetails = $derived.by(() => {
+    if (!stashChoice.available) return stashChoice.reason;
+    const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} you own`;
+    return palette.usingStash
+      ? `Matching to the ${owned}.`
+      : `Match to the ${owned}, instead of a yarn.`;
+  });
+  const stashSizeNote = $derived(
+    palette.usingStash
+      ? stashPhotoSizeNote(
+          palette.candidateCount,
+          Math.max(palette.points.length, palette.targetCount),
+        )
+      : null,
+  );
   // The color being edited, in the bar under the palette. Picked there or by
   // pressing its dot on the photo: both are the same selection.
   const COLOR_BAR_ID = 'image-palette-color-bar';
@@ -376,9 +406,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       ></SegmentedControl.Label
                     >
                   {/if}
-                  <SegmentedControl.Control
-                    class="min-w-max"
-                  >
+                  <SegmentedControl.Control class="min-w-max">
                     <SegmentedControl.Indicator />
                     <SegmentedControl.Item
                       value="points"
@@ -536,7 +564,32 @@ If not, see <https://www.gnu.org/licenses/>. -->
                             )}
                         />
 
-                        {#if palette.yarnReady && palette.mode === 'yarn'}
+                        {#if STASH_ON && palette.yarnReady && palette.mode === 'yarn'}
+                          <!-- A disabled switch says why in its own text, so
+                          screen readers hear the reason with the name -->
+                          <ToggleSwitch
+                            bare
+                            label="My Stash Only"
+                            details={stashDetails}
+                            detailsTextSize="text-xs"
+                            disabled={!stashChoice.available}
+                            checked={palette.usingStash}
+                            onchange={(e) =>
+                              palette.setStashOnly(
+                                (e.currentTarget as HTMLInputElement).checked,
+                              )}
+                          />
+                          {#if stashSizeNote}
+                            <p
+                              class="text-surface-700-300 px-4 pb-3 text-xs"
+                              role="status"
+                            >
+                              {stashSizeNote}
+                            </p>
+                          {/if}
+                        {/if}
+
+                        {#if palette.yarnReady && palette.mode === 'yarn' && !palette.usingStash}
                           <div class="flex flex-col gap-2 px-4 pb-3">
                             <SelectYarn
                               bind:selectedBrandId={palette.selectedBrandId}
@@ -725,7 +778,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             palette.loading ||
             !palette.points.length}
           onSave={() => {
-            if (palette.mode === 'yarn')
+            if (palette.mode === 'yarn' && !palette.usingStash)
               yarnUses.record(palette.selectedBrandId, palette.selectedYarnId);
             updateGauge({ _colors: palette.toColors() });
             dialog.close();

@@ -188,9 +188,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#if listed.length}
       <section class="flex flex-col gap-2" aria-label="Colorways you own">
         {#if layout === 'grid'}
-          <ColorwayCards colorways={listed} />
+          <ColorwayCards colorways={listed} showStashBadge={false} />
         {:else}
-          <ColorwayRows colorways={listed} />
+          <ColorwayRows colorways={listed} showStashBadge={false} />
         {/if}
       </section>
     {/if}
