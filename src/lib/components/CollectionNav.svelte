@@ -97,7 +97,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {href}
           data-sveltekit-preload-data="hover"
           aria-current={isCurrent ? 'page' : undefined}
-          class={['segment btn w-full gap-1', three && 'max-sm:px-1']}
+          class={[
+            'segment btn w-full gap-1',
+            three && 'max-sm:px-1 max-sm:[--btn-size:var(--text-sm)]',
+          ]}
         >
           {#if key === 'palettes'}
             <!-- The yarn ball, as in Create › Palette -->

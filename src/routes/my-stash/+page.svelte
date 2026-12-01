@@ -41,7 +41,9 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
   const yarnParam = $derived(page.url.searchParams.get('yarn'));
   const yarn = $derived(parseStashYarnKey(yarnParam));
   // The list scrolls to this yarn's card when the address's hash names one
-  const rowTarget = $derived(yarn ? null : parseStashRowHash(page.url.hash));
+  const rowTarget = $derived(
+    !browser || yarn ? null : parseStashRowHash(page.url.hash),
+  );
 
   // The catalog resolves the entries; the page waits for it
   let catalogReady = $state(false);

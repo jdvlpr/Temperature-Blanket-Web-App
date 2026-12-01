@@ -22,6 +22,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
   Coming back from the finder or a yarn's screen, `focusYarn` scrolls its card
   into view and focuses it.
 -->
+<script lang="ts" module>
+  import type { StashYarnSort } from '#lib/storage/stash.svelte.js';
+
+  // The search and sort stay while a yarn's screen is open, so Back finds the
+  // list as it was left
+  const view = $state<{ search: string; sort: StashYarnSort }>({
+    search: '',
+    sort: 'name',
+  });
+</script>
+
 <script lang="ts">
   import AddStashYarn from '#lib/components/modals/AddStashYarn.svelte';
   import CollectionToolbar from '#lib/components/CollectionToolbar.svelte';
@@ -41,7 +52,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     myStash,
     sortStashYarns,
     type StashYarn,
-    type StashYarnSort,
   } from '#lib/storage/stash.svelte.js';
   import { FILTERS_FROM, matchesSearch } from '#lib/utils/collection-filter.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
@@ -70,15 +80,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     details: string;
   }[];
 
-  let search = $state('');
-  let sort = $state<StashYarnSort>('name');
-
   const total = $derived(myStash.yarns.length);
-  const yarns = $derived(sortStashYarns(myStash.yarns, sort));
+  const yarns = $derived(sortStashYarns(myStash.yarns, view.sort));
   const shown = $derived(
-    search.trim()
+    view.search.trim()
       ? yarns.filter((yarn) =>
-          matchesSearch(search, [
+          matchesSearch(view.search, [
             yarn.brandName,
             yarn.yarnName,
             ...yarn.colorways.map((colorway) => colorway.name),
@@ -87,7 +94,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : yarns,
   );
   const showFilters = $derived(
-    total > FILTERS_FROM || !!search || sort !== 'name',
+    total > FILTERS_FROM || !!view.search || view.sort !== 'name',
   );
 
   // Swatches that fit on one line: fewer on phones (320px)
@@ -120,6 +127,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const key = stashYarnKey(brandId, yarnId);
     if (focusedFor === key) return;
     focusedFor = key;
+    // The search could hide the card
+    view.search = '';
     const yarn = myStash.yarn(brandId, yarnId);
     void tick().then(() => {
       const card = document.getElementById(stashRowId(brandId, yarnId));
@@ -128,7 +137,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         // Nothing of it left in My Stash
         const info = catalogYarnInfo(brandId, yarnId);
         onannounce(
-          `Back in My Stash. ${info ? `${info.brandName} · ${info.yarnName} has` : 'That yarn has'} no colorways in it.`,
+          `Back in My Stash. ${info ? `${info.brandName} · ${info.yarnName} has` : 'That yarn has'} no colorways in My Stash.`,
         );
         return;
       }
@@ -175,10 +184,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     searchIcon="search"
     searchLabel="Search My Stash"
     searchPlaceholder="Brand, yarn or colorway"
-    bind:search
+    bind:search={view.search}
     sortOptions={SORTS}
-    {sort}
-    onsort={(chosen) => (sort = chosen)}
+    sort={view.sort}
+    onsort={(chosen) => (view.sort = chosen)}
     {showFilters}
   >
     {#snippet actions()}
@@ -186,7 +195,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/snippet}
   </CollectionToolbar>
   <p class="text-surface-700-300 text-sm" aria-live="polite">
-    {#if search.trim()}
+    {#if view.search.trim()}
       {shown.length.toLocaleString()} of {total.toLocaleString()}
       {total === 1 ? 'yarn' : 'yarns'}
     {/if}
