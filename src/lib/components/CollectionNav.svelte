@@ -22,6 +22,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   open in a new tab and say they're pages. Equal widths, so the semibold
   current one moves nothing; the whole width on phones. A count, when given,
   follows each label, shortened on phones (15K).
+  Three links are kept short, in one line at every width: no icons and no
+  "Yarn" until `lg`, counts always short, the count dropped on the narrowest
+  phones (under 390px, where it wouldn't fit beside the label), and the
+  segments only as wide as they need above `sm`. Screen readers still hear it.
   It sits in the page at the top on every screen size.
 -->
 <script lang="ts">
@@ -76,18 +80,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const three = $derived(items.length === 3);
 </script>
 
-<nav aria-label={label}>
+<nav aria-label={label} class={[three && 'max-sm:w-full']}>
   <ul
     class={[
-      'segments inline-grid max-sm:grid max-sm:w-full',
-      three ? 'grid-cols-3' : 'grid-cols-2',
+      'segments',
+      three
+        ? 'grid w-full grid-cols-3 max-sm:gap-1 max-sm:p-1 sm:inline-grid sm:w-auto'
+        : 'inline-grid grid-cols-2 max-sm:grid max-sm:w-full',
     ]}
   >
     {#each items as { key, href, text, count } (key)}
       {@const isCurrent = key === current}
-      <!-- The smallest phones: a count in the thousands takes the icon's room -->
+      <!-- Two: the smallest phones, where a count in the thousands takes the
+      icon's room. Three: no icons until a wide screen. -->
       {@const iconClass = three
-        ? 'max-sm:hidden'
+        ? 'max-lg:hidden'
         : typeof count === 'number' && count >= 1000
           ? 'max-[22.5rem]:hidden'
           : ''}
@@ -113,21 +120,34 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span
             class={[
               'flex items-center gap-1',
-              three && 'max-sm:flex-col max-sm:gap-0.5',
+              three && 'justify-center whitespace-nowrap',
             ]}
           >
             <span>
-              {#if key === 'palettes'}<span class="max-sm:hidden">Yarn</span>
+              {#if key === 'palettes'}<span
+                  class={three ? 'max-lg:hidden' : 'max-sm:hidden'}>Yarn</span
+                >
                 Palettes{:else}{text}{/if}
             </span>
             {#if typeof count === 'number'}
-              <!-- Phones: short ("15K", "8.3K"), so a big count fits half the width -->
-              <span
-                class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
-                aria-hidden="true"
-                ><span class="max-sm:hidden">{count.toLocaleString()}</span
-                ><span class="sm:hidden">{shortCount.format(count)}</span></span
-              >
+              {#if three}
+                <!-- Short ("15K", "8.3K") at every width, so a count never
+                makes one segment wider than the others; the smallest phones
+                have no room for it -->
+                <span
+                  class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums max-sm:px-1 max-[24.3rem]:hidden"
+                  aria-hidden="true">{shortCount.format(count)}</span
+                >
+              {:else}
+                <!-- Phones: short ("15K", "8.3K"), so a big count fits half the width -->
+                <span
+                  class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
+                  aria-hidden="true"
+                  ><span class="max-sm:hidden">{count.toLocaleString()}</span
+                  ><span class="sm:hidden">{shortCount.format(count)}</span
+                  ></span
+                >
+              {/if}
               <span class="sr-only">({count.toLocaleString()})</span>
             {/if}
           </span>
