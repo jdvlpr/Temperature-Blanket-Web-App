@@ -30,7 +30,6 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
   import { parseStashRowHash, parseStashYarnKey } from '#lib/stash/yarn-key.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
-  import { PackageIcon } from '@lucide/svelte';
 
   // The account's summary comes a moment after this device knows who's signed in
   const signedIn = $derived(
@@ -102,14 +101,10 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
         {#if !signedIn}
           <!-- Guests see the page, and what an account adds (the sign-in line is above) -->
           <div
-            class={[CARD_BOX, 'flex flex-col items-start gap-3 p-4!']}
+            class={[CARD_BOX, 'flex w-fit flex-col items-start gap-3 p-4!']}
             data-testid="stash-guest"
           >
-            <PackageIcon class="opacity-70" aria-hidden="true" />
-            <p class="max-w-prose">
-              My Stash is the yarn you own. Add a yarn, check off its colorways,
-              and the Yarn Colorway Finder can show only what you have.
-            </p>
+            <p class="max-w-prose">Sign in to create a yarn stash.</p>
           </div>
         {:else if loadFailed}
           <div class="bg-warning-500/20 card w-full p-4" role="alert">

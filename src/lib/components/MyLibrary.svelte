@@ -48,7 +48,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { librarySection } from '#lib/storage/library-section.svelte.js';
   import { savedPalettes } from '#lib/storage/palettes.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
-  import { STASH_SIGN_IN_MESSAGE } from '#lib/stash/messages.js';
   import {
     ProjectStorage,
     savedProjects,
@@ -190,21 +189,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   <div class="-mt-2 flex flex-col gap-2">
     <p class={[PAGE_TEXT, 'text-surface-700-300 text-sm']}>
-      {#if current === 'stash'}
-        {#if signedIn}
-          My Stash is saved to your account and shows up on every device where
-          you're signed in.
-        {:else}
-          My Stash is the yarn colorways you own, for finding, filtering and
-          matching palettes to what you have.
-        {/if}
-      {:else if synced}
-        Your projects and yarn palettes are saved to your account and show up on
-        every device where you're signed in.
+      {#if synced}
+        Your projects, yarn palettes, and yarn stash are saved to your account
+        and show up on every device where you're signed in.
       {:else}
-        Your saved projects and yarn palettes are stored in this browser, so
-        they won't show up on other devices. If this browser's site data is
-        cleared, they'll be lost.
+        Your saved projects, yarn palettes, and yarn stash are stored in this
+        browser, so they won't show up on other devices. If this browser's site
+        data is cleared, they'll be lost.
       {/if}
     </p>
   </div>
@@ -218,11 +209,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ]}
     >
       <p class="min-w-48 flex-1 text-sm">
-        {#if current === 'stash'}
-          {STASH_SIGN_IN_MESSAGE}
-        {:else}
-          Sign in to keep your projects and yarn palettes on all your devices.
-        {/if}
+        Sign in to keep your projects, yarn palettes, and yarn stash on all your
+        devices.
       </p>
 
       <a
