@@ -43,76 +43,87 @@ If not, see <https://www.gnu.org/licenses/>. -->
     values?: readonly WeatherParam['id'][];
   } = $props();
 
+  // Drawn only while open: a dialog hides from screen readers whatever is
+  // outside it when it opens, and the menu's portal is outside
+  let isOpen = $state(false);
+
   const shownCount = $derived(
     values?.filter((id) => weather.table.showParameters[id]).length ?? 0,
   );
 </script>
 
-<Menu positioning={menuPositioning('bottom-start')}>
+<Menu
+  positioning={menuPositioning('bottom-start')}
+  onOpenChange={({ open }) => (isOpen = open)}
+>
   <Menu.Trigger class={menuTriggerClass}>
     <ListFilterIcon aria-hidden="true" />
     <span>View</span>
     <ChevronDownIcon class="icon-sm" aria-hidden="true" />
   </Menu.Trigger>
-  <Portal>
-    <Menu.Positioner>
-      <Menu.Content class="{menuContentClass} min-w-64">
-        <Menu.ItemGroup>
-          <MenuSectionLabel text="Display" />
-          <!-- Each stays open, so the check shows it took -->
-          <Menu.OptionItem
-            type="checkbox"
-            value="colors"
-            checked={showColors.value}
-            closeOnSelect={false}
-            onCheckedChange={(checked) => (showColors.value = checked)}
-            class={menuItemClass}
-          >
-            <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
-              <PaletteIcon class="shrink-0" aria-hidden="true" />
-              <span class="flex min-w-0 flex-col">
-                <span>Show Colors</span>
-                <span class="text-surface-700-300 text-xs"
-                  >Each value's color, "Color 3"</span
-                >
-              </span>
-            </span>
-            <MenuCheckbox checked={showColors.value} />
-          </Menu.OptionItem>
-        </Menu.ItemGroup>
-        {#if values?.length}
+  {#if isOpen}
+    <Portal>
+      <Menu.Positioner>
+        <Menu.Content class="{menuContentClass} min-w-64">
           <Menu.ItemGroup>
-            <MenuSectionLabel text="Values" />
-            {#each values as id (id)}
-              {@const on = !!weather.table.showParameters[id]}
-              <Menu.OptionItem
-                type="checkbox"
-                value={id}
-                checked={on}
-                closeOnSelect={false}
-                disabled={on && shownCount === 1}
-                onCheckedChange={(checked) =>
-                  (weather.table.showParameters[id] = checked)}
-                class={menuItemClass}
-              >
-                <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <!-- Its icon in the summary, in its line's color -->
-                  <span
-                    class="w-(--icon-size) shrink-0 text-center font-semibold"
-                    style:color="var(--{id})"
-                    aria-hidden="true">{PARAM_ICONS[id] ?? ''}</span
+            <MenuSectionLabel text="Display" />
+            <!-- Each stays open, so the check shows it took -->
+            <Menu.OptionItem
+              type="checkbox"
+              value="colors"
+              checked={showColors.value}
+              closeOnSelect={false}
+              onCheckedChange={(checked) => (showColors.value = checked)}
+              class={menuItemClass}
+            >
+              <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
+                <PaletteIcon class="shrink-0" aria-hidden="true" />
+                <span class="flex min-w-0 flex-col">
+                  <span>Show Colors</span>
+                  <span class="text-surface-700-300 text-xs"
+                    >Each value's color, "Color 3"</span
                   >
-                  {paramLabel(id)}
                 </span>
-                <MenuCheckbox checked={on} />
-              </Menu.OptionItem>
-            {/each}
-            <p class="text-surface-700-300 max-w-56 px-3 pt-1 pb-2 text-xs">
-              Also in the chart and the summary above.
-            </p>
+              </span>
+              <MenuCheckbox checked={showColors.value} />
+            </Menu.OptionItem>
           </Menu.ItemGroup>
-        {/if}
-      </Menu.Content>
-    </Menu.Positioner>
-  </Portal>
+          {#if values?.length}
+            <Menu.ItemGroup>
+              <MenuSectionLabel text="Values" />
+              {#each values as id (id)}
+                {@const on = !!weather.table.showParameters[id]}
+                <Menu.OptionItem
+                  type="checkbox"
+                  value={id}
+                  checked={on}
+                  closeOnSelect={false}
+                  disabled={on && shownCount === 1}
+                  onCheckedChange={(checked) =>
+                    (weather.table.showParameters[id] = checked)}
+                  class={menuItemClass}
+                >
+                  <span
+                    class="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  >
+                    <!-- Its icon in the summary, in its line's color -->
+                    <span
+                      class="w-(--icon-size) shrink-0 text-center font-semibold"
+                      style:color="var(--{id})"
+                      aria-hidden="true">{PARAM_ICONS[id] ?? ''}</span
+                    >
+                    {paramLabel(id)}
+                  </span>
+                  <MenuCheckbox checked={on} />
+                </Menu.OptionItem>
+              {/each}
+              <p class="text-surface-700-300 max-w-56 px-3 pt-1 pb-2 text-xs">
+                Also in the chart and the summary above.
+              </p>
+            </Menu.ItemGroup>
+          {/if}
+        </Menu.Content>
+      </Menu.Positioner>
+    </Portal>
+  {/if}
 </Menu>
