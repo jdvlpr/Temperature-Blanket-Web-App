@@ -175,7 +175,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   ]);
 
   // My Stash loads for In My Stash; signed out it's off, so it's off
-  // when they sign in again too (as OnlyMyStash)
+  // when they sign in again too
   $effect(() => {
     if (STASH_ON) loadStash();
   });

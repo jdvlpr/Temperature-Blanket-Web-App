@@ -15,27 +15,27 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   Choose yarn colorways from the catalog, laid out like the Yarn Colorway
-  Finder: filters, then a Sort and View menu over the colorways as cards or
-  rows, with Show More. Its Filters end with In My Stash. With `matchHex`, every colorway shows its match and
+  Finder: Yarn, Yarn Weight and Colorway Name, then one View menu
+  (ListOptions: Sort, Display, and In My Stash as a filter) over the
+  colorways as cards or rows, with Show More. With `matchHex`, every colorway shows its match and
   Best match comes first. `limit` keeps just the last one chosen.
 -->
 <script lang="ts">
   import { FIELD_GROUP } from '#lib/constants/class-constants.js';
   import DefaultYarnSuggestion from '#lib/components/DefaultYarnSuggestion.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
-  import FiltersButton from '#lib/components/buttons/FiltersButton.svelte';
+  import ListOptions, {
+    type ListFilter,
+  } from '#lib/components/buttons/ListOptions.svelte';
   import SelectYarn from '#lib/components/SelectYarn.svelte';
   import SelectYarnWeight from '#lib/components/SelectYarnWeight.svelte';
-  import SortSelectMenu from '#lib/components/SortSelectMenu.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
   import NoStashMatches from '#lib/components/yarn-colorways/NoStashMatches.svelte';
-  import OnlyMyStash from '#lib/components/yarn-colorways/OnlyMyStash.svelte';
   import { myStash } from '#lib/storage/stash.svelte.js';
-  import { STASH_ON, stashRef } from '#lib/utils/stash-actions.js';
+  import { STASH_ON, loadStash, stashRef } from '#lib/utils/stash-actions.js';
   import {
     canReverse,
     colorwaySortOptions,
@@ -44,16 +44,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     withDeltas,
     type ColorwaySort,
   } from '#lib/components/yarn-colorways/colorway-utils.js';
-  import {
-    ALL_YARN_WEIGHTS,
-    YARN_COLORWAYS_PER_PAGE,
-  } from '#lib/constants/color-constants.js';
+  import { YARN_COLORWAYS_PER_PAGE } from '#lib/constants/color-constants.js';
   import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import { pluralize } from '#lib/utils/string-utils.js';
   import { getColorways } from '#lib/utils/yarn-utils.js';
-  import { PlusIcon, SearchIcon, XIcon } from '@lucide/svelte';
-  import { onMount, untrack } from 'svelte';
+  import { PackageIcon, PlusIcon, SearchIcon, XIcon } from '@lucide/svelte';
+  import { onMount } from 'svelte';
 
   interface Props {
     selectedBrandId?: string;
@@ -97,33 +94,39 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let onlyStash = $state(false);
   let stashOnly = $derived(STASH_ON && onlyStash && myStash.signedIn);
 
-  // Yarn Weight, Colorway Name and In My Stash sit behind the Filters button
+  // Yarn Weight and Colorway Name are on the page beside Yarn; In My Stash
+  // is in the View menu
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(!(selectedBrandId && selectedYarnId));
-  const chips = $derived([
-    ...(weightShown && selectedYarnWeightId
+
+  // My Stash loads for In My Stash; signed out it's off, so it's off when
+  // they sign in again too
+  $effect(() => {
+    if (STASH_ON) loadStash();
+  });
+  $effect(() => {
+    if (onlyStash && !myStash.signedIn) onlyStash = false;
+  });
+
+  const viewFilters = $derived<ListFilter[]>(
+    STASH_ON && myStash.signedIn
       ? [
           {
-            label: `${ALL_YARN_WEIGHTS.find((weight) => weight.id === selectedYarnWeightId)?.name} weight`,
-            remove: () => (selectedYarnWeightId = ''),
+            kind: 'toggle',
+            label: 'In My Stash',
+            icon: PackageIcon,
+            checked: onlyStash,
+            onchange: (checked) => (onlyStash = checked),
           },
         ]
-      : []),
-    ...(search
-      ? [
-          {
-            label: `Name: ${search}`,
-            remove: () => (search = ''),
-          },
-        ]
-      : []),
-    ...(stashOnly
+      : [],
+  );
+  const chips = $derived(
+    stashOnly
       ? [{ label: 'In My Stash', remove: () => (onlyStash = false) }]
-      : []),
-  ]);
-  let filtersOpen = $state(untrack(() => !!search));
-  let filtersButton = $state<FiltersButton>();
-  const filtersId = $props.id();
+      : [],
+  );
+  let viewOptions = $state<{ focus: () => void }>();
 
   /** Tells colorways apart for choosing, as the palette stores them */
   const selectionId = ({ hex, name, brandId, yarnId }: Color) =>
@@ -236,7 +239,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   class="my-2 grid w-full grid-cols-12 items-end gap-2"
   bind:this={filtersContainer}
 >
-  <div class="col-span-full w-full">
+  <div
+    class={[
+      'col-span-full w-full',
+      weightShown ? 'md:col-span-6' : 'md:col-span-7',
+    ]}
+  >
     <SelectYarn
       bind:selectedBrandId
       bind:selectedYarnId
@@ -244,64 +252,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
     />
   </div>
 
-  <DefaultYarnSuggestion
-    {selectedBrandId}
-    {selectedYarnId}
-    class="col-span-full"
-  />
-</div>
-
-<div class="my-2 flex flex-wrap items-center justify-between gap-2">
-  <p class="text-sm">
-    {#if results.length}
-      {#if sorted.length > results.length}
-        Showing {results.length.toLocaleString()} of
-      {/if}
-      {sorted.length.toLocaleString()}
-      {pluralize('Colorway', sorted.length)}
-    {/if}
-  </p>
-  <div class="flex flex-wrap items-center gap-2">
-    {#if results.length}
-      <SortSelectMenu
-        options={colorwaySortOptions(!!matchHex)}
-        current={sort}
-        {canReverse}
-        {reversed}
-        onsort={(chosen) => (chosenSort = chosen)}
-        onreverse={(value) => (reversed = value)}
-        compact
-      />
-    {/if}
-    {#if results.length}
-      <ViewMenu bind:value={layout} fillOption />
-    {/if}
-    <FiltersButton
-      bind:this={filtersButton}
-      bind:open={filtersOpen}
-      count={chips.length}
-      controls={filtersId}
-    />
-  </div>
-</div>
-
-<div
-  id={filtersId}
-  hidden={!filtersOpen}
-  class="my-2 grid w-full grid-cols-12 items-end gap-2"
->
-  {#if yarnDataReady}
+  {#if yarnDataReady && weightShown}
     {#key selectedBrandId}
-      <div
-        class="col-span-full w-full md:col-span-4"
-        class:hidden={!weightShown}
-      >
+      <div class="col-span-full w-full sm:col-span-6 md:col-span-3">
         <SelectYarnWeight {selectedBrandId} bind:selectedYarnWeightId />
       </div>
     {/key}
   {/if}
 
-  <div class={['label col-span-full w-full', weightShown && 'md:col-span-8']}>
+  <div
+    class={[
+      'label col-span-full w-full',
+      weightShown ? 'sm:col-span-6 md:col-span-3' : 'md:col-span-5',
+    ]}
+  >
     <label class="label-text" for="yarn-select-search-input"
       >Colorway Name</label
     >
@@ -326,12 +290,42 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </div>
   </div>
 
-  <OnlyMyStash bind:checked={onlyStash} class="col-span-full" />
+  <DefaultYarnSuggestion
+    {selectedBrandId}
+    {selectedYarnId}
+    class="col-span-full"
+  />
 </div>
 
-{#if !filtersOpen}
-  <div class="my-2">
-    <FilterChips {chips} onremove={() => filtersButton?.focus()} />
+<div class="my-2 flex flex-wrap items-center justify-between gap-2">
+  <p class="text-sm">
+    {#if results.length}
+      {#if sorted.length > results.length}
+        Showing {results.length.toLocaleString()} of
+      {/if}
+      {sorted.length.toLocaleString()}
+      {pluralize('Colorway', sorted.length)}
+    {/if}
+  </p>
+  <ListOptions
+    bind:this={viewOptions}
+    sorts={results.length ? colorwaySortOptions(!!matchHex) : undefined}
+    {sort}
+    {canReverse}
+    {reversed}
+    onsort={(chosen) => (chosenSort = chosen)}
+    onreverse={(value) => (reversed = value)}
+    bind:layout
+    fillOption
+    filters={viewFilters}
+    count={chips.length}
+    onclear={() => chips.forEach((chip) => chip.remove())}
+  />
+</div>
+
+{#if chips.length}
+  <div class="mb-2">
+    <FilterChips {chips} onremove={() => viewOptions?.focus()} />
   </div>
 {/if}
 
@@ -369,7 +363,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <NoStashMatches
     onclear={() => {
       onlyStash = false;
-      filtersButton?.focus();
+      viewOptions?.focus();
     }}
   />
 {:else}

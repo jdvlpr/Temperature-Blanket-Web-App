@@ -317,14 +317,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   </div>
 
-  {#if showFilters}
-    <FilterChips
-      {chips}
-      {disabled}
-      onremove={() => {
-        onchange?.();
-        viewOptions?.focus();
-      }}
-    />
+  <!-- Right under the row: its margin already spaces them -->
+  {#if showFilters && chips.length}
+    <div class="-mt-2">
+      <FilterChips
+        {chips}
+        {disabled}
+        onremove={() => {
+          onchange?.();
+          viewOptions?.focus();
+        }}
+      />
+    </div>
   {/if}
 </div>

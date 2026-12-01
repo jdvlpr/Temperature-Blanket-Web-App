@@ -54,9 +54,11 @@ test.describe('Palette toolbar', () => {
 
     // A color to match ranks them, best match first
     await dialog.getByPlaceholder('e.g., pink, #c3f4d2').fill('#ff0000');
+    await dialog.getByRole('button', { name: /^View/ }).click();
     await expect(
-      dialog.getByRole('button', { name: /^Sort: Best match/ }),
-    ).toBeVisible();
+      page.getByRole('menuitemradio', { name: /^Best match/ }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
 
     // The card itself toggles; its ⋮ menu is a separate button
     const card = dialog.getByRole('listitem').first();
