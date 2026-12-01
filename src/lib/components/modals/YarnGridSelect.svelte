@@ -65,6 +65,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onClickScrollToTop: () => void;
     onSelection?: (colors: Color[]) => void;
     scrollToTopButtonBottom?: string;
+    /** Offers Find Similar Colors in each colorway's ⋮ menu: sets the color search */
+    onfindsimilar?: (colorway: Color) => void;
   }
 
   let {
@@ -78,6 +80,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onClickScrollToTop,
     onSelection,
     scrollToTopButtonBottom = '100px',
+    onfindsimilar,
   }: Props = $props();
 
   let selectedYarnWeightId = $state('');
@@ -184,6 +187,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 
   let sorted = $derived(sortColorways(matched, sort, reversed));
+
+  // As Find Similar on iOS: best match again, for the new color
+  let findSimilar = $derived(
+    onfindsimilar
+      ? (colorway: Color) => {
+          chosenSort = null;
+          onfindsimilar(colorway);
+        }
+      : undefined,
+  );
   let results = $derived(sorted.slice(0, itemsToShow));
 
   // A new search or sort starts again from the first page
@@ -334,11 +347,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#if layout === 'grid'}
       <ColorwayCards
         colorways={results}
+        onfindsimilar={findSimilar}
         selection={{ isSelected, ontoggle: toggleSelected }}
       />
     {:else}
       <ColorwayRows
         colorways={results}
+        onfindsimilar={findSimilar}
         selection={{ isSelected, ontoggle: toggleSelected }}
       />
     {/if}

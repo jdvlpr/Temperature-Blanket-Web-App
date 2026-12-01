@@ -54,9 +54,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selection?: ColorwaySelection;
     /** The "In My Stash" badge on owned colorways; off where everything shown is owned */
     showStashBadge?: boolean;
+    /** Offers Find Similar Colors in each one's ⋮ menu */
+    onfindsimilar?: (colorway: Color) => void;
+    /** Offers Start a Palette with It in each one's ⋮ menu */
+    onstartpalette?: (colorway: Color) => void;
   }
 
-  let { colorways, selection, showStashBadge = true }: Props = $props();
+  let {
+    colorways,
+    selection,
+    showStashBadge = true,
+    onfindsimilar,
+    onstartpalette,
+  }: Props = $props();
 
   $effect(() => {
     if (STASH_ON) loadStash();
@@ -173,6 +183,12 @@ toggle button) rounds like a card. -->
         </button>
         <ColorwayMoreMenu
           {colorway}
+          onfindsimilar={onfindsimilar
+            ? () => onfindsimilar(colorway)
+            : undefined}
+          onstartpalette={onstartpalette
+            ? () => onstartpalette(colorway)
+            : undefined}
           on={filled ? 'color' : 'surface'}
           stash={!selection.checkbox}
         />
@@ -189,7 +205,16 @@ toggle button) rounds like a card. -->
       >
         {@render fillLayer(colorway)}
         {@render row(colorway)}
-        <ColorwayMoreMenu {colorway} on={filled ? 'color' : 'surface'} />
+        <ColorwayMoreMenu
+          {colorway}
+          onfindsimilar={onfindsimilar
+            ? () => onfindsimilar(colorway)
+            : undefined}
+          onstartpalette={onstartpalette
+            ? () => onstartpalette(colorway)
+            : undefined}
+          on={filled ? 'color' : 'surface'}
+        />
       </li>
     {/if}
   {/each}

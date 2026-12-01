@@ -271,6 +271,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
     window.location.assign(resolve('/yarn') + href.slice('/yarn'.length));
   }
 
+  // A colorway's Find Similar Colors: the color search, best match first
+  function findSimilar(colorway: Color) {
+    if (!colorway.hex) return;
+    yarnColorwayFinderState.hex = colorway.hex;
+    yarnColorwayFinderState.sort = null;
+  }
+
+  // A colorway's Start a Palette with It: a new, unsaved palette of just it
+  function startPaletteWith(colorway: Color) {
+    const href = getYarnPageURL({ colors: [colorway], origin: '' });
+    window.location.assign(resolve('/yarn') + href.slice('/yarn'.length));
+  }
+
   // A new project in the planner with the picks on its Temperature gauge, the
   // way the Yarn page's Start a Project with It does it. That one asks to save
   // its palette first; the picks aren't a palette yet, so there's nothing to save.
@@ -814,9 +827,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {#if results.length}
               <div class="my-4 w-full">
                 {#if layout === 'grid'}
-                  <ColorwayCards colorways={results} {selection} />
+                  <ColorwayCards
+                    colorways={results}
+                    {selection}
+                    onfindsimilar={findSimilar}
+                    onstartpalette={startPaletteWith}
+                  />
                 {:else}
-                  <ColorwayRows colorways={results} {selection} />
+                  <ColorwayRows
+                    colorways={results}
+                    {selection}
+                    onfindsimilar={findSimilar}
+                    onstartpalette={startPaletteWith}
+                  />
                 {/if}
               </div>
             {:else if !isLoaded || (stashOnly && !myStash.ready)}

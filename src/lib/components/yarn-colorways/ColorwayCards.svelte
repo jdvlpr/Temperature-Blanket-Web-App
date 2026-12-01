@@ -55,9 +55,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selection?: ColorwaySelection;
     /** The "In My Stash" badge on owned colorways; off where everything shown is owned */
     showStashBadge?: boolean;
+    /** Offers Find Similar Colors in each one's ⋮ menu */
+    onfindsimilar?: (colorway: Color) => void;
+    /** Offers Start a Palette with It in each one's ⋮ menu */
+    onstartpalette?: (colorway: Color) => void;
   }
 
-  let { colorways, selection, showStashBadge = true }: Props = $props();
+  let {
+    colorways,
+    selection,
+    showStashBadge = true,
+    onfindsimilar,
+    onstartpalette,
+  }: Props = $props();
 
   let filled = $derived(fillWithColor.on);
   let joined = $derived(!spaced('grid'));
@@ -199,6 +209,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <div class="absolute top-2 right-2 flex h-12 items-center">
           <ColorwayMoreMenu
             {colorway}
+            onfindsimilar={onfindsimilar
+              ? () => onfindsimilar(colorway)
+              : undefined}
+            onstartpalette={onstartpalette
+              ? () => onstartpalette(colorway)
+              : undefined}
             on={filled ? 'color' : 'surface'}
             stash={!selection.checkbox}
           />
@@ -218,6 +234,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span class="ml-auto flex items-center"
             ><ColorwayMoreMenu
               {colorway}
+              onfindsimilar={onfindsimilar
+                ? () => onfindsimilar(colorway)
+                : undefined}
+              onstartpalette={onstartpalette
+                ? () => onstartpalette(colorway)
+                : undefined}
               on={filled ? 'color' : 'surface'}
             /></span
           >

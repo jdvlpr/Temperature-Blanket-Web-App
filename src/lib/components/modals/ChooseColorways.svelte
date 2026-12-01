@@ -123,6 +123,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:selectedBrandId
       bind:selectedYarnId
       {matchHex}
+      onfindsimilar={(colorway) => (matchHex = colorway.hex ?? matchHex)}
       defaultSort="by-yarn"
       onSelection={() => (cleared = null)}
       onClickScrollToTop={() => {

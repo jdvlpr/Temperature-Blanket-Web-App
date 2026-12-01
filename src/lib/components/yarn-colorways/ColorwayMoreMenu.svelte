@@ -16,7 +16,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   A yarn colorway's "more" menu (⋮), in the iOS app's order and words. For a
   colorway being browsed: Add to / Remove from My Stash (accounts; a guest is
-  asked to sign in), View at its site (or, when that page is gone, Link
+  asked to sign in), Find Similar Colors (`onfindsimilar`, in a list with a
+  color search) and Start a Palette with It (`onstartpalette`), View at its site (or, when that page is gone, Link
   Unavailable: where its colors came from), then Copy Name and Copy Color
   Code, each showing what it copies. For a color in a palette (`oninsert` or
   `onremove` given): Add a Color Before / After first, then the site, the
@@ -32,12 +33,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
+    ContrastIcon,
     CopyIcon,
     EllipsisVerticalIcon,
     ExternalLinkIcon,
     Link2OffIcon,
     PackageMinusIcon,
     PackagePlusIcon,
+    PaletteIcon,
     Trash2Icon,
   } from '@lucide/svelte';
   import InsertColorIcon from '#lib/components/buttons/InsertColorIcon.svelte';
@@ -80,6 +83,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     removeLabel?: string;
     /** Offers Add to / Remove from My Stash for a catalog colorway (default on) */
     stash?: boolean;
+    /** Offers Find Similar Colors: the list's color search, set to this colorway's color */
+    onfindsimilar?: () => void;
+    /** Offers Start a Palette with It: a new palette of just this colorway */
+    onstartpalette?: () => void;
   }
 
   let {
@@ -90,6 +97,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onremove,
     removeLabel = 'Remove Color',
     stash = true,
+    onfindsimilar,
+    onstartpalette,
   }: Props = $props();
   let stashItem = $derived(STASH_ON && stash && isStashable(colorway));
   let owned = $derived(stashItem && myStash.has(stashRef(colorway)));
@@ -123,7 +132,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // The menu's groups in order, with a line between each
   let groups = $derived.by(() => {
-    const groups: ('stash' | 'link' | 'copy' | 'insert' | 'remove')[] = [];
+    const groups: (
+      'stash' | 'similar' | 'link' | 'copy' | 'insert' | 'remove'
+    )[] = [];
     if (inPalette) {
       if (oninsert) groups.push('insert');
       if (hasLink) groups.push('link');
@@ -131,6 +142,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       if (onremove) groups.push('remove');
     } else {
       if (stashItem) groups.push('stash');
+      if (onfindsimilar || onstartpalette) groups.push('similar');
       if (hasLink) groups.push('link');
       if (copies.length) groups.push('copy');
     }
@@ -151,6 +163,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (copy) copyColorwayText(copy.text);
     else if (details.value === 'stash')
       void (owned ? removeFromStash(colorway) : addToStash(colorway));
+    else if (details.value === 'find-similar') onfindsimilar?.();
+    else if (details.value === 'start-palette') onstartpalette?.();
     else if (details.value === 'insert-before') oninsert?.('before');
     else if (details.value === 'insert-after') oninsert?.('after');
     else if (details.value === 'remove') onremove?.();
@@ -191,6 +205,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {#if i > 0}<Menu.Separator />{/if}
           {#if group === 'stash'}
             {@render stashEntry()}
+          {:else if group === 'similar'}
+            {#if onfindsimilar}
+              <Menu.Item value="find-similar" class={menuItemClass}>
+                <ContrastIcon aria-hidden="true" />
+                <span>Find Similar Colors</span>
+              </Menu.Item>
+            {/if}
+            {#if onstartpalette}
+              <Menu.Item value="start-palette" class={menuItemClass}>
+                <PaletteIcon aria-hidden="true" />
+                <span>Start a Palette with It</span>
+              </Menu.Item>
+            {/if}
           {:else if group === 'link'}
             {#if link}
               <Menu.Item value="link" class={menuItemClass}>

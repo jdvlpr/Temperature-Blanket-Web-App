@@ -143,6 +143,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selectedBrandId={brandIdCopy}
     selectedYarnId={yarnIdCopy}
     matchHex={matchTarget}
+    onfindsimilar={(colorway) => {
+      // The search field is the chosen color: choose it, and match to it
+      if (!colorway.hex) return;
+      setColor(colorway.hex, colorway);
+      matchTarget = colorway.hex;
+    }}
     onClickScrollToTop={() => {
       container?.scrollIntoView({
         behavior: 'smooth',
