@@ -23,14 +23,19 @@ them. -->
   import { resolve } from '$app/paths';
   import { PANEL_ROW } from '#lib/constants/class-constants.js';
   import { gauges } from '#lib/state/gauges-state.svelte.js';
-  import { toast } from '#lib/state/page-state.svelte.js';
+  import { dialog, toast } from '#lib/state/page-state.svelte.js';
   import {
     MAX_SAVED_PALETTE_NAME_LENGTH,
     PaletteStorage,
   } from '#lib/storage/palettes.svelte.js';
   import { colorsToPaletteCode } from '#lib/utils/color-utils.js';
   import { getGaugeRangeLabels } from '#lib/utils/palette-export.js';
-  import { BookmarkPlusIcon, LoaderCircleIcon } from '@lucide/svelte';
+  import {
+    BookmarkPlusIcon,
+    LoaderCircleIcon,
+    PackagePlusIcon,
+  } from '@lucide/svelte';
+  import { STASH_ON, addAllToStash } from '#lib/utils/stash-actions.js';
   import PaletteExportRows from './PaletteExportRows.svelte';
 
   let {
@@ -43,6 +48,14 @@ them. -->
   } = $props();
 
   const gauge = $derived(gauges.allCreated.find((g) => g.id === gaugeId));
+
+  // The panel closes first: its toast, with Undo, can't be reached behind it
+  function addAllToMyStash() {
+    if (!gauge) return;
+    const colors = $state.snapshot(gauge.colors);
+    dialog.close();
+    void addAllToStash(colors);
+  }
 
   let saving = $state(false);
   async function save() {
@@ -100,6 +113,18 @@ them. -->
           </span>
         </button>
       </li>
+      {#if STASH_ON}
+        <li>
+          <button type="button" class={PANEL_ROW} onclick={addAllToMyStash}>
+            <PackagePlusIcon class="shrink-0 opacity-70" />
+            <span class="flex flex-1 flex-col">
+              <span>Add All to My Stash</span>
+              <span class="text-xs opacity-70">Catalog yarn colorways only</span
+              >
+            </span>
+          </button>
+        </li>
+      {/if}
     {/snippet}
   </PaletteExportRows>
 {/if}

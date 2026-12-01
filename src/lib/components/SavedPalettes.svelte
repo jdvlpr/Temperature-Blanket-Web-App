@@ -45,7 +45,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     matchesYarn,
     sortLibrary,
   } from '#lib/utils/collection-filter.js';
-  import { CopyIcon, SwatchBookIcon, Trash2Icon, XIcon } from '@lucide/svelte';
+  import {
+    CopyIcon,
+    PackagePlusIcon,
+    SwatchBookIcon,
+    Trash2Icon,
+    XIcon,
+  } from '@lucide/svelte';
+  import { STASH_ON, addAllToStash } from '#lib/utils/stash-actions.js';
   import MoreMenu, {
     type MoreMenuItem,
   } from '#lib/components/buttons/MoreMenu.svelte';
@@ -374,6 +381,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       icon: CopyIcon,
                       onselect: () => copy(palette, label),
                     },
+                    ...(STASH_ON
+                      ? [
+                          {
+                            value: 'add-all-to-stash',
+                            label: 'Add All to My Stash',
+                            icon: PackagePlusIcon,
+                            onselect: () => void addAllToStash(colors),
+                          },
+                        ]
+                      : []),
                     ...(shared?.rows ?? []).map((row, i) => ({
                       ...row,
                       separate: i === 0,

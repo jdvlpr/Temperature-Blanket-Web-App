@@ -58,6 +58,7 @@ open in the panel, with a Back button to it. -->
     getYarnPageURL,
   } from '#lib/utils/color-utils.js';
   import { dialog, toast } from '#lib/state/page-state.svelte.js';
+  import { STASH_ON, addAllToStash } from '#lib/utils/stash-actions.js';
   import {
     BookmarkPlusIcon,
     ChevronRightIcon,
@@ -66,6 +67,7 @@ open in the panel, with a Back button to it. -->
     ExternalLinkIcon,
     FolderOpenIcon,
     LayoutGridIcon,
+    PackagePlusIcon,
     PlusIcon,
     RotateCwIcon,
     Trash2Icon,
@@ -171,6 +173,13 @@ open in the panel, with a Back button to it. -->
     });
   });
   onMount(() => loadShareState('palette'));
+
+  // The panel closes first: its toast, with Undo, can't be reached behind it
+  function addAllToMyStash() {
+    const colors = colorsNow();
+    dialog.close();
+    void addAllToStash(colors);
+  }
 
   // A new project in the planner, with these colors on its Temperature gauge
   function startProject() {
@@ -362,6 +371,17 @@ open in the panel, with a Back button to it. -->
         </span>
       </button>
     </li>
+    {#if STASH_ON}
+      <li>
+        <button type="button" class={ROW} onclick={addAllToMyStash}>
+          <PackagePlusIcon class="shrink-0 opacity-70" />
+          <span class="flex flex-1 flex-col">
+            <span>Add All to My Stash</span>
+            <span class="text-xs opacity-70">Catalog yarn colorways only</span>
+          </span>
+        </button>
+      </li>
+    {/if}
   </PanelGroup>
 
   <PanelGroup heading="Share">
