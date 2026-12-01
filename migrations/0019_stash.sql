@@ -27,3 +27,7 @@ create table "stashColorway" (
 );
 
 create index "stashColorway_userId_rev_idx" on "stashColorway" ("userId", "rev");
+
+-- The 2,000-colorway limit counts a person's live rows on every upload; this
+-- keeps that count to their live rows instead of every row they ever had
+create index "stashColorway_userId_live_idx" on "stashColorway" ("userId") where "deletedAt" is null;
