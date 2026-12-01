@@ -31,7 +31,7 @@ with them. -->
   import PaletteStrip from '#lib/components/PaletteStrip.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import YarnSourcesNote from '#lib/components/YarnSourcesNote.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
+  import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { yarnLinksOf } from '#lib/utils/gallery-link-utils.js';
@@ -262,7 +262,10 @@ with them. -->
             {:else if palette}
               <PaletteStrip colors={palette.colors} />
               <div class="mx-auto w-fit">
-                <ViewMenu bind:value={preferences.value.layout} fillOption />
+                <ListOptions
+                  bind:layout={preferences.value.layout}
+                  fillOption
+                />
               </div>
               <GaugeColorsView
                 items={palette.colors.map((color, index) => ({

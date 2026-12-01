@@ -20,7 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SortMenu from '#lib/components/SortMenu.svelte';
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
   import RangesMenu from '#lib/components/buttons/RangesMenu.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
+  import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import {
     menuContentClass,
     menuItemClass,
@@ -51,6 +51,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     BlendIcon,
     BookmarkIcon,
+    CalendarDaysIcon,
     ChevronDownIcon,
     CircleCheckIcon,
     ClipboardPasteIcon,
@@ -372,7 +373,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/if}
       {#if inProject}
         <!-- A project's list also has Days in ranges -->
-        <ViewMenu bind:value={preferences.value.layout} fillOption>
+        <ListOptions bind:layout={preferences.value.layout} fillOption>
           <!-- Stays open, so the check shows it took -->
           <Menu.OptionItem
             type="checkbox"
@@ -382,6 +383,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             onCheckedChange={(checked) => (showDaysInRange.value = checked)}
             class={menuItemClass}
           >
+            <CalendarDaysIcon class="shrink-0" aria-hidden="true" />
             <span class="flex min-w-0 flex-1 flex-col">
               <span>Days in ranges</span>
               <span class="text-surface-700-300 text-xs"
@@ -390,9 +392,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </span>
             <MenuCheckbox checked={showDaysInRange.value} />
           </Menu.OptionItem>
-        </ViewMenu>
+        </ListOptions>
       {:else}
-        <ViewMenu bind:value={preferences.value.layout} fillOption />
+        <ListOptions bind:layout={preferences.value.layout} fillOption />
       {/if}
     </div>
   </div>

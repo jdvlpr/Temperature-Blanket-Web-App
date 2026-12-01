@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { PALETTE_LIST } from '#lib/constants/class-constants.js';
   import ChoiceMenu from '#lib/components/buttons/ChoiceMenu.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
+  import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import PaletteCard from '#lib/components/PaletteCard.svelte';
   import SelectNumberOfColors from '#lib/components/SelectNumberOfColors.svelte';
   import { SCHEMES } from '#lib/constants/color-constants.js';
@@ -70,11 +70,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       onchange={(scheme) => (currentScheme = scheme)}
     />
     <SelectNumberOfColors bind:numberOfColors />
-    <ViewMenu
-      bind:value={
-        () => layout, (value) => (preferences.value.myProjectsLayout = value)
+    <ListOptions
+      bind:layout={
+        () => layout,
+        (value) => {
+          if (value) preferences.value.myProjectsLayout = value;
+        }
       }
-      compact
     />
   </div>
   <ul

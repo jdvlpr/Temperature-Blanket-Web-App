@@ -22,7 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   heading when it closes.
 -->
 <script lang="ts">
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
+  import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
@@ -177,7 +177,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <div class="flex flex-wrap items-center gap-2">
       {@render selectButton(yarn ? 'Select More' : 'Select Colorways')}
       {#if listed.length}
-        <ViewMenu bind:value={layout} fillOption compact />
+        <ListOptions bind:layout fillOption />
       {/if}
     </div>
 
