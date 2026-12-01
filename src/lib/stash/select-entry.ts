@@ -13,10 +13,12 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// How the Yarn Colorway Finder opens in Select mode (choosing colorways for My
-// Stash): `?select=1`, optionally with `f=<brandId>-<yarnId>` to show one yarn
-// (the finder's own yarn filter). My Library's Stash does it in a dialog
-// instead (AddStashYarn), so nothing here sends people to the finder.
+// How the Yarn Colorway Finder opens in Select mode (picking colorways, then
+// choosing what to do with them): `?select=1`, optionally with
+// `f=<brandId>-<yarnId>` to show one yarn (the finder's own yarn filter).
+// Select starts with nothing picked. My Library's Stash picks colorways for
+// My Stash in a dialog instead (AddStashYarn), so nothing here sends people to
+// the finder.
 
 export type SelectEntry = {
   /** Start in Select mode */

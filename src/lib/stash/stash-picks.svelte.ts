@@ -13,10 +13,11 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Choosing colorways for My Stash (the finder's Select mode, the Add Yarn
-// dialog): owned colorways start checked, and only what differs from My Stash
-// is kept (colorway key -> what it should become), so choices survive scrolling
-// and filters and Done saves them as one change.
+// Choosing colorways for My Stash (the Add Yarn dialog; the finder's Select
+// mode picks for actions instead, see FinderPicks): owned colorways start
+// checked, and only what differs from My Stash is kept (colorway key -> what it
+// should become), so choices survive scrolling and filters and Done saves them
+// as one change.
 
 import type { ColorwaySelection } from '#lib/components/yarn-colorways/colorway-utils.js';
 import { colorwayKey } from '#lib/stash/resolve.js';

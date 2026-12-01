@@ -18,6 +18,7 @@ import {
   messageForAddAll,
   messageForAddOne,
   messageForApply,
+  messageForRemoveAll,
   messageForRemoveOne,
   selectSummary,
   type StashCounts,
@@ -93,5 +94,14 @@ describe('selectSummary', () => {
     expect(selectSummary(0, 0)).toBe('No changes yet');
     expect(selectSummary(3, 1)).toBe('3 to add, 1 to remove');
     expect(selectSummary(0, 2)).toBe('2 to remove');
+  });
+});
+
+describe('messageForRemoveAll', () => {
+  it('says how many were removed', () => {
+    expect(messageForRemoveAll(counts({ removed: 2 }))).toBe('Removed 2');
+  });
+  it('says so when none of them were in My Stash', () => {
+    expect(messageForRemoveAll(counts())).toBe('None of those are in My Stash');
   });
 });

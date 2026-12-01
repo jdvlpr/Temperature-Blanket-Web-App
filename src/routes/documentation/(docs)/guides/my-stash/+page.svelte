@@ -14,12 +14,12 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- My Stash: the colorway menus' Add to / Remove from My Stash, the finder's
-Select, Add All to My Stash (Palette panel, My Palettes cards), My Library's
-Stash page (StashYarnList, StashYarnScreen, Add Yarn), the Only My Stash filter
+Select (pick, then Actions in the toolbar: palette, project, My Stash, copy), Add All to My Stash (Palette panel, My Palettes cards), My Library's
+Stash page (StashYarnList, StashYarnScreen, Add Yarn), the Only in My Stash filter
 (finder, Change Color, Choose Colorways), GetPaletteFromImage's My Stash Only
 and RandomPalette's Use My Stash. Needs accounts, so the steps show only in
 builds with them.
-TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
+TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Stash page. -->
 
 <script lang="ts">
   import RelatedReference from '#lib/components/docs/RelatedReference.svelte';
@@ -73,16 +73,38 @@ TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
         >, choose your yarn, and press <span class="font-bold">Select</span>.
       </li>
       <li>
-        Check every colorway you own. The ones already in My Stash start
-        checked, so uncheck any you no longer have. The bar pinned to the bottom
-        of the screen counts your changes, like "3 to add, 1 to remove". Your
-        choices stay as you scroll or change filters.
+        Check every colorway you own. Select starts with nothing picked, and
+        each one you check shows its number. The bar pinned to the bottom of the
+        screen counts them, like "3 selected". Your picks stay as you scroll or
+        change filters.
       </li>
       <li>
-        Press <span class="font-bold">Done</span> to save them together, or
-        <span class="font-bold">Cancel</span> to leave My Stash as it was.
+        Press <span class="font-bold">Actions</span> in the toolbar (where
+        <span class="font-bold">Select</span> was), then
+        <span class="font-bold">Add to My Stash</span>. To take colorways out,
+        pick them and choose
+        <span class="font-bold">Remove from My Stash</span>, which shows when
+        some of your picks are in it.
       </li>
     </ol>
+    <p>
+      The same <span class="font-bold">Actions</span> menu can also make a
+      palette from your picks (<span class="font-bold">Create Palette</span>),
+      start a project with them (<span class="font-bold"
+        >Start a Project with Them</span
+      >), or copy them as text (<span class="font-bold">Copy Hex Codes</span> or
+      <span class="font-bold">Copy Names</span>). Palettes and projects hold up
+      to 40 colors, in the order you picked them. When you choose an action,
+      Select ends. <span class="font-bold">Cancel</span>, next to Actions (or
+      the Escape key), leaves everything as it was.
+    </p>
+    <p>
+      To pick quickly, <span class="font-bold">Select All Shown</span> picks
+      every colorway matching your filters (up to 500),
+      <span class="font-bold">Select My Stash</span> picks the ones you already
+      own, and <span class="font-bold">Clear Selection</span> starts over. These keep
+      Select going.
+    </p>
     <h3 class="text-lg font-bold">From a Palette</h3>
     <p>
       To add every catalog colorway in a palette, choose
@@ -129,11 +151,11 @@ TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
     <h2 id="only-my-stash" class="text-2xl font-bold">Show Only Your Yarn</h2>
     <p>
       In the Yarn Colorway Finder, press <span class="font-bold">Filters</span>
-      and check <span class="font-bold">Only My Stash</span>. It works with the
-      brand, weight and color filters, and shows as a chip you can remove. The
-      same checkbox is in <span class="font-bold">Change Color</span> and
+      and turn on <span class="font-bold">Only in My Stash</span>. It works with
+      the brand, weight and color filters, and shows as a chip you can remove.
+      The same switch is in <span class="font-bold">Change Color</span> and
       <span class="font-bold">Choose Colorways</span>, so you can build a
-      palette from what you have.
+      palette from what you have. The filter only shows once you're signed in.
     </p>
   </section>
 
@@ -201,10 +223,10 @@ TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
     </p>
     <h3 class="text-lg font-bold">A colorway I added isn't in the list</h3>
     <p>
-      <span class="font-bold">Only My Stash</span> works together with the other filters,
-      so a brand, weight or color filter can hide it. Remove the chips to see everything
-      you own. My Stash is saved to your account, so a change can take a moment to
-      show on another device.
+      <span class="font-bold">Only in My Stash</span> works together with the other
+      filters, so a brand, weight or color filter can hide it. Remove the chips to
+      see everything you own. My Stash is saved to your account, so a change can take
+      a moment to show on another device.
     </p>
     <h3 class="text-lg font-bold">My yarn isn't in the catalog</h3>
     <p>

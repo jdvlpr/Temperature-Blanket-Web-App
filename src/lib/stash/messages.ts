@@ -81,7 +81,14 @@ export function messageForAddAll({
   return (added ? parts : ['Nothing added', ...parts]).join(' · ');
 }
 
-/** Select mode's Done: "Added 5, removed 1", only the parts that aren't zero */
+/** Remove from My Stash for several picks: "Removed 2" */
+export function messageForRemoveAll({ removed }: StashCounts): string {
+  return removed
+    ? `Removed ${removed.toLocaleString()}`
+    : 'None of those are in My Stash';
+}
+
+/** Add Yarn's Done (its checks are My Stash): "Added 5, removed 1", only the parts that aren't zero */
 export function messageForApply({
   added,
   removed,
@@ -95,7 +102,7 @@ export function messageForApply({
   return parts.length ? parts.join(', ') : null;
 }
 
-/** What Select mode's bar says while choosing: "3 to add, 1 to remove" */
+/** What Add Yarn's bar says while choosing: "3 to add, 1 to remove" */
 export function selectSummary(adding: number, removing: number): string {
   if (!adding && !removing) return 'No changes yet';
   return [

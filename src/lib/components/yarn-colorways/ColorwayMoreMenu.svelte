@@ -24,7 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   phone (which has no hover) shows it too.
   With My Stash on (accounts), a catalog colorway's menu has Add to My Stash /
   Remove from My Stash (a guest is asked to sign in); `stash={false}` leaves it
-  out (the finder's Select mode, where the card's check decides).
+  out (a checkbox card, where the check or the bar's Actions decide).
   With `oninsert`, it offers Add color before / after, and with `onremove`,
   it ends with Remove, for a color in a palette.
 -->

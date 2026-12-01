@@ -18,14 +18,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
    * @typedef {Object} Props
    * @property {import('svelte').Snippet} [header]
    * @property {import('svelte').Snippet} [content]
+   * @property {boolean} [stickyContent] Clips without becoming a scroll container, so something inside can stick to the window
    */
 
   /** @type {Props} */
-  let { header, content } = $props();
+  let { header, content, stickyContent = false } = $props();
 </script>
 
 <div
-  class="lg:rounded-container bg-surface-50 dark:bg-surface-950 lg:card-border overflow-hidden lg:shadow-lg"
+  class={[
+    'lg:rounded-container bg-surface-50 dark:bg-surface-950 lg:card-border lg:shadow-lg',
+    stickyContent ? 'overflow-clip' : 'overflow-hidden',
+  ]}
 >
   <div>
     {@render header?.()}

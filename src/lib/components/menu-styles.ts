@@ -5,7 +5,7 @@ export const menuItemClass =
 /** A Sort or View menu's button, shared so they sit side by side alike */
 export const menuTriggerClass = 'btn hover:preset-tonal-surface';
 
-type Placement =
+export type Placement =
   `${'top' | 'bottom' | 'left' | 'right'}${'' | '-start' | '-end'}`;
 
 /**

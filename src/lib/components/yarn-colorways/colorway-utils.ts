@@ -12,10 +12,18 @@ export const colorwayKey = (colorway: Color) =>
 export type ColorwaySelection = {
   isSelected: (colorway: Color) => boolean;
   ontoggle: (colorway: Color) => void;
-  /** Each card or row is a checkbox (Select mode for My Stash, named by its
-   * colorway) rather than a toggle button (choosing a color) */
+  /** Each card or row is a checkbox (Select mode, named by its colorway)
+   * rather than a toggle button (choosing a color) */
   checkbox?: boolean;
+  /** A pick's number, from 1, when the order picked matters (the finder's
+   * Select mode); it shows beside the check and is part of the name */
+  pickNumber?: (colorway: Color) => number | undefined;
 };
+
+/** A checkbox card's name: "Teal, Malabrigo Rios", and ", picked 2" when it's the second pick */
+export const checkboxLabel = (colorway: Color, pickNumber?: number) =>
+  `${colorway.name || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim() +
+  (pickNumber ? `, picked ${pickNumber}` : '');
 
 /** A selectable card's button attributes: a checkbox's role and state, or a toggle button's */
 export const selectionAttrs = (
@@ -27,8 +35,10 @@ export const selectionAttrs = (
     ? {
         role: 'checkbox',
         'aria-checked': selected,
-        'aria-label':
-          `${colorway.name || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim(),
+        'aria-label': checkboxLabel(
+          colorway,
+          selected ? selection.pickNumber?.(colorway) : undefined,
+        ),
       }
     : { 'aria-pressed': selected };
 

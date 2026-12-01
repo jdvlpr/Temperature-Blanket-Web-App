@@ -20,7 +20,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   runs to the next item with a `heading` or `separate`.
   An item can say more on a second line (`detail`) or be shown but not
   chosen (`disabled`, with its `detail` saying why). With `children`, the
-  button shows those instead of ⋮ (the preview's Share button).
+  button shows those instead of ⋮ (the preview's Share button, the finder's
+  Actions). `placement` opens it elsewhere than below the button (above, from
+  a bar pinned to the bottom of the screen).
 -->
 <script lang="ts" module>
   import type { Component } from 'svelte';
@@ -55,6 +57,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     menuContentClass,
     menuItemClass,
     menuPositioning,
+    type Placement,
   } from '#lib/components/menu-styles.js';
   import { EllipsisVerticalIcon } from '@lucide/svelte';
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
@@ -73,6 +76,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     title?: string;
     /** Runs as it opens (e.g. to load what its items need) */
     onopen?: () => void;
+    /** Where it opens, by its button (default below, ending at the button's end) */
+    placement?: Placement;
   }
 
   let {
@@ -82,6 +87,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     triggerClass,
     title = 'More',
     onopen,
+    placement = 'bottom-end',
   }: Props = $props();
 
   // Runs of items: a new one at each `separate` or `heading` (not the first)
@@ -150,7 +156,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {/snippet}
 
 <Menu
-  positioning={menuPositioning('bottom-end')}
+  positioning={menuPositioning(placement)}
   onOpenChange={(details) => {
     if (details.open) onopen?.();
   }}

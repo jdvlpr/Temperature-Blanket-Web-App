@@ -559,7 +559,7 @@ class MyStashState {
   }
 
   /**
-   * Adds and removes together (the finder's Select mode, on Done): one change,
+   * Adds and removes together (the Add Yarn dialog, on Done): one change,
    * one undo. Removing comes first, so it makes room. A colorway in both is
    * removed.
    */

@@ -14,7 +14,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // What the pages do with My Stash: the store's changes (add, remove, add all,
-// Select mode's apply) with the toast and Undo that follow, the sign-in prompt
+// remove several, Add Yarn's apply) with the toast and Undo that follow, the sign-in prompt
 // for guests, and the shared bits (is a color a catalog colorway, is My Stash
 // on). The wording is in $lib/stash/messages.
 
@@ -27,6 +27,7 @@ import {
   messageForAddAll,
   messageForAddOne,
   messageForApply,
+  messageForRemoveAll,
   messageForRemoveOne,
 } from '#lib/stash/messages.js';
 import type { ColorwayRef } from '#lib/stash/resolve.js';
@@ -172,7 +173,11 @@ export function addAllToStash(colors: Color[]) {
   );
 }
 
-/** Select mode's Done: every add and remove at once, one undo */
+/** Remove from My Stash for several colorways at once (the finder's picks), one undo */
+export const removeAllFromStash = (colors: Color[]) =>
+  runStash(() => myStash.remove(colors.map(stashRef)), messageForRemoveAll);
+
+/** Add Yarn's Done: every add and remove at once, one undo */
 export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
   runStash(
     () =>

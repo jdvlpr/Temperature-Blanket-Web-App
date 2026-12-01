@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '#lib/types/yarn-types.js';
 import {
+  checkboxLabel,
   closeMatches,
   colorwaySortOptions,
   iconColorOn,
@@ -143,5 +144,19 @@ describe('sortColorways', () => {
   it('keeps match deltas through the color sorts', () => {
     const sorted = sortColorways(colors, 'rainbow');
     expect(sorted.map((c) => c.delta).sort()).toEqual([1, 5, 9]);
+  });
+});
+
+describe('checkboxLabel', () => {
+  const teal = {
+    name: 'Teal',
+    brandName: 'Malabrigo',
+    yarnName: 'Rios',
+  } as Color;
+  it('names the colorway and its yarn', () => {
+    expect(checkboxLabel(teal)).toBe('Teal, Malabrigo Rios');
+  });
+  it('says which pick it is', () => {
+    expect(checkboxLabel(teal, 2)).toBe('Teal, Malabrigo Rios, picked 2');
   });
 });

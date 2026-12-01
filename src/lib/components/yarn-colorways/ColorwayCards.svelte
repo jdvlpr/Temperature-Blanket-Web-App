@@ -26,14 +26,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   With `selection`, each card (but its ⋮ menu) is one toggle button (or, for
   `selection.checkbox`, a checkbox), led by a circle that's checked when it's
-  selected, beside the swatch.
+  selected (with its pick number, if the selection has them), beside the swatch.
 
   With View › Space between off, the cards meet in one block (`joined-grid`).
 -->
 <script lang="ts">
   import type { Color } from '#lib/types/yarn-types.js';
-  import { CircleCheckIcon, CircleIcon } from '@lucide/svelte';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
+  import SelectCheck from './SelectCheck.svelte';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
   import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
   import {
@@ -184,14 +184,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <!-- Room at the end for the ⋮ menu, which isn't part of the toggle -->
           <span class="mb-1 flex h-12 items-center gap-1 pr-12">
             <span class="flex size-8 shrink-0 items-center justify-center">
-              {#if selected}
-                <CircleCheckIcon
-                  class={filled ? '' : 'text-primary-700-300'}
-                  aria-hidden="true"
-                />
-              {:else}
-                <CircleIcon aria-hidden="true" />
-              {/if}
+              <SelectCheck
+                {selected}
+                {filled}
+                number={selection.pickNumber?.(colorway)}
+              />
             </span>
             {@render swatch(colorway)}
           </span>
