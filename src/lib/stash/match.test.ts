@@ -13,13 +13,15 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-import type { Color } from '#lib/types/yarn-types.js';
+import type { Brand, Color } from '#lib/types/yarn-types.js';
 import { describe, expect, it } from 'vitest';
 import {
   STASH_EMPTY_REASON,
   STASH_LOADING_REASON,
   STASH_SIGN_IN_REASON,
   STASH_UNLISTED_REASON,
+  fitYarnPick,
+  stashBrands,
   stashPhotoSizeNote,
   stashPool,
   stashPoolAvailability,
@@ -119,5 +121,112 @@ describe('size notes', () => {
     expect(stashRandomSizeNote(3, 10)).toBe(
       'My Stash has only 3 colorways, so some colors repeat.',
     );
+  });
+
+  it('say the yarn picked narrows it', () => {
+    expect(stashRandomSizeNote(1, 10, true)).toBe(
+      'Only 1 colorway in My Stash matches the yarn picked, so some colors repeat.',
+    );
+  });
+});
+
+// A catalog: brand b (yarns y, worsted, and z, dk) and brand c (yarn x, worsted)
+const source = (...colors: Color[]) => ({
+  source: { name: 's', href: 'h', accessed: '2026-01-01' as const },
+  colors: colors.map(({ name, hex }) => ({ name, hex })),
+});
+const CATALOG = [
+  {
+    id: 'b',
+    name: 'B',
+    yarns: [
+      { id: 'y', name: 'Y', weightId: 'w', colorways: [source(RED, BLUE)] },
+      {
+        id: 'z',
+        name: 'Z',
+        weightId: 'd',
+        colorways: [source(color('Pink', '#ff00ff', { yarnId: 'z' }))],
+      },
+    ],
+  },
+  {
+    id: 'c',
+    name: 'C',
+    yarns: [
+      {
+        id: 'x',
+        name: 'X',
+        weightId: 'w',
+        colorways: [
+          source(color('Grey', '#888888', { brandId: 'c', yarnId: 'x' })),
+        ],
+      },
+    ],
+  },
+] as unknown as Brand[];
+
+describe('stashBrands', () => {
+  it('keeps only the brands, yarns and colorways My Stash holds', () => {
+    const brands = stashBrands(
+      [{ colorways: [stashColorway(BLUE), stashColorway(null)] }],
+      CATALOG,
+    );
+    expect(brands.map(({ id }) => id)).toEqual(['b']);
+    expect(brands[0].yarns.map(({ id }) => id)).toEqual(['y']);
+    expect(brands[0].yarns[0].colorways[0].colors).toEqual([
+      { name: 'Blue', hex: '#0000ff' },
+    ]);
+  });
+
+  it('is empty for an empty stash', () => {
+    expect(stashBrands([], CATALOG)).toEqual([]);
+  });
+});
+
+describe('fitYarnPick', () => {
+  // Owns Red (b y, worsted) and Grey (c x, worsted)
+  const brands = stashBrands(
+    [
+      {
+        colorways: [
+          stashColorway(RED),
+          stashColorway(
+            color('Grey', '#888888', { brandId: 'c', yarnId: 'x' }),
+          ),
+        ],
+      },
+    ],
+    CATALOG,
+  );
+
+  it('keeps picks that fit', () => {
+    expect(
+      fitYarnPick({ brandId: 'b', yarnId: 'y', weightId: 'w' }, brands),
+    ).toEqual({ brandId: 'b', yarnId: 'y', weightId: 'w' });
+  });
+
+  it('goes back to any for a brand not in My Stash', () => {
+    expect(fitYarnPick({ brandId: 'q', yarnId: 'y' }, brands)).toEqual({
+      brandId: undefined,
+      yarnId: undefined,
+      weightId: undefined,
+    });
+  });
+
+  it('keeps the brand when only its yarn is missing', () => {
+    expect(fitYarnPick({ brandId: 'b', yarnId: 'z' }, brands)).toEqual({
+      brandId: 'b',
+      yarnId: undefined,
+      weightId: undefined,
+    });
+  });
+
+  it('drops a weight none of the yarns left has', () => {
+    expect(fitYarnPick({ weightId: 'd' }, brands).weightId).toBeUndefined();
+    expect(fitYarnPick({ brandId: 'c', weightId: 'w' }, brands)).toEqual({
+      brandId: 'c',
+      yarnId: undefined,
+      weightId: 'w',
+    });
   });
 });

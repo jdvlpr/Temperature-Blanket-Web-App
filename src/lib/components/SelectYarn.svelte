@@ -58,6 +58,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
   import { MediaQuery } from 'svelte/reactivity';
   import HelpIcon from './buttons/HelpIcon.svelte';
   import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
+  import type { Brand } from '#lib/types/yarn-types.js';
   import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
 
   interface Props {
@@ -78,6 +79,8 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     /** Offers Where These Colors Are From once picked; off where the yarn
      * isn't choosing colors (a filter, a setting) */
     showSources?: boolean;
+    /** The brands to pick from, in place of the whole catalog (My Stash's) */
+    brands?: Brand[];
   }
 
   let {
@@ -91,6 +94,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     ononlychange,
     onlyKind = 'palette',
     showSources = true,
+    brands,
   }: Props = $props();
 
   const uid = $props.id();
@@ -102,10 +106,12 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
 
   let ready = $state(false);
   let options = $derived(
-    ready ? buildYarnOptions(getBrands(), selectedYarnWeightId) : [],
+    ready ? buildYarnOptions(brands ?? getBrands(), selectedYarnWeightId) : [],
   );
   // Every weight, to name a picked yarn the weight filter leaves out
-  let allOptions = $derived(ready ? buildYarnOptions(getBrands()) : []);
+  let allOptions = $derived(
+    ready ? buildYarnOptions(brands ?? getBrands()) : [],
+  );
 
   // What's typed to search; empty shows everything
   let query = $state('');

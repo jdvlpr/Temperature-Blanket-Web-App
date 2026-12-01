@@ -2,7 +2,7 @@
   import { FIELD_ICON } from '#lib/constants/class-constants.js';
   import { ALL_YARN_WEIGHTS } from '#lib/constants/color-constants.js';
   import { getBrands } from '#lib/data/yarns/colorways.svelte.js';
-  import type { YarnWeight } from '#lib/types/yarn-types.js';
+  import type { Brand, YarnWeight } from '#lib/types/yarn-types.js';
   import { pluralize } from '#lib/utils/string-utils.js';
   import { CircleQuestionMarkIcon, SpoolIcon } from '@lucide/svelte';
 
@@ -10,17 +10,25 @@
     selectedBrandId?: string;
     selectedYarnWeightId?: string;
     onchange?: (event: Event) => void;
+    /** The brands to count, in place of the whole catalog (My Stash's).
+     * Read once: key the component on it. */
+    brands?: Brand[];
   }
 
   let {
     selectedBrandId = '',
     selectedYarnWeightId = $bindable(),
     onchange,
+    brands,
   }: Props = $props();
+
+  // Read once: callers key the component on it
+  // svelte-ignore state_referenced_locally
+  const allBrands = brands ?? getBrands();
 
   const yarnWeightIds: YarnWeight['id'][] = [
     ...new Set(
-      getBrands()
+      allBrands
         .filter((brand) => {
           if (!selectedBrandId) return true;
           return brand.id === selectedBrandId;
@@ -46,7 +54,7 @@
     if (!y.id) return false;
     return yarnWeightIds.includes(y.id);
   }).map((n) => {
-    const numberOfYarns = getBrands()
+    const numberOfYarns = allBrands
       .filter((brand) => {
         if (!selectedBrandId) return true;
         return brand.id === selectedBrandId;

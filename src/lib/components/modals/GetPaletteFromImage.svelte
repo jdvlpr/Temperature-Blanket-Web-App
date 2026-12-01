@@ -124,7 +124,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Which yarn the colors are matched to, said briefly
   let yarnDetails = $derived.by(() => {
     if (!palette.yarnReady) return 'Closest yarn colorways';
-    if (palette.usingStash) return 'Closest colorways from My Stash';
+    const picked = pickedYarnDetails();
+    if (!palette.usingStash) return picked;
+    return picked === 'Closest colorways from any yarn'
+      ? 'Closest colorways from My Stash'
+      : `${picked} in My Stash`;
+  });
+  function pickedYarnDetails() {
     const brand = getBrands().find(
       (brand) => brand.id === palette.selectedBrandId,
     );
@@ -142,7 +148,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : weight
         ? `Closest ${colorways}`
         : 'Closest colorways from any yarn';
-  });
+  }
   // Whether the colors can be matched to My Stash, and if not, why
   const stashChoice = $derived(
     stashPoolAvailability({
@@ -156,13 +162,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} you own`;
     return palette.usingStash
       ? `Matching to the ${owned}.`
-      : `Match to the ${owned}, instead of a yarn.`;
+      : `Match to the ${owned}.`;
   });
   const stashSizeNote = $derived(
     palette.usingStash
       ? stashPhotoSizeNote(
           palette.candidateCount,
           Math.max(palette.points.length, palette.targetCount),
+          !!palette.selectedBrandId || !!palette.selectedYarnWeightId,
         )
       : null,
   );
@@ -590,27 +597,36 @@ If not, see <https://www.gnu.org/licenses/>. -->
                           {/if}
                         {/if}
 
-                        {#if palette.yarnReady && palette.mode === 'yarn' && !palette.usingStash}
+                        <!-- With My Stash Only, the yarn and weight list only
+                        what it holds, and narrow it -->
+                        {#if palette.yarnReady && palette.mode === 'yarn'}
                           <div class="flex flex-col gap-2 px-4 pb-3">
                             <SelectYarn
                               bind:selectedBrandId={palette.selectedBrandId}
                               bind:selectedYarnId={palette.selectedYarnId}
                               onselectautocomplete={onYarnFilterChange}
                               selectedYarnWeightId={palette.selectedYarnWeightId}
+                              brands={palette.stashYarnBrands}
+                              preselectDefaultYarn={!palette.usingStash}
                             />
-                            <DefaultYarnSuggestion
-                              selectedBrandId={palette.selectedBrandId}
-                              selectedYarnId={palette.selectedYarnId}
-                            />
+                            {#if !palette.usingStash}
+                              <DefaultYarnSuggestion
+                                selectedBrandId={palette.selectedBrandId}
+                                selectedYarnId={palette.selectedYarnId}
+                              />
+                            {/if}
                             {#if !palette.selectedBrandId || !palette.selectedYarnId}
-                              {#key palette.selectedBrandId}
-                                <SelectYarnWeight
-                                  selectedBrandId={palette.selectedBrandId}
-                                  bind:selectedYarnWeightId={
-                                    palette.selectedYarnWeightId
-                                  }
-                                  onchange={onYarnFilterChange}
-                                />
+                              {#key palette.stashYarnBrands}
+                                {#key palette.selectedBrandId}
+                                  <SelectYarnWeight
+                                    selectedBrandId={palette.selectedBrandId}
+                                    brands={palette.stashYarnBrands}
+                                    bind:selectedYarnWeightId={
+                                      palette.selectedYarnWeightId
+                                    }
+                                    onchange={onYarnFilterChange}
+                                  />
+                                {/key}
                               {/key}
                             {/if}
                           </div>

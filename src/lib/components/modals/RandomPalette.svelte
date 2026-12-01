@@ -24,9 +24,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import ToggleSwitch from '#lib/components/buttons/ToggleSwitch.svelte';
   import {
     ensureYarnData,
-    getColorwaysWithAffiliateLinks,
+    getBrands,
   } from '#lib/data/yarns/colorways.svelte.js';
   import {
+    fitYarnPick,
+    STASH_NO_MATCH,
+    stashBrands,
     stashPool,
     stashPoolAvailability,
     stashRandomSizeNote,
@@ -82,16 +85,38 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} you own`;
     return usingStash
       ? `Picking from the ${owned}.`
-      : `Pick from the ${owned}, instead of a yarn.`;
+      : `Pick from the ${owned}.`;
   });
-  const stashSizeNote = $derived(
-    usingStash
-      ? stashRandomSizeNote(
-          stashChoice.available ? stashChoice.count : 0,
-          numberOfColors,
-        )
-      : null,
+  /** The yarn and weight filters list only what My Stash holds, while it's used */
+  const stashBrandList = $derived(
+    usingStash ? stashBrands(myStash.yarns, getBrands()) : undefined,
   );
+  // A yarn or weight picked before stays while My Stash holds it; otherwise
+  // it goes back to any
+  $effect(() => {
+    if (!stashBrandList) return;
+    const fit = fitYarnPick(
+      {
+        brandId: selectedBrandId,
+        yarnId: selectedYarnId,
+        weightId: selectedYarnWeightId,
+      },
+      stashBrandList,
+    );
+    if (fit.brandId !== selectedBrandId) selectedBrandId = fit.brandId;
+    if (fit.yarnId !== selectedYarnId) selectedYarnId = fit.yarnId;
+    if ((fit.weightId ?? '') !== selectedYarnWeightId)
+      selectedYarnWeightId = fit.weightId ?? '';
+  });
+  const stashSizeNote = $derived.by(() => {
+    if (!usingStash) return null;
+    if (!colorways.length) return STASH_NO_MATCH;
+    return stashRandomSizeNote(
+      colorways.length,
+      numberOfColors,
+      !!selectedBrandId || !!selectedYarnWeightId,
+    );
+  });
 
   let debounceTimer: number | undefined;
   const debounce = (callback: () => void, time: number) => {
@@ -174,15 +199,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
       randomPalette = sortPalette(tempYarnColorways);
     }, 10);
   }
-  let colorways = $derived(
-    usingStash
-      ? stashPool(myStash.yarns, getColorwaysWithAffiliateLinks())
-      : getColorways({
-          selectedBrandId,
-          selectedYarnId,
-          selectedYarnWeightId,
-        }),
-  );
+  // My Stash's colorways of the yarn and weight picked, while it's used
+  let colorways = $derived.by(() => {
+    const picked = getColorways({
+      selectedBrandId,
+      selectedYarnId,
+      selectedYarnWeightId,
+    });
+    return usingStash ? stashPool(myStash.yarns, picked) : picked;
+  });
 
   $effect(() => {
     void selectedBrandId;
@@ -233,18 +258,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </div>
     {/if}
 
-    {#if !usingStash}
-      <div
-        class="order-1 col-span-full w-full md:col-span-9"
-        class:md:col-span-full={!!selectedBrandId && !!selectedYarnId}
-      >
-        <SelectYarn
-          bind:selectedBrandId
-          bind:selectedYarnId
-          {selectedYarnWeightId}
-        />
-      </div>
+    <!-- With My Stash on, the yarn and weight list only what it holds -->
+    <div
+      class="order-1 col-span-full w-full md:col-span-9"
+      class:md:col-span-full={!!selectedBrandId && !!selectedYarnId}
+    >
+      <SelectYarn
+        bind:selectedBrandId
+        bind:selectedYarnId
+        {selectedYarnWeightId}
+        brands={stashBrandList}
+        preselectDefaultYarn={!usingStash}
+      />
+    </div>
 
+    {#if !usingStash}
       <DefaultYarnSuggestion
         {selectedBrandId}
         {selectedYarnId}
@@ -252,14 +280,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
       />
     {/if}
 
-    {#if yarnDataReady && !usingStash}
-      {#key selectedBrandId}
-        <div
-          class="order-3 col-span-full w-full md:order-2 md:col-span-3"
-          class:hidden={!!selectedBrandId && !!selectedYarnId}
-        >
-          <SelectYarnWeight {selectedBrandId} bind:selectedYarnWeightId />
-        </div>
+    {#if yarnDataReady}
+      {#key stashBrandList}
+        {#key selectedBrandId}
+          <div
+            class="order-3 col-span-full w-full md:order-2 md:col-span-3"
+            class:hidden={!!selectedBrandId && !!selectedYarnId}
+          >
+            <SelectYarnWeight
+              {selectedBrandId}
+              brands={stashBrandList}
+              bind:selectedYarnWeightId
+            />
+          </div>
+        {/key}
       {/key}
     {/if}
 

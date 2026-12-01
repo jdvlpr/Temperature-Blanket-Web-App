@@ -18,7 +18,7 @@
 // available, what the pool is, what to tell the person) are tested without the page.
 
 import { colorwayKey } from '#lib/stash/resolve.js';
-import type { Color } from '#lib/types/yarn-types.js';
+import type { Brand, Color } from '#lib/types/yarn-types.js';
 
 /** What a My Stash choice says when it can't be used */
 export const STASH_SIGN_IN_REASON = 'Sign in to use My Stash';
@@ -92,8 +92,104 @@ export function stashPool<C extends Color>(
   });
 }
 
+/** The keys (see `colorwayKey`) of the colorways My Stash holds and still lists */
+function ownedKeys(
+  yarns: { colorways: { listed: boolean; colorway: Color | null }[] }[],
+): Set<string> {
+  const owned = new Set<string>();
+  for (const yarn of yarns)
+    for (const { listed, colorway } of yarn.colorways)
+      if (listed && colorway?.brandId && colorway.yarnId)
+        owned.add(
+          colorwayKey({
+            brandId: colorway.brandId,
+            yarnId: colorway.yarnId,
+            hex: colorway.hex ?? '',
+            name: colorway.name ?? '',
+          }),
+        );
+  return owned;
+}
+
+/**
+ * The catalog cut down to My Stash, for the yarn and weight filters while My
+ * Stash is used: each brand, yarn and source keeps only the colorways My Stash
+ * holds and still lists, and any left empty is dropped. Catalog order.
+ */
+export function stashBrands(
+  yarns: { colorways: { listed: boolean; colorway: Color | null }[] }[],
+  brands: Brand[],
+): Brand[] {
+  const owned = ownedKeys(yarns);
+  if (!owned.size) return [];
+  return brands.flatMap((brand) => {
+    const brandYarns = brand.yarns.flatMap((yarn) => {
+      const colorways = yarn.colorways.flatMap((source) => {
+        const colors = source.colors.filter((color) =>
+          owned.has(
+            colorwayKey({
+              brandId: brand.id,
+              yarnId: yarn.id,
+              hex: color.hex ?? '',
+              name: color.name ?? '',
+            }),
+          ),
+        );
+        return colors.length ? [{ ...source, colors }] : [];
+      });
+      return colorways.length ? [{ ...yarn, colorways }] : [];
+    });
+    return brandYarns.length ? [{ ...brand, yarns: brandYarns }] : [];
+  });
+}
+
+/** A yarn filter's picks: a brand, a yarn of it, and a weight (empty for any) */
+export type YarnPick = {
+  brandId?: string;
+  yarnId?: string;
+  weightId?: string;
+};
+
+/**
+ * The picks that still fit `brands` (My Stash's, see `stashBrands`): a brand
+ * or yarn not in it goes back to any (a brand stays if only its yarn is
+ * missing), and so does a weight none of the yarns left has.
+ */
+export function fitYarnPick(pick: YarnPick, brands: Brand[]): YarnPick {
+  const brand = pick.brandId
+    ? brands.find(({ id }) => id === pick.brandId)
+    : undefined;
+  const yarn =
+    brand && pick.yarnId
+      ? brand.yarns.find(({ id }) => id === pick.yarnId)
+      : undefined;
+  const yarnsLeft = yarn
+    ? [yarn]
+    : brand
+      ? brand.yarns
+      : brands.flatMap(({ yarns }) => yarns);
+  const weightFits =
+    !!pick.weightId &&
+    yarnsLeft.some(({ weightId }) => weightId === pick.weightId);
+  return {
+    brandId: brand?.id,
+    yarnId: yarn?.id,
+    weightId: weightFits ? pick.weightId : undefined,
+  };
+}
+
 const countWords = (n: number) =>
   `${n.toLocaleString()} ${n === 1 ? 'colorway' : 'colorways'}`;
+
+/** "My Stash has only 3 colorways", or "Only 3 colorways in My Stash match"
+ * when a yarn or weight is picked */
+const stashHas = (pool: number, filtered: boolean) =>
+  filtered
+    ? `Only ${countWords(pool)} in My Stash ${pool === 1 ? 'matches' : 'match'} the yarn picked`
+    : `My Stash has only ${countWords(pool)}`;
+
+/** Said when no colorway in My Stash is of the picked yarn and weight */
+export const STASH_NO_MATCH = 'No colorways in My Stash match the yarn picked.';
 
 /**
  * Said when My Stash has fewer colorways than the palette has colors, and how
@@ -103,9 +199,11 @@ const countWords = (n: number) =>
 export function stashPhotoSizeNote(
   pool: number,
   colors: number,
+  /** A yarn or weight is picked, so the pool is only part of My Stash */
+  filtered = false,
 ): string | null {
   if (pool >= colors) return null;
-  return `My Stash has only ${countWords(pool)}, so Auto Palette may pick fewer colors, and colors you pick by hand may share a colorway.`;
+  return `${stashHas(pool, filtered)}, so Auto Palette may pick fewer colors, and colors you pick by hand may share a colorway.`;
 }
 
 /**
@@ -115,7 +213,9 @@ export function stashPhotoSizeNote(
 export function stashRandomSizeNote(
   pool: number,
   colors: number,
+  /** A yarn or weight is picked, so the pool is only part of My Stash */
+  filtered = false,
 ): string | null {
   if (pool >= colors) return null;
-  return `My Stash has only ${countWords(pool)}, so some colors repeat.`;
+  return `${stashHas(pool, filtered)}, so some colors repeat.`;
 }

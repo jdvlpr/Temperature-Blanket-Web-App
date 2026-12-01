@@ -14,14 +14,17 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 import { MAXIMUM_COLORWAYS_MATCHES_FOR_IMAGES } from '#lib/constants/color-constants.js';
+import { ensureYarnData, getBrands } from '#lib/data/yarns/colorways.svelte.js';
 import {
-  ensureYarnData,
-  getColorwaysWithAffiliateLinks,
-} from '#lib/data/yarns/colorways.svelte.js';
-import { stashPool, stashPoolAvailability } from '#lib/stash/match.js';
+  fitYarnPick,
+  STASH_NO_MATCH,
+  stashBrands,
+  stashPool,
+  stashPoolAvailability,
+} from '#lib/stash/match.js';
 import { myStash } from '#lib/storage/stash.svelte.js';
 import { defaultYarn } from '#lib/state/page-state.svelte.js';
-import type { Color } from '#lib/types/yarn-types.js';
+import type { Brand, Color } from '#lib/types/yarn-types.js';
 import {
   getSortedPalette,
   reversedSort,
@@ -158,6 +161,9 @@ export class ImagePaletteState {
   stashReady = $state(false);
   /** Colors are being matched to My Stash: asked for, and still possible */
   usingStash = $state(false);
+  /** What the yarn and weight filters list while matching to My Stash: only
+   * what it holds (see `stashBrands`) */
+  stashYarnBrands = $state.raw<Brand[] | undefined>();
   /** How many colorways the colors are matched among */
   candidateCount = $state(0);
   /** The photo, downscaled. Replaced (not mutated) so the canvas redraws. */
@@ -824,9 +830,10 @@ export class ImagePaletteState {
   }
 
   #noColorwaysMessage() {
-    return this.usingStash
-      ? 'No colorways in My Stash.'
-      : 'No colorways match the selected yarn.';
+    if (!this.usingStash) return 'No colorways match the selected yarn.';
+    return this.selectedBrandId || this.selectedYarnWeightId
+      ? STASH_NO_MATCH
+      : 'No colorways in My Stash.';
   }
 
   async #updateColorways() {
@@ -839,14 +846,31 @@ export class ImagePaletteState {
         ready: this.stashReady && myStash.ready,
         yarns: myStash.yarns,
       }).available;
+    this.stashYarnBrands = this.usingStash
+      ? stashBrands(myStash.yarns, getBrands())
+      : undefined;
+    // With My Stash, the yarn and weight narrow it: a pick stays while My
+    // Stash holds it, otherwise it goes back to any
+    if (this.stashYarnBrands) {
+      const fit = fitYarnPick(
+        {
+          brandId: this.selectedBrandId,
+          yarnId: this.selectedYarnId,
+          weightId: this.selectedYarnWeightId,
+        },
+        this.stashYarnBrands,
+      );
+      this.selectedBrandId = fit.brandId;
+      this.selectedYarnId = fit.yarnId;
+      this.selectedYarnWeightId = fit.weightId;
+    }
+    const picked = getColorways({
+      selectedBrandId: this.selectedBrandId,
+      selectedYarnId: this.selectedYarnId,
+      selectedYarnWeightId: this.selectedYarnWeightId,
+    });
     this.#index = indexColorways(
-      this.usingStash
-        ? stashPool(myStash.yarns, getColorwaysWithAffiliateLinks())
-        : getColorways({
-            selectedBrandId: this.selectedBrandId,
-            selectedYarnId: this.selectedYarnId,
-            selectedYarnWeightId: this.selectedYarnWeightId,
-          }),
+      this.usingStash ? stashPool(myStash.yarns, picked) : picked,
     );
     this.candidateCount = this.#index.length;
     await this.#engine?.setCandidates({ labs: colorwayOklabs(this.#index) });

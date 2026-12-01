@@ -181,16 +181,20 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       </li>
     </ol>
     <p>
-      Each color shows the closest colorway you own. If My Stash has fewer
-      colorways than the palette has colors, Auto Palette picks fewer colors,
-      and colors you pick by hand may share a colorway. The switch says so.
+      Each color shows the closest colorway you own. To use only some of your
+      yarn, pick a yarn, brand or weight below the switch: the lists show only
+      what's in My Stash. If My Stash has fewer colorways than the palette has
+      colors, Auto Palette picks fewer colors, and colors you pick by hand may
+      share a colorway. The switch says so.
     </p>
     <h3 class="text-lg font-bold">Random Colors From Your Stash</h3>
     <p>
       Press <span class="font-bold">Get Colors</span>, then
       <span class="font-bold">Random</span>, and turn on
-      <span class="font-bold">Use My Stash</span>. Locked colors stay. If My
-      Stash has fewer colorways than colors, some repeat.
+      <span class="font-bold">Use My Stash</span>. Locked colors stay. The yarn
+      and weight lists then show only what's in My Stash, so you can pick from
+      one yarn, brand or weight you own. If there are fewer colorways than
+      colors, some repeat.
     </p>
     <p>
       If a switch is dimmed, it says why underneath: you're not signed in, My
