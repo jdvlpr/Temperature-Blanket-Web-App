@@ -689,6 +689,9 @@ class MyStashState {
       notCatalog: 0,
       refusedForLimit: 0,
     };
+    // An Undo tapped after signing out (or into another account) would write
+    // the old account's entries back and show them, so it does nothing then
+    if (StashStorage.syncOwner() !== owner) return done;
     const next = await StashStorage.change((all) => {
       done.added = done.removed = done.alreadyThere = done.refusedForLimit = 0;
       const drop = new Set(addedIds);

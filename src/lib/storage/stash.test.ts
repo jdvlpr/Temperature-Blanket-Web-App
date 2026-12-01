@@ -202,6 +202,18 @@ describe('My Stash', () => {
     expect(myStash.count).toBe(0);
   });
 
+  it("does nothing on Undo once that account isn't signed in", async () => {
+    const removedBefore = await myStash.add([ALPHA]);
+    if (!removedBefore.ok) throw new Error('signed out');
+    const before = JSON.stringify(stored());
+
+    owner = 'u2';
+    expect(await removedBefore.undo()).toMatchObject({ added: 0, removed: 0 });
+    owner = null;
+    expect(await removedBefore.undo()).toMatchObject({ added: 0, removed: 0 });
+    expect(JSON.stringify(stored())).toBe(before);
+  });
+
   it('undoes a removal the account already confirmed, with the same entry id', async () => {
     await StashStorage.applyFromAccount('u1', [record()]);
     await myStash.refresh();
