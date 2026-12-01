@@ -20,13 +20,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
   a "No longer listed" pill and a Remove button. Select More opens a dialog
   with this yarn's colorways to check off, and the focus comes back to the
   heading when it closes.
+  With `pick` it picks colors (Get Colors › My Library › Stash): Back is a
+  button (`onback`), every colorway is a checkbox, ones no longer listed too,
+  and there's no Select More or Remove.
 -->
 <script lang="ts">
   import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
-  import { CARD_BOX } from '#lib/constants/class-constants.js';
+  import SelectCheck from '#lib/components/yarn-colorways/SelectCheck.svelte';
+  import {
+    checkboxLabel,
+    type ColorwaySelection,
+  } from '#lib/components/yarn-colorways/colorway-utils.js';
+  import {
+    CARD_BOX,
+    CARD_HOVER,
+    ROW_FOCUS,
+  } from '#lib/constants/class-constants.js';
   import { colorwayLabel, messageForRemoveOne } from '#lib/stash/messages.js';
   import { stashListHref } from '#lib/stash/yarn-key.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
@@ -48,6 +60,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     catalogReady,
     focusHeading = false,
     onfocused,
+    pick,
+    onback,
   }: {
     brandId: string;
     yarnId: string;
@@ -56,6 +70,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** Arrived from another screen: move focus to the heading (then `onfocused`) */
     focusHeading?: boolean;
     onfocused?: () => void;
+    /** Picking colors: colorways are checkboxes (`checkbox` and `pickNumber` set) */
+    pick?: ColorwaySelection;
+    /** Picking colors: Back goes to the yarn list in place */
+    onback?: () => void;
   } = $props();
 
   let layout = $state<PageLayout>('grid');
@@ -83,6 +101,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   const notListed = $derived((yarn?.colorways ?? []).filter((c) => !c.listed));
   const name = $derived(info ? `${info.brandName} · ${info.yarnName}` : '');
+
+  /** A colorway the catalog no longer lists, as a color to pick: its saved name and hex */
+  const asColor = (colorway: StashColorway): Color => ({
+    hex: colorway.hex,
+    name: colorway.name,
+    brandId: colorway.brandId,
+    yarnId: colorway.yarnId,
+    brandName: info?.brandName,
+    yarnName: info?.yarnName,
+  });
 
   // Arriving from the list: the heading says where you are
   $effect(() => {
@@ -123,6 +151,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
 </script>
 
+{#snippet notListedInfo(colorway: StashColorway)}
+  <span
+    class="size-12 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
+    style="background:{colorway.hex}"
+    aria-hidden="true"
+  ></span>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span class="leading-tight font-semibold text-pretty">{colorway.name}</span>
+    <span class="text-surface-700-300 text-xs">{colorway.hex}</span>
+    <span
+      class="bg-surface-200-800 text-surface-950-50 mt-0.5 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
+      >No longer listed</span
+    >
+  </span>
+{/snippet}
+
 {#snippet selectButton(label: string)}
   <button type="button" class="btn preset-tonal-primary" onclick={selectMore}>
     <ListChecksIcon aria-hidden="true" />
@@ -131,14 +175,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {/snippet}
 
 <div class="flex flex-col gap-4">
-  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, with a hash -->
-  <a
-    href={stashListHref({ brandId, yarnId })}
-    class="btn hover:preset-tonal-surface -ml-2 w-fit"
-  >
-    <ArrowLeftIcon aria-hidden="true" />
-    My Stash
-  </a>
+  {#if onback}
+    <button
+      type="button"
+      class="btn hover:preset-tonal-surface -ml-2 w-fit"
+      onclick={onback}
+    >
+      <ArrowLeftIcon aria-hidden="true" />
+      My Stash
+    </button>
+  {:else}
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, with a hash -->
+    <a
+      href={stashListHref({ brandId, yarnId })}
+      class="btn hover:preset-tonal-surface -ml-2 w-fit"
+    >
+      <ArrowLeftIcon aria-hidden="true" />
+      My Stash
+    </a>
+  {/if}
 
   {#if !catalogReady || !myStash.ready}
     <div class="mx-auto my-6" role="status" aria-label="Loading My Stash">
@@ -175,7 +230,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </header>
 
     <div class="flex flex-wrap items-center gap-2">
-      {@render selectButton(yarn ? 'Select More' : 'Select Colorways')}
+      {#if !pick}
+        {@render selectButton(yarn ? 'Select More' : 'Select Colorways')}
+      {/if}
       {#if listed.length}
         <ListOptions bind:layout fillOption />
       {/if}
@@ -191,9 +248,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#if listed.length}
       <section class="flex flex-col gap-2" aria-label="Colorways you own">
         {#if layout === 'grid'}
-          <ColorwayCards colorways={listed} showStashBadge={false} />
+          <ColorwayCards
+            colorways={listed}
+            showStashBadge={false}
+            selection={pick}
+          />
         {:else}
-          <ColorwayRows colorways={listed} showStashBadge={false} />
+          <ColorwayRows
+            colorways={listed}
+            showStashBadge={false}
+            selection={pick}
+          />
         {/if}
       </section>
     {/if}
@@ -207,37 +272,49 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <h4 id="stash-not-listed" class="h5 mb-0">No Longer Listed</h4>
         <p class="text-surface-700-300 max-w-prose text-sm">
           These were in My Stash when you saved them, but the catalog doesn't
-          list them anymore. Filters and matching skip them. You can still
-          remove them.
+          list them anymore. {pick
+            ? 'You can still pick their saved colors.'
+            : 'Filters and matching skip them. You can still remove them.'}
         </p>
         <ul class="flex w-full flex-col gap-2">
           {#each notListed as colorway (colorway.entryId)}
-            <li class={[CARD_BOX, 'flex items-center gap-3']}>
-              <span
-                class="size-12 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
-                style="background:{colorway.hex}"
-                aria-hidden="true"
-              ></span>
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span class="leading-tight font-semibold text-pretty"
-                  >{colorway.name}</span
+            {#if pick}
+              {@const color = asColor(colorway)}
+              {@const checked = pick.isSelected(color)}
+              {@const number = checked ? pick.pickNumber?.(color) : undefined}
+              <li>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  aria-label="{checkboxLabel(color, number)}, no longer listed"
+                  class={[
+                    CARD_BOX,
+                    CARD_HOVER,
+                    ROW_FOCUS,
+                    'flex w-full items-center gap-3 text-left',
+                    checked && 'ring-primary-600-400 ring-2 ring-inset',
+                  ]}
+                  onclick={() => pick.ontoggle(color)}
                 >
-                <span class="text-surface-700-300 text-xs">{colorway.hex}</span>
-                <span
-                  class="bg-surface-200-800 text-surface-950-50 mt-0.5 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
-                  >No longer listed</span
+                  <SelectCheck selected={checked} {number} />
+                  {@render notListedInfo(colorway)}
+                </button>
+              </li>
+            {:else}
+              <li class={[CARD_BOX, 'flex items-center gap-3']}>
+                {@render notListedInfo(colorway)}
+                <button
+                  type="button"
+                  class="btn hover:preset-tonal-surface shrink-0"
+                  aria-label="Remove {colorwayLabel(colorway)} from My Stash"
+                  onclick={() => removeNotListed(colorway)}
                 >
-              </span>
-              <button
-                type="button"
-                class="btn hover:preset-tonal-surface shrink-0"
-                aria-label="Remove {colorwayLabel(colorway)} from My Stash"
-                onclick={() => removeNotListed(colorway)}
-              >
-                <PackageMinusIcon aria-hidden="true" />
-                <span class="max-sm:sr-only">Remove</span>
-              </button>
-            </li>
+                  <PackageMinusIcon aria-hidden="true" />
+                  <span class="max-sm:sr-only">Remove</span>
+                </button>
+              </li>
+            {/if}
           {/each}
         </ul>
       </section>

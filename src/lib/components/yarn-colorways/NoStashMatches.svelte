@@ -15,8 +15,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   What a finder says when In My Stash leaves nothing: My Stash is empty, or
-  nothing in it matches the other filters, with a button that turns the filter
-  off (none where it's only My Stash: Get Colors › My Library › Stash).
+  nothing in it matches the other filters, with a button that turns the filter off.
 -->
 <script lang="ts">
   import { myStash } from '#lib/storage/stash.svelte.js';
@@ -25,7 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let {
     onclear,
   }: {
-    /** Turns In My Stash off (the page then moves focus) */ onclear?: () => void;
+    /** Turns In My Stash off (the page then moves focus) */ onclear: () => void;
   } = $props();
 
   let empty = $derived(myStash.ready && myStash.count === 0);
@@ -40,18 +39,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <p class="text-sm">
     {empty
       ? 'Add colorways from the ⋮ menu on any colorway.'
-      : onclear
-        ? 'Try changing the other filters, or turn off In My Stash.'
-        : 'Try changing the filters.'}
+      : 'Try changing the other filters, or turn off In My Stash.'}
   </p>
-  {#if onclear}
-    <button
-      type="button"
-      class="btn preset-tonal-primary border-primary-600-400 border"
-      onclick={onclear}
-    >
-      <XIcon aria-hidden="true" />
-      Turn Off In My Stash
-    </button>
-  {/if}
+  <button
+    type="button"
+    class="btn preset-tonal-primary border-primary-600-400 border"
+    onclick={onclear}
+  >
+    <XIcon aria-hidden="true" />
+    Turn Off In My Stash
+  </button>
 </div>

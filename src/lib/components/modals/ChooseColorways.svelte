@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SaveAndCloseButtons from '#lib/components/modals/SaveAndCloseButtons.svelte';
   import { DIALOG_FOOTER } from '#lib/constants/class-constants.js';
   import YarnGridSelect from '#lib/components/modals/YarnGridSelect.svelte';
+  import StashPicker from '#lib/components/stash/StashPicker.svelte';
   import SortMenu from '#lib/components/SortMenu.svelte';
   import { menuTriggerClass } from '#lib/components/menu-styles.js';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -37,7 +38,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   interface Props {
     updateGauge: (update: { _colors: Color[] }) => void;
-    /** Only My Stash (Get Colors › My Library › Stash) */
+    /** My Stash, grouped as My Library shows it, instead of the finder
+     * (Get Colors › My Library › Stash) */
     lockStash?: boolean;
   }
 
@@ -109,26 +111,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Grows, keeping the footer at the bottom of the dialog -->
 <div bind:this={container} class="flex-1 p-2" hidden={pickingFromPhoto}>
-  <ColorSearchField
-    bind:hex={matchHex}
-    onphoto={() => (pickingFromPhoto = true)}
-  />
-  <YarnGridSelect
-    bind:selectedColors
-    bind:selectedBrandId
-    bind:selectedYarnId
-    {matchHex}
-    defaultSort="by-yarn"
-    {lockStash}
-    onSelection={() => (cleared = null)}
-    onClickScrollToTop={() => {
-      container?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }}
-    scrollToTopButtonBottom="{footerHeight}px"
-  />
+  {#if lockStash}
+    <StashPicker bind:selectedColors onSelection={() => (cleared = null)} />
+  {:else}
+    <ColorSearchField
+      bind:hex={matchHex}
+      onphoto={() => (pickingFromPhoto = true)}
+    />
+    <YarnGridSelect
+      bind:selectedColors
+      bind:selectedBrandId
+      bind:selectedYarnId
+      {matchHex}
+      defaultSort="by-yarn"
+      onSelection={() => (cleared = null)}
+      onClickScrollToTop={() => {
+        container?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }}
+      scrollToTopButtonBottom="{footerHeight}px"
+    />
+  {/if}
 </div>
 
 {#if !pickingFromPhoto}

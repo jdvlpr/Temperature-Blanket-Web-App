@@ -65,9 +65,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onClickScrollToTop: () => void;
     onSelection?: (colors: Color[]) => void;
     scrollToTopButtonBottom?: string;
-    /** Only My Stash, always (Get Colors › My Library › Stash): no In My
-     * Stash filter to turn off */
-    lockStash?: boolean;
   }
 
   let {
@@ -81,7 +78,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onClickScrollToTop,
     onSelection,
     scrollToTopButtonBottom = '100px',
-    lockStash = false,
   }: Props = $props();
 
   let selectedYarnWeightId = $state('');
@@ -96,9 +92,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let yarnDataReady = $state(false);
   /** Only colorways in My Stash (signed in; a guest's check is refused) */
   let onlyStash = $state(false);
-  let stashOnly = $derived(
-    STASH_ON && (lockStash || onlyStash) && myStash.signedIn,
-  );
+  let stashOnly = $derived(STASH_ON && onlyStash && myStash.signedIn);
 
   // Yarn Weight and Colorway Name are on the page beside Yarn; In My Stash
   // is in the View menu
@@ -115,7 +109,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
 
   const viewFilters = $derived<ListFilter[]>(
-    STASH_ON && myStash.signedIn && !lockStash
+    STASH_ON && myStash.signedIn
       ? [
           {
             kind: 'toggle',
@@ -128,7 +122,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : [],
   );
   const chips = $derived(
-    stashOnly && !lockStash
+    stashOnly
       ? [{ label: 'In My Stash', remove: () => (onlyStash = false) }]
       : [],
   );
@@ -367,12 +361,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </div>
 {:else if stashOnly}
   <NoStashMatches
-    onclear={lockStash
-      ? undefined
-      : () => {
-          onlyStash = false;
-          viewOptions?.focus();
-        }}
+    onclear={() => {
+      onlyStash = false;
+      viewOptions?.focus();
+    }}
   />
 {:else}
   <p class="text-center italic">No Matching Colorways</p>

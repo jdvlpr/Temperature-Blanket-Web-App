@@ -163,8 +163,10 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <p>
       Press <span class="font-bold">Get Colors</span>, then
       <span class="font-bold">My Library</span>, then
-      <span class="font-bold">Stash</span> at the top. Pick colorways in the
-      order you want them, then press <span class="font-bold">Save</span>.
+      <span class="font-bold">Stash</span> at the top. Your yarns are listed as
+      in My Library; open one and check its colorways in the order you want
+      them, then go back to pick from another yarn. Colorways no longer listed
+      can be picked too. Press <span class="font-bold">Save</span> when you're done.
     </p>
     <h3 class="text-lg font-bold">Match a Photo to Your Yarn</h3>
     <ol class="ml-6 list-decimal space-y-1">

@@ -38,8 +38,8 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
     <li>
       <span class="font-bold">My Library:</span> palettes you've saved{#if __ACCOUNTS_ENABLED__}.
         Press <span class="font-bold">Stash</span> at the top to pick colorways
-        from <a href="/documentation/guides/my-stash" class="link">My Stash</a>
-        instead{/if}.
+        from <a href="/documentation/guides/my-stash" class="link">My Stash</a>,
+        yarn by yarn{/if}.
     </li>
     <li>
       <span class="font-bold">Palette Gallery:</span> palettes shared by

@@ -22,6 +22,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   yarn's card is scrolled into view and focused. Colorways no longer in the
   catalog stay under their yarn, counted. Coming back from a yarn's screen,
   `focusYarn` does the same.
+  With `onopen` it picks colors (Get Colors › My Library › Stash): each card is
+  a button that opens its yarn in place, says how many of its colorways are
+  picked, and there's no Add Yarn.
 -->
 <script lang="ts" module>
   import type { StashYarnSort } from '#lib/storage/stash.svelte.js';
@@ -56,12 +59,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
   import { ChevronRightIcon, PackageIcon, PlusIcon } from '@lucide/svelte';
+  import { resolve } from '$app/paths';
   import { tick } from 'svelte';
 
   let {
     catalogReady,
     focusYarn = null,
     onannounce,
+    onopen,
+    picked,
   }: {
     /** The catalog is loaded, so names, weights and swatches are the catalog's */
     catalogReady: boolean;
@@ -69,6 +75,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     focusYarn?: { brandId: string; yarnId: string } | null;
     /** Says something to screen readers (the page's live region) */
     onannounce: (message: string) => void;
+    /** Picking colors: a card opens its yarn here instead of linking to it */
+    onopen?: (yarn: StashYarn) => void;
+    /** How many of a yarn's colorways are picked, while picking */
+    picked?: (yarn: StashYarn) => number;
   } = $props();
 
   const SORTS = [
@@ -102,12 +112,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const SWATCHES = 10;
 
   const title = (yarn: StashYarn) => `${yarn.brandName} · ${yarn.yarnName}`;
-  const summary = (yarn: StashYarn) =>
-    stashYarnSummary({
+  const summary = (yarn: StashYarn) => {
+    const text = stashYarnSummary({
       weightName: catalogYarnInfo(yarn.brandId, yarn.yarnId)?.weightName,
       colorways: yarn.colorways.length,
       notListed: yarn.colorways.filter((colorway) => !colorway.listed).length,
     });
+    const count = picked?.(yarn) ?? 0;
+    return count ? `${text} · ${count} picked` : text;
+  };
 
   function addYarn() {
     openStashSelect({
@@ -123,7 +136,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const yarn = myStash.yarn(brandId, yarnId);
     void tick().then(() => {
       const card = document.getElementById(stashRowId(brandId, yarnId));
-      const link = card?.querySelector<HTMLElement>('a');
+      const link = card?.querySelector<HTMLElement>('a, button');
       if (!card || !link) {
         // Nothing of it left in My Stash
         const info = catalogYarnInfo(brandId, yarnId);
@@ -155,6 +168,36 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
 </script>
 
+{#snippet card(yarn: StashYarn, count: number)}
+  <span class="flex min-w-0 flex-1 flex-col gap-1">
+    <span class="font-semibold text-pretty">{title(yarn)}</span>
+    <span class="text-surface-700-300 text-xs">{summary(yarn)}</span>
+    <!-- The strip repeats the count above, so it's silent -->
+    <span class="mt-1 flex flex-wrap items-center gap-1" aria-hidden="true">
+      {#each yarn.colorways.slice(0, SWATCHES) as colorway, i (colorway.entryId)}
+        <span
+          class={[
+            'size-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]',
+            i >= PHONE_SWATCHES && 'max-sm:hidden',
+          ]}
+          style="background:{colorway.hex}"
+        ></span>
+      {/each}
+      {#if count > PHONE_SWATCHES}
+        <span class="text-xs font-semibold tabular-nums sm:hidden"
+          >+{count - PHONE_SWATCHES}</span
+        >
+      {/if}
+      {#if count > SWATCHES}
+        <span class="text-xs font-semibold tabular-nums max-sm:hidden"
+          >+{count - SWATCHES}</span
+        >
+      {/if}
+    </span>
+  </span>
+  <ChevronRightIcon class="icon-sm shrink-0 opacity-50" aria-hidden="true" />
+{/snippet}
+
 {#snippet addYarnButton()}
   <button type="button" class="btn preset-tonal-primary" onclick={addYarn}>
     <PlusIcon aria-hidden="true" />
@@ -177,7 +220,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
       My Stash is the yarn you own. Add a yarn, check off its colorways, and the
       Yarn Colorway Finder can show only what you have.
     </p>
-    {@render addYarnButton()}
+    {#if onopen}
+      <!-- Not over this dialog: on its own page -->
+      <a class="btn preset-tonal-primary" href={resolve('/my-stash')}>
+        <PlusIcon aria-hidden="true" />
+        Add Yarn in My Library
+      </a>
+    {:else}
+      {@render addYarnButton()}
+    {/if}
   </div>
 {:else}
   <CollectionToolbar
@@ -194,7 +245,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {showFilters}
   >
     {#snippet actions()}
-      {@render addYarnButton()}
+      {#if !onopen}{@render addYarnButton()}{/if}
     {/snippet}
   </CollectionToolbar>
   <p class="text-surface-700-300 text-sm" aria-live="polite">
@@ -209,51 +260,34 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {#each shown as yarn (stashYarnKey(yarn.brandId, yarn.yarnId))}
         {@const count = yarn.colorways.length}
         <li id={stashRowId(yarn.brandId, yarn.yarnId)} class="scroll-mt-24">
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, with a query -->
-          <a
-            href={stashYarnHref(yarn.brandId, yarn.yarnId)}
-            data-sveltekit-preload-data="tap"
-            class={[
-              CARD_BOX,
-              CARD_HOVER,
-              'flex w-full items-center gap-3',
-              ROW_FOCUS,
-            ]}
-          >
-            <span class="flex min-w-0 flex-1 flex-col gap-1">
-              <span class="font-semibold text-pretty">{title(yarn)}</span>
-              <span class="text-surface-700-300 text-xs">{summary(yarn)}</span>
-              <!-- The strip repeats the count above, so it's silent -->
-              <span
-                class="mt-1 flex flex-wrap items-center gap-1"
-                aria-hidden="true"
-              >
-                {#each yarn.colorways.slice(0, SWATCHES) as colorway, i (colorway.entryId)}
-                  <span
-                    class={[
-                      'size-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]',
-                      i >= PHONE_SWATCHES && 'max-sm:hidden',
-                    ]}
-                    style="background:{colorway.hex}"
-                  ></span>
-                {/each}
-                {#if count > PHONE_SWATCHES}
-                  <span class="text-xs font-semibold tabular-nums sm:hidden"
-                    >+{count - PHONE_SWATCHES}</span
-                  >
-                {/if}
-                {#if count > SWATCHES}
-                  <span class="text-xs font-semibold tabular-nums max-sm:hidden"
-                    >+{count - SWATCHES}</span
-                  >
-                {/if}
-              </span>
-            </span>
-            <ChevronRightIcon
-              class="icon-sm shrink-0 opacity-50"
-              aria-hidden="true"
-            />
-          </a>
+          {#if onopen}
+            <button
+              type="button"
+              class={[
+                CARD_BOX,
+                CARD_HOVER,
+                'flex w-full items-center gap-3 text-left',
+                ROW_FOCUS,
+              ]}
+              onclick={() => onopen(yarn)}
+            >
+              {@render card(yarn, count)}
+            </button>
+          {:else}
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, with a query -->
+            <a
+              href={stashYarnHref(yarn.brandId, yarn.yarnId)}
+              data-sveltekit-preload-data="tap"
+              class={[
+                CARD_BOX,
+                CARD_HOVER,
+                'flex w-full items-center gap-3',
+                ROW_FOCUS,
+              ]}
+            >
+              {@render card(yarn, count)}
+            </a>
+          {/if}
         </li>
       {/each}
     </ul>
