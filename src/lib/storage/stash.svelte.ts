@@ -1,0 +1,746 @@
+// Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+// My Stash on this device: the catalog colorways a signed-in person owns, kept in
+// IndexedDB like saved palettes and synced with the account (see $lib/sync). Only
+// accounts have a stash, so every entry carries its owner. The matching of
+// entries to catalog colorways is in $lib/stash/resolve.
+
+import { browser } from '$app/env';
+import { account } from '#lib/accounts/summary.svelte.js';
+import {
+  buildCatalogIndex,
+  colorwayKey,
+  inStash,
+  isColorwayRef,
+  resolveEntry,
+  stashKeys,
+  type CatalogIndex,
+  type ColorwayRef,
+} from '#lib/stash/resolve.js';
+import {
+  STASH_LIMIT,
+  STASH_LIMIT_MESSAGE,
+  type StashRecord,
+} from '#lib/sync/protocol.js';
+import type { Color } from '#lib/types/yarn-types.js';
+import { get, update } from 'idb-keyval';
+
+export { STASH_LIMIT, STASH_LIMIT_MESSAGE };
+
+/** Present on every entry: the account it belongs to (see $lib/sync) */
+export type StashSyncState = {
+  ownerUserId: string;
+  /** The account's revision this copy is based on; null until first uploaded */
+  rev: number | null;
+  /** Changed here since the last upload */
+  dirty: boolean;
+};
+
+export type StashEntry = {
+  /** Internal id, made here. Never put it in a URL. */
+  entryId: string;
+  brandId: string;
+  yarnId: string;
+  /** Lowercase #rrggbb, as last resolved against the catalog */
+  hex: string;
+  /** As last resolved against the catalog */
+  name: string;
+  /** Milliseconds since the epoch, like the updatedAt in $lib/sync */
+  addedAt: number;
+  updatedAt: number;
+  /** Removed. Set instead of dropping the entry, so the removal syncs; the entry goes once the account knows */
+  deleted?: true;
+  sync: StashSyncState;
+};
+
+const STASH_KEY = 'stash_colorways';
+
+const newId = (): string => {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  // randomUUID only exists in secure contexts (e.g. not plain http on a LAN)
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+/** A later time than the entry's last change, even in the same millisecond */
+const after = (entry: StashEntry, now: number) =>
+  Math.max(now, entry.updatedAt + 1);
+
+const fromRecord = (record: StashRecord, userId: string): StashEntry => ({
+  entryId: record.entryId,
+  brandId: record.brandId,
+  yarnId: record.yarnId,
+  hex: record.hex,
+  name: record.name,
+  addedAt: record.addedAt,
+  updatedAt: record.updatedAt,
+  sync: { ownerUserId: userId, rev: record.rev, dirty: false },
+});
+
+/** An entry as a change here: marked changed, with a newer time */
+const changed = (
+  entry: StashEntry,
+  now: number,
+  fields: Partial<StashEntry> = {},
+): StashEntry => ({
+  ...entry,
+  ...fields,
+  updatedAt: after(entry, now),
+  sync: { ...entry.sync, dirty: true },
+});
+
+/** Which catalog colorway (by key) each entry stands for; its own stored one when not listed */
+function identityOf(index: CatalogIndex<ColorwayRef>, entry: StashEntry) {
+  const resolution = resolveEntry(index, entry);
+  return resolution.status === 'listed'
+    ? { key: colorwayKey(resolution.colorway), resolution }
+    : { key: colorwayKey(entry), resolution };
+}
+
+/**
+ * Rewrites entries the catalog has renamed or sampled again to its current name
+ * and hex (an ordinary change, so it syncs and heals once), and tombstones
+ * duplicates: two entries for one colorway (two devices added it offline) keep
+ * the earliest `addedAt`. Only the owner's live entries. Returns the same array
+ * when nothing needed doing.
+ */
+export function normalizeEntries(
+  all: StashEntry[],
+  owner: string,
+  index: CatalogIndex<ColorwayRef>,
+  now = Date.now(),
+): StashEntry[] {
+  const mine = all
+    .filter((e) => !e.deleted && e.sync.ownerUserId === owner)
+    .map((e) => ({ e, ...identityOf(index, e) }))
+    .sort(
+      (a, b) =>
+        a.e.addedAt - b.e.addedAt || (a.e.entryId < b.e.entryId ? -1 : 1),
+    );
+
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const seen = new Set<string>();
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const rewrite = new Map<string, StashEntry>();
+  for (const { e, key, resolution } of mine) {
+    if (seen.has(key)) {
+      rewrite.set(e.entryId, changed(e, now, { deleted: true }));
+      continue;
+    }
+    seen.add(key);
+    if (resolution.status === 'listed' && resolution.changed) {
+      const { colorway } = resolution;
+      rewrite.set(
+        e.entryId,
+        changed(e, now, {
+          brandId: colorway.brandId,
+          yarnId: colorway.yarnId,
+          hex: colorway.hex.toLowerCase(),
+          name: colorway.name,
+        }),
+      );
+    }
+  }
+  return rewrite.size ? all.map((e) => rewrite.get(e.entryId) ?? e) : all;
+}
+
+export class StashStorage {
+  /** The signed-in account's ID, which new entries belong to */
+  static syncOwner = (): string | null =>
+    __ACCOUNTS_ENABLED__ ? (account.summary?.id ?? null) : null;
+
+  /** Called after a change, to schedule a sync. Set by $lib/sync. */
+  static onChange: (() => void) | undefined;
+
+  static isAvailable(): boolean {
+    if (!browser) return false;
+    try {
+      return typeof indexedDB !== 'undefined';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Every stored entry, including removed ones and other accounts' */
+  static async getAll(): Promise<StashEntry[]> {
+    if (!this.isAvailable()) return [];
+    try {
+      return (await get<StashEntry[]>(STASH_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** The signed-in account's entries that aren't removed (a shared browser may hold another's) */
+  static async list(): Promise<StashEntry[]> {
+    const owner = this.syncOwner();
+    if (!owner) return [];
+    return (await this.getAll()).filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+  }
+
+  /**
+   * Replaces the stored entries with what `fn` makes of them, atomically.
+   * Returns the new list; schedules a sync when `fn` says it changed something
+   * to send.
+   */
+  static async change(
+    fn: (all: StashEntry[]) => StashEntry[],
+  ): Promise<StashEntry[]> {
+    if (!this.isAvailable()) throw new Error('IndexedDB is not available');
+    let before: StashEntry[] = [];
+    let next: StashEntry[] = [];
+    await update<StashEntry[]>(STASH_KEY, (all = []) => {
+      before = all;
+      next = fn(all);
+      return next;
+    });
+    if (next !== before) this.onChange?.();
+    return next;
+  }
+
+  // *****************
+  // Sync (see $lib/sync). Unused unless accounts are on and someone signs in.
+  // *****************
+
+  /**
+   * Takes in the account's entries from the changes feed. One changed here more
+   * recently keeps its change (it uploads next); a removed one goes.
+   */
+  static async applyFromAccount(userId: string, records: StashRecord[]) {
+    if (!records.length || !this.isAvailable()) return;
+    await update<StashEntry[]>(STASH_KEY, (all = []) => {
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+      const byId = new Map(all.map((e) => [e.entryId, e]));
+      for (const record of records) {
+        const mine = byId.get(record.entryId);
+        // Another account's: never a match in practice
+        if (mine && mine.sync.ownerUserId !== userId) continue;
+        if (mine?.sync.dirty && mine.updatedAt > record.updatedAt) {
+          byId.set(record.entryId, {
+            ...mine,
+            sync: { ...mine.sync, rev: record.rev },
+          });
+          continue;
+        }
+        if (record.deleted) byId.delete(record.entryId);
+        else byId.set(record.entryId, fromRecord(record, userId));
+      }
+      return [...byId.values()];
+    });
+  }
+
+  /**
+   * After an upload of the entry as it was at `sentUpdatedAt`: settled, or, when
+   * the account kept a newer copy, that copy taken. A change made here meanwhile
+   * stays to upload next.
+   */
+  static async settleUpload(
+    userId: string,
+    sentUpdatedAt: number,
+    record: StashRecord,
+    applied: boolean,
+  ) {
+    if (!this.isAvailable()) return;
+    await update<StashEntry[]>(STASH_KEY, (all = []) =>
+      all.flatMap((e) => {
+        if (e.entryId !== record.entryId || e.sync.ownerUserId !== userId)
+          return [e];
+        if (e.updatedAt !== sentUpdatedAt)
+          return [{ ...e, sync: { ...e.sync, rev: record.rev } }];
+        if (record.deleted) return [];
+        return [
+          applied
+            ? { ...e, sync: { ...e.sync, rev: record.rev, dirty: false } }
+            : fromRecord(record, userId),
+        ];
+      }),
+    );
+  }
+
+  /** The account refused an entry for good: it goes, unless changed here since */
+  static async refuse(userId: string, entryId: string, sentUpdatedAt: number) {
+    if (!this.isAvailable()) return;
+    await update<StashEntry[]>(STASH_KEY, (all = []) =>
+      all.filter(
+        (e) =>
+          !(
+            e.entryId === entryId &&
+            e.sync.ownerUserId === userId &&
+            e.updatedAt === sentUpdatedAt
+          ),
+      ),
+    );
+  }
+
+  /**
+   * After a full resync: the account's entries it no longer has are gone, unless
+   * changed here (those upload again as new)
+   */
+  static async forgetMissing(userId: string, onServer: Set<string>) {
+    if (!this.isAvailable()) return;
+    await update<StashEntry[]>(STASH_KEY, (all = []) =>
+      all.flatMap((e) => {
+        if (e.sync.ownerUserId !== userId || e.sync.rev === null) return [e];
+        if (onServer.has(e.entryId)) return [e];
+        if (!e.sync.dirty) return [];
+        return [{ ...e, sync: { ...e.sync, rev: null } }];
+      }),
+    );
+  }
+
+  /**
+   * When an account leaves this browser: its entries go. Ones not uploaded yet
+   * stay (hidden, until that account signs in again) unless the account was
+   * deleted (`keep`), when there's nowhere to send them.
+   */
+  static async leaveAccount(userId: string, keep: boolean) {
+    if (!this.isAvailable()) return;
+    await update<StashEntry[]>(STASH_KEY, (all = []) =>
+      all.filter(
+        (e) => e.sync.ownerUserId !== userId || (!keep && e.sync.dirty),
+      ),
+    );
+  }
+}
+
+// *****************
+// What the UI uses
+// *****************
+
+/** A colorway as the Stash lists it. */
+export type StashColorway = {
+  entryId: string;
+  brandId: string;
+  yarnId: string;
+  name: string;
+  hex: string;
+  addedAt: number;
+  /** False: "No longer listed". Its name and hex are as last saved; filters and matching skip it */
+  listed: boolean;
+  /** The catalog's colorway, when listed (its `unavailable` is the Discontinued note) */
+  colorway: Color | null;
+  /** The catalog marks it discontinued */
+  unavailable: boolean;
+};
+
+export type StashYarn = {
+  brandId: string;
+  brandName: string;
+  yarnId: string;
+  yarnName: string;
+  /** Newest `addedAt` among its colorways */
+  addedAt: number;
+  /** By name, A to Z */
+  colorways: StashColorway[];
+};
+
+export type StashDone = {
+  ok: true;
+  /** Colorways newly in My Stash */
+  added: number;
+  removed: number;
+  /** Asked to add but already in */
+  alreadyThere: number;
+  /** Asked to add but not a catalog colorway (custom yarn, or not found) */
+  notCatalog: number;
+  /** Not added because My Stash holds STASH_LIMIT */
+  refusedForLimit: number;
+};
+
+export type StashResult =
+  | (StashDone & { undo: () => Promise<StashDone> })
+  | { ok: false; reason: 'signed-out' };
+
+const prettyId = (id: string) =>
+  id
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+
+const collator = new Intl.Collator('en', {
+  sensitivity: 'base',
+  numeric: true,
+});
+
+export type StashYarnSort = 'name' | 'recent';
+
+/** Yarns by brand then yarn name A to Z (`name`), or newest addition first (`recent`). */
+export function sortStashYarns(
+  yarns: StashYarn[],
+  by: StashYarnSort,
+): StashYarn[] {
+  return [...yarns].sort((a, b) =>
+    by === 'recent'
+      ? b.addedAt - a.addedAt
+      : collator.compare(a.brandName, b.brandName) ||
+        collator.compare(a.yarnName, b.yarnName),
+  );
+}
+
+class MyStashState {
+  /** The signed-in account's entries that aren't removed */
+  private entries = $state.raw<StashEntry[]>([]);
+  private catalog = $state.raw<CatalogIndex<Color & ColorwayRef> | null>(null);
+  private loading: Promise<void> | null = null;
+
+  /** Entries are read (and the catalog, once load() has run) */
+  ready = $state(false);
+
+  /** Whether someone is signed in: guests see the UI, but adding opens sign in */
+  get signedIn(): boolean {
+    return StashStorage.syncOwner() !== null;
+  }
+
+  /** The most colorways an account holds */
+  readonly limit = STASH_LIMIT;
+
+  /** Colorways in My Stash, ones no longer listed too */
+  get count(): number {
+    return this.entries.length;
+  }
+
+  /** Whether My Stash is full */
+  get full(): boolean {
+    return this.entries.length >= STASH_LIMIT;
+  }
+
+  private keys = $derived.by(() =>
+    this.catalog ? stashKeys(this.catalog, this.entries) : new Set<string>(),
+  );
+
+  /**
+   * Whether a colorway is in My Stash. A catalog colorway, or a palette color
+   * from an older catalog (matched by name or hex). False for guests and until
+   * load() finishes. Reactive.
+   */
+  has(colorway: ColorwayRef): boolean {
+    const index = this.catalog;
+    if (!index) return false;
+    return inStash(index, this.keys, colorway);
+  }
+
+  /**
+   * My Stash by yarn, brand then yarn A to Z (see sortStashYarns for another
+   * order), each with its colorways. Resolved against the catalog, so renamed
+   * colorways show their current name; ones no longer listed show as saved.
+   */
+  yarns = $derived.by((): StashYarn[] => {
+    const index = this.catalog;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
+    const byYarn = new Map<string, StashYarn>();
+    for (const entry of this.entries) {
+      const resolution = index ? resolveEntry(index, entry) : null;
+      const listed = resolution?.status === 'listed' ? resolution : null;
+      const base = listed?.colorway ?? entry;
+      const brandId = base.brandId;
+      const yarnId = base.yarnId;
+      const key = `${brandId}|${yarnId}`;
+      let yarn = byYarn.get(key);
+      if (!yarn) {
+        // The yarn's names, from any of its catalog colorways
+        const fromCatalog = firstOfYarn(index, brandId, yarnId);
+        yarn = {
+          brandId,
+          yarnId,
+          brandName: fromCatalog?.brandName ?? prettyId(brandId),
+          yarnName: fromCatalog?.yarnName ?? prettyId(yarnId),
+          addedAt: 0,
+          colorways: [],
+        };
+        byYarn.set(key, yarn);
+      }
+      yarn.addedAt = Math.max(yarn.addedAt, entry.addedAt);
+      yarn.colorways.push({
+        entryId: entry.entryId,
+        brandId,
+        yarnId,
+        name: base.name,
+        hex: base.hex.toLowerCase(),
+        addedAt: entry.addedAt,
+        listed: !!listed,
+        colorway: listed?.colorway ?? null,
+        unavailable: !!listed?.colorway.unavailable,
+      });
+    }
+    const yarns = sortStashYarns([...byYarn.values()], 'name');
+    for (const yarn of yarns)
+      yarn.colorways.sort((a, b) => collator.compare(a.name, b.name));
+    return yarns;
+  });
+
+  /** One yarn's stash, or undefined when it holds none */
+  yarn(brandId: string, yarnId: string): StashYarn | undefined {
+    return this.yarns.find((y) => y.brandId === brandId && y.yarnId === yarnId);
+  }
+
+  /** Reads this device's entries again (after a sync, or another tab's change) and tidies them */
+  async refresh(): Promise<void> {
+    this.entries = await StashStorage.list();
+    this.ready = true;
+    await this.tidy();
+  }
+
+  /**
+   * Loads the catalog (a big download the first time; the finder and pickers
+   * have it already) and the entries. Safe to call again and from many places.
+   */
+  load(): Promise<void> {
+    this.loading ??= (async () => {
+      const { ensureYarnData, getAllColorways } =
+        await import('#lib/data/yarns/colorways.svelte.js');
+      await ensureYarnData();
+      this.setCatalog(getAllColorways());
+      await this.refresh();
+    })().catch((e) => {
+      this.loading = null;
+      throw e;
+    });
+    return this.loading;
+  }
+
+  /** Uses this catalog to resolve entries. load() does this; tests give their own. */
+  setCatalog(colorways: Color[]) {
+    this.catalog = buildCatalogIndex(
+      colorways.filter(isColorwayRef) as (Color & ColorwayRef)[],
+    );
+  }
+
+  /** Forgets everything in memory (signing out). Entries on this device are handled by StashStorage.leaveAccount. */
+  reset() {
+    this.entries = [];
+    this.ready = false;
+  }
+
+  /** Heals renamed or re-sampled entries and collapses duplicates, once the catalog is here */
+  private async tidy() {
+    const owner = StashStorage.syncOwner();
+    const index = this.catalog;
+    if (!owner || !index || !StashStorage.isAvailable()) return;
+    if (normalizeEntries(this.entries, owner, index) === this.entries) return;
+    const next = await StashStorage.change((all) =>
+      normalizeEntries(all, owner, index),
+    );
+    this.entries = next.filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+  }
+
+  /** Adds colorways (catalog colorways, or palette colors that match one) */
+  add(colorways: ColorwayRef[]): Promise<StashResult> {
+    return this.apply({ add: colorways });
+  }
+
+  /** Removes colorways, and any duplicate entries for them */
+  remove(colorways: ColorwayRef[]): Promise<StashResult> {
+    return this.apply({ remove: colorways });
+  }
+
+  /**
+   * Removes entries by id, for the Stash list (which can remove one no longer
+   * listed, that no colorway matches).
+   */
+  removeEntries(entryIds: string[]): Promise<StashResult> {
+    return this.change({ removeIds: new Set(entryIds) });
+  }
+
+  /**
+   * Adds and removes together (the finder's Select mode, on Done): one change,
+   * one undo. Removing comes first, so it makes room. A colorway in both is
+   * removed.
+   */
+  apply({
+    add = [],
+    remove = [],
+  }: {
+    add?: ColorwayRef[];
+    remove?: ColorwayRef[];
+  }): Promise<StashResult> {
+    return this.change({ add, remove });
+  }
+
+  private async change(input: {
+    add?: ColorwayRef[];
+    remove?: ColorwayRef[];
+    removeIds?: Set<string>;
+  }): Promise<StashResult> {
+    const owner = StashStorage.syncOwner();
+    if (!owner) return { ok: false, reason: 'signed-out' };
+    if (!this.catalog) await this.load();
+    const index = this.catalog!;
+    const now = Date.now();
+
+    // What each ref stands for in the catalog
+    const toKey = (ref: ColorwayRef) => {
+      const resolution = resolveEntry(index, ref);
+      return resolution.status === 'listed'
+        ? colorwayKey(resolution.colorway)
+        : null;
+    };
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+    const removeKeys = new Set<string>();
+    for (const ref of input.remove ?? []) {
+      const key = toKey(ref);
+      if (key) removeKeys.add(key);
+    }
+    let notCatalog = 0;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+    const toAdd = new Map<string, Color & ColorwayRef>();
+    for (const ref of input.add ?? []) {
+      const resolution = resolveEntry(index, ref);
+      if (resolution.status !== 'listed') notCatalog++;
+      else {
+        const key = colorwayKey(resolution.colorway);
+        if (!removeKeys.has(key)) toAdd.set(key, resolution.colorway);
+      }
+    }
+
+    const done: StashDone = {
+      ok: true,
+      added: 0,
+      removed: 0,
+      alreadyThere: 0,
+      notCatalog,
+      refusedForLimit: 0,
+    };
+    const removedEntries: StashEntry[] = [];
+    const addedIds: string[] = [];
+
+    const next = await StashStorage.change((all) => {
+      let live = all.filter((e) => !e.deleted && e.sync.ownerUserId === owner);
+      // Everything below reads `live`, so a retry starts clean
+      done.added = done.removed = done.alreadyThere = done.refusedForLimit = 0;
+      removedEntries.length = 0;
+      addedIds.length = 0;
+
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+      const gone = new Map<string, StashEntry>();
+      for (const e of live) {
+        if (
+          input.removeIds?.has(e.entryId) ||
+          removeKeys.has(identityOf(index, e).key)
+        )
+          gone.set(e.entryId, changed(e, now, { deleted: true }));
+      }
+      removedEntries.push(...live.filter((e) => gone.has(e.entryId)));
+      done.removed = removedEntries.length;
+      live = live.filter((e) => !gone.has(e.entryId));
+
+      const have = new Set(live.map((e) => identityOf(index, e).key));
+      const created: StashEntry[] = [];
+      for (const [key, colorway] of toAdd) {
+        if (have.has(key)) done.alreadyThere++;
+        else if (live.length + created.length >= STASH_LIMIT)
+          done.refusedForLimit++;
+        else {
+          created.push({
+            entryId: newId(),
+            brandId: colorway.brandId,
+            yarnId: colorway.yarnId,
+            hex: colorway.hex.toLowerCase(),
+            name: colorway.name,
+            addedAt: now,
+            updatedAt: now,
+            sync: { ownerUserId: owner, rev: null, dirty: true },
+          });
+        }
+      }
+      done.added = created.length;
+      addedIds.push(...created.map((e) => e.entryId));
+
+      if (!gone.size && !created.length) return all;
+      return [...all.map((e) => gone.get(e.entryId) ?? e), ...created];
+    });
+    this.entries = next.filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+
+    const undo = () => this.undoChange(owner, addedIds, removedEntries);
+    return { ...done, undo };
+  }
+
+  /** Takes back a change: removes what it added, brings back what it removed */
+  private async undoChange(
+    owner: string,
+    addedIds: string[],
+    removed: StashEntry[],
+  ): Promise<StashDone> {
+    const index = this.catalog!;
+    const now = Date.now();
+    const done: StashDone = {
+      ok: true,
+      added: 0,
+      removed: 0,
+      alreadyThere: 0,
+      notCatalog: 0,
+      refusedForLimit: 0,
+    };
+    const next = await StashStorage.change((all) => {
+      done.added = done.removed = done.alreadyThere = done.refusedForLimit = 0;
+      const drop = new Set(addedIds);
+      let live = all.filter((e) => !e.deleted && e.sync.ownerUserId === owner);
+      const dropped = live.filter((e) => drop.has(e.entryId));
+      done.removed = dropped.length;
+      live = live.filter((e) => !drop.has(e.entryId));
+
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+      const have = new Set(live.map((e) => identityOf(index, e).key));
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+      const revived = new Map<string, StashEntry>();
+      for (const old of removed) {
+        const key = identityOf(index, old).key;
+        if (have.has(key)) done.alreadyThere++;
+        else if (live.length + revived.size >= STASH_LIMIT)
+          done.refusedForLimit++;
+        else {
+          have.add(key);
+          // Its record while the account hasn't confirmed the removal, else as it was
+          const { deleted: _, ...rest } =
+            all.find((e) => e.entryId === old.entryId) ?? old;
+          revived.set(old.entryId, changed(rest, now));
+        }
+      }
+      done.added = revived.size;
+      if (!dropped.length && !revived.size) return all;
+      const kept = all.map((e) => {
+        if (drop.has(e.entryId) && !e.deleted)
+          return changed(e, now, { deleted: true });
+        const back = revived.get(e.entryId);
+        revived.delete(e.entryId);
+        return back ?? e;
+      });
+      // Entries already dropped after the account confirmed their removal
+      return [...kept, ...revived.values()];
+    });
+    this.entries = next.filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+    return done;
+  }
+}
+
+/** The first catalog colorway of a yarn, for its brand and yarn names */
+function firstOfYarn(
+  index: CatalogIndex<Color & ColorwayRef> | null,
+  brandId: string,
+  yarnId: string,
+) {
+  return index?.yarns.get(`${brandId}|${yarnId}`)?.colorways[0] ?? null;
+}
+
+/** My Stash for the UI. Call load() before showing it; `has()` and `yarns` update as it changes. */
+export const myStash = new MyStashState();

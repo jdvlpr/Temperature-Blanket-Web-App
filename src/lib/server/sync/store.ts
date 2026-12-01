@@ -17,7 +17,8 @@
 // in R2. The Worker never decompresses or parses a project, which keeps every
 // request well inside the free plan's CPU limit. A deleted project keeps its R2
 // copy for TRASH_DAYS (the Trash). Saved palettes are small, so they live in D1
-// (migrations/0006_trash_and_palettes.sql) and share the revision counter.
+// (migrations/0006_trash_and_palettes.sql) and share the revision counter, as do
+// the colorways of My Stash (migrations/0019_stash.sql).
 
 import { trashCutoff } from '#lib/storage/trash.js';
 import type {
@@ -25,8 +26,12 @@ import type {
   PaletteInput,
   PaletteRecord,
   ProjectMeta,
+  StashInput,
+  StashRecord,
+  StashUploadResult,
   TrashedProjectMeta,
 } from '#lib/sync/protocol.js';
+import { STASH_LIMIT, STASH_LIMIT_MESSAGE } from '#lib/sync/protocol.js';
 import {
   mergePreferences,
   type PreferencesRecord,
@@ -51,6 +56,9 @@ export const MAX_CHANGES_PAGE = 500;
 export const MAX_PALETTES_PER_USER = 1000;
 export const MAX_PALETTE_CODE_LENGTH = 4000;
 export const MAX_PALETTE_NAME_LENGTH = 100;
+/** Brand and yarn ids: lowercase letters, digits and underscores (never a dash) */
+export const STASH_YARN_ID_PATTERN = /^[a-z0-9_]{1,64}$/;
+export const MAX_STASH_NAME_LENGTH = 100;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long deletion records are kept for devices that haven't synced since. */
@@ -109,6 +117,30 @@ const toPalette = (row: PaletteRow): PaletteRecord => ({
   updatedAt: row.updatedAt,
   deletedAt: row.deletedAt,
   purged: row.purgedAt !== null,
+});
+
+type StashRow = {
+  entryId: string;
+  rev: number;
+  brandId: string;
+  yarnId: string;
+  hex: string;
+  name: string;
+  deletedAt: number | null;
+  addedAt: number;
+  updatedAt: number;
+};
+
+const toStash = (row: StashRow): StashRecord => ({
+  entryId: row.entryId,
+  rev: row.rev,
+  brandId: row.brandId,
+  yarnId: row.yarnId,
+  hex: row.hex,
+  name: row.name,
+  addedAt: row.addedAt,
+  updatedAt: row.updatedAt,
+  deleted: row.deletedAt !== null,
 });
 
 type PreferencesRow = { rev: number; values: string };
@@ -176,7 +208,7 @@ export async function listChanges(
 
   // Each table's next `limit + 1` changes; merged by revision, the first `limit`
   // are the next page of both
-  const [projects, palettes, preferences] = await Promise.all([
+  const [projects, palettes, preferences, stash] = await Promise.all([
     db
       .prepare(
         `select * from "project" where "userId" = ? and "rev" > ?
@@ -201,10 +233,20 @@ export async function listChanges(
       .first<PreferencesRow>()
       // Before migration 0008
       .catch(() => null),
+    db
+      .prepare(
+        `select * from "stashColorway" where "userId" = ? and "rev" > ?
+         order by "rev" limit ?`,
+      )
+      .bind(userId, since, limit + 1)
+      .all<StashRow>()
+      // Before migration 0019
+      .catch(() => ({ results: [] as StashRow[] })),
   ]);
   const merged = [
     ...projects.results.map((row) => ({ rev: row.rev, project: row })),
     ...palettes.results.map((row) => ({ rev: row.rev, palette: row })),
+    ...stash.results.map((row) => ({ rev: row.rev, stash: row })),
     ...(preferences ? [{ rev: preferences.rev, preferences }] : []),
   ].sort((a, b) => a.rev - b.rev);
   const page = merged.slice(0, limit);
@@ -218,6 +260,7 @@ export async function listChanges(
     preferences: page.flatMap((c) =>
       'preferences' in c ? [toPreferences(c.preferences)] : [],
     )[0],
+    stash: page.flatMap((c) => ('stash' in c ? [toStash(c.stash)] : [])),
     nextSince: page.at(-1)?.rev ?? since,
     hasMore: merged.length > limit,
   };
@@ -561,6 +604,142 @@ export async function savePalette(
 }
 
 // *****************
+// My Stash
+// *****************
+
+const STASH_ROWS = `select * from "stashColorway" where "userId" = ?
+  and "entryId" in (select "value" from json_each(?))`;
+
+/**
+ * Saves My Stash entries, each if it's newer than the account's copy (an older
+ * change comes back 'applied: false' with the account's copy, for the device to
+ * take). An entry that would make more than STASH_LIMIT colorways is refused on
+ * its own; the rest are saved. Takes four queries however many entries there are,
+ * since a request may run only 50 on the free plan: the entries get consecutive
+ * revisions from one bump of the counter, so the changes feed can still page
+ * between them.
+ */
+export async function saveStash(
+  db: D1Database,
+  userId: string,
+  inputs: StashInput[],
+  now = Date.now(),
+): Promise<{ results: StashUploadResult[]; liveCount: number }> {
+  // The same entry twice in one request: its newest change
+  const newest = new Map<string, StashInput>();
+  for (const input of inputs) {
+    const other = newest.get(input.entryId);
+    if (!other || input.updatedAt >= other.updatedAt)
+      newest.set(input.entryId, input);
+  }
+  const entries = [...newest.values()];
+
+  const [existingRows, live] = await Promise.all([
+    db
+      .prepare(STASH_ROWS)
+      .bind(userId, JSON.stringify(entries.map((e) => e.entryId)))
+      .all<StashRow>(),
+    db
+      .prepare(
+        `select count(*) as "n" from "stashColorway"
+         where "userId" = ? and "deletedAt" is null`,
+      )
+      .bind(userId)
+      .first<number>('n'),
+  ]);
+  const existing = new Map(existingRows.results.map((r) => [r.entryId, r]));
+
+  let liveCount = live ?? 0;
+  const apply: StashInput[] = [];
+  const refused = new Set<string>();
+  for (const input of entries) {
+    const mine = existing.get(input.entryId);
+    if (mine && input.updatedAt <= mine.updatedAt) continue;
+    const wasLive = !!mine && mine.deletedAt === null;
+    if (!input.deleted && !wasLive) {
+      if (liveCount >= STASH_LIMIT) {
+        refused.add(input.entryId);
+        continue;
+      }
+      liveCount++;
+    } else if (input.deleted && wasLive) liveCount--;
+    apply.push(input);
+  }
+
+  const changed = new Set<string>();
+  if (apply.length) {
+    const results = await db.batch([
+      db
+        .prepare(
+          `insert into "userSync" ("userId", "rev") values (?, ?)
+           on conflict ("userId") do update set "rev" = "rev" + ?`,
+        )
+        .bind(userId, apply.length, apply.length),
+      // The last entry takes the counter, the one before it one less, and so on
+      ...apply.map((input, i) =>
+        db
+          .prepare(
+            `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId",
+               "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt")
+             values (?, ?, ?, ?, ?, ?, ${CURRENT_REV} - ?, ?, ?, ?)
+             on conflict ("userId", "entryId") do update set
+               "brandId" = excluded."brandId", "yarnId" = excluded."yarnId",
+               "hex" = excluded."hex", "name" = excluded."name",
+               "rev" = excluded."rev", "deletedAt" = excluded."deletedAt",
+               "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt"
+             where "stashColorway"."updatedAt" < excluded."updatedAt"`,
+          )
+          .bind(
+            userId,
+            input.entryId,
+            input.brandId,
+            input.yarnId,
+            input.hex,
+            input.name,
+            userId,
+            apply.length - 1 - i,
+            input.deleted ? now : null,
+            input.addedAt,
+            input.updatedAt,
+          ),
+      ),
+    ]);
+    apply.forEach((input, i) => {
+      if ((results[i + 1]?.meta.changes ?? 0) > 0) changed.add(input.entryId);
+    });
+  }
+
+  const { results: rows } = await db
+    .prepare(STASH_ROWS)
+    .bind(userId, JSON.stringify(entries.map((e) => e.entryId)))
+    .all<StashRow>();
+  const saved = new Map(rows.map((r) => [r.entryId, r]));
+  return {
+    results: entries.flatMap((input): StashUploadResult[] => {
+      if (refused.has(input.entryId))
+        return [
+          {
+            entryId: input.entryId,
+            error: 'STASH_LIMIT',
+            message: STASH_LIMIT_MESSAGE,
+          },
+        ];
+      const row = saved.get(input.entryId);
+      return row
+        ? [
+            {
+              entryId: input.entryId,
+              entry: toStash(row),
+              applied: changed.has(input.entryId),
+            },
+          ]
+        : [];
+    }),
+    liveCount,
+  };
+}
+
+// *****************
 // Preferences
 // *****************
 
@@ -654,9 +833,19 @@ export async function cleanUpUserSync(
          where "userId" = ? and "deletedAt" is not null and "deletedAt" < ?
          union all
          select "rev" from "palette"
+         where "userId" = ? and "deletedAt" is not null and "deletedAt" < ?
+         union all
+         select "rev" from "stashColorway"
          where "userId" = ? and "deletedAt" is not null and "deletedAt" < ?)`,
     )
-    .bind(userId, deletionCutoff, userId, deletionCutoff)
+    .bind(
+      userId,
+      deletionCutoff,
+      userId,
+      deletionCutoff,
+      userId,
+      deletionCutoff,
+    )
     .first<{ maxRev: number | null }>();
   if (purged?.maxRev)
     await db.batch([
@@ -668,6 +857,11 @@ export async function cleanUpUserSync(
       db
         .prepare(
           `delete from "palette" where "userId" = ? and "deletedAt" is not null and "deletedAt" < ?`,
+        )
+        .bind(userId, deletionCutoff),
+      db
+        .prepare(
+          `delete from "stashColorway" where "userId" = ? and "deletedAt" is not null and "deletedAt" < ?`,
         )
         .bind(userId, deletionCutoff),
       db

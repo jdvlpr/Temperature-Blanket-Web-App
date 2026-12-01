@@ -25,6 +25,7 @@ import {
   type ChangesResponse,
   type PaletteUploadResult,
   type ProjectMeta,
+  type StashUploadResult,
   type SyncErrorCode,
 } from './protocol';
 
@@ -155,6 +156,16 @@ export function createHttpSyncServer(
       });
       if (!response.ok) throw await errorFrom(response);
       return (await response.json()).results as PaletteUploadResult[];
+    },
+
+    async uploadStash(entries) {
+      const response = await request('/stash', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries }),
+      });
+      if (!response.ok) throw await errorFrom(response);
+      return (await response.json()).results as StashUploadResult[];
     },
 
     async uploadPreferences(preferences) {

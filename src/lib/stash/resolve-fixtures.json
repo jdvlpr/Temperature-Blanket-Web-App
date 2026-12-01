@@ -1,0 +1,544 @@
+{
+  "about": "Shared by the web app (src/lib/stash/resolve.test.ts) and the iOS app (TBCore). A stash entry is {brandId, yarnId, hex, name}; resolution order: legacy yarn id -> same hex+name (exact) -> the one colorway in the yarn with the same hex (renamed) -> the one colorway in the yarn with the same name (resampled) -> not-listed. Hex is compared lowercase, names exactly. `changed` is true when the entry's yarnId, hex (ignoring case) or name differs from the resolved colorway's. Keys: brandId|yarnId|lowercase hex|name.",
+  "legacyYarnIds": {
+    "drops": {
+      "baby-merino": "baby_merino"
+    }
+  },
+  "catalog": [
+    {
+      "brandId": "malabrigo",
+      "yarnId": "worsted",
+      "hex": "#6a6e23",
+      "name": "Lettuce"
+    },
+    {
+      "brandId": "malabrigo",
+      "yarnId": "worsted",
+      "hex": "#6a6e23",
+      "name": "Apple Green"
+    },
+    {
+      "brandId": "malabrigo",
+      "yarnId": "worsted",
+      "hex": "#a31621",
+      "name": "Ravelry Red"
+    },
+    {
+      "brandId": "malabrigo",
+      "yarnId": "worsted",
+      "hex": "#0b3d6b",
+      "name": "Azul Profundo"
+    },
+    {
+      "brandId": "brandx",
+      "yarnId": "yarn_a",
+      "hex": "#ffcc00",
+      "name": "Sunrise"
+    },
+    {
+      "brandId": "brandx",
+      "yarnId": "yarn_a",
+      "hex": "#ff6600",
+      "name": "Sunset"
+    },
+    {
+      "brandId": "brandx",
+      "yarnId": "yarn_a",
+      "hex": "#330066",
+      "name": "Twilight"
+    },
+    {
+      "brandId": "brandy",
+      "yarnId": "yarn_b",
+      "hex": "#f5f0e6",
+      "name": "Natural"
+    },
+    {
+      "brandId": "brandy",
+      "yarnId": "yarn_b",
+      "hex": "#e8e0d0",
+      "name": "Natural"
+    },
+    {
+      "brandId": "brandy",
+      "yarnId": "yarn_b",
+      "hex": "#333333",
+      "name": "Charcoal"
+    },
+    {
+      "brandId": "drops",
+      "yarnId": "baby_merino",
+      "hex": "#f0b8c8",
+      "name": "Light Pink"
+    },
+    {
+      "brandId": "drops",
+      "yarnId": "baby_merino",
+      "hex": "#a31621",
+      "name": "Cherry"
+    }
+  ],
+  "cases": [
+    {
+      "name": "exact match",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#ffcc00",
+        "name": "Sunrise"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ffcc00",
+          "name": "Sunrise"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "hex compared in lowercase",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#FFCC00",
+        "name": "Sunrise"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ffcc00",
+          "name": "Sunrise"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "renamed: same hex, new name",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#ffcc00",
+        "name": "Sun Rise"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ffcc00",
+          "name": "Sunrise"
+        },
+        "via": "renamed",
+        "changed": true
+      }
+    },
+    {
+      "name": "re-sampled: same name, new hex",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#ff6a00",
+        "name": "Sunset"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ff6600",
+          "name": "Sunset"
+        },
+        "via": "resampled",
+        "changed": true
+      }
+    },
+    {
+      "name": "shared hex: exact match picks the right one (second)",
+      "entry": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e23",
+        "name": "Apple Green"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "malabrigo",
+          "yarnId": "worsted",
+          "hex": "#6a6e23",
+          "name": "Apple Green"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "shared hex: exact match picks the right one (first)",
+      "entry": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e23",
+        "name": "Lettuce"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "malabrigo",
+          "yarnId": "worsted",
+          "hex": "#6a6e23",
+          "name": "Lettuce"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "shared hex: renamed is ambiguous, so not listed",
+      "entry": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e23",
+        "name": "Lime"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "shared hex: re-sampled still finds its unique name",
+      "entry": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e24",
+        "name": "Lettuce"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "malabrigo",
+          "yarnId": "worsted",
+          "hex": "#6a6e23",
+          "name": "Lettuce"
+        },
+        "via": "resampled",
+        "changed": true
+      }
+    },
+    {
+      "name": "shared hex: no name can only match by hex, which is ambiguous",
+      "entry": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e23",
+        "name": ""
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "repeated name: exact match picks by hex",
+      "entry": {
+        "brandId": "brandy",
+        "yarnId": "yarn_b",
+        "hex": "#e8e0d0",
+        "name": "Natural"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandy",
+          "yarnId": "yarn_b",
+          "hex": "#e8e0d0",
+          "name": "Natural"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "repeated name: re-sampled is ambiguous, so not listed",
+      "entry": {
+        "brandId": "brandy",
+        "yarnId": "yarn_b",
+        "hex": "#ffffff",
+        "name": "Natural"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "repeated name: renamed by its unique hex",
+      "entry": {
+        "brandId": "brandy",
+        "yarnId": "yarn_b",
+        "hex": "#f5f0e6",
+        "name": "Cream"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandy",
+          "yarnId": "yarn_b",
+          "hex": "#f5f0e6",
+          "name": "Natural"
+        },
+        "via": "renamed",
+        "changed": true
+      }
+    },
+    {
+      "name": "both name and hex changed: not listed",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#123456",
+        "name": "Old Name"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "legacy yarn id moves to the current yarn",
+      "entry": {
+        "brandId": "drops",
+        "yarnId": "baby-merino",
+        "hex": "#f0b8c8",
+        "name": "Light Pink"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "drops",
+          "yarnId": "baby_merino",
+          "hex": "#f0b8c8",
+          "name": "Light Pink"
+        },
+        "via": "exact",
+        "changed": true
+      }
+    },
+    {
+      "name": "legacy yarn id, then renamed",
+      "entry": {
+        "brandId": "drops",
+        "yarnId": "baby-merino",
+        "hex": "#f0b8c8",
+        "name": "Pale Pink"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "drops",
+          "yarnId": "baby_merino",
+          "hex": "#f0b8c8",
+          "name": "Light Pink"
+        },
+        "via": "renamed",
+        "changed": true
+      }
+    },
+    {
+      "name": "yarn no longer in the catalog: not listed",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_gone",
+        "hex": "#ffcc00",
+        "name": "Sunrise"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "brand no longer in the catalog: not listed",
+      "entry": {
+        "brandId": "brandz",
+        "yarnId": "yarn_a",
+        "hex": "#ffcc00",
+        "name": "Sunrise"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "same hex in another yarn doesn't count",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#a31621",
+        "name": "Ravelry Red"
+      },
+      "expected": {
+        "status": "not-listed"
+      }
+    },
+    {
+      "name": "no name: a unique hex finds the colorway",
+      "entry": {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#330066",
+        "name": ""
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#330066",
+          "name": "Twilight"
+        },
+        "via": "renamed",
+        "changed": true
+      }
+    }
+  ],
+  "keys": [
+    {
+      "colorway": {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6A6E23",
+        "name": "Lettuce"
+      },
+      "key": "malabrigo|worsted|#6a6e23|Lettuce"
+    },
+    {
+      "colorway": {
+        "brandId": "brandy",
+        "yarnId": "yarn_b",
+        "hex": "#f5f0e6",
+        "name": "Natural"
+      },
+      "key": "brandy|yarn_b|#f5f0e6|Natural"
+    }
+  ],
+  "membership": {
+    "stash": [
+      {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#ffcc00",
+        "name": "Sun Rise"
+      },
+      {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#ff6a00",
+        "name": "Sunset"
+      },
+      {
+        "brandId": "malabrigo",
+        "yarnId": "worsted",
+        "hex": "#6a6e23",
+        "name": "Apple Green"
+      },
+      {
+        "brandId": "drops",
+        "yarnId": "baby-merino",
+        "hex": "#f0b8c8",
+        "name": "Light Pink"
+      },
+      {
+        "brandId": "brandx",
+        "yarnId": "yarn_a",
+        "hex": "#123456",
+        "name": "Old Name"
+      }
+    ],
+    "checks": [
+      {
+        "name": "renamed entry counts for the catalog name",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ffcc00",
+          "name": "Sunrise"
+        },
+        "inStash": true
+      },
+      {
+        "name": "re-sampled entry counts",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ff6600",
+          "name": "Sunset"
+        },
+        "inStash": true
+      },
+      {
+        "name": "a colorway that shares its hex doesn't",
+        "colorway": {
+          "brandId": "malabrigo",
+          "yarnId": "worsted",
+          "hex": "#6a6e23",
+          "name": "Lettuce"
+        },
+        "inStash": false
+      },
+      {
+        "name": "the shared-hex colorway that was added does",
+        "colorway": {
+          "brandId": "malabrigo",
+          "yarnId": "worsted",
+          "hex": "#6a6e23",
+          "name": "Apple Green"
+        },
+        "inStash": true
+      },
+      {
+        "name": "legacy yarn id entry counts",
+        "colorway": {
+          "brandId": "drops",
+          "yarnId": "baby_merino",
+          "hex": "#f0b8c8",
+          "name": "Light Pink"
+        },
+        "inStash": true
+      },
+      {
+        "name": "not listed entries match nothing",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#330066",
+          "name": "Twilight"
+        },
+        "inStash": false
+      },
+      {
+        "name": "a palette color from an older catalog resolves first",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#ffcc00",
+          "name": "Sun Rise"
+        },
+        "inStash": true
+      },
+      {
+        "name": "a color outside the catalog is never in",
+        "colorway": {
+          "brandId": "brandx",
+          "yarnId": "yarn_a",
+          "hex": "#000000",
+          "name": "Black"
+        },
+        "inStash": false
+      }
+    ]
+  }
+}

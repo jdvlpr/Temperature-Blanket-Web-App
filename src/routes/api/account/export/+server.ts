@@ -13,8 +13,8 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Download everything the account holds, as JSON, including saved palettes and
-// preferences. The page adds synced projects.
+// Download everything the account holds, as JSON, including saved palettes, My
+// Stash and preferences. The page adds synced projects.
 
 import type { D1Database } from '@cloudflare/workers-types';
 import type { RequestHandler } from './$types';
@@ -34,6 +34,7 @@ export const GET: RequestHandler = async (event) => {
     gallery,
     stars,
     palettes,
+    stash,
     preferences,
     ravelry,
   ] = await Promise.all([
@@ -42,6 +43,7 @@ export const GET: RequestHandler = async (event) => {
     galleryPages(getPlatform()?.env?.DB, account.user.id, event.url.origin),
     galleryStars(getPlatform()?.env?.DB, account.user.id, event.url.origin),
     savedPalettes(getPlatform()?.env?.DB, account.user.id),
+    savedStash(getPlatform()?.env?.DB, account.user.id),
     savedPreferences(getPlatform()?.env?.DB, account.user.id),
     ravelryLinks(getPlatform()?.env?.DB, account.user.id),
   ]);
@@ -64,6 +66,7 @@ export const GET: RequestHandler = async (event) => {
     gallery,
     stars,
     palettes,
+    stash,
     preferences,
     ravelry,
   };
@@ -134,6 +137,37 @@ async function savedPalettes(db: D1Database | undefined, userId: string) {
     }));
   } catch {
     // Not set up yet (migration 0006)
+    return null;
+  }
+}
+
+/** The colorways in My Stash, by yarn. */
+async function savedStash(db: D1Database | undefined, userId: string) {
+  if (!db) return null;
+  try {
+    const { results } = await db
+      .prepare(
+        `select "brandId", "yarnId", "name", "hex", "addedAt" from "stashColorway"
+         where "userId" = ? and "deletedAt" is null
+         order by "brandId", "yarnId", "name"`,
+      )
+      .bind(userId)
+      .all<{
+        brandId: string;
+        yarnId: string;
+        name: string;
+        hex: string;
+        addedAt: number;
+      }>();
+    return results.map((c) => ({
+      brandId: c.brandId,
+      yarnId: c.yarnId,
+      name: c.name,
+      hex: c.hex,
+      addedAt: new Date(c.addedAt).toISOString(),
+    }));
+  } catch {
+    // Not set up yet (migration 0019)
     return null;
   }
 }

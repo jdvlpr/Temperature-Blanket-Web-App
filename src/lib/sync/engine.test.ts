@@ -1,4 +1,5 @@
 import type { SavedPalette } from '#lib/storage/palettes.svelte.js';
+import type { StashEntry } from '#lib/storage/stash.svelte.js';
 import type { StoredProject } from '#lib/storage/projects.svelte.js';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -14,10 +15,11 @@ import {
   type PaletteLocal,
   type PreferencesLocal,
   type ProjectSyncState,
+  type StashLocal,
   type SyncServer,
 } from './engine';
 import type { PreferencesRecord, PreferencesUpload } from './preferences';
-import type { PaletteRecord, ProjectMeta } from './protocol';
+import type { PaletteRecord, ProjectMeta, StashRecord } from './protocol';
 
 // An in-memory server with the same rules as src/lib/server/sync/store.ts
 class FakeServer {
@@ -624,6 +626,221 @@ describe('syncAccount', () => {
     phone.edit('mine', 'Mine');
     expect((await phone.sync()).uploaded).toEqual(['mine']);
     expect([...server.rows.keys()]).toEqual(['mine']);
+  });
+});
+
+describe('syncAccount: My Stash', () => {
+  const record = (id: string, rev: number): StashRecord => ({
+    entryId: id,
+    rev,
+    brandId: 'b',
+    yarnId: 'y',
+    hex: '#111111',
+    name: id,
+    addedAt: 1,
+    updatedAt: 1,
+    deleted: false,
+  });
+  const entry = (id: string, owner = 'u1', dirty = true): StashEntry => ({
+    entryId: id,
+    brandId: 'b',
+    yarnId: 'y',
+    hex: '#111111',
+    name: id,
+    addedAt: 1,
+    updatedAt: 7,
+    sync: { ownerUserId: owner, rev: null, dirty },
+  });
+
+  /** One device, an empty project list, and a server with only stash entries */
+  function setup(serverStash: StashRecord[] = [], pageSize = 100) {
+    const server = new FakeServer();
+    const device = new FakeDevice('https://phone.example', server);
+    const calls: string[] = [];
+    const sinces: number[] = [];
+    const api = server.api();
+    const local: StashEntry[] = [];
+    const stash: StashLocal = {
+      list: async () => local,
+      apply: async (_user, records) => {
+        calls.push(`apply ${records.map((r) => r.entryId).join(',')}`);
+      },
+      settle: async (_user, sent, rec, applied) => {
+        calls.push(`settle ${rec.entryId} ${sent} ${applied}`);
+      },
+      refuse: async (_user, id, sent) => {
+        calls.push(`refuse ${id} ${sent}`);
+      },
+      forgetMissing: async (_user, onServer) => {
+        calls.push(`forget ${[...onServer].join(',')}`);
+      },
+    };
+    const uploads: string[][] = [];
+    const sync = (
+      overrides: Partial<SyncServer> = {},
+      options: { pull?: boolean } = {},
+    ) =>
+      syncAccount(
+        'u1',
+        device,
+        {
+          ...api,
+          changes: async (since) => {
+            sinces.push(since);
+            const page = await api.changes(since);
+            if (page.fullResyncRequired) return page;
+            const stashPage = serverStash
+              .filter((r) => r.rev > since)
+              .slice(0, pageSize);
+            return {
+              ...page,
+              stash: stashPage,
+              nextSince: Math.max(page.nextSince, stashPage.at(-1)?.rev ?? 0),
+              hasMore:
+                serverStash.filter((r) => r.rev > since).length > pageSize,
+            };
+          },
+          uploadStash: async (batch) => {
+            uploads.push(batch.map((e) => e.entryId));
+            return batch.map(({ entryId, ...input }) => ({
+              entryId,
+              entry: { ...record(entryId, 9), ...input },
+              applied: true,
+            }));
+          },
+          ...overrides,
+        },
+        { origin: device.origin, sha256, stash, ...options },
+      );
+    return { server, device, calls, sinces, local, uploads, sync };
+  }
+
+  it('takes in the account’s entries and marks them seen', async () => {
+    const { device, calls, sync } = setup([record('a', 3), record('b', 4)]);
+    await sync();
+    expect(calls).toEqual(['apply a,b']);
+    expect((await device.accountState('u1')).since).toBe(4);
+    calls.length = 0;
+    await sync();
+    expect(calls).toEqual([]);
+  });
+
+  it('reads the whole feed once on a device that synced before My Stash, and never again', async () => {
+    const { device, calls, sinces, sync } = setup([record('a', 3)]);
+    await device.setAccountState('u1', { since: 10, pendingDeletes: [] });
+    await sync();
+    // From the start, as a full resync: what the account lacks is forgotten
+    expect(sinces[0]).toBe(0);
+    expect(calls).toEqual(['apply a', 'forget a']);
+    expect((await device.accountState('u1')).stashSynced).toBe(true);
+
+    sinces.length = 0;
+    calls.length = 0;
+    await device.setAccountState('u1', {
+      ...(await device.accountState('u1')),
+      since: 20,
+    });
+    await sync();
+    expect(sinces[0]).toBe(20);
+    expect(calls).toEqual([]);
+  });
+
+  it('doesn’t read everything on a pass that only sends', async () => {
+    const { device, sinces, sync } = setup([record('a', 3)]);
+    await device.setAccountState('u1', { since: 10, pendingDeletes: [] });
+    await sync({}, { pull: false });
+    expect(sinces).toEqual([]);
+    expect((await device.accountState('u1')).stashSynced).toBeUndefined();
+  });
+
+  it('pages through the entries of a long feed', async () => {
+    const { calls, sync } = setup(
+      [record('a', 1), record('b', 2), record('c', 3)],
+      2,
+    );
+    await sync();
+    expect(calls).toEqual(['apply a,b', 'apply c']);
+  });
+
+  it('uploads entries changed here in requests of up to 100, and settles each', async () => {
+    const { local, calls, uploads, sync } = setup();
+    for (let i = 0; i < 150; i++) local.push(entry(`e${i}`));
+    local.push(entry('clean', 'u1', false), entry('theirs', 'u2'));
+    await sync();
+    expect(uploads.map((u) => u.length)).toEqual([100, 50]);
+    expect(uploads.flat()).not.toContain('clean');
+    expect(uploads.flat()).not.toContain('theirs');
+    expect(calls).toHaveLength(150);
+    expect(calls[0]).toBe('settle e0 7 true');
+  });
+
+  it('drops entries the account refused, and says how many were over the limit', async () => {
+    const { local, calls, sync } = setup();
+    local.push(entry('full'), entry('bad'), entry('ok'));
+    const report = await sync({
+      uploadStash: async (batch) =>
+        batch.map(({ entryId, ...input }) =>
+          entryId === 'full'
+            ? {
+                entryId,
+                error: 'STASH_LIMIT' as const,
+                message: 'My Stash holds up to 2,000 colorways',
+              }
+            : entryId === 'bad'
+              ? {
+                  entryId,
+                  error: 'INVALID_REQUEST' as const,
+                  message: 'Invalid name',
+                }
+              : {
+                  entryId,
+                  entry: { ...record(entryId, 9), ...input },
+                  applied: true,
+                },
+        ),
+    });
+    expect(calls).toEqual([
+      'refuse full 7',
+      'refuse bad 7',
+      'settle ok 7 true',
+    ]);
+    expect(report.stashOverLimit).toBe(1);
+    expect(report.stashFailed).toEqual(['bad']);
+  });
+
+  it('keeps entries to try again when a request fails, and stops for offline or signed out', async () => {
+    const { local, calls, sync } = setup();
+    local.push(entry('a'));
+    const report = await sync({
+      uploadStash: async () => {
+        throw new SyncHttpError(500, undefined, 'Server error');
+      },
+    });
+    expect(report.stashFailed).toEqual(['a']);
+    expect(calls).toEqual([]);
+    await expect(
+      sync({
+        uploadStash: async () => {
+          throw new SyncHttpError(401, undefined, 'Signed out');
+        },
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('forgets what the account lost after a full resync', async () => {
+    const { server, device, calls, sync } = setup([record('a', 3)]);
+    device.edit('p', 'A project');
+    await sync();
+    await device.delete('p');
+    await sync();
+    server.purgeDeletions();
+    await device.setAccountState('u1', {
+      ...(await device.accountState('u1')),
+      since: 1,
+    });
+    calls.length = 0;
+    await sync();
+    expect(calls).toEqual(['apply a', 'forget a']);
   });
 });
 

@@ -22,7 +22,7 @@
 //   the last one (at most five minutes after the first), and straight away when
 //   the tab is hidden. Saving here is instant either way; My Projects shows
 //   "Waiting to sync" only while sync can't run. Other changes (Save, Save a
-//   Copy, renaming, the Trash, palettes) are sent straight away, and
+//   Copy, renaming, the Trash, palettes, My Stash) are sent straight away, and
 //   preferences after a few seconds.
 // - What changed elsewhere is looked for on sign-in and page load, when the tab
 //   regains focus (at most once a minute), when the browser comes back online
@@ -50,10 +50,16 @@ import {
 } from '#lib/storage/preferences-sync.svelte.js';
 import { ProjectStorage } from '#lib/storage/projects.svelte.js';
 import {
+  myStash,
+  STASH_LIMIT_MESSAGE,
+  StashStorage,
+} from '#lib/storage/stash.svelte.js';
+import {
   syncAccount,
   SyncHttpError,
   type PaletteLocal,
   type PreferencesLocal,
+  type StashLocal,
 } from './engine';
 import { createHttpSyncServer, sha256 } from './http';
 import { sync } from './status.svelte';
@@ -96,6 +102,17 @@ const paletteLocal: PaletteLocal = {
     PaletteStorage.settleUpload(userId, sentUpdatedAt, record, applied),
   forgetMissing: (userId, onServer) =>
     PaletteStorage.forgetMissing(userId, onServer),
+};
+
+const stashLocal: StashLocal = {
+  list: () => StashStorage.getAll(),
+  apply: (userId, records) => StashStorage.applyFromAccount(userId, records),
+  settle: (userId, sentUpdatedAt, record, applied) =>
+    StashStorage.settleUpload(userId, sentUpdatedAt, record, applied),
+  refuse: (userId, entryId, sentUpdatedAt) =>
+    StashStorage.refuse(userId, entryId, sentUpdatedAt),
+  forgetMissing: (userId, onServer) =>
+    StashStorage.forgetMissing(userId, onServer),
 };
 
 const preferencesLocal: PreferencesLocal = {
@@ -159,10 +176,14 @@ async function runPass(userId: string) {
         sha256,
         palettes: paletteLocal,
         preferences: preferencesLocal,
+        stash: stashLocal,
         pull,
       },
     );
     sync.state = 'idle';
+    // Another device filled the account's My Stash
+    if (sync.lastReport?.stashOverLimit)
+      toast.trigger({ message: STASH_LIMIT_MESSAGE, category: 'error' });
     sync.lastSyncedAt = Date.now();
   } catch (e) {
     // Try again next time
@@ -178,8 +199,9 @@ async function runPass(userId: string) {
     else sync.state = 'error';
   } finally {
     sync.version++;
-    // Palettes from other devices show up in open lists
+    // Palettes and My Stash from other devices show up in open lists
     await savedPalettes.refresh().catch(() => {});
+    await myStash.refresh().catch(() => {});
   }
   if (signedOut && (await sessionEnded(userId))) return;
   await toastNewProblem(userId).catch(() => {});
@@ -341,6 +363,7 @@ export function startSync() {
   sync.active = true;
   ProjectStorage.onChange = scheduleSend;
   PaletteStorage.onChange = scheduleSend;
+  StashStorage.onChange = scheduleSend;
   onPreferencesChange(() => scheduleSync(PREFERENCES_DELAY_MS, false));
   document.addEventListener('visibilitychange', onFocus);
   window.addEventListener('focus', onFocus);
@@ -359,6 +382,7 @@ export function stopSync() {
   unsentSince = 0;
   ProjectStorage.onChange = undefined;
   PaletteStorage.onChange = undefined;
+  StashStorage.onChange = undefined;
   onPreferencesChange(undefined);
   document.removeEventListener('visibilitychange', onFocus);
   window.removeEventListener('focus', onFocus);
@@ -424,8 +448,8 @@ export async function unsyncedCount(userId: string): Promise<number> {
 }
 
 /**
- * Leaving the account on this device: signing out removes its projects and
- * palettes from here (`keep` false); deleting the account keeps them as this
+ * Leaving the account on this device: signing out removes its projects, palettes
+ * and My Stash from here (`keep` false); deleting the account keeps them as this
  * device's own. Ones that haven't finished uploading are always kept.
  */
 export async function leaveAccount(userId: string, keep: boolean) {
@@ -442,6 +466,8 @@ export async function leaveAccount(userId: string, keep: boolean) {
   );
   await ProjectStorage.leaveAccountTrash(userId, keep);
   await PaletteStorage.leaveAccount(userId, keep);
+  await StashStorage.leaveAccount(userId, keep);
+  myStash.reset();
   leaveAccountPreferences(userId);
   await savedPalettes.refresh().catch(() => {});
   await ProjectStorage.clearAccountSyncState(userId);

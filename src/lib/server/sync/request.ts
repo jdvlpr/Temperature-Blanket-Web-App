@@ -17,14 +17,20 @@
 // browser compressed it; its metadata travels in headers, so the Worker never
 // has to decompress or parse the project.
 
-import { SYNC_HEADERS, type PaletteInput } from '#lib/sync/protocol.js';
+import {
+  SYNC_HEADERS,
+  type PaletteInput,
+  type StashInput,
+} from '#lib/sync/protocol.js';
 import { cleanName } from '#lib/utils/string-utils.js';
 import {
   MAX_PALETTE_CODE_LENGTH,
   MAX_PALETTE_NAME_LENGTH,
   MAX_PROJECT_BYTES,
+  MAX_STASH_NAME_LENGTH,
   MAX_TITLE_LENGTH,
   PROJECT_ID_PATTERN,
+  STASH_YARN_ID_PATTERN,
 } from './store';
 
 export type SaveHeaders = {
@@ -142,6 +148,52 @@ export function parsePaletteInput(body: unknown): Parsed<PaletteInput> {
       updatedAt,
       deletedAt,
       purged,
+    },
+  };
+}
+
+/**
+ * One My Stash entry from a save's JSON body. Strict: the fields come from the
+ * catalog, so anything else is a bug or someone poking. A name isn't cleaned,
+ * since devices match it to the catalog exactly.
+ */
+export function parseStashInput(item: unknown): Parsed<StashInput> {
+  if (!item || typeof item !== 'object') return invalid('An entry is required');
+  const b = item as Record<string, unknown>;
+  if (typeof b.entryId !== 'string' || !isProjectId(b.entryId))
+    return invalid('Invalid entry ID');
+  if (
+    typeof b.brandId !== 'string' ||
+    typeof b.yarnId !== 'string' ||
+    !STASH_YARN_ID_PATTERN.test(b.brandId) ||
+    !STASH_YARN_ID_PATTERN.test(b.yarnId)
+  )
+    return invalid('Invalid brand or yarn');
+  if (typeof b.hex !== 'string' || !/^#[0-9a-f]{6}$/.test(b.hex))
+    return invalid('Invalid hex');
+  if (
+    typeof b.name !== 'string' ||
+    !b.name.trim() ||
+    b.name.length > MAX_STASH_NAME_LENGTH ||
+    // eslint-disable-next-line no-control-regex -- refusing them is the point
+    /[\u0000-\u001f\u007f]/.test(b.name)
+  )
+    return invalid('Invalid name');
+  const addedAt = time(b.addedAt);
+  const updatedAt = time(b.updatedAt);
+  if (addedAt === null || updatedAt === null) return invalid('Invalid times');
+  if (typeof b.deleted !== 'boolean') return invalid('Invalid deleted flag');
+  return {
+    ok: true,
+    value: {
+      entryId: b.entryId,
+      brandId: b.brandId,
+      yarnId: b.yarnId,
+      hex: b.hex,
+      name: b.name,
+      addedAt,
+      updatedAt,
+      deleted: b.deleted,
     },
   };
 }

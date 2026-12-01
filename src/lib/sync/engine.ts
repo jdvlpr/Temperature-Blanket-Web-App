@@ -23,8 +23,10 @@
 // - An edit beats a deletion from another device.
 // - Palettes ride the same changes feed; the newest change to one wins.
 // - So do preferences; the newest change to each one wins.
+// - And My Stash: one entry per colorway, the newest change to each wins.
 
 import type { SavedPalette } from '#lib/storage/palettes.svelte.js';
+import type { StashEntry } from '#lib/storage/stash.svelte.js';
 import type { StoredProject } from '#lib/storage/projects.svelte.js';
 import type {
   ChangesResponse,
@@ -32,9 +34,12 @@ import type {
   PaletteUpload,
   PaletteUploadResult,
   ProjectMeta,
+  StashInput,
+  StashRecord,
+  StashUploadResult,
   SyncErrorCode,
 } from './protocol';
-import { PALETTES_PER_REQUEST } from './protocol';
+import { MAX_STASH_PER_UPLOAD, PALETTES_PER_REQUEST } from './protocol';
 import type { PreferencesRecord, PreferencesUpload } from './preferences';
 import type { Seen } from './seen';
 
@@ -69,6 +74,12 @@ export type AccountSyncState = {
   pendingPurges?: string[];
   /** Whether this device already asked to add its other projects to the account */
   importAsked?: boolean;
+  /**
+   * Whether this device has read My Stash from the start of the feed. Builds from
+   * before My Stash moved past its entries without keeping them, so the first
+   * pass with it reads everything once.
+   */
+  stashSynced?: boolean;
 };
 
 export { restoredSyncState, unchangedSince, type Seen } from './seen';
@@ -118,6 +129,32 @@ export interface PaletteLocal {
   forgetMissing(userId: string, onServer: Set<string>): Promise<void>;
 }
 
+/** My Stash on this device, for the sync pass (see StashStorage). */
+export interface StashLocal {
+  list(): Promise<StashEntry[]>;
+  /** Takes in the account's entries; a newer change made here is kept to upload */
+  apply(userId: string, records: StashRecord[]): Promise<void>;
+  /**
+   * After an upload of the entry as it was at `sentUpdatedAt`: settled, or, when
+   * the account kept a newer copy, that copy taken
+   */
+  settle(
+    userId: string,
+    sentUpdatedAt: number,
+    record: StashRecord,
+    applied: boolean,
+  ): Promise<void>;
+  /** The account refused the entry for good (over the limit, or invalid): it goes */
+  refuse(
+    userId: string,
+    entryId: string,
+    sentUpdatedAt: number,
+    code: 'STASH_LIMIT' | 'INVALID_REQUEST',
+  ): Promise<void>;
+  /** After a full resync: entries the account no longer has */
+  forgetMissing(userId: string, onServer: Set<string>): Promise<void>;
+}
+
 export type Upload = {
   baseRev: number | null;
   json: string;
@@ -145,6 +182,7 @@ export interface SyncServer {
   uploadPreferences?(
     preferences: PreferencesUpload,
   ): Promise<PreferencesRecord>;
+  uploadStash?(entries: StashInput[]): Promise<StashUploadResult[]>;
 }
 
 /** A failed request. Anything but the codes below stops the whole pass. */
@@ -192,6 +230,8 @@ export type SyncOptions = {
   palettes?: PaletteLocal;
   /** Preferences to sync too */
   preferences?: PreferencesLocal;
+  /** My Stash to sync too */
+  stash?: StashLocal;
   /** False to only send what changed here. Uploads are checked against the
    * server's revision anyway, so a pass made for them needn't ask what changed
    * there first. A device that never pulled, or has deletions waiting, still
@@ -210,6 +250,10 @@ export type SyncReport = {
   palettesFailed?: string[];
   /** Preferences failed to upload; they try again next time */
   preferencesFailed?: boolean;
+  /** My Stash entry IDs that failed to upload; they try again next time */
+  stashFailed?: string[];
+  /** My Stash entries the account refused for good because it holds the most it can */
+  stashOverLimit?: number;
 };
 
 /** A saved project's link, moved to this origin and this project ID. */
@@ -244,8 +288,11 @@ export async function syncAccount(
     copies: [],
     failed: [],
     palettesFailed: [],
+    stashFailed: [],
+    stashOverLimit: 0,
   };
   const palettes = server.uploadPalettes ? options.palettes : undefined;
+  const stash = server.uploadStash ? options.stash : undefined;
   const preferences = server.uploadPreferences
     ? options.preferences
     : undefined;
@@ -397,10 +444,13 @@ export async function syncAccount(
     options.pull !== false ||
     state.since === 0 ||
     state.pendingDeletes.length > 0;
-  let fullResync = false;
+  // The first pass with My Stash reads the whole feed (see stashSynced)
+  const readAll = pull && !!stash && !state.stashSynced && state.since > 0;
+  let fullResync = readAll;
   const seenOnServer = new Set<string>();
   const palettesOnServer = new Set<string>();
-  let since = state.since;
+  const stashOnServer = new Set<string>();
+  let since = readAll ? 0 : state.since;
   while (pull) {
     const page = await server.changes(since);
     if (page.fullResyncRequired) {
@@ -448,6 +498,10 @@ export async function syncAccount(
       for (const record of page.palettes) palettesOnServer.add(record.id);
       await palettes.apply(userId, page.palettes);
     }
+    if (stash && page.stash?.length) {
+      for (const record of page.stash) stashOnServer.add(record.entryId);
+      await stash.apply(userId, page.stash);
+    }
     if (preferences && page.preferences)
       await preferences.apply(userId, page.preferences);
 
@@ -465,6 +519,9 @@ export async function syncAccount(
       else if (await local.remove(id, sync)) report.removed.push(id);
     }
   if (fullResync) await palettes?.forgetMissing(userId, palettesOnServer);
+  if (fullResync) await stash?.forgetMissing(userId, stashOnServer);
+  if (pull && stash && !state.stashSynced)
+    await saveState({ ...state, stashSynced: true });
 
   // 3. Push what changed here, including copies made along the way
   const queue = [...(await owned()).keys()];
@@ -570,7 +627,60 @@ export async function syncAccount(
     }
   }
 
-  // 5. Preferences changed here, all in one request
+  // 5. My Stash entries changed here, in requests of up to MAX_STASH_PER_UPLOAD
+  //    (a request takes a few queries however many). A failed request tries again
+  //    next pass.
+  if (stash) {
+    const changed = (await stash.list()).filter(
+      (e) => e.sync.ownerUserId === userId && e.sync.dirty,
+    );
+    for (let i = 0; i < changed.length; i += MAX_STASH_PER_UPLOAD) {
+      const batch = changed.slice(i, i + MAX_STASH_PER_UPLOAD);
+      let results: StashUploadResult[];
+      try {
+        results = await server.uploadStash!(
+          batch.map((e) => ({
+            entryId: e.entryId,
+            brandId: e.brandId,
+            yarnId: e.yarnId,
+            hex: e.hex,
+            name: e.name,
+            addedAt: e.addedAt,
+            updatedAt: e.updatedAt,
+            deleted: e.deleted === true,
+          })),
+        );
+      } catch (e) {
+        if (e instanceof SyncHttpError && (e.status === 0 || e.status === 401))
+          throw e;
+        report.stashFailed!.push(...batch.map((e) => e.entryId));
+        continue;
+      }
+      const sent = new Map(batch.map((e) => [e.entryId, e.updatedAt]));
+      for (const result of results) {
+        const sentUpdatedAt = sent.get(result.entryId);
+        if (sentUpdatedAt === undefined) continue;
+        if ('error' in result) {
+          await stash.refuse(
+            userId,
+            result.entryId,
+            sentUpdatedAt,
+            result.error,
+          );
+          if (result.error === 'STASH_LIMIT') report.stashOverLimit!++;
+          else report.stashFailed!.push(result.entryId);
+        } else
+          await stash.settle(
+            userId,
+            sentUpdatedAt,
+            result.entry,
+            result.applied,
+          );
+      }
+    }
+  }
+
+  // 6. Preferences changed here, all in one request
   const changedPreferences = preferences?.pending(userId);
   if (preferences && changedPreferences) {
     try {

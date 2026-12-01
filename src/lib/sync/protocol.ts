@@ -25,11 +25,12 @@
 //   DELETE /api/sync/trash/{id}                  deletes one for good
 //   PUT    /api/sync/palettes                    { palettes: PaletteUpload[] } → { results }
 //   PUT    /api/sync/preferences                 { preferences: PreferencesUpload } → { preferences: PreferencesRecord }
+//   PUT    /api/sync/stash                       { entries: StashUpload[] } → { results, liveCount }
 //
 // A save or delete based on an outdated revision gets 409 { code: 'CONFLICT', current }.
 // A deleted project stays in the Trash (with its data) for TRASH_DAYS; restoring
-// one is an ordinary save over the deletion. Palettes and preferences travel in
-// the changes feed.
+// one is an ordinary save over the deletion. Palettes, preferences and My Stash
+// travel in the changes feed.
 
 import type { PreferencesRecord } from './preferences';
 
@@ -95,6 +96,42 @@ export type PaletteUploadResult =
   | { id: string; palette: PaletteRecord; applied: boolean }
   | { id: string; error: SyncErrorCode };
 
+/**
+ * One colorway in My Stash as the account keeps it. `brandId`, `yarnId`, `hex`
+ * and `name` are as last resolved against the catalog (see $lib/stash/resolve).
+ * The newest `updatedAt` wins; `deleted` is a record so other devices remove it.
+ */
+export type StashRecord = {
+  /** Made on the device (a UUID), so a rename or re-sample updates it in place */
+  entryId: string;
+  rev: number;
+  brandId: string;
+  yarnId: string;
+  /** Lowercase #rrggbb */
+  hex: string;
+  name: string;
+  addedAt: number;
+  updatedAt: number;
+  deleted: boolean;
+};
+
+export type StashInput = Omit<StashRecord, 'rev'>;
+
+/** Entries go up together, up to MAX_STASH_PER_UPLOAD a request */
+export const MAX_STASH_PER_UPLOAD = 100;
+/** Colorways in My Stash that aren't deleted, per account */
+export const STASH_LIMIT = 2000;
+export const STASH_LIMIT_MESSAGE = `My Stash holds up to ${STASH_LIMIT.toLocaleString('en-US')} colorways`;
+
+/** Per entry: the account's copy afterwards, or why it couldn't be saved */
+export type StashUploadResult =
+  | { entryId: string; entry: StashRecord; applied: boolean }
+  | {
+      entryId: string;
+      error: 'STASH_LIMIT' | 'INVALID_REQUEST';
+      message: string;
+    };
+
 /** A deleted project the account still keeps (the Trash). */
 export type TrashedProjectMeta = {
   id: string;
@@ -113,6 +150,8 @@ export type ChangesResponse =
       palettes?: PaletteRecord[];
       /** The account's preferences, when they changed in the revision range (absent from older servers) */
       preferences?: PreferencesRecord;
+      /** My Stash entries changed in the revision range, deleted ones too (absent from older servers) */
+      stash?: StashRecord[];
       nextSince: number;
       hasMore: boolean;
     };
@@ -121,6 +160,7 @@ export type SyncErrorCode =
   | 'CONFLICT'
   | 'SYNC_PAUSED'
   | 'QUOTA_EXCEEDED'
+  | 'STASH_LIMIT'
   | 'PROJECT_TOO_LARGE'
   | 'LENGTH_REQUIRED'
   | 'INVALID_REQUEST'

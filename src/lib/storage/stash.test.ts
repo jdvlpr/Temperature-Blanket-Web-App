@@ -1,0 +1,573 @@
+// Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+import type { StashRecord } from '#lib/sync/protocol.js';
+import { STASH_LIMIT } from '#lib/sync/protocol.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  myStash,
+  normalizeEntries,
+  sortStashYarns,
+  StashStorage,
+  type StashEntry,
+} from './stash.svelte';
+import { buildCatalogIndex } from '#lib/stash/resolve.js';
+
+const vi_mockStore = { data: new Map<string, unknown>() };
+
+vi.mock('idb-keyval', () => ({
+  get: vi.fn((key: string) => Promise.resolve(vi_mockStore.data.get(key))),
+  update: vi.fn((key: string, updater: (old: unknown) => unknown) => {
+    vi_mockStore.data.set(key, updater(vi_mockStore.data.get(key)));
+    return Promise.resolve();
+  }),
+}));
+
+vi.mock('$app/env', () => ({ browser: true, dev: true, version: '1.0.0' }));
+
+const color = (
+  brandId: string,
+  yarnId: string,
+  hex: string,
+  name: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  brandId,
+  yarnId,
+  hex,
+  name,
+  brandName: brandId.toUpperCase(),
+  yarnName: yarnId.toUpperCase(),
+  ...extra,
+});
+
+const CATALOG = [
+  color('b1', 'y1', '#111111', 'Alpha'),
+  color('b1', 'y1', '#222222', 'Beta', { unavailable: true }),
+  color('b1', 'y1', '#333333', 'Gamma'),
+  color('b1', 'y2', '#444444', 'Delta'),
+  color('a0', 'y9', '#555555', 'Epsilon'),
+];
+const [ALPHA, BETA, GAMMA, DELTA, EPSILON] = CATALOG;
+
+const stored = (): StashEntry[] =>
+  (vi_mockStore.data.get('stash_colorways') as StashEntry[]) ?? [];
+const live = () => stored().filter((e) => !e.deleted);
+
+const record = (overrides: Partial<StashRecord> = {}): StashRecord => ({
+  entryId: 'e1',
+  rev: 5,
+  brandId: 'b1',
+  yarnId: 'y1',
+  hex: '#111111',
+  name: 'Alpha',
+  addedAt: 100,
+  updatedAt: 100,
+  deleted: false,
+  ...overrides,
+});
+
+const entry = (
+  id: string,
+  c: { brandId: string; yarnId: string; hex: string; name: string },
+  overrides: Partial<StashEntry> = {},
+): StashEntry => ({
+  entryId: id,
+  brandId: c.brandId,
+  yarnId: c.yarnId,
+  hex: c.hex,
+  name: c.name,
+  addedAt: 100,
+  updatedAt: 100,
+  sync: { ownerUserId: 'u1', rev: 5, dirty: false },
+  ...overrides,
+});
+
+describe('My Stash', () => {
+  const originalOwner = StashStorage.syncOwner;
+  let owner: string | null;
+
+  beforeEach(async () => {
+    vi_mockStore.data.clear();
+    vi.stubGlobal('indexedDB', {});
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    owner = 'u1';
+    StashStorage.syncOwner = () => owner;
+    myStash.setCatalog(CATALOG);
+    myStash.reset();
+    await myStash.refresh();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    StashStorage.syncOwner = originalOwner;
+    StashStorage.onChange = undefined;
+  });
+
+  it('adds catalog colorways, which are then in the stash, and schedules a sync', async () => {
+    const onChange = vi.fn();
+    StashStorage.onChange = onChange;
+    const result = await myStash.add([ALPHA, BETA]);
+    expect(result).toMatchObject({
+      ok: true,
+      added: 2,
+      removed: 0,
+      alreadyThere: 0,
+      notCatalog: 0,
+    });
+    expect(myStash.count).toBe(2);
+    expect(myStash.has(ALPHA)).toBe(true);
+    expect(myStash.has(GAMMA)).toBe(false);
+    expect(live()[0]).toMatchObject({
+      name: 'Alpha',
+      hex: '#111111',
+      addedAt: 1_000,
+      sync: { ownerUserId: 'u1', rev: null, dirty: true },
+    });
+    expect(new Set(live().map((e) => e.entryId)).size).toBe(2);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts what it skips: already in, and not catalog colorways', async () => {
+    await myStash.add([ALPHA]);
+    const result = await myStash.add([
+      ALPHA,
+      GAMMA,
+      GAMMA,
+      { brandId: 'custom', yarnId: 'mine', hex: '#abcdef', name: 'Mine' },
+    ]);
+    expect(result).toMatchObject({
+      ok: true,
+      added: 1,
+      alreadyThere: 1,
+      notCatalog: 1,
+    });
+    expect(myStash.count).toBe(2);
+  });
+
+  it('adds a palette color that only matches the catalog by hex or legacy id', async () => {
+    const result = await myStash.add([
+      { brandId: 'b1', yarnId: 'y1', hex: '#111111', name: 'Old Alpha' },
+    ]);
+    expect(result).toMatchObject({ added: 1, notCatalog: 0 });
+    expect(live()[0]).toMatchObject({ name: 'Alpha' });
+    expect(
+      myStash.has({
+        brandId: 'b1',
+        yarnId: 'y1',
+        hex: '#111111',
+        name: 'Old Alpha',
+      }),
+    ).toBe(true);
+  });
+
+  it('removes as tombstones that sync, and undoes both ways', async () => {
+    const added = await myStash.add([ALPHA, BETA]);
+    if (!added.ok) throw new Error('signed out');
+    vi.setSystemTime(2_000);
+    const removed = await myStash.remove([ALPHA]);
+    expect(removed).toMatchObject({ added: 0, removed: 1 });
+    expect(myStash.has(ALPHA)).toBe(false);
+    expect(stored().find((e) => e.name === 'Alpha')).toMatchObject({
+      deleted: true,
+      updatedAt: 2_000,
+      sync: { dirty: true },
+    });
+
+    vi.setSystemTime(3_000);
+    if (!removed.ok) throw new Error('signed out');
+    expect(await removed.undo()).toMatchObject({ added: 1, removed: 0 });
+    expect(myStash.has(ALPHA)).toBe(true);
+    expect(stored().find((e) => e.name === 'Alpha')).toMatchObject({
+      updatedAt: 3_000,
+      sync: { dirty: true },
+    });
+    expect(stored().find((e) => e.name === 'Alpha')?.deleted).toBeUndefined();
+
+    // Undoing the add removes what it added
+    expect(await added.undo()).toMatchObject({ removed: 2 });
+    expect(myStash.count).toBe(0);
+  });
+
+  it('undoes a removal the account already confirmed, with the same entry id', async () => {
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    const removed = await myStash.remove([ALPHA]);
+    // The account knows: its record goes
+    await StashStorage.settleUpload(
+      'u1',
+      1_000,
+      record({ updatedAt: 1_000, deleted: true, rev: 9 }),
+      true,
+    );
+    expect(stored()).toEqual([]);
+    vi.setSystemTime(5_000);
+    if (!removed.ok) throw new Error('signed out');
+    await removed.undo();
+    expect(live()).toMatchObject([
+      { entryId: 'e1', updatedAt: 5_000, sync: { dirty: true } },
+    ]);
+  });
+
+  it('applies adds and removes together, in one undo', async () => {
+    await myStash.add([ALPHA, BETA]);
+    const result = await myStash.apply({
+      add: [GAMMA, DELTA],
+      remove: [ALPHA],
+    });
+    expect(result).toMatchObject({ ok: true, added: 2, removed: 1 });
+    expect(myStash.yarns.map((y) => y.yarnId)).toEqual(['y1', 'y2']);
+    if (!result.ok) throw new Error('signed out');
+    await result.undo();
+    expect(myStash.has(ALPHA)).toBe(true);
+    expect(myStash.has(GAMMA)).toBe(false);
+    expect(myStash.has(DELTA)).toBe(false);
+  });
+
+  it('stops at the limit, saying how many it refused, and removing makes room', async () => {
+    vi_mockStore.data.set(
+      'stash_colorways',
+      Array.from({ length: STASH_LIMIT - 1 }, (_, i) =>
+        entry(`seed-${i}`, {
+          brandId: 'seed',
+          yarnId: 'y',
+          hex: '#000000',
+          name: `S${i}`,
+        }),
+      ),
+    );
+    await myStash.refresh();
+    const result = await myStash.add([ALPHA, BETA]);
+    expect(result).toMatchObject({ added: 1, refusedForLimit: 1 });
+    expect(myStash.count).toBe(STASH_LIMIT);
+    expect(myStash.full).toBe(true);
+
+    const swap = await myStash.apply({ remove: [ALPHA], add: [GAMMA] });
+    expect(swap).toMatchObject({ added: 1, removed: 1, refusedForLimit: 0 });
+  });
+
+  it('lists by brand then yarn, with current names, and not listed entries as saved', async () => {
+    vi_mockStore.data.set('stash_colorways', [
+      entry('1', GAMMA),
+      entry('2', {
+        brandId: 'b1',
+        yarnId: 'y1',
+        hex: '#222222',
+        name: 'Old Beta',
+      }),
+      entry('3', EPSILON, { addedAt: 300 }),
+      entry('4', {
+        brandId: 'gone',
+        yarnId: 'old_yarn',
+        hex: '#999999',
+        name: 'Lost',
+      }),
+    ]);
+    await myStash.refresh();
+    const yarns = myStash.yarns;
+    expect(yarns.map((y) => [y.brandName, y.yarnName])).toEqual([
+      ['A0', 'Y9'],
+      ['B1', 'Y1'],
+      ['Gone', 'Old Yarn'],
+    ]);
+    const b1 = yarns[1];
+    expect(b1.colorways.map((c) => [c.name, c.listed, c.unavailable])).toEqual([
+      ['Beta', true, true],
+      ['Gamma', true, false],
+    ]);
+    const lost = yarns[2].colorways[0];
+    expect(lost).toMatchObject({
+      name: 'Lost',
+      hex: '#999999',
+      listed: false,
+      colorway: null,
+    });
+    expect(myStash.yarn('b1', 'y1')?.colorways).toHaveLength(2);
+    expect(sortStashYarns(yarns, 'recent')[0].yarnId).toBe('y9');
+    // Not listed matches nothing
+    expect(
+      myStash.has({
+        brandId: 'gone',
+        yarnId: 'old_yarn',
+        hex: '#999999',
+        name: 'Lost',
+      }),
+    ).toBe(false);
+  });
+
+  it('removes an entry no longer listed by its id', async () => {
+    vi_mockStore.data.set('stash_colorways', [
+      entry('lost', {
+        brandId: 'gone',
+        yarnId: 'y',
+        hex: '#999999',
+        name: 'Lost',
+      }),
+    ]);
+    await myStash.refresh();
+    expect(await myStash.removeEntries(['lost'])).toMatchObject({ removed: 1 });
+    expect(myStash.count).toBe(0);
+  });
+
+  it('heals a renamed or re-sampled entry as an ordinary change, once', async () => {
+    vi_mockStore.data.set('stash_colorways', [
+      entry('r', {
+        brandId: 'b1',
+        yarnId: 'y1',
+        hex: '#222222',
+        name: 'Old Beta',
+      }),
+      entry('s', {
+        brandId: 'b1',
+        yarnId: 'y1',
+        hex: '#333300',
+        name: 'Gamma',
+      }),
+      entry('ok', ALPHA),
+    ]);
+    vi.setSystemTime(7_000);
+    const onChange = vi.fn();
+    StashStorage.onChange = onChange;
+    await myStash.refresh();
+    expect(
+      live().map((e) => [e.entryId, e.name, e.hex, e.updatedAt, e.sync.dirty]),
+    ).toEqual([
+      ['r', 'Beta', '#222222', 7_000, true],
+      ['s', 'Gamma', '#333333', 7_000, true],
+      ['ok', 'Alpha', '#111111', 100, false],
+    ]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    await myStash.refresh();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('collapses two entries for one colorway: the earliest addedAt stays', () => {
+    const all = [
+      entry('late', ALPHA, { addedAt: 500 }),
+      entry('early', ALPHA, { addedAt: 200 }),
+      entry('renamed', { ...ALPHA, name: 'Old Alpha' }, { addedAt: 900 }),
+      entry('other', BETA),
+      entry('theirs', ALPHA, {
+        addedAt: 1,
+        sync: { ownerUserId: 'u2', rev: 1, dirty: false },
+      }),
+    ];
+    const index = buildCatalogIndex(CATALOG);
+    const next = normalizeEntries(all, 'u1', index, 9_000);
+    const byId = Object.fromEntries(next.map((e) => [e.entryId, e]));
+    expect(byId.early.deleted).toBeUndefined();
+    expect(byId.late).toMatchObject({
+      deleted: true,
+      updatedAt: 9_000,
+      sync: { dirty: true },
+    });
+    expect(byId.renamed).toMatchObject({ deleted: true });
+    expect(byId.other.deleted).toBeUndefined();
+    // Another account's entry is left alone
+    expect(byId.theirs).toBe(all[4]);
+    // Nothing to do: the same array comes back
+    expect(normalizeEntries(next, 'u1', index, 9_001)).toBe(next);
+  });
+
+  it('collapses duplicates that are no longer listed by what they say', () => {
+    const lost = { brandId: 'gone', yarnId: 'y', hex: '#999999', name: 'Lost' };
+    const next = normalizeEntries(
+      [entry('a', lost, { addedAt: 2 }), entry('b', lost, { addedAt: 1 })],
+      'u1',
+      buildCatalogIndex(CATALOG),
+    );
+    expect(next.filter((e) => e.deleted).map((e) => e.entryId)).toEqual(['a']);
+  });
+
+  it('does nothing for guests', async () => {
+    owner = null;
+    expect(await myStash.add([ALPHA])).toEqual({
+      ok: false,
+      reason: 'signed-out',
+    });
+    expect(myStash.signedIn).toBe(false);
+    expect(stored()).toEqual([]);
+    await myStash.refresh();
+    expect(myStash.count).toBe(0);
+  });
+
+  it('hides another account’s entries in a shared browser', async () => {
+    vi_mockStore.data.set('stash_colorways', [
+      entry('mine', ALPHA),
+      entry('theirs', BETA, {
+        sync: { ownerUserId: 'u2', rev: 1, dirty: false },
+      }),
+    ]);
+    await myStash.refresh();
+    expect(myStash.count).toBe(1);
+    expect(myStash.has(BETA)).toBe(false);
+  });
+});
+
+describe('StashStorage sync', () => {
+  const originalOwner = StashStorage.syncOwner;
+  beforeEach(() => {
+    vi_mockStore.data.clear();
+    vi.stubGlobal('indexedDB', {});
+    StashStorage.syncOwner = () => 'u1';
+  });
+  afterEach(() => {
+    StashStorage.syncOwner = originalOwner;
+  });
+
+  const put = (...entries: StashEntry[]) =>
+    vi_mockStore.data.set('stash_colorways', entries);
+  const dirty = (): StashEntry['sync'] => ({
+    ownerUserId: 'u1',
+    rev: 3,
+    dirty: true,
+  });
+
+  it('takes in the account’s entries, keeping a newer change made here', async () => {
+    put(
+      entry('mine', ALPHA, {
+        name: 'Edited here',
+        updatedAt: 500,
+        sync: dirty(),
+      }),
+      entry('old', BETA, { updatedAt: 100 }),
+      entry('gone', GAMMA),
+    );
+    await StashStorage.applyFromAccount('u1', [
+      record({ entryId: 'mine', rev: 8, updatedAt: 400, name: 'Alpha' }),
+      record({
+        entryId: 'old',
+        rev: 9,
+        updatedAt: 600,
+        name: 'Beta renamed',
+        hex: '#222222',
+      }),
+      record({ entryId: 'gone', rev: 10, deleted: true, updatedAt: 700 }),
+      record({
+        entryId: 'new',
+        rev: 11,
+        name: 'Delta',
+        hex: '#444444',
+        yarnId: 'y2',
+      }),
+    ]);
+    const byId = Object.fromEntries(stored().map((e) => [e.entryId, e]));
+    expect(byId.mine).toMatchObject({
+      name: 'Edited here',
+      sync: { rev: 8, dirty: true },
+    });
+    expect(byId.old).toMatchObject({
+      name: 'Beta renamed',
+      sync: { rev: 9, dirty: false },
+    });
+    expect(byId.gone).toBeUndefined();
+    expect(byId.new).toMatchObject({
+      name: 'Delta',
+      sync: { rev: 11, dirty: false },
+    });
+  });
+
+  it('settles an upload, takes the account’s newer copy, and keeps a change made meanwhile', async () => {
+    put(
+      entry('a', ALPHA, { updatedAt: 200, sync: dirty() }),
+      entry('b', BETA, { updatedAt: 200, sync: dirty() }),
+      entry('c', GAMMA, { updatedAt: 250, sync: dirty() }),
+    );
+    await StashStorage.settleUpload(
+      'u1',
+      200,
+      record({ entryId: 'a', rev: 12, updatedAt: 200 }),
+      true,
+    );
+    await StashStorage.settleUpload(
+      'u1',
+      200,
+      record({
+        entryId: 'b',
+        rev: 13,
+        updatedAt: 900,
+        name: 'Beta from elsewhere',
+        hex: '#222222',
+      }),
+      false,
+    );
+    // Changed again after sending (200): stays to send
+    await StashStorage.settleUpload(
+      'u1',
+      200,
+      record({ entryId: 'c', rev: 14 }),
+      true,
+    );
+    const byId = Object.fromEntries(stored().map((e) => [e.entryId, e]));
+    expect(byId.a.sync).toEqual({ ownerUserId: 'u1', rev: 12, dirty: false });
+    expect(byId.b).toMatchObject({
+      name: 'Beta from elsewhere',
+      sync: { rev: 13, dirty: false },
+    });
+    expect(byId.c.sync).toEqual({ ownerUserId: 'u1', rev: 14, dirty: true });
+  });
+
+  it('drops an entry once the account confirms its removal, and one it refused', async () => {
+    put(
+      entry('a', ALPHA, { deleted: true, updatedAt: 200, sync: dirty() }),
+      entry('b', BETA, { updatedAt: 200, sync: dirty() }),
+    );
+    await StashStorage.settleUpload(
+      'u1',
+      200,
+      record({ entryId: 'a', deleted: true, rev: 20 }),
+      true,
+    );
+    await StashStorage.refuse('u1', 'b', 200);
+    expect(stored()).toEqual([]);
+  });
+
+  it('after a full resync forgets what the account lost, unless changed here', async () => {
+    put(
+      entry('kept', ALPHA),
+      entry('lost', BETA),
+      entry('mine', GAMMA, { sync: dirty() }),
+      entry('new', DELTA, {
+        sync: { ownerUserId: 'u1', rev: null, dirty: true },
+      }),
+      entry('theirs', EPSILON, {
+        sync: { ownerUserId: 'u2', rev: 4, dirty: false },
+      }),
+    );
+    await StashStorage.forgetMissing('u1', new Set(['kept']));
+    const byId = Object.fromEntries(stored().map((e) => [e.entryId, e]));
+    expect(Object.keys(byId).sort()).toEqual(['kept', 'mine', 'new', 'theirs']);
+    expect(byId.mine.sync.rev).toBeNull();
+  });
+
+  it('leaves the browser on sign-out unless not uploaded yet; goes entirely on account deletion', async () => {
+    put(
+      entry('clean', ALPHA),
+      entry('unsent', BETA, { sync: dirty() }),
+      entry('theirs', GAMMA, {
+        sync: { ownerUserId: 'u2', rev: 4, dirty: false },
+      }),
+    );
+    await StashStorage.leaveAccount('u1', false);
+    expect(
+      stored()
+        .map((e) => e.entryId)
+        .sort(),
+    ).toEqual(['theirs', 'unsent']);
+    await StashStorage.leaveAccount('u1', true);
+    expect(stored().map((e) => e.entryId)).toEqual(['theirs']);
+  });
+});
