@@ -14,13 +14,15 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  A weather table's View menu: Show Colors (one setting for every weather
-  table), and with `values`, which weather values show — one setting for the
+  A weather table's View menu, in the same look as every list's
+  (ListOptions: sections named in their divider lines, icons first): Display,
+  Show Colors (one setting for every weather table), and with `values`, which weather values show — one setting for the
   Weather step's chart, its summary and every table. Each value has its
   summary icon, in its chart line's color.
 -->
 <script lang="ts">
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
+  import MenuSectionLabel from '#lib/components/buttons/MenuSectionLabel.svelte';
   import {
     menuContentClass,
     menuItemClass,
@@ -29,7 +31,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/components/menu-styles.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
   import type { WeatherParam } from '#lib/types/gauge-types.js';
-  import { ChevronDownIcon, EyeIcon, PaletteIcon } from '@lucide/svelte';
+  import { ChevronDownIcon, ListFilterIcon, PaletteIcon } from '@lucide/svelte';
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
   import { showColors } from './grid-color.svelte.js';
   import { PARAM_ICONS, paramLabel } from './weather-columns.js';
@@ -48,39 +50,39 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <Menu positioning={menuPositioning('bottom-start')}>
   <Menu.Trigger class={menuTriggerClass}>
-    <EyeIcon aria-hidden="true" />
+    <ListFilterIcon aria-hidden="true" />
     <span>View</span>
     <ChevronDownIcon class="icon-sm" aria-hidden="true" />
   </Menu.Trigger>
   <Portal>
     <Menu.Positioner>
-      <Menu.Content class={menuContentClass}>
-        <!-- Each stays open, so the check shows it took -->
-        <Menu.OptionItem
-          type="checkbox"
-          value="colors"
-          checked={showColors.value}
-          closeOnSelect={false}
-          onCheckedChange={(checked) => (showColors.value = checked)}
-          class={menuItemClass}
-        >
-          <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
-            <PaletteIcon class="shrink-0" aria-hidden="true" />
-            <span class="flex min-w-0 flex-col">
-              <span>Show Colors</span>
-              <span class="text-surface-700-300 text-xs"
-                >Each value's color, "Color 3"</span
-              >
+      <Menu.Content class="{menuContentClass} min-w-64">
+        <Menu.ItemGroup>
+          <MenuSectionLabel text="Display" />
+          <!-- Each stays open, so the check shows it took -->
+          <Menu.OptionItem
+            type="checkbox"
+            value="colors"
+            checked={showColors.value}
+            closeOnSelect={false}
+            onCheckedChange={(checked) => (showColors.value = checked)}
+            class={menuItemClass}
+          >
+            <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
+              <PaletteIcon class="shrink-0" aria-hidden="true" />
+              <span class="flex min-w-0 flex-col">
+                <span>Show Colors</span>
+                <span class="text-surface-700-300 text-xs"
+                  >Each value's color, "Color 3"</span
+                >
+              </span>
             </span>
-          </span>
-          <MenuCheckbox checked={showColors.value} />
-        </Menu.OptionItem>
+            <MenuCheckbox checked={showColors.value} />
+          </Menu.OptionItem>
+        </Menu.ItemGroup>
         {#if values?.length}
-          <Menu.Separator />
           <Menu.ItemGroup>
-            <Menu.ItemGroupLabel class="px-3 pt-1 text-xs font-bold opacity-70"
-              >Values</Menu.ItemGroupLabel
-            >
+            <MenuSectionLabel text="Values" />
             {#each values as id (id)}
               {@const on = !!weather.table.showParameters[id]}
               <Menu.OptionItem
@@ -96,7 +98,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
                   <!-- Its icon in the summary, in its line's color -->
                   <span
-                    class="w-4 shrink-0 text-center font-semibold"
+                    class="w-(--icon-size) shrink-0 text-center font-semibold"
                     style:color="var(--{id})"
                     aria-hidden="true">{PARAM_ICONS[id] ?? ''}</span
                   >
