@@ -35,6 +35,11 @@ describe('stashReturnPath', () => {
       '/\\example.com',
       'my-stash',
       '/a\nb',
+      // Dot segments that leave "//host" behind
+      '/..//example.com',
+      '/.//example.com',
+      '/a/..//example.com',
+      '/%2e%2e//example.com',
     ])
       expect(stashReturnPath(value)).toBeNull();
   });

@@ -400,16 +400,21 @@ class MyStashState {
 
   /** Colorways in My Stash, ones no longer listed too */
   get count(): number {
-    return this.entries.length;
+    return this.signedIn ? this.entries.length : 0;
   }
 
   /** Whether My Stash is full */
   get full(): boolean {
-    return this.entries.length >= STASH_LIMIT;
+    return this.count >= STASH_LIMIT;
   }
 
+  // Nothing for a guest, even while entries are still held in memory (signing
+  // out keeps the ones that hadn't synced on the device, and a read can land
+  // between the store being cleared and the account being forgotten)
   private keys = $derived.by(() =>
-    this.catalog ? stashKeys(this.catalog, this.entries) : new Set<string>(),
+    this.catalog && this.signedIn
+      ? stashKeys(this.catalog, this.entries)
+      : new Set<string>(),
   );
 
   /**
@@ -429,6 +434,7 @@ class MyStashState {
    * colorways show their current name; ones no longer listed show as saved.
    */
   yarns = $derived.by((): StashYarn[] => {
+    if (!this.signedIn) return [];
     const index = this.catalog;
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
     const byYarn = new Map<string, StashYarn>();

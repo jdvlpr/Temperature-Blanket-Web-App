@@ -31,6 +31,9 @@ export function stashReturnPath(
   try {
     const url = new URL(value, 'https://temperature-blanket.com');
     if (url.origin !== 'https://temperature-blanket.com') return null;
+    // Dot segments can leave "//host" behind ("/..//host")
+    if (url.pathname.startsWith('//') || url.pathname.startsWith('/\\'))
+      return null;
     return url.pathname + url.search + url.hash;
   } catch {
     return null;

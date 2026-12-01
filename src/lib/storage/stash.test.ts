@@ -446,6 +446,16 @@ describe('My Stash', () => {
     expect(myStash.count).toBe(0);
   });
 
+  it('shows a guest nothing even while entries are still held in memory', async () => {
+    await myStash.add([ALPHA]);
+    expect(myStash.has(ALPHA)).toBe(true);
+    // Signed out between the store being cleared and the account forgotten
+    owner = null;
+    expect(myStash.has(ALPHA)).toBe(false);
+    expect(myStash.count).toBe(0);
+    expect(myStash.yarns).toEqual([]);
+  });
+
   it('hides another account’s entries in a shared browser', async () => {
     vi_mockStore.data.set('stash_colorways', [
       entry('mine', ALPHA),
