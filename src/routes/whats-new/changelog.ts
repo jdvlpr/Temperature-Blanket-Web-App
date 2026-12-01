@@ -42,7 +42,7 @@ export const entries: ChangelogItemGroup[] = [
                 IconComponent: PackageIcon,
                 instructions: `<a href="/documentation/guides/my-stash" class="link">Read the My Stash guide</a>. My Stash needs an account; custom colors and yarn that isn't in the catalog can't go in it.`,
                 tag: 'feature',
-                text: `<a href="/my-stash" class="link">My Stash</a> is a list of the yarn colorways you own, saved to your account so it's the same on every device. Choose Add to My Stash on any colorway's ⋮ menu, or check off many at once with Select in the <a href="/yarn-colorway-finder" class="link">Yarn Colorway Finder</a>, or add every colorway in a palette with Add All to My Stash. Then show only the colorways you own in the Yarn Colorway Finder, Change Color and Choose Colorways, match a photo to them in From an Image, pick Random colors from them, or choose them from My Library in Get Colors.`,
+                text: `<a href="/my-stash" class="link">My Stash</a> is a list of the yarn colorways you own, saved to your account so it's the same on every device. Choose Add to My Stash on any colorway's ⋮ menu, or check off many at once with Select in the <a href="/yarn-colorway-finder" class="link">Yarn Colorway Finder</a>, or add every colorway in a palette with Add All to My Stash. Then show only the colorways you own in the Yarn Colorway Finder, Change Color and Choose Colorways, match a photo to them in From an Image, pick Random colors from them (all of them, or just one yarn, brand or weight), or choose them from My Library in Get Colors.`,
                 title: 'My Stash: Keep Track of the Yarn You Own',
               },
             ],

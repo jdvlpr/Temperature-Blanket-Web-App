@@ -616,7 +616,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                               />
                             {/if}
                             {#if !palette.selectedBrandId || !palette.selectedYarnId}
-                              {#key palette.stashYarnBrands}
+                              {#key palette.usingStash}
                                 {#key palette.selectedBrandId}
                                   <SelectYarnWeight
                                     selectedBrandId={palette.selectedBrandId}

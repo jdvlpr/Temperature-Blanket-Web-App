@@ -152,17 +152,19 @@ export type YarnPick = {
 
 /**
  * The picks that still fit `brands` (My Stash's, see `stashBrands`): a brand
- * or yarn not in it goes back to any (a brand stays if only its yarn is
- * missing), and so does a weight none of the yarns left has.
+ * or yarn not in it goes back to any yarn, and so does a weight none of the
+ * yarns left has.
  */
 export function fitYarnPick(pick: YarnPick, brands: Brand[]): YarnPick {
-  const brand = pick.brandId
+  const picked = pick.brandId
     ? brands.find(({ id }) => id === pick.brandId)
     : undefined;
   const yarn =
-    brand && pick.yarnId
-      ? brand.yarns.find(({ id }) => id === pick.yarnId)
+    picked && pick.yarnId
+      ? picked.yarns.find(({ id }) => id === pick.yarnId)
       : undefined;
+  // A yarn not in My Stash takes its brand with it
+  const brand = pick.yarnId && !yarn ? undefined : picked;
   const yarnsLeft = yarn
     ? [yarn]
     : brand

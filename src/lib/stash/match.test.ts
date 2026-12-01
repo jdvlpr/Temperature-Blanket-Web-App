@@ -213,12 +213,13 @@ describe('fitYarnPick', () => {
     });
   });
 
-  it('keeps the brand when only its yarn is missing', () => {
+  it('goes back to any for a yarn not in My Stash, but keeps an owned brand', () => {
     expect(fitYarnPick({ brandId: 'b', yarnId: 'z' }, brands)).toEqual({
-      brandId: 'b',
+      brandId: undefined,
       yarnId: undefined,
       weightId: undefined,
     });
+    expect(fitYarnPick({ brandId: 'b' }, brands).brandId).toBe('b');
   });
 
   it('drops a weight none of the yarns left has', () => {
