@@ -98,7 +98,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }: {
     label?: string;
     /** Offers the sorts when given */
-    /** Each sort, with a few words under it on what it does, if any */
+    /** Each sort (any `details` aren't shown: the names say enough) */
     sorts?: readonly { value: T; label: string; details?: string }[];
     sort?: T;
     onsort?: (sort: T) => void;
@@ -132,6 +132,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const drill = provideMenuDrill();
   let uid = $props.id();
   let holder = $state<HTMLElement>();
+  // The menu is drawn only while open: a dialog hides from screen readers
+  // whatever is outside it when it opens, and the menu's portal is outside
+  let isOpen = $state(false);
 
   let isReversed = $derived(
     !!onreverse && !!sort && reversed && canReverse(sort),
@@ -148,19 +151,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 </script>
 
-{#snippet sortLabel(label: string, details?: string)}
-  <span class="flex min-w-0 flex-1 flex-col">
-    <span>{label}</span>
-    {#if details}
-      <span class="text-surface-700-300 text-xs">{details}</span>
-    {/if}
-  </span>
-{/snippet}
-
 <span bind:this={holder} class="contents">
   <Menu
     positioning={menuPositioning('bottom-start')}
     onOpenChange={({ open }) => {
+      isOpen = open;
       if (!open) drill.reset();
     }}
     onSelect={({ value }) => {
@@ -177,213 +172,215 @@ If not, see <https://www.gnu.org/licenses/>. -->
       >
       <ChevronDownIcon class="icon-sm" aria-hidden="true" />
     </Menu.Trigger>
-    <Portal>
-      <Menu.Positioner class={drillPositionerClass}>
-        <Menu.Content class="{menuContentClass} pointer-events-auto min-w-64">
-          {#if sorts?.length && sort && onsort}
-            <Menu.ItemGroup>
-              {#if drill.showsMenu}
-                <MenuSectionLabel text="Sort" />
-              {/if}
-              <span id="{uid}-reverse" class="sr-only"
-                >Choose again to reverse</span
-              >
-              {#each sorts as option (option.value)}
-                {@const current = option.value === sort}
-                {@const reversible = !!onreverse && canReverse(option.value)}
-                {#if submenu?.option === option.value}
-                  <!-- A check where the other sorts have theirs -->
-                  <MenuSubmenu
-                    label={option.label}
-                    current={submenuLabel}
-                    icon={CheckIcon}
-                    iconClass={current ? '' : 'invisible'}
-                  >
-                    {#each submenu.choices as choice (choice.value)}
-                      {@const checked =
-                        current && choice.value === submenu.current}
-                      <Menu.OptionItem
-                        type="radio"
-                        value="sort-{option.value}-{choice.value}"
-                        {checked}
-                        onCheckedChange={() => {
-                          // The choice first, so the sort is found with it
-                          submenu.onchoose(choice.value);
-                          if (!current) onsort(option.value);
-                        }}
-                        class={menuItemClass}
-                      >
-                        <span class="min-w-0 flex-1">{choice.label}</span>
-                        <CheckIcon
-                          class="shrink-0 {checked ? '' : 'invisible'}"
-                          aria-hidden="true"
-                        />
-                      </Menu.OptionItem>
-                    {/each}
-                  </MenuSubmenu>
-                {:else if drill.showsMenu}
-                  <!-- The current one again reverses it, as on the iPhone -->
-                  <Menu.OptionItem
-                    type="radio"
-                    value="sort-{option.value}"
-                    checked={current}
-                    onCheckedChange={() => {
-                      if (current && reversible) onreverse?.(!isReversed);
-                      else onsort(option.value);
-                    }}
-                    class={menuItemClass}
-                    aria-describedby={current && reversible
-                      ? `${uid}-reverse`
-                      : undefined}
-                    aria-label={current && isReversed
-                      ? `${option.label}, reversed`
-                      : undefined}
-                    title={current && reversible
-                      ? 'Choose again to reverse'
-                      : undefined}
-                  >
-                    <CheckIcon
-                      class="shrink-0 {current ? '' : 'invisible'}"
-                      aria-hidden="true"
-                    />
-                    {@render sortLabel(option.label, option.details)}
-                    {#if current && reversible}
-                      {#if isReversed}
-                        <ArrowUpIcon
-                          class="icon-sm shrink-0"
-                          aria-hidden="true"
-                        />
-                      {:else}
-                        <ArrowDownIcon
-                          class="icon-sm shrink-0"
-                          aria-hidden="true"
-                        />
-                      {/if}
-                    {/if}
-                  </Menu.OptionItem>
+    {#if isOpen}
+      <Portal>
+        <Menu.Positioner class={drillPositionerClass}>
+          <Menu.Content class="{menuContentClass} pointer-events-auto min-w-64">
+            {#if sorts?.length && sort && onsort}
+              <Menu.ItemGroup>
+                {#if drill.showsMenu}
+                  <MenuSectionLabel text="Sort" />
                 {/if}
-              {/each}
-            </Menu.ItemGroup>
-          {/if}
-
-          {#if hasDisplay && drill.showsMenu}
-            <Menu.ItemGroup>
-              <MenuSectionLabel text="Display" />
-              <!-- Stay open, so the check shows it took -->
-              {#if layout !== undefined}
-                <Menu.OptionItem
-                  type="checkbox"
-                  value="list"
-                  checked={layout === 'list'}
-                  closeOnSelect={false}
-                  onCheckedChange={(checked) =>
-                    (layout = checked ? 'list' : 'grid')}
-                  class={menuItemClass}
+                <span id="{uid}-reverse" class="sr-only"
+                  >Choose again to reverse</span
                 >
-                  <LayoutListIcon class="shrink-0" aria-hidden="true" />
-                  <span class="min-w-0 flex-1">Show as list</span>
-                  <MenuCheckbox checked={layout === 'list'} />
-                </Menu.OptionItem>
-              {/if}
-              {#if fillOption}
-                <Menu.OptionItem
-                  type="checkbox"
-                  value="fill"
-                  checked={fillWithColor.on}
-                  closeOnSelect={false}
-                  onCheckedChange={(checked) => (fillWithColor.on = checked)}
-                  class={menuItemClass}
-                >
-                  <PaintBucketIcon class="shrink-0" aria-hidden="true" />
-                  <span class="min-w-0 flex-1">Fill backgrounds</span>
-                  <MenuCheckbox checked={fillWithColor.on} />
-                </Menu.OptionItem>
-                <!-- For the layout shown: a grid and a list each keep their own -->
-                <Menu.OptionItem
-                  type="checkbox"
-                  value="spaced"
-                  checked={isSpaced}
-                  closeOnSelect={false}
-                  onCheckedChange={(checked) =>
-                    setSpaced(layout ?? 'grid', checked)}
-                  class={menuItemClass}
-                >
-                  {#if layout === 'list'}
-                    <SeparatorHorizontalIcon
-                      class="shrink-0"
-                      aria-hidden="true"
-                    />
-                  {:else}
-                    <SeparatorVerticalIcon
-                      class="shrink-0"
-                      aria-hidden="true"
-                    />
+                {#each sorts as option (option.value)}
+                  {@const current = option.value === sort}
+                  {@const reversible = !!onreverse && canReverse(option.value)}
+                  {#if submenu?.option === option.value}
+                    <!-- A check where the other sorts have theirs -->
+                    <MenuSubmenu
+                      label={option.label}
+                      current={submenuLabel}
+                      icon={CheckIcon}
+                      iconClass={current ? '' : 'invisible'}
+                    >
+                      {#each submenu.choices as choice (choice.value)}
+                        {@const checked =
+                          current && choice.value === submenu.current}
+                        <Menu.OptionItem
+                          type="radio"
+                          value="sort-{option.value}-{choice.value}"
+                          {checked}
+                          onCheckedChange={() => {
+                            // The choice first, so the sort is found with it
+                            submenu.onchoose(choice.value);
+                            if (!current) onsort(option.value);
+                          }}
+                          class={menuItemClass}
+                        >
+                          <span class="min-w-0 flex-1">{choice.label}</span>
+                          <CheckIcon
+                            class="shrink-0 {checked ? '' : 'invisible'}"
+                            aria-hidden="true"
+                          />
+                        </Menu.OptionItem>
+                      {/each}
+                    </MenuSubmenu>
+                  {:else if drill.showsMenu}
+                    <!-- The current one again reverses it, as on the iPhone -->
+                    <Menu.OptionItem
+                      type="radio"
+                      value="sort-{option.value}"
+                      checked={current}
+                      onCheckedChange={() => {
+                        if (current && reversible) onreverse?.(!isReversed);
+                        else onsort(option.value);
+                      }}
+                      class={menuItemClass}
+                      aria-describedby={current && reversible
+                        ? `${uid}-reverse`
+                        : undefined}
+                      aria-label={current && isReversed
+                        ? `${option.label}, reversed`
+                        : undefined}
+                      title={current && reversible
+                        ? 'Choose again to reverse'
+                        : undefined}
+                    >
+                      <CheckIcon
+                        class="shrink-0 {current ? '' : 'invisible'}"
+                        aria-hidden="true"
+                      />
+                      <span class="min-w-0 flex-1">{option.label}</span>
+                      {#if current && reversible}
+                        {#if isReversed}
+                          <ArrowUpIcon
+                            class="icon-sm shrink-0"
+                            aria-hidden="true"
+                          />
+                        {:else}
+                          <ArrowDownIcon
+                            class="icon-sm shrink-0"
+                            aria-hidden="true"
+                          />
+                        {/if}
+                      {/if}
+                    </Menu.OptionItem>
                   {/if}
-                  <span class="min-w-0 flex-1">Space between</span>
-                  <MenuCheckbox checked={isSpaced} />
-                </Menu.OptionItem>
-              {/if}
-              {@render children?.()}
-            </Menu.ItemGroup>
-          {/if}
+                {/each}
+              </Menu.ItemGroup>
+            {/if}
 
-          {#if filters.length}
-            <Menu.ItemGroup>
-              {#if drill.showsMenu}
-                <MenuSectionLabel text="Filter" />
-              {/if}
-              {#each filters as filter (filter.label)}
-                {#if filter.kind === 'choice'}
-                  <MenuSubmenu
-                    label={filter.label}
-                    icon={filter.icon}
-                    current={filter.choices.find(
-                      (choice) => choice.value === filter.current,
-                    )?.label ?? ''}
-                  >
-                    {#each filter.choices as choice (choice.value)}
-                      {@const checked = choice.value === filter.current}
-                      <Menu.OptionItem
-                        type="radio"
-                        value="{filter.label}-{choice.value}"
-                        {checked}
-                        onCheckedChange={() => filter.onchoose(choice.value)}
-                        class={menuItemClass}
-                      >
-                        <span class="min-w-0 flex-1">{choice.label}</span>
-                        <CheckIcon
-                          class="shrink-0 {checked ? '' : 'invisible'}"
-                          aria-hidden="true"
-                        />
-                      </Menu.OptionItem>
-                    {/each}
-                  </MenuSubmenu>
-                {:else if drill.showsMenu}
+            {#if hasDisplay && drill.showsMenu}
+              <Menu.ItemGroup>
+                <MenuSectionLabel text="Display" />
+                <!-- Stay open, so the check shows it took -->
+                {#if layout !== undefined}
                   <Menu.OptionItem
                     type="checkbox"
-                    value={filter.label}
-                    checked={filter.checked}
+                    value="list"
+                    checked={layout === 'list'}
                     closeOnSelect={false}
-                    onCheckedChange={(checked) => filter.onchange(checked)}
+                    onCheckedChange={(checked) =>
+                      (layout = checked ? 'list' : 'grid')}
                     class={menuItemClass}
                   >
-                    {#if filter.icon}
-                      <filter.icon class="shrink-0" aria-hidden="true" />
-                    {/if}
-                    <span class="min-w-0 flex-1">{filter.label}</span>
-                    <MenuCheckbox checked={filter.checked} />
+                    <LayoutListIcon class="shrink-0" aria-hidden="true" />
+                    <span class="min-w-0 flex-1">Show as list</span>
+                    <MenuCheckbox checked={layout === 'list'} />
                   </Menu.OptionItem>
                 {/if}
-              {/each}
-            </Menu.ItemGroup>
-            {#if count && onclear && drill.showsMenu}
-              <Menu.Item value="clear-filters" class={menuItemClass}>
-                <span class="min-w-0 flex-1">Clear Filters</span>
-              </Menu.Item>
+                {#if fillOption}
+                  <Menu.OptionItem
+                    type="checkbox"
+                    value="fill"
+                    checked={fillWithColor.on}
+                    closeOnSelect={false}
+                    onCheckedChange={(checked) => (fillWithColor.on = checked)}
+                    class={menuItemClass}
+                  >
+                    <PaintBucketIcon class="shrink-0" aria-hidden="true" />
+                    <span class="min-w-0 flex-1">Fill backgrounds</span>
+                    <MenuCheckbox checked={fillWithColor.on} />
+                  </Menu.OptionItem>
+                  <!-- For the layout shown: a grid and a list each keep their own -->
+                  <Menu.OptionItem
+                    type="checkbox"
+                    value="spaced"
+                    checked={isSpaced}
+                    closeOnSelect={false}
+                    onCheckedChange={(checked) =>
+                      setSpaced(layout ?? 'grid', checked)}
+                    class={menuItemClass}
+                  >
+                    {#if layout === 'list'}
+                      <SeparatorHorizontalIcon
+                        class="shrink-0"
+                        aria-hidden="true"
+                      />
+                    {:else}
+                      <SeparatorVerticalIcon
+                        class="shrink-0"
+                        aria-hidden="true"
+                      />
+                    {/if}
+                    <span class="min-w-0 flex-1">Space between</span>
+                    <MenuCheckbox checked={isSpaced} />
+                  </Menu.OptionItem>
+                {/if}
+                {@render children?.()}
+              </Menu.ItemGroup>
             {/if}
-          {/if}
-        </Menu.Content>
-      </Menu.Positioner>
-    </Portal>
+
+            {#if filters.length}
+              <Menu.ItemGroup>
+                {#if drill.showsMenu}
+                  <MenuSectionLabel text="Filter" />
+                {/if}
+                {#each filters as filter (filter.label)}
+                  {#if filter.kind === 'choice'}
+                    <MenuSubmenu
+                      label={filter.label}
+                      icon={filter.icon}
+                      current={filter.choices.find(
+                        (choice) => choice.value === filter.current,
+                      )?.label ?? ''}
+                    >
+                      {#each filter.choices as choice (choice.value)}
+                        {@const checked = choice.value === filter.current}
+                        <Menu.OptionItem
+                          type="radio"
+                          value="{filter.label}-{choice.value}"
+                          {checked}
+                          onCheckedChange={() => filter.onchoose(choice.value)}
+                          class={menuItemClass}
+                        >
+                          <span class="min-w-0 flex-1">{choice.label}</span>
+                          <CheckIcon
+                            class="shrink-0 {checked ? '' : 'invisible'}"
+                            aria-hidden="true"
+                          />
+                        </Menu.OptionItem>
+                      {/each}
+                    </MenuSubmenu>
+                  {:else if drill.showsMenu}
+                    <Menu.OptionItem
+                      type="checkbox"
+                      value={filter.label}
+                      checked={filter.checked}
+                      closeOnSelect={false}
+                      onCheckedChange={(checked) => filter.onchange(checked)}
+                      class={menuItemClass}
+                    >
+                      {#if filter.icon}
+                        <filter.icon class="shrink-0" aria-hidden="true" />
+                      {/if}
+                      <span class="min-w-0 flex-1">{filter.label}</span>
+                      <MenuCheckbox checked={filter.checked} />
+                    </Menu.OptionItem>
+                  {/if}
+                {/each}
+              </Menu.ItemGroup>
+              {#if count && onclear && drill.showsMenu}
+                <Menu.Item value="clear-filters" class={menuItemClass}>
+                  <span class="min-w-0 flex-1">Clear Filters</span>
+                </Menu.Item>
+              {/if}
+            {/if}
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    {/if}
   </Menu>
 </span>
