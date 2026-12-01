@@ -75,14 +75,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/components/buttons/MoreMenu.svelte';
   import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
   import {
-    NONE_OF_SHOWN_IN_STASH,
     hexCodesText,
     messageForCopiedHexes,
     messageForCopiedNames,
     namesText,
     needsPicks,
     paletteReason,
-    selectAllReason,
     selectedCount,
   } from '#lib/stash/pick-actions.js';
   import { parseSelectEntry } from '#lib/stash/select-entry.js';
@@ -95,7 +93,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     STASH_ON,
     addAllToStash,
     loadStash,
-    promptStashSignIn,
     removeAllFromStash,
     stashRef,
   } from '#lib/utils/stash-actions.js';
@@ -118,14 +115,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     HashIcon,
     LayoutGridIcon,
     ListChecksIcon,
-    PackageCheckIcon,
     PackageMinusIcon,
     PackagePlusIcon,
     PaletteIcon,
     PlusIcon,
     SearchIcon,
-    SquareCheckBigIcon,
-    SquareIcon,
     TypeIcon,
     XIcon,
   } from '@lucide/svelte';
@@ -154,7 +148,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnColorwayFinderState.selectedYarnId
     ),
   );
-  /** Only in My Stash is on (a guest's is refused, so never on for one) */
+  /** In My Stash is on (a guest's is refused, so never on for one) */
   const stashOnly = $derived(
     STASH_ON && yarnColorwayFinderState.onlyStash && myStash.signedIn,
   );
@@ -171,14 +165,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ...(stashOnly
       ? [
           {
-            label: 'Only in My Stash',
+            label: 'In My Stash',
             remove: () => (yarnColorwayFinderState.onlyStash = false),
           },
         ]
       : []),
   ]);
 
-  // My Stash loads for Only in My Stash; signed out it's off, so it's off
+  // My Stash loads for In My Stash; signed out it's off, so it's off
   // when they sign in again too (as OnlyMyStash)
   $effect(() => {
     if (STASH_ON) loadStash();
@@ -189,6 +183,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
 
   const viewFilters = $derived<ListFilter[]>([
+    ...(STASH_ON && myStash.signedIn
+      ? [
+          {
+            kind: 'toggle' as const,
+            label: 'In My Stash',
+            checked: yarnColorwayFinderState.onlyStash,
+            onchange: (checked: boolean) =>
+              (yarnColorwayFinderState.onlyStash = checked),
+          },
+        ]
+      : []),
     {
       kind: 'toggle',
       label: 'Hide unavailable links',
@@ -196,30 +201,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
       onchange: (checked) =>
         (yarnColorwayFinderState.hideUnavailable = checked),
     },
-    ...(STASH_ON && myStash.signedIn
-      ? [
-          {
-            kind: 'toggle' as const,
-            label: 'Only in My Stash',
-            checked: yarnColorwayFinderState.onlyStash,
-            onchange: (checked: boolean) =>
-              (yarnColorwayFinderState.onlyStash = checked),
-          },
-        ]
-      : []),
   ]);
 
   // ---- Select mode: pick colorways, then choose what to do with them ----
   // Select starts empty. Picks keep the order they were ticked in (see
   // FinderPicks), and the Actions menu in the bar says what they become: a
-  // palette, a project, My Stash, or text to copy. An action ends Select; the
-  // helpers (Select All Shown, Select My Stash, Clear Selection) don't.
+  // palette, a project, My Stash, or text to copy. An action ends Select;
+  // Cancel clears the picks.
   let selecting = $state(false);
   const picks = new FinderPicks();
   let selectButton = $state<HTMLButtonElement>();
   // Wraps the Actions button, which Select moves focus to
   let actionsHolder = $state<HTMLElement>();
-  let selectBarHeight = $state(0);
 
   async function startSelecting(focus = true) {
     loadStash();
@@ -311,59 +304,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
     await endSelecting();
   }
 
-  // The helpers go by the colorways matching the filters (all of "Showing 100 of 1,234")
-  function selectAllShown() {
-    picks.addAll(sorted);
-  }
-
-  async function selectMyStash() {
-    if (!myStash.signedIn) {
-      promptStashSignIn();
-      return;
-    }
-    // It can't say what's owned until the catalog is loaded
-    if (!myStash.ready) await myStash.load().catch(() => {});
-    const owned = sorted.filter((colorway) => myStash.has(stashRef(colorway)));
-    if (owned.length) picks.addAll(owned);
-    else toast.trigger({ message: NONE_OF_SHOWN_IN_STASH, timeout: 5000 });
-  }
-
   const actionItems = $derived.by((): MoreMenuItem[] => {
     const count = picks.size;
     const none = needsPicks(count);
     const palette = paletteReason(count);
     const pick = (item: MoreMenuItem, reason: string | null): MoreMenuItem =>
       reason ? { ...item, disabled: true, detail: reason } : item;
-    const shownReason = selectAllReason(sorted.length);
+    // My Stash first, and only signed in (a guest has none to add to)
+    const stash = STASH_ON && myStash.signedIn;
     return [
-      pick(
-        {
-          value: 'create-palette',
-          label: 'Create Palette',
-          icon: PaletteIcon,
-          detail: 'In the Yarn Palette Creator',
-          onselect: createPalette,
-        },
-        palette,
-      ),
-      pick(
-        {
-          value: 'start-project',
-          label: 'Start a Project with Them',
-          icon: LayoutGridIcon,
-          detail: 'In the Project Planner, on the Temperature gauge',
-          onselect: startProject,
-        },
-        palette,
-      ),
-      ...(STASH_ON
+      ...(stash
         ? [
             pick(
               {
                 value: 'add-stash',
                 label: 'Add to My Stash',
                 icon: PackagePlusIcon,
-                separate: true,
                 onselect: () => void addPicksToStash(),
               },
               none,
@@ -383,24 +339,31 @@ If not, see <https://www.gnu.org/licenses/>. -->
         : []),
       pick(
         {
-          value: 'copy-hex',
-          label: 'Copy Hex Codes',
-          icon: HashIcon,
-          separate: true,
-          detail: 'Separated by commas',
-          onselect: () =>
-            void copyPicks(
-              hexCodesText(picks.colors),
-              messageForCopiedHexes(count),
-            ),
+          value: 'create-palette',
+          label: 'Create Palette',
+          icon: PaletteIcon,
+          detail: 'In the Yarn Palette Creator',
+          separate: stash,
+          onselect: createPalette,
         },
-        none,
+        palette,
+      ),
+      pick(
+        {
+          value: 'start-project',
+          label: 'Start a Project with Them',
+          icon: LayoutGridIcon,
+          detail: 'In the Project Planner, on the Temperature gauge',
+          onselect: startProject,
+        },
+        palette,
       ),
       pick(
         {
           value: 'copy-names',
           label: 'Copy Names',
           icon: TypeIcon,
+          separate: true,
           detail: 'Brand, yarn and name, one a line',
           onselect: () =>
             void copyPicks(
@@ -412,32 +375,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ),
       pick(
         {
-          value: 'select-all',
-          label: 'Select All Shown',
-          icon: SquareCheckBigIcon,
-          separate: true,
-          detail: `Every colorway matching the filters (${sorted.length.toLocaleString()})`,
-          onselect: selectAllShown,
+          value: 'copy-hex',
+          label: 'Copy Hex Codes',
+          icon: HashIcon,
+          detail: 'Separated by commas',
+          onselect: () =>
+            void copyPicks(
+              hexCodesText(picks.colors),
+              messageForCopiedHexes(count),
+            ),
         },
-        shownReason,
+        none,
       ),
-      ...(STASH_ON
-        ? [
-            {
-              value: 'select-stash',
-              label: 'Select My Stash',
-              icon: PackageCheckIcon,
-              detail: 'The shown colorways you own',
-              onselect: () => void selectMyStash(),
-            },
-          ]
-        : []),
-      {
-        value: 'clear',
-        label: 'Clear Selection',
-        icon: SquareIcon,
-        onselect: () => picks.clear(),
-      },
     ];
   });
 
@@ -790,12 +739,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
               </p>
             {/if}
             <!-- While selecting, under the top bar as the page scrolls, so
-            Actions and Cancel stay in reach -->
+            Actions and Cancel stay in reach. Negative margins cancel the
+            padding and border, so the row doesn't push the list down. -->
             <div
               class={[
                 'flex flex-wrap items-center gap-2',
                 selecting &&
-                  'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 -mx-2 w-[calc(100%+1rem)] border-b px-2 py-2 lg:-mx-4 lg:w-[calc(100%+2rem)] lg:px-4',
+                  'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 -mx-2 -mt-2 -mb-[calc(0.5rem+1px)] w-[calc(100%+1rem)] border-b px-2 py-2 lg:-mx-4 lg:w-[calc(100%+2rem)] lg:px-4',
               ]}
             >
               <ListOptions
@@ -820,17 +770,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       items={actionItems}
                       label="Actions"
                       title="Actions"
-                      triggerClass={menuTriggerClass}
+                      triggerClass="btn preset-tonal-primary"
                       onopen={loadStash}
                     >
-                      Actions
+                      <span
+                        >Actions <span class="tabular-nums"
+                          >({picks.size.toLocaleString()})</span
+                        ></span
+                      >
                       <ChevronDownIcon class="icon-sm" aria-hidden="true" />
                     </MoreMenu>
                   </span>
                   <button
                     type="button"
                     class={menuTriggerClass}
-                    onclick={endSelecting}>Cancel</button
+                    onclick={endSelecting}
+                    ><XIcon aria-hidden="true" /><span>Cancel</span></button
                   >
                 {:else}
                   <button
@@ -889,22 +844,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </div>
         {/snippet}
       </Card>
-      {#if selecting}
-        <!-- Outside the card, which clips: pinned to the bottom of the screen
-        while picking. The Actions menu and Cancel are in the toolbar. -->
-        <div
-          bind:clientHeight={selectBarHeight}
-          class="bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky bottom-0 z-20 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4"
-        >
-          <p
-            class="text-center text-sm font-semibold tabular-nums"
-            role="status"
-            aria-live="polite"
-          >
-            {selectedCount(picks.size)}
-          </p>
-        </div>
-      {/if}
+      <!-- The count is on the Actions button; said here as it changes -->
+      <p class="sr-only" role="status" aria-live="polite">
+        {selecting ? selectedCount(picks.size) : ''}
+      </p>
     </main>
   {/snippet}
   {#snippet footer()}
@@ -997,7 +940,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </AppShell>
 {#if showScrollToTopButton}
   <ToTopButton
-    bottom="{selecting ? selectBarHeight + 10 : 10}px"
+    bottom="10px"
     onClick={() =>
       filtersContainer?.scrollIntoView({
         behavior: 'smooth',

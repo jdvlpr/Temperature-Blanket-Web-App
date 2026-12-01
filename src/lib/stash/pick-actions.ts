@@ -22,9 +22,6 @@ import type { Color } from '#lib/types/yarn-types.js';
 /** The most colors a palette holds, so the most picks that can become one */
 export const MAX_PALETTE_PICKS = 40;
 
-/** The most colorways Select All Shown takes at once */
-export const MAX_SELECT_ALL = 500;
-
 /** Why an action that needs picks can't be chosen yet, or null when it can */
 export const needsPicks = (picked: number): string | null =>
   picked === 0 ? 'Pick colorways first' : null;
@@ -36,15 +33,7 @@ export const paletteReason = (picked: number): string | null =>
     ? `A palette holds up to ${MAX_PALETTE_PICKS} colors`
     : null);
 
-/** Why Select All Shown can't be chosen (shown = the colorways matching now), or null */
-export const selectAllReason = (shown: number): string | null => {
-  if (shown === 0) return 'No colorways shown';
-  return shown > MAX_SELECT_ALL
-    ? `Up to ${MAX_SELECT_ALL} at a time. Narrow the list first`
-    : null;
-};
-
-/** The bar's count: "3 selected" */
+/** The count said as picks change: "3 selected" */
 export const selectedCount = (picked: number): string =>
   `${picked.toLocaleString()} selected`;
 
@@ -73,7 +62,3 @@ export const messageForCopiedHexes = (count: number): string =>
 /** "Copied 3 names" */
 export const messageForCopiedNames = (count: number): string =>
   `Copied ${count.toLocaleString()} ${count === 1 ? 'name' : 'names'}`;
-
-/** Select My Stash found none of the colorways shown in My Stash */
-export const NONE_OF_SHOWN_IN_STASH =
-  'None of the colorways shown are in My Stash';

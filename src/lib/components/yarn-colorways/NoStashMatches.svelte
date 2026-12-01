@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  What a finder says when Only in My Stash leaves nothing: My Stash is empty, or
+  What a finder says when In My Stash leaves nothing: My Stash is empty, or
   nothing in it matches the other filters, with a button that turns the filter off.
 -->
 <script lang="ts">
@@ -24,7 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let {
     onclear,
   }: {
-    /** Turns Only in My Stash off (the page then moves focus) */ onclear: () => void;
+    /** Turns In My Stash off (the page then moves focus) */ onclear: () => void;
   } = $props();
 
   let empty = $derived(myStash.ready && myStash.count === 0);
@@ -39,7 +39,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <p class="text-sm">
     {empty
       ? 'Add colorways from the ⋮ menu on any colorway.'
-      : 'Try changing the other filters, or turn off Only in My Stash.'}
+      : 'Try changing the other filters, or turn off In My Stash.'}
   </p>
   <button
     type="button"
@@ -47,6 +47,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onclick={onclear}
   >
     <XIcon aria-hidden="true" />
-    Turn Off Only in My Stash
+    Turn Off In My Stash
   </button>
 </div>

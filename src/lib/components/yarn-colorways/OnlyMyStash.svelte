@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  The "Only in My Stash" filter's switch, last in a finder's Filters. It's only
+  The "In My Stash" filter's switch, last in a finder's Filters. It's only
   there for someone signed in (without accounts, or signed out, there's no My
   Stash to filter by); if it was on and they sign out, it goes off.
 -->
@@ -41,6 +41,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 {#if STASH_ON && myStash.signedIn}
   <div class={className}>
-    <ToggleSwitch label="Only in My Stash" bind:checked />
+    <ToggleSwitch label="In My Stash" bind:checked />
   </div>
 {/if}

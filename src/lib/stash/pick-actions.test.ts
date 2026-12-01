@@ -18,14 +18,12 @@ import { readPastedColors } from '#lib/utils/color-utils.js';
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PALETTE_PICKS,
-  MAX_SELECT_ALL,
   hexCodesText,
   messageForCopiedHexes,
   messageForCopiedNames,
   namesText,
   needsPicks,
   paletteReason,
-  selectAllReason,
   selectedCount,
 } from './pick-actions';
 
@@ -50,14 +48,6 @@ describe('the reasons an action is out of reach', () => {
     expect(paletteReason(MAX_PALETTE_PICKS)).toBeNull();
     expect(paletteReason(MAX_PALETTE_PICKS + 1)).toBe(
       'A palette holds up to 40 colors',
-    );
-  });
-
-  it('holds Select All Shown to its limit', () => {
-    expect(selectAllReason(0)).toBe('No colorways shown');
-    expect(selectAllReason(MAX_SELECT_ALL)).toBeNull();
-    expect(selectAllReason(MAX_SELECT_ALL + 1)).toBe(
-      'Up to 500 at a time. Narrow the list first',
     );
   });
 });

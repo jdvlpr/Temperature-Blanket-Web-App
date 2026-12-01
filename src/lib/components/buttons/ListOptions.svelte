@@ -201,7 +201,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
           {#if drill.showsMenu}
             <Menu.ItemGroup>
-              {@render sectionLabel('View')}
+              {@render sectionLabel('Display')}
               <!-- Stay open, so the check shows it took -->
               <Menu.OptionItem
                 type="checkbox"
@@ -246,7 +246,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {#if filters.length}
             <Menu.ItemGroup>
               {#if drill.showsMenu}
-                {@render sectionLabel('Filters')}
+                {@render sectionLabel('Filter')}
               {/if}
               {#each filters as filter (filter.label)}
                 {#if filter.kind === 'choice'}
