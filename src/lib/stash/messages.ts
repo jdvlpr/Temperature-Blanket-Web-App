@@ -1,0 +1,115 @@
+// Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+// What My Stash says after a change (a toast, with Undo). Plain functions of
+// the store's counts, so the wording is tested without the page. The text is
+// shown as HTML by the toast, so any colorway name in it is escaped.
+
+import { escapeHtml } from '#lib/utils/string-utils.js';
+
+/** What a signed-out visitor is told when they try My Stash */
+export const STASH_SIGN_IN_MESSAGE =
+  'Sign in to keep track of the yarn you own in My Stash.';
+
+/** The counts of a store result (`StashDone`), as far as the wording needs */
+export type StashCounts = {
+  added: number;
+  removed: number;
+  alreadyThere: number;
+  notCatalog: number;
+  refusedForLimit: number;
+};
+
+/** One colorway added: "Added Teal to My Stash" */
+export function messageForAddOne(
+  { added, alreadyThere, notCatalog }: StashCounts,
+  label: string,
+): string | null {
+  const name = escapeHtml(label);
+  if (added) return `Added ${name} to My Stash`;
+  if (alreadyThere) return `${name} is already in My Stash`;
+  if (notCatalog)
+    return `${name} isn’t catalog yarn, so it can’t go in My Stash`;
+  return null;
+}
+
+/** One colorway removed: "Removed Teal from My Stash" */
+export function messageForRemoveOne(
+  { removed }: StashCounts,
+  label: string,
+): string | null {
+  const name = escapeHtml(label);
+  return removed
+    ? `Removed ${name} from My Stash`
+    : `${name} isn’t in My Stash`;
+}
+
+/**
+ * Add All to My Stash: "Added 8 · 2 aren't catalog yarn". Parts that are zero
+ * are left out. Nothing to say (everything refused for the limit, which has its
+ * own message) is null.
+ */
+export function messageForAddAll({
+  added,
+  alreadyThere,
+  notCatalog,
+}: StashCounts): string | null {
+  if (!added && alreadyThere && !notCatalog)
+    return alreadyThere === 1
+      ? 'That colorway is already in My Stash'
+      : `All ${alreadyThere.toLocaleString()} colorways are already in My Stash`;
+  const parts = [
+    added ? `Added ${added.toLocaleString()}` : '',
+    alreadyThere ? `${alreadyThere.toLocaleString()} already in My Stash` : '',
+    notCatalog
+      ? `${notCatalog.toLocaleString()} ${notCatalog === 1 ? 'isn’t' : 'aren’t'} catalog yarn`
+      : '',
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return (added ? parts : ['Nothing added', ...parts]).join(' · ');
+}
+
+/** Select mode's Done: "Added 5, removed 1", only the parts that aren't zero */
+export function messageForApply({
+  added,
+  removed,
+}: StashCounts): string | null {
+  const parts = [
+    added ? `Added ${added.toLocaleString()}` : '',
+    removed
+      ? `${added ? 'removed' : 'Removed'} ${removed.toLocaleString()}`
+      : '',
+  ].filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+}
+
+/** What Select mode's bar says while choosing: "3 to add, 1 to remove" */
+export function selectSummary(adding: number, removing: number): string {
+  if (!adding && !removing) return 'No changes yet';
+  return [
+    adding ? `${adding.toLocaleString()} to add` : '',
+    removing ? `${removing.toLocaleString()} to remove` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Whether a result changed anything (so Undo makes sense) */
+export const changedAny = ({ added, removed }: StashCounts) =>
+  added > 0 || removed > 0;
+
+/** A colorway's short name for a message: its name, else its hex */
+export const colorwayLabel = (colorway: { name?: string; hex?: string }) =>
+  colorway.name || colorway.hex || 'This color';

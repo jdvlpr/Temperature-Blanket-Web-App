@@ -12,7 +12,25 @@ export const colorwayKey = (colorway: Color) =>
 export type ColorwaySelection = {
   isSelected: (colorway: Color) => boolean;
   ontoggle: (colorway: Color) => void;
+  /** Each card or row is a checkbox (Select mode for My Stash, named by its
+   * colorway) rather than a toggle button (choosing a color) */
+  checkbox?: boolean;
 };
+
+/** A selectable card's button attributes: a checkbox's role and state, or a toggle button's */
+export const selectionAttrs = (
+  selection: ColorwaySelection,
+  colorway: Color,
+  selected: boolean,
+) =>
+  selection.checkbox
+    ? {
+        role: 'checkbox',
+        'aria-checked': selected,
+        'aria-label':
+          `${colorway.name || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim(),
+      }
+    : { 'aria-pressed': selected };
 
 /** How closely a colorway matches the searched color, as a whole percent,
  * or undefined when there's no color search */

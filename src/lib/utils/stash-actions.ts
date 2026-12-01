@@ -1,0 +1,179 @@
+// Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+// What the pages do with My Stash: the store's changes (add, remove, add all,
+// Select mode's apply) with the toast and Undo that follow, the sign-in prompt
+// for guests, and the shared bits (is a color a catalog colorway, is My Stash
+// on). The wording is in $lib/stash/messages.
+
+import { signInHref } from '#lib/accounts/redirect.js';
+import StashSignIn from '#lib/components/modals/StashSignIn.svelte';
+import {
+  STASH_SIGN_IN_MESSAGE,
+  changedAny,
+  colorwayLabel,
+  messageForAddAll,
+  messageForAddOne,
+  messageForApply,
+  messageForRemoveOne,
+} from '#lib/stash/messages.js';
+import type { ColorwayRef } from '#lib/stash/resolve.js';
+import { dialog, toast } from '#lib/state/page-state.svelte.js';
+import {
+  STASH_LIMIT_MESSAGE,
+  myStash,
+  type StashDone,
+  type StashResult,
+} from '#lib/storage/stash.svelte.js';
+import type { Color } from '#lib/types/yarn-types.js';
+
+/** My Stash belongs to accounts, so it is only offered where they are on */
+export const STASH_ON = __ACCOUNTS_ENABLED__;
+
+/** A color that could be a catalog colorway (it has a yarn); custom colors and
+ * a preview's bare hex can't be in My Stash */
+export const isStashable = (
+  color: Partial<Pick<Color, 'brandId' | 'yarnId' | 'hex'>>,
+): boolean => !!color.brandId && !!color.yarnId && !!color.hex;
+
+/** A color as My Stash matches it (a palette color has no name until the catalog gives one) */
+export const stashRef = (color: Color): ColorwayRef => ({
+  brandId: color.brandId ?? '',
+  yarnId: color.yarnId ?? '',
+  hex: color.hex ?? '',
+  name: color.name ?? '',
+});
+
+/** Loads My Stash for a signed-in person (safe to call often). Guests have none. */
+export function loadStash() {
+  if (STASH_ON && myStash.signedIn && !myStash.ready)
+    void myStash.load().catch(() => {
+      // The catalog didn't load: My Stash stays unshown until the next try
+    });
+}
+
+/**
+ * Tells a guest My Stash needs an account, with a way to sign in. Inside an
+ * open dialog (Change Color, Choose Colorways) it's a toast with Sign In
+ * instead, as opening another dialog would replace that one and lose what is in it.
+ */
+export function promptStashSignIn() {
+  if (dialog.opened) {
+    toast.trigger({
+      message: STASH_SIGN_IN_MESSAGE,
+      timeout: 10000,
+      action: {
+        label: 'Sign In',
+        response: () => window.location.assign(signInHref(window.location)),
+      },
+    });
+    return;
+  }
+  dialog.trigger({
+    type: 'component',
+    component: { ref: StashSignIn },
+    options: { title: 'My Stash' },
+  });
+}
+
+const errorToast = (message: string) =>
+  toast.trigger({ message, category: 'error' });
+
+/**
+ * Runs a change to My Stash and says what happened: a toast with Undo when
+ * something changed, a clear error for the limit or a store failure, the
+ * sign-in prompt for a guest. Returns the result when it went through.
+ */
+export async function runStash(
+  change: () => Promise<StashResult>,
+  describe: (done: StashDone) => string | null,
+): Promise<StashDone | null> {
+  if (!myStash.signedIn) {
+    promptStashSignIn();
+    return null;
+  }
+  let result: StashResult;
+  try {
+    result = await change();
+  } catch (e) {
+    console.warn("Can't change My Stash", e);
+    errorToast('Couldn’t update My Stash. Please try again.');
+    return null;
+  }
+  if (!result.ok) {
+    promptStashSignIn();
+    return null;
+  }
+  const done = result;
+  if (done.refusedForLimit) errorToast(STASH_LIMIT_MESSAGE);
+  const message = describe(done);
+  if (message) {
+    toast.trigger({
+      message,
+      action: changedAny(done)
+        ? {
+            label: 'Undo',
+            response: () => {
+              done.undo().then(
+                (undone) => {
+                  if (undone.refusedForLimit) errorToast(STASH_LIMIT_MESSAGE);
+                  else toast.trigger({ message: 'Undone', timeout: 3000 });
+                },
+                (e) => {
+                  console.warn("Can't undo the My Stash change", e);
+                  errorToast('Couldn’t undo that. Please try again.');
+                },
+              );
+            },
+          }
+        : undefined,
+    });
+  }
+  return done;
+}
+
+export const addToStash = (color: Color) =>
+  runStash(
+    () => myStash.add([stashRef(color)]),
+    (done) => messageForAddOne(done, colorwayLabel(color)),
+  );
+
+export const removeFromStash = (color: Color) =>
+  runStash(
+    () => myStash.remove([stashRef(color)]),
+    (done) => messageForRemoveOne(done, colorwayLabel(color)),
+  );
+
+/** Add All to My Stash: the catalog colorways among a palette's colors; the rest are counted, not added */
+export function addAllToStash(colors: Color[]) {
+  const catalog = colors.filter(isStashable);
+  const others = colors.length - catalog.length;
+  return runStash(
+    () => myStash.add(catalog.map(stashRef)),
+    (done) =>
+      messageForAddAll({ ...done, notCatalog: done.notCatalog + others }),
+  );
+}
+
+/** Select mode's Done: every add and remove at once, one undo */
+export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
+  runStash(
+    () =>
+      myStash.apply({
+        add: change.add.map(stashRef),
+        remove: change.remove.map(stashRef),
+      }),
+    messageForApply,
+  );

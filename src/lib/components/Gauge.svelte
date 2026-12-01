@@ -173,7 +173,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {
       value: 'colorways',
       label: 'Choose Colorways',
-      details: 'Pick by brand and yarn',
+      details: 'Pick by brand and yarn, or from My Stash',
       icon: CircleCheckIcon,
     },
     {

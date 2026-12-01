@@ -24,8 +24,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   grown out of the swatch (which fades into it), with black or white text,
   whichever stands out on it. The match keeps its own surface.
 
-  With `selection`, each card (but its ⋮ menu) is one toggle button, led by a
-  circle that's checked when it's selected, beside the swatch.
+  With `selection`, each card (but its ⋮ menu) is one toggle button (or, for
+  `selection.checkbox`, a checkbox), led by a circle that's checked when it's
+  selected, beside the swatch.
 
   With View › Space between off, the cards meet in one block (`joined-grid`).
 -->
@@ -39,9 +40,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     colorwayKey,
     iconColorOn,
     matchPercent,
+    selectionAttrs,
     swatchClass,
     type ColorwaySelection,
   } from './colorway-utils';
+  import StashBadge from './StashBadge.svelte';
+  import { STASH_ON, stashRef, loadStash } from '#lib/utils/stash-actions.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
   import { spaced } from '#lib/components/item-spacing.js';
   import { fillFromSwatch, fillWithColor, mutedText } from './fill-with-color';
 
@@ -57,12 +62,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Joined, a card is a square in the block, with no border of its own
   let cardClass = $derived(joined ? '' : 'card border');
 
-  // A track for the match and "Link unavailable" only when some card
-  // has one, so there's no empty track (and its gap) on every card
+  $effect(() => {
+    if (STASH_ON) loadStash();
+  });
+  const owned = (colorway: Color) =>
+    STASH_ON && myStash.has(stashRef(colorway));
+  // A track for the match, "In My Stash" and "Link unavailable" only when some
+  // card has one, so there's no empty track (and its gap) on every card
   let hasExtras = $derived(
     colorways.some(
       (colorway) =>
-        matchPercent(colorway) !== undefined || colorway.unavailable,
+        matchPercent(colorway) !== undefined ||
+        colorway.unavailable ||
+        owned(colorway),
     ),
   );
   // Literal, so Tailwind finds them. The card's own gap, not the grid's.
@@ -106,8 +118,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.brandName} · {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
-  {#if match !== undefined || colorway.unavailable}
+  {#if match !== undefined || colorway.unavailable || owned(colorway)}
     <span class="flex flex-col items-start gap-1 pt-1">
+      <StashBadge {colorway} />
       {#if match !== undefined}
         <span
           class="bg-surface-200-800 text-surface-950-50 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums"
@@ -163,7 +176,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class="cursor-pointer p-2 text-left {rows} {filled
             ? 'hover-on-color'
             : 'hover:bg-surface-200-800/50'}"
-          aria-pressed={selected}
+          {...selectionAttrs(selection, colorway, selected)}
           onclick={() => selection.ontoggle(colorway)}
         >
           <!-- Room at the end for the ⋮ menu, which isn't part of the toggle -->
@@ -185,7 +198,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <!-- Over the swatch's line, a box the same height and as far down,
         so the button centers on that line whatever its own size -->
         <div class="absolute top-2 right-2 flex h-12 items-center">
-          <ColorwayMoreMenu {colorway} on={filled ? 'color' : 'surface'} />
+          <ColorwayMoreMenu
+            {colorway}
+            on={filled ? 'color' : 'surface'}
+            stash={!selection.checkbox}
+          />
         </div>
       </li>
     {:else}

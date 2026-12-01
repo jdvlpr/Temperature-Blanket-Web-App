@@ -33,6 +33,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     sort = $state<ColorwaySort | null>(null);
     /** Reverse the sort (any but Best match); stays on across sorts */
     reversed = $state(false);
+    /** Only colorways in My Stash (never in a link: it is personal) */
+    onlyStash = $state(false);
   }
 
   const yarnColorwayFinderState = new YarnColorwayFinderState();
@@ -46,6 +48,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import Footer from '#lib/components/Footer.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
   import FiltersButton from '#lib/components/buttons/FiltersButton.svelte';
+  import NoStashMatches from '#lib/components/yarn-colorways/NoStashMatches.svelte';
+  import OnlyMyStash from '#lib/components/yarn-colorways/OnlyMyStash.svelte';
   import ColorSearchField from '#lib/components/ColorSearchField.svelte';
   import SelectYarn from '#lib/components/SelectYarn.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
@@ -65,6 +69,24 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import Spinner from '#lib/components/Spinner.svelte';
   import YarnSourcesNote from '#lib/components/YarnSourcesNote.svelte';
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
+  import { menuTriggerClass } from '#lib/components/menu-styles.js';
+  import {
+    BTN_PRIMARY,
+    BTN_SECONDARY,
+    DIALOG_BUTTONS,
+  } from '#lib/constants/class-constants.js';
+  import { goto } from '$app/navigation';
+  import { parseSelectEntry } from '#lib/stash/select-entry.js';
+  import { selectSummary } from '#lib/stash/messages.js';
+  import { colorwayKey as stashKey } from '#lib/stash/resolve.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import {
+    STASH_ON,
+    applyToStash,
+    loadStash,
+    promptStashSignIn,
+    stashRef,
+  } from '#lib/utils/stash-actions.js';
   import {
     ALL_YARN_WEIGHTS,
     YARN_COLORWAYS_PER_PAGE,
@@ -81,13 +103,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     ChevronDownIcon,
     CircleQuestionMarkIcon,
+    ListChecksIcon,
+    LoaderCircleIcon,
     PlusIcon,
     SearchIcon,
     XIcon,
   } from '@lucide/svelte';
   import { Accordion } from '@skeletonlabs/skeleton-svelte';
   import chroma from 'chroma-js';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
 
   let urlParams: URLSearchParams | undefined;
   let isLoaded = $state(false);
@@ -99,7 +124,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let accordionState: string[] = $state([]);
 
-  // Yarn Weight, Colorway Name and Hide Unavailable Links sit behind the Filters button
+  // Yarn Weight, Colorway Name, Hide Unavailable Links and Only My Stash sit behind the Filters button
   let filtersOpen = $state(false);
   let filtersButton = $state<FiltersButton>();
   // Yarn Weight only shows until a yarn is chosen
@@ -109,6 +134,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnColorwayFinderState.selectedYarnId
     ),
   );
+  /** Only My Stash is on (a guest's is refused, so never on for one) */
+  const stashOnly = $derived(
+    STASH_ON && yarnColorwayFinderState.onlyStash && myStash.signedIn,
+  );
+
   const chips = $derived([
     ...(weightShown && yarnColorwayFinderState.selectedYarnWeightId
       ? [
@@ -134,7 +164,88 @@ If not, see <https://www.gnu.org/licenses/>. -->
           },
         ]
       : []),
+    ...(stashOnly
+      ? [
+          {
+            label: 'Only My Stash',
+            remove: () => (yarnColorwayFinderState.onlyStash = false),
+          },
+        ]
+      : []),
   ]);
+
+  // ---- Select mode: choose colorways for My Stash ----
+  // Owned colorways start checked. Only what differs from My Stash is kept
+  // (key -> what it should become), so choices survive scrolling and filters.
+  let selecting = $state(false);
+  let selectBusy = $state(false);
+  /** Where Done and Cancel go back to (entered with ?select=1&return=) */
+  let returnTo = $state<string | null>(null);
+  const picks = new SvelteMap<string, { colorway: Color; want: boolean }>();
+  let selectButton = $state<HTMLButtonElement>();
+  let selectBar = $state<HTMLDivElement>();
+  let selectBarHeight = $state(0);
+
+  const isChecked = (colorway: Color) =>
+    picks.get(stashKey(stashRef(colorway)))?.want ??
+    myStash.has(stashRef(colorway));
+
+  function toggleChecked(colorway: Color) {
+    const key = stashKey(stashRef(colorway));
+    const want = !isChecked(colorway);
+    if (want === myStash.has(stashRef(colorway))) picks.delete(key);
+    else picks.set(key, { colorway, want });
+  }
+
+  const adding = $derived([...picks.values()].filter((pick) => pick.want));
+  const removing = $derived([...picks.values()].filter((pick) => !pick.want));
+
+  async function startSelecting(focus = true) {
+    if (!myStash.signedIn) {
+      promptStashSignIn();
+      return;
+    }
+    loadStash();
+    picks.clear();
+    selecting = true;
+    if (focus) {
+      await tick();
+      selectBar?.focus();
+    }
+  }
+
+  async function endSelecting() {
+    selecting = false;
+    picks.clear();
+    if (returnTo) {
+      const to = returnTo;
+      returnTo = null;
+      await goto(to);
+      return;
+    }
+    await tick();
+    selectButton?.focus();
+  }
+
+  async function finishSelecting() {
+    if (selectBusy) return;
+    if (!picks.size) {
+      await endSelecting();
+      return;
+    }
+    selectBusy = true;
+    const done = await applyToStash({
+      add: adding.map((pick) => pick.colorway),
+      remove: removing.map((pick) => pick.colorway),
+    });
+    selectBusy = false;
+    // A guest (signed out meanwhile) or an error: the choices stay to try again
+    if (done) await endSelecting();
+  }
+
+  $effect(() => {
+    if (STASH_ON) loadStash();
+  });
 
   onMount(() => {
     initPage();
@@ -144,6 +255,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     await ensureYarnData();
 
     urlParams = new URLSearchParams(window.location.search);
+    const entry = parseSelectEntry(urlParams);
+    if (entry.select && STASH_ON && myStash.signedIn) {
+      // Opened to choose colorways (from My Library's Stash): start clean,
+      // on the yarn it names
+      yarnColorwayFinderState.selectedBrandId = '';
+      yarnColorwayFinderState.selectedYarnId = '';
+      yarnColorwayFinderState.selectedYarnWeightId = '';
+      yarnColorwayFinderState.search = '';
+      yarnColorwayFinderState.hex = '';
+      yarnColorwayFinderState.onlyStash = false;
+    }
     // Load URL
     if (urlParams.has('f')) {
       const f = urlParams.get('f');
@@ -186,6 +308,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     // Open when a link brought filters
     filtersOpen = chips.length > 0;
     isLoaded = true;
+    if (entry.select && STASH_ON && myStash.signedIn) {
+      returnTo = entry.returnTo;
+      void startSelecting(false);
+    }
   }
 
   /** The sort when none is chosen: best match during a color search,
@@ -293,7 +419,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         (!selectedYarnWeightId ||
           colorway.yarnWeightId === selectedYarnWeightId) &&
         (!hideUnavailable || !colorway.unavailable) &&
-        (!find || (colorway.name ?? '').toLowerCase().includes(find)),
+        (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
+        (!stashOnly || myStash.has(stashRef(colorway))),
     );
   });
 
@@ -325,6 +452,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     void yarnColorwayFinderState.reversed;
     itemsToShow = YARN_COLORWAYS_PER_PAGE;
   });
+
+  /** What the cards and rows need while choosing for My Stash; checkboxes, named by their colorway */
+  const selection = $derived(
+    selecting
+      ? { isSelected: isChecked, ontoggle: toggleChecked, checkbox: true }
+      : undefined,
+  );
 
   let shareableURL = $derived(
     getShareableURL({
@@ -430,6 +564,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
               {#if results.length}
                 <ViewMenu bind:value={layout} fillOption compact />
               {/if}
+              {#if STASH_ON && isLoaded && !selecting}
+                <button
+                  bind:this={selectButton}
+                  type="button"
+                  class={menuTriggerClass}
+                  onclick={() => startSelecting()}
+                >
+                  <ListChecksIcon aria-hidden="true" />
+                  <span>Select</span>
+                </button>
+              {/if}
               <FiltersButton
                 bind:this={filtersButton}
                 bind:open={filtersOpen}
@@ -503,6 +648,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 />
                 <span>Hide colorways with unavailable links</span>
               </label>
+
+              <OnlyMyStash
+                bind:checked={yarnColorwayFinderState.onlyStash}
+                class="col-span-12"
+              />
             </div>
 
             {#if !filtersOpen}
@@ -514,15 +664,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {#if results.length}
               <div class="my-4 w-full">
                 {#if layout === 'grid'}
-                  <ColorwayCards colorways={results} />
+                  <ColorwayCards colorways={results} {selection} />
                 {:else}
-                  <ColorwayRows colorways={results} />
+                  <ColorwayRows colorways={results} {selection} />
                 {/if}
               </div>
-            {:else if !isLoaded}
+            {:else if !isLoaded || (stashOnly && !myStash.ready)}
               <div class="mx-auto my-6">
                 <Spinner />
               </div>
+            {:else if stashOnly}
+              <NoStashMatches
+                onclear={() => {
+                  yarnColorwayFinderState.onlyStash = false;
+                  filtersButton?.focus();
+                }}
+              />
             {:else}
               <div class="bg-warning-500/20 card my-2 w-full p-4">
                 <p>No Matching Colorways</p>
@@ -541,6 +698,46 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </div>
         {/snippet}
       </Card>
+      {#if selecting}
+        <!-- Outside the card, which clips: pinned to the bottom of the screen
+        while choosing. Focus lands here when Select starts. -->
+        <div
+          bind:this={selectBar}
+          bind:clientHeight={selectBarHeight}
+          tabindex="-1"
+          role="region"
+          aria-label="Choosing colorways for My Stash"
+          class="bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky bottom-0 z-20 flex flex-col gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none sm:px-4"
+        >
+          <p class="text-center text-sm">
+            <span class="font-semibold">Select colorways for My Stash.</span>
+            Checked ones are yours.
+          </p>
+          <p class="text-center text-sm" role="status" aria-live="polite">
+            {selectSummary(adding.length, removing.length)}
+          </p>
+          <div class={DIALOG_BUTTONS}>
+            <button
+              type="button"
+              class={BTN_SECONDARY}
+              disabled={selectBusy}
+              onclick={endSelecting}>Cancel</button
+            >
+            <button
+              type="button"
+              class={BTN_PRIMARY}
+              disabled={selectBusy}
+              onclick={finishSelecting}
+            >
+              {#if selectBusy}<LoaderCircleIcon
+                  class="animate-spin"
+                  aria-hidden="true"
+                />{/if}
+              Done
+            </button>
+          </div>
+        </div>
+      {/if}
     </main>
   {/snippet}
   {#snippet footer()}
@@ -633,7 +830,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </AppShell>
 {#if showScrollToTopButton}
   <ToTopButton
-    bottom="10px"
+    bottom="{selecting ? selectBarHeight + 10 : 10}px"
     onClick={() =>
       filtersContainer?.scrollIntoView({
         behavior: 'smooth',

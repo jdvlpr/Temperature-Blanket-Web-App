@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   Choose yarn colorways from the catalog, laid out like the Yarn Colorway
   Finder: filters, then a Sort and View menu over the colorways as cards or
-  rows, with Show More. With `matchHex`, every colorway shows its match and
+  rows, with Show More. Its Filters end with Only My Stash. With `matchHex`, every colorway shows its match and
   Best match comes first. `limit` keeps just the last one chosen.
 -->
 <script lang="ts">
@@ -32,6 +32,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
+  import NoStashMatches from '#lib/components/yarn-colorways/NoStashMatches.svelte';
+  import OnlyMyStash from '#lib/components/yarn-colorways/OnlyMyStash.svelte';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { STASH_ON, stashRef } from '#lib/utils/stash-actions.js';
   import {
     canReverse,
     colorwaySortOptions,
@@ -89,8 +93,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   /** Reverse the sort (any but Best match); stays on across sorts */
   let reversed = $state(false);
   let yarnDataReady = $state(false);
+  /** Only colorways in My Stash (signed in; a guest's check is refused) */
+  let onlyStash = $state(false);
+  let stashOnly = $derived(STASH_ON && onlyStash && myStash.signedIn);
 
-  // Yarn Weight and Colorway Name sit behind the Filters button
+  // Yarn Weight, Colorway Name and Only My Stash sit behind the Filters button
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(!(selectedBrandId && selectedYarnId));
   const chips = $derived([
@@ -109,6 +116,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
             remove: () => (search = ''),
           },
         ]
+      : []),
+    ...(stashOnly
+      ? [{ label: 'Only My Stash', remove: () => (onlyStash = false) }]
       : []),
   ]);
   let filtersOpen = $state(untrack(() => !!search));
@@ -153,7 +163,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
       selectedYarnId,
       selectedYarnWeightId,
     }).filter(
-      (colorway) => !find || (colorway.name ?? '').toLowerCase().includes(find),
+      (colorway) =>
+        (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
+        (!stashOnly || myStash.has(stashRef(colorway))),
     );
   });
 
@@ -313,6 +325,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/if}
     </div>
   </div>
+
+  <OnlyMyStash bind:checked={onlyStash} class="col-span-full" />
 </div>
 
 {#if !filtersOpen}
@@ -347,10 +361,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
       >
     </div>
   {/if}
-{:else if !yarnDataReady}
+{:else if !yarnDataReady || (stashOnly && !myStash.ready)}
   <div class="mx-auto my-6">
     <Spinner />
   </div>
+{:else if stashOnly}
+  <NoStashMatches
+    onclear={() => {
+      onlyStash = false;
+      filtersButton?.focus();
+    }}
+  />
 {:else}
   <p class="text-center italic">No Matching Colorways</p>
 {/if}

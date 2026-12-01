@@ -22,6 +22,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   size, with a black or white icon, whichever stands out on that color, and
   a tint of that on hover. Either way it stays tinted while its menu is open, so a tap on a
   phone (which has no hover) shows it too.
+  With My Stash on (accounts), a catalog colorway's menu has Add to My Stash /
+  Remove from My Stash (a guest is asked to sign in); `stash={false}` leaves it
+  out (the finder's Select mode, where the card's check decides).
   With `oninsert`, it offers Add color before / after, and with `onremove`,
   it ends with Remove, for a color in a palette.
 -->
@@ -33,6 +36,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ExternalLinkIcon,
     InfoIcon,
     Link2OffIcon,
+    PackageMinusIcon,
+    PackagePlusIcon,
     Trash2Icon,
   } from '@lucide/svelte';
   import InsertColorIcon from '#lib/components/buttons/InsertColorIcon.svelte';
@@ -46,6 +51,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
     HTMLAnchorAttributes,
     HTMLButtonAttributes,
   } from 'svelte/elements';
+  import {
+    STASH_ON,
+    addToStash,
+    isStashable,
+    loadStash,
+    removeFromStash,
+    stashRef,
+  } from '#lib/utils/stash-actions.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
   import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
   import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
   import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
@@ -66,6 +80,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** Offers Remove, e.g. "Remove color 3" */
     onremove?: () => void;
     removeLabel?: string;
+    /** Offers Add to / Remove from My Stash for a catalog colorway (default on) */
+    stash?: boolean;
   }
 
   let {
@@ -75,7 +91,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     insertAxis = 'column',
     onremove,
     removeLabel = 'Remove',
+    stash = true,
   }: Props = $props();
+  let stashItem = $derived(STASH_ON && stash && isStashable(colorway));
+  let owned = $derived(stashItem && myStash.has(stashRef(colorway)));
 
   // Grid places colors side by side (rows of tiles), list stacks them
   let insertLayout = $derived<'grid' | 'list'>(
@@ -111,9 +130,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <Menu
   positioning={menuPositioning('bottom-end')}
+  onOpenChange={(details) => {
+    if (details.open && stashItem) loadStash();
+  }}
   onSelect={(details) => {
     const copy = copies.find((c) => c.value === details.value);
     if (copy) copyColorwayText(copy.text);
+    else if (details.value === 'stash')
+      void (owned ? removeFromStash(colorway) : addToStash(colorway));
     else if (details.value === 'insert-before') oninsert?.('before');
     else if (details.value === 'insert-after') oninsert?.('after');
     else if (details.value === 'remove') onremove?.();
@@ -164,6 +188,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <Menu.Item value="link-unavailable" class={menuItemClass}>
             <Link2OffIcon aria-hidden="true" />
             <span>Link Unavailable…</span>
+          </Menu.Item>
+          <Menu.Separator />
+        {/if}
+        {#if stashItem}
+          <Menu.Item value="stash" class={menuItemClass}>
+            {#if owned}
+              <PackageMinusIcon aria-hidden="true" />
+              <span>Remove from My Stash</span>
+            {:else}
+              <PackagePlusIcon aria-hidden="true" />
+              <span>Add to My Stash</span>
+            {/if}
           </Menu.Item>
           <Menu.Separator />
         {/if}

@@ -23,8 +23,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   the cards do (see ColorwayCards), and the swatch's room closes as the color
   grows out of it, so the text moves over to the row's start.
 
-  With `selection`, each row (but its ⋮ menu) is one toggle button, led by a
-  circle that's checked when it's selected.
+  With `selection`, each row (but its ⋮ menu) is one toggle button (or, for
+  `selection.checkbox`, a checkbox), led by a circle that's checked when it's
+  selected.
 
   With View › Space between on, each row is its own card, apart from the next.
 -->
@@ -39,9 +40,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     colorwayKey,
     iconColorOn,
     matchPercent,
+    selectionAttrs,
     swatchClass,
     type ColorwaySelection,
   } from './colorway-utils';
+  import StashBadge from './StashBadge.svelte';
+  import { STASH_ON, loadStash } from '#lib/utils/stash-actions.js';
   import { spaced } from '#lib/components/item-spacing.js';
   import { fillFromSwatch, fillWithColor, mutedText } from './fill-with-color';
 
@@ -52,6 +56,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let { colorways, selection }: Props = $props();
 
+  $effect(() => {
+    if (STASH_ON) loadStash();
+  });
   let filled = $derived(fillWithColor.on);
   let isSpaced = $derived(spaced('list'));
   // Apart, each row is a card, rounded and bordered on its own (its
@@ -110,6 +117,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </span>
     {/if}
+    <StashBadge {colorway} class="mt-0.5" />
     <!-- Under the name where the list is narrow, so the name keeps its room -->
     {#if match !== undefined}{@render matchPill(
         match,
@@ -150,7 +158,7 @@ toggle button) rounds like a card. -->
           class="{filled
             ? 'hover-on-color'
             : 'hover:bg-surface-200-800/50'} flex min-w-0 flex-1 cursor-pointer items-center gap-3 p-2 text-left {ROW_FOCUS}"
-          aria-pressed={selected}
+          {...selectionAttrs(selection, colorway, selected)}
           onclick={() => selection.ontoggle(colorway)}
           data-row-toggle
         >
@@ -164,7 +172,11 @@ toggle button) rounds like a card. -->
           {/if}
           {@render row(colorway)}
         </button>
-        <ColorwayMoreMenu {colorway} on={filled ? 'color' : 'surface'} />
+        <ColorwayMoreMenu
+          {colorway}
+          on={filled ? 'color' : 'surface'}
+          stash={!selection.checkbox}
+        />
       </li>
     {:else}
       <li
