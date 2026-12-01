@@ -168,7 +168,7 @@ show only in builds with accounts. -->
         href="/gallery"
         class="link">Gallery</a
       >: press
-      <span class="font-bold">Starred</span> beside Sort.
+      <span class="font-bold">Starred</span> beside View.
       <a
         href="/documentation/gallery-and-ravelry#star-gallery-pages"
         class="link">About stars</a

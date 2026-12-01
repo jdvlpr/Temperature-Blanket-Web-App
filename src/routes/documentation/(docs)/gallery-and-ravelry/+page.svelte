@@ -64,7 +64,7 @@ Ravelry need accounts, so show only in builds with them. -->
   </ul>
   <DocsShot
     src="explore/gallery"
-    alt="The Gallery's Projects: a search box, Sort: Popular, past week, View and Filters, then cards of temperature blankets from around the world, each with its picture, place and dates, when it was published and how many views it has, a ⋮ and a star."
+    alt="The Gallery's Projects: a search box with Yarn beside it, then View, then cards of temperature blankets from around the world, each with its picture, place and dates, when it was published and how many views it has, a ⋮ and a star."
     caption="The Gallery."
   />
 </section>
@@ -148,7 +148,7 @@ Ravelry need accounts, so show only in builds with them. -->
     <p>
       Signed in, press the star on someone's gallery project or palette to find
       it again later. To see only your starred pages, press
-      <span class="font-bold">Starred</span> beside Sort in the Gallery, on
+      <span class="font-bold">Starred</span> beside View in the Gallery, on
       Projects or Yarn Palettes. Search, filters and the sorts
       <span class="font-bold">Recently starred</span>,
       <span class="font-bold">Newest published</span> and

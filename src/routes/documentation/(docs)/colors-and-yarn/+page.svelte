@@ -41,7 +41,7 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
     <li>
       <span class="font-bold">Palette Gallery:</span> palettes shared by
       everyone, with the gallery's search, filters and sorting{#if __ACCOUNTS_ENABLED__}.
-        Press <span class="font-bold">Starred</span> beside Sort to see only the ones
+        Press <span class="font-bold">Starred</span> beside View to see only the ones
         you've starred{/if}.
     </li>
     <li>

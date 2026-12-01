@@ -42,14 +42,12 @@ Gallery, which has its own page, and the Globe (opened from the Gallery). -->
       Search by a color: type a hex code, or pick a color from a photo with the
       image button beside the color field. Photos stay on your device.
     </li>
+    <li>Narrow it down by yarn weight and colorway name.</li>
     <li>
-      <span class="font-bold">Filters</span> narrow it down by yarn weight and colorway
-      name, and can hide colorways with unavailable links.
-    </li>
-    <li>
-      Sort the results, and switch between a grid and a list. Each colorway's ⋮
-      has its shop link (or, when that page is gone, where its colors came from)
-      and copies its name or hex code.
+      <span class="font-bold">View</span> sorts the results, shows them as a list
+      or a grid, and can hide colorways with unavailable links. Each colorway's ⋮
+      has its shop link (or, when that page is gone, where its colors came from) and
+      copies its name or hex code.
     </li>
   </ul>
   <DocsShot

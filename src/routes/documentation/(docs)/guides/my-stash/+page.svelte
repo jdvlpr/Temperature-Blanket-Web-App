@@ -143,10 +143,12 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
   <section class="flex flex-col gap-3">
     <h2 id="only-my-stash" class="text-2xl font-bold">Show Only Your Yarn</h2>
     <p>
-      In the Yarn Colorway Finder, press <span class="font-bold">Filters</span>
+      In the Yarn Colorway Finder, press <span class="font-bold">View</span>
       and turn on <span class="font-bold">In My Stash</span>. It works with the
       brand, weight and color filters, and shows as a chip you can remove. The
-      same switch is in <span class="font-bold">Change Color</span> and
+      same choice is in the View menu of
+      <span class="font-bold">Change Color</span>
+      and
       <span class="font-bold">Choose Colorways</span>, so you can build a
       palette from what you have. The filter only shows once you're signed in.
     </p>

@@ -160,7 +160,10 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
     yarn:
   </p>
   <ol class="ml-6 list-decimal space-y-1">
-    <li>Press <span class="font-bold">Filters</span>, and choose your yarn.</li>
+    <li>
+      Choose your yarn under <span class="font-bold">Yarn</span>, beside the
+      search.
+    </li>
     <li>
       Check <span class="font-bold">Only</span> followed by your yarn's name (like
       Only Stylecraft Special DK), so every color is that yarn, not just some.
