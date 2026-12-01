@@ -42,6 +42,7 @@ const components = [
   // My Library
   { '/': '/my-projects', comment: 'My Projects' },
   { '/': '/my-palettes', comment: 'My Palettes' },
+  { '/': '/my-stash', comment: 'My Stash' },
 ];
 
 export const GET: RequestHandler = () =>
