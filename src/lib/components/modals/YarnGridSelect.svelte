@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   Choose yarn colorways from the catalog, laid out like the Yarn Colorway
   Finder: filters, then a Sort and View menu over the colorways as cards or
-  rows, with Show More. Its Filters end with Only My Stash. With `matchHex`, every colorway shows its match and
+  rows, with Show More. Its Filters end with Only in My Stash. With `matchHex`, every colorway shows its match and
   Best match comes first. `limit` keeps just the last one chosen.
 -->
 <script lang="ts">
@@ -97,7 +97,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let onlyStash = $state(false);
   let stashOnly = $derived(STASH_ON && onlyStash && myStash.signedIn);
 
-  // Yarn Weight, Colorway Name and Only My Stash sit behind the Filters button
+  // Yarn Weight, Colorway Name and Only in My Stash sit behind the Filters button
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(!(selectedBrandId && selectedYarnId));
   const chips = $derived([
@@ -118,7 +118,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         ]
       : []),
     ...(stashOnly
-      ? [{ label: 'Only My Stash', remove: () => (onlyStash = false) }]
+      ? [{ label: 'Only in My Stash', remove: () => (onlyStash = false) }]
       : []),
   ]);
   let filtersOpen = $state(untrack(() => !!search));

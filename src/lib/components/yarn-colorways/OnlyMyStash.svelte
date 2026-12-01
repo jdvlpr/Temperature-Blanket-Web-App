@@ -14,17 +14,14 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  The "Only My Stash" filter's checkbox, last in a finder's Filters. Without
-  accounts it isn't there. A guest who checks it is asked to sign in (My Stash
-  needs an account), and it stays unchecked.
+  The "Only in My Stash" filter's switch, last in a finder's Filters. It's only
+  there for someone signed in (without accounts, or signed out, there's no My
+  Stash to filter by); if it was on and they sign out, it goes off.
 -->
 <script lang="ts">
+  import ToggleSwitch from '#lib/components/buttons/ToggleSwitch.svelte';
   import { myStash } from '#lib/storage/stash.svelte.js';
-  import {
-    STASH_ON,
-    loadStash,
-    promptStashSignIn,
-  } from '#lib/utils/stash-actions.js';
+  import { STASH_ON, loadStash } from '#lib/utils/stash-actions.js';
   import type { ClassValue } from 'svelte/elements';
 
   let {
@@ -35,26 +32,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
   $effect(() => {
     if (STASH_ON) loadStash();
   });
+
+  // Signed out, the filter is off, so it's off when they sign in again too
+  $effect(() => {
+    if (checked && !myStash.signedIn) checked = false;
+  });
 </script>
 
-{#if STASH_ON}
-  <label
-    class={['flex w-fit cursor-pointer items-center gap-2 text-sm', className]}
-  >
-    <input
-      type="checkbox"
-      class="checkbox"
-      checked={checked && myStash.signedIn}
-      onchange={(event) => {
-        const input = event.currentTarget;
-        if (!myStash.signedIn) {
-          input.checked = false;
-          promptStashSignIn();
-          return;
-        }
-        checked = input.checked;
-      }}
-    />
-    <span>Only My Stash</span>
-  </label>
+{#if STASH_ON && myStash.signedIn}
+  <div class={className}>
+    <ToggleSwitch label="Only in My Stash" bind:checked />
+  </div>
 {/if}
