@@ -1,37 +1,46 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** The colorway results, as cards or list rows */
-const colorways = (page: Page) => page.getByRole('listitem');
+/** The colorway results, as cards or list rows (not the filter chips) */
+const colorways = (page: Page) =>
+  page.locator('li:not([aria-label="Filters on"] > li)');
 
 /** A card's or row's "more" (⋮) button, which opens its link and copy options */
 const moreMenuButtons = (page: Page) =>
   page.getByRole('button', { name: /^More for / });
 
-/** Switch the results to the list, through the View menu */
-const showList = async (page: Page) => {
-  const view = page.getByRole('button', { name: /^View/ });
-  await view.click();
-  await page.getByRole('menuitemradio', { name: 'List' }).click();
-  // The button just says View (its icon shows which); the menu checks List
-  await view.click();
-  await expect(
-    page.getByRole('menuitemradio', { name: 'List' }),
-  ).toHaveAttribute('aria-checked', 'true');
-  await page.keyboard.press('Escape');
+/** The View menu: Grid | List, the sorts and the filters */
+const openView = async (page: Page) => {
+  await page.getByRole('button', { name: /^View/ }).click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  return menu;
 };
 
-/** Search by color name, which is in the Filters, collapsed until opened */
+/** A sort in the View menu; the current one's name says if it's reversed */
+const sortItem = (page: Page, name: string | RegExp) =>
+  page.getByRole('menuitemradio', {
+    name: typeof name === 'string' ? new RegExp(`^${name}`) : name,
+  });
+
+/** Switch the results to the list, in the View menu */
+const showList = async (page: Page) => {
+  const menu = await openView(page);
+  const list = menu.getByRole('menuitemradio', { name: 'List' });
+  await list.click();
+  await expect(list).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+};
+
+/** Search by colorway name, the field beside Yarn */
 const searchByName = async (page: Page, name: string) => {
-  await page.getByRole('button', { name: /^Filters/ }).click();
-  const searchInput = page.getByPlaceholder('e.g., Wisteria, Cream');
-  await expect(searchInput).toBeVisible();
-  await searchInput.fill(name);
+  await page.getByPlaceholder('e.g., Wisteria, Cream').fill(name);
 };
 
 test.describe('Yarn Colorway Finder', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/yarn-colorway-finder');
-    // The colorways load once the page does, and opening the Filters or
+    // The colorways load once the page does, and opening View or
     // typing before then is lost
     await expect(colorways(page).first()).toBeVisible();
   });
@@ -135,38 +144,42 @@ test.describe('Yarn Colorway Finder', () => {
     await colorInput.fill('#FFFDD0');
     // The color is read as it's typed (on key up)
     await colorInput.press('End');
-    const sortButton = page.getByRole('button', { name: /^Sort: / });
-    await expect(sortButton).toHaveText(/Best match/);
     await expect(page.getByText(/close match/)).toBeVisible();
 
-    await sortButton.click();
-    const reverse = page.getByRole('menuitemcheckbox', { name: 'Reverse' });
-    await expect(reverse).toBeDisabled();
-    await page.getByRole('menuitemradio', { name: 'Lightness' }).click();
-    await expect(sortButton).toHaveText(/Lightness/);
+    await openView(page);
+    await expect(sortItem(page, 'Best match')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await sortItem(page, 'Lightness').click();
 
-    // Reverse stays on when the sort changes
-    await sortButton.click();
-    await reverse.click();
-    await expect(reverse).toHaveAttribute('aria-checked', 'true');
-    await page.keyboard.press('Escape');
-    await expect(sortButton).toHaveText(/Lightness, reversed/);
-    await sortButton.click();
-    await page.getByRole('menuitemradio', { name: 'Name' }).click();
-    await expect(sortButton).toHaveText(/Name, reversed/);
+    // The current sort chosen again reverses it, and Reverse stays on when
+    // the sort changes
+    await openView(page);
+    await sortItem(page, 'Lightness').click();
+    await openView(page);
+    await expect(sortItem(page, 'Lightness, reversed')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await sortItem(page, 'Name').click();
+    await openView(page);
+    await expect(sortItem(page, 'Name, reversed')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   test('Show More adds to the end without moving the first colorways', async ({
     page,
   }) => {
-    const sortButton = page.getByRole('button', { name: /^Sort: / });
+    await openView(page);
     // Without a color, it sorts by yarn
-    await expect(sortButton).toHaveText(/Yarn/);
-    await sortButton.click();
     await expect(
-      page.getByRole('menuitemradio', { name: 'Best match' }),
-    ).toHaveCount(0);
-    await page.getByRole('menuitemradio', { name: 'Lightness' }).click();
+      page.getByRole('menuitemradio', { name: 'Yarn', exact: true }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(sortItem(page, 'Best match')).toHaveCount(0);
+    await sortItem(page, 'Lightness').click();
 
     const first = await colorways(page).first().textContent();
     const shown = await colorways(page).count();
@@ -177,8 +190,10 @@ test.describe('Yarn Colorway Finder', () => {
 
   test('A shared link keeps its sort', async ({ page }) => {
     await page.goto('/yarn-colorway-finder?n=Cream&s=name&r=1');
-    await expect(page.getByRole('button', { name: /^Sort: / })).toHaveText(
-      /Name, reversed/,
+    await openView(page);
+    await expect(sortItem(page, 'Name, reversed')).toHaveAttribute(
+      'aria-checked',
+      'true',
     );
   });
 });

@@ -47,15 +47,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import Card from '#lib/components/Card.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
-  import FiltersButton from '#lib/components/buttons/FiltersButton.svelte';
+  import ListOptions, {
+    type ListFilter,
+  } from '#lib/components/buttons/ListOptions.svelte';
   import NoStashMatches from '#lib/components/yarn-colorways/NoStashMatches.svelte';
-  import OnlyMyStash from '#lib/components/yarn-colorways/OnlyMyStash.svelte';
   import ColorSearchField from '#lib/components/ColorSearchField.svelte';
   import SelectYarn from '#lib/components/SelectYarn.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
-  import SortSelectMenu from '#lib/components/SortSelectMenu.svelte';
-  import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
   import {
     canReverse,
     closeMatches,
@@ -64,7 +63,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     isColorwaySort,
     sortColorways,
   } from '#lib/components/yarn-colorways/colorway-utils.js';
-  import SelectYarnWeight from '#lib/components/SelectYarnWeight.svelte';
   import Share from '#lib/components/Share.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import YarnSourcesNote from '#lib/components/YarnSourcesNote.svelte';
@@ -144,9 +142,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let accordionState: string[] = $state([]);
 
-  // Yarn Weight, Colorway Name, Hide Unavailable Links and Only in My Stash sit behind the Filters button
-  let filtersOpen = $state(false);
-  let filtersButton = $state<FiltersButton>();
+  // Grid or List, Sort and the filters (Yarn Weight, Hide Unavailable Links,
+  // Only in My Stash) are all in the View menu; Colorway Name, a search, is
+  // on the page beside Yarn
+  let viewOptions = $state<{ focus: () => void }>();
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(
     !(
@@ -168,14 +167,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
           },
         ]
       : []),
-    ...(yarnColorwayFinderState.search
-      ? [
-          {
-            label: `Name: ${yarnColorwayFinderState.search}`,
-            remove: () => (yarnColorwayFinderState.search = ''),
-          },
-        ]
-      : []),
     ...(yarnColorwayFinderState.hideUnavailable
       ? [
           {
@@ -189,6 +180,71 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {
             label: 'Only in My Stash',
             remove: () => (yarnColorwayFinderState.onlyStash = false),
+          },
+        ]
+      : []),
+  ]);
+
+  /** The yarn weights of the yarns on offer (the chosen brand's, or all) */
+  const yarnWeights = $derived.by(() => {
+    if (!isLoaded) return [];
+    const ids = new Set(
+      getBrands()
+        .filter(
+          (brand) =>
+            !yarnColorwayFinderState.selectedBrandId ||
+            brand.id === yarnColorwayFinderState.selectedBrandId,
+        )
+        .flatMap((brand) => brand.yarns.map((yarn) => yarn.weightId)),
+    );
+    return ALL_YARN_WEIGHTS.filter((weight) => weight.id && ids.has(weight.id));
+  });
+
+  // My Stash loads for Only in My Stash; signed out it's off, so it's off
+  // when they sign in again too (as OnlyMyStash)
+  $effect(() => {
+    if (STASH_ON) loadStash();
+  });
+  $effect(() => {
+    if (yarnColorwayFinderState.onlyStash && !myStash.signedIn)
+      yarnColorwayFinderState.onlyStash = false;
+  });
+
+  const viewFilters = $derived<ListFilter[]>([
+    ...(weightShown && yarnWeights.length
+      ? [
+          {
+            kind: 'choice' as const,
+            label: 'Yarn Weight',
+            current: yarnColorwayFinderState.selectedYarnWeightId ?? '',
+            choices: [
+              { value: '', label: 'All' },
+              ...yarnWeights.map((weight) => ({
+                value: weight.id as string,
+                label: weight.name,
+              })),
+            ],
+            onchoose: (value: string) =>
+              (yarnColorwayFinderState.selectedYarnWeightId = value as
+                YarnWeight['id'] | ''),
+          },
+        ]
+      : []),
+    {
+      kind: 'toggle',
+      label: 'Hide unavailable links',
+      checked: yarnColorwayFinderState.hideUnavailable,
+      onchange: (checked) =>
+        (yarnColorwayFinderState.hideUnavailable = checked),
+    },
+    ...(STASH_ON && myStash.signedIn
+      ? [
+          {
+            kind: 'toggle' as const,
+            label: 'Only in My Stash',
+            checked: yarnColorwayFinderState.onlyStash,
+            onchange: (checked: boolean) =>
+              (yarnColorwayFinderState.onlyStash = checked),
           },
         ]
       : []),
@@ -488,8 +544,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       { threshold: 1 },
     );
     if (filtersContainer) scrollObserver.observe(filtersContainer);
-    // Open when a link brought filters
-    filtersOpen = chips.length > 0;
     isLoaded = true;
     if (entry.select) void startSelecting(false);
   }
@@ -694,14 +748,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <div class="my-2 flex flex-col items-start">
             <div
               bind:this={filtersContainer}
-              class="my-2 grid w-full scroll-mt-[66px] grid-cols-12 items-end justify-between gap-4"
+              class="my-2 grid w-full scroll-mt-[66px] grid-cols-12 items-start justify-between gap-4"
             >
               <div class="col-span-full">
                 <ColorSearchField bind:hex={yarnColorwayFinderState.hex} />
               </div>
 
               {#key isLoaded}
-                <div class="col-span-12 w-full">
+                <div class="col-span-12 w-full md:col-span-7">
                   <SelectYarn
                     preselectDefaultYarn={false}
                     bind:selectedBrandId={
@@ -712,6 +766,34 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   />
                 </div>
               {/key}
+              <div class="label col-span-12 w-full md:col-span-5">
+                <label class="label-text" for="yarn-select-search-input">
+                  Colorway Name
+                </label>
+                <div class={[FIELD_GROUP, 'w-full grid-cols-[auto_1fr_auto]']}>
+                  <span class="label label-text" aria-hidden="true"
+                    ><SearchIcon /></span
+                  >
+                  <input
+                    id="yarn-select-search-input"
+                    autocomplete="off"
+                    placeholder="e.g., Wisteria, Cream"
+                    type="text"
+                    class="input truncate"
+                    bind:value={yarnColorwayFinderState.search}
+                  />
+                  {#if yarnColorwayFinderState.search}
+                    <button
+                      aria-label="Clear Search"
+                      class="btn hover:preset-tonal-surface"
+                      onclick={() => {
+                        yarnColorwayFinderState.search = '';
+                      }}
+                      ><XIcon />
+                    </button>
+                  {/if}
+                </div>
+              </div>
             </div>
 
             {#if results.length}
@@ -735,21 +817,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 -mx-2 w-[calc(100%+1rem)] border-b px-2 py-2 lg:-mx-4 lg:w-[calc(100%+2rem)] lg:px-4',
               ]}
             >
-              {#if results.length}
-                <SortSelectMenu
-                  options={colorwaySortOptions(!!yarnColorwayFinderState.hex)}
-                  current={sort}
-                  {canReverse}
-                  reversed={yarnColorwayFinderState.reversed}
-                  onsort={(chosen) => (yarnColorwayFinderState.sort = chosen)}
-                  onreverse={(reversed) =>
-                    (yarnColorwayFinderState.reversed = reversed)}
-                  compact
-                />
-              {/if}
-              {#if results.length}
-                <ViewMenu bind:value={layout} fillOption compact />
-              {/if}
+              <ListOptions
+                bind:this={viewOptions}
+                sorts={colorwaySortOptions(!!yarnColorwayFinderState.hex)}
+                {sort}
+                {canReverse}
+                reversed={yarnColorwayFinderState.reversed}
+                onsort={(chosen) => (yarnColorwayFinderState.sort = chosen)}
+                onreverse={(reversed) =>
+                  (yarnColorwayFinderState.reversed = reversed)}
+                bind:layout
+                fillOption
+                count={chips.length}
+                onclear={() => chips.forEach((chip) => chip.remove())}
+                filters={viewFilters}
+              />
               {#if STASH_ON && isLoaded}
                 {#if selecting}
                   <span bind:this={actionsHolder} class="contents">
@@ -781,89 +863,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   </button>
                 {/if}
               {/if}
-              <FiltersButton
-                bind:this={filtersButton}
-                bind:open={filtersOpen}
-                count={chips.length}
-                controls="finder-filters"
-              />
             </div>
 
-            <div
-              id="finder-filters"
-              hidden={!filtersOpen}
-              class="my-2 grid w-full grid-cols-12 items-end gap-4"
-            >
-              {#if isLoaded}
-                {#key yarnColorwayFinderState.selectedBrandId || yarnColorwayFinderState.selectedYarnId}
-                  <div
-                    class="col-span-12 w-full md:col-span-4"
-                    class:hidden={!weightShown}
-                  >
-                    <SelectYarnWeight
-                      selectedBrandId={yarnColorwayFinderState.selectedBrandId}
-                      bind:selectedYarnWeightId={
-                        yarnColorwayFinderState.selectedYarnWeightId
-                      }
-                    />
-                  </div>
-                {/key}
-              {/if}
-
-              <div
-                class={[
-                  'label col-span-12 w-full',
-                  weightShown && 'md:col-span-8',
-                ]}
-              >
-                <label class="label-text" for="yarn-select-search-input">
-                  Colorway Name
-                </label>
-                <div class={[FIELD_GROUP, 'w-full grid-cols-[auto_1fr_auto]']}>
-                  <span class="label label-text" aria-hidden="true"
-                    ><SearchIcon /></span
-                  >
-                  <input
-                    id="yarn-select-search-input"
-                    autocomplete="off"
-                    placeholder="e.g., Wisteria, Cream"
-                    type="text"
-                    class="input truncate"
-                    bind:value={yarnColorwayFinderState.search}
-                  />
-                  {#if yarnColorwayFinderState.search}
-                    <button
-                      aria-label="Clear Search"
-                      class="btn hover:preset-tonal-surface"
-                      onclick={() => {
-                        yarnColorwayFinderState.search = '';
-                      }}
-                      ><XIcon />
-                    </button>
-                  {/if}
-                </div>
-              </div>
-
-              <label
-                class="col-span-12 flex w-fit cursor-pointer items-center gap-2 text-sm"
-              >
-                <input
-                  type="checkbox"
-                  class="checkbox"
-                  bind:checked={yarnColorwayFinderState.hideUnavailable}
-                />
-                <span>Hide colorways with unavailable links</span>
-              </label>
-
-              <OnlyMyStash
-                bind:checked={yarnColorwayFinderState.onlyStash}
-                class="col-span-12"
-              />
-            </div>
-
-            {#if !filtersOpen}
+            {#if chips.length}
               <div class="my-2">
-                <FilterChips {chips} onremove={() => filtersButton?.focus()} />
+                <FilterChips {chips} onremove={() => viewOptions?.focus()} />
               </div>
             {/if}
 
@@ -883,7 +887,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <NoStashMatches
                 onclear={() => {
                   yarnColorwayFinderState.onlyStash = false;
-                  filtersButton?.focus();
+                  viewOptions?.focus();
                 }}
               />
             {:else}
