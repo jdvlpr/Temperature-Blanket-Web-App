@@ -20,7 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 -->
 <script lang="ts">
   import { menuTriggerClass } from '#lib/components/menu-styles.js';
-  import { ChevronDownIcon, ListFilterIcon } from '@lucide/svelte';
+  import { ChevronDownIcon, FunnelIcon } from '@lucide/svelte';
 
   let {
     open = $bindable(false),
@@ -49,7 +49,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   aria-controls={controls}
   onclick={() => (open = !open)}
 >
-  <ListFilterIcon aria-hidden="true" />
+  <FunnelIcon aria-hidden="true" />
   <span
     >Filters{#if count}<span aria-hidden="true"> · {count}</span><span
         class="sr-only">, {count} on</span
