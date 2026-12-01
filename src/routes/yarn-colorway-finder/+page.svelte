@@ -47,6 +47,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import Card from '#lib/components/Card.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
+  import SelectYarnWeight from '#lib/components/SelectYarnWeight.svelte';
   import ListOptions, {
     type ListFilter,
   } from '#lib/components/buttons/ListOptions.svelte';
@@ -142,9 +143,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let accordionState: string[] = $state([]);
 
-  // Grid or List, Sort and the filters (Yarn Weight, Hide Unavailable Links,
-  // Only in My Stash) are all in the View menu; Colorway Name, a search, is
-  // on the page beside Yarn
+  // Sort, Grid or List and the on/off filters (Hide Unavailable Links, Only in
+  // My Stash) are in the View menu; Yarn Weight and Colorway Name are on the
+  // page beside Yarn
   let viewOptions = $state<{ focus: () => void }>();
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(
@@ -159,14 +160,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 
   const chips = $derived([
-    ...(weightShown && yarnColorwayFinderState.selectedYarnWeightId
-      ? [
-          {
-            label: `${ALL_YARN_WEIGHTS.find((weight) => weight.id === yarnColorwayFinderState.selectedYarnWeightId)?.name} weight`,
-            remove: () => (yarnColorwayFinderState.selectedYarnWeightId = ''),
-          },
-        ]
-      : []),
     ...(yarnColorwayFinderState.hideUnavailable
       ? [
           {
@@ -185,21 +178,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : []),
   ]);
 
-  /** The yarn weights of the yarns on offer (the chosen brand's, or all) */
-  const yarnWeights = $derived.by(() => {
-    if (!isLoaded) return [];
-    const ids = new Set(
-      getBrands()
-        .filter(
-          (brand) =>
-            !yarnColorwayFinderState.selectedBrandId ||
-            brand.id === yarnColorwayFinderState.selectedBrandId,
-        )
-        .flatMap((brand) => brand.yarns.map((yarn) => yarn.weightId)),
-    );
-    return ALL_YARN_WEIGHTS.filter((weight) => weight.id && ids.has(weight.id));
-  });
-
   // My Stash loads for Only in My Stash; signed out it's off, so it's off
   // when they sign in again too (as OnlyMyStash)
   $effect(() => {
@@ -210,38 +188,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnColorwayFinderState.onlyStash = false;
   });
 
-  // A weight the chosen brand doesn't have would hide every colorway: off
-  // (once loaded, so a link's weight isn't lost before the yarns are known)
-  $effect(() => {
-    const weightId = yarnColorwayFinderState.selectedYarnWeightId;
-    if (
-      isLoaded &&
-      weightId &&
-      !yarnWeights.some((weight) => weight.id === weightId)
-    )
-      yarnColorwayFinderState.selectedYarnWeightId = '';
-  });
-
   const viewFilters = $derived<ListFilter[]>([
-    ...(weightShown && yarnWeights.length
-      ? [
-          {
-            kind: 'choice' as const,
-            label: 'Yarn Weight',
-            current: yarnColorwayFinderState.selectedYarnWeightId ?? '',
-            choices: [
-              { value: '', label: 'All' },
-              ...yarnWeights.map((weight) => ({
-                value: weight.id as string,
-                label: weight.name,
-              })),
-            ],
-            onchoose: (value: string) =>
-              (yarnColorwayFinderState.selectedYarnWeightId = value as
-                YarnWeight['id'] | ''),
-          },
-        ]
-      : []),
     {
       kind: 'toggle',
       label: 'Hide unavailable links',
@@ -767,7 +714,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
               </div>
 
               {#key isLoaded}
-                <div class="col-span-12 w-full md:col-span-7">
+                <div
+                  class={[
+                    'col-span-12 w-full',
+                    weightShown ? 'md:col-span-6' : 'md:col-span-7',
+                  ]}
+                >
                   <SelectYarn
                     preselectDefaultYarn={false}
                     bind:selectedBrandId={
@@ -778,7 +730,24 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   />
                 </div>
               {/key}
-              <div class="label col-span-12 w-full md:col-span-5">
+              {#if isLoaded && weightShown}
+                {#key yarnColorwayFinderState.selectedBrandId}
+                  <div class="col-span-12 w-full sm:col-span-6 md:col-span-3">
+                    <SelectYarnWeight
+                      selectedBrandId={yarnColorwayFinderState.selectedBrandId}
+                      bind:selectedYarnWeightId={
+                        yarnColorwayFinderState.selectedYarnWeightId
+                      }
+                    />
+                  </div>
+                {/key}
+              {/if}
+              <div
+                class={[
+                  'label col-span-12 w-full',
+                  weightShown ? 'sm:col-span-6 md:col-span-3' : 'md:col-span-5',
+                ]}
+              >
                 <label class="label-text" for="yarn-select-search-input">
                   Colorway Name
                 </label>

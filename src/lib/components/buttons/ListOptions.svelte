@@ -33,9 +33,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <!-- @component
-  One View menu for a list, as the iPhone's pull-down menus: Grid | List on
-  top, then the sorts (choosing the current one again reverses it, with an
-  arrow beside it), Fill backgrounds and Space between, then the page's
+  One View menu for a list, as the iPhone's pull-down menus, in three
+  sections named in their divider lines: Sort (choosing the current one again
+  reverses it, with an arrow beside it), View (Show as list, Fill backgrounds,
+  Space between), then Filters: the page's
   `filters` and Clear Filters. A menu, so it opens over the page and never
   moves the list; text searches stay on the page, since a menu can't hold a
   text field. `focus()` is for after a chip removes a filter.
@@ -61,8 +62,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ArrowUpIcon,
     CheckIcon,
     ChevronDownIcon,
-    LayoutGridIcon,
-    LayoutListIcon,
     ListFilterIcon,
   } from '@lucide/svelte';
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
@@ -105,11 +104,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let uid = $props.id();
   let holder = $state<HTMLElement>();
 
-  const layouts = [
-    { value: 'grid', label: 'Grid', icon: LayoutGridIcon },
-    { value: 'list', label: 'List', icon: LayoutListIcon },
-  ] as const;
-
   let isReversed = $derived(
     !!onreverse && !!sort && reversed && canReverse(sort),
   );
@@ -118,21 +112,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
   export function focus() {
     holder?.querySelector('button')?.focus();
   }
-
-  // As the app's segmented switchers (see main.css), on the menu's own
-  // surface-100 / 900: the track a step lighter, the chosen piece white (700
-  // dark) with its 1px edge
-  const segmentClass = [
-    'rounded-base flex flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 font-medium',
-    'text-surface-800 dark:text-surface-200 data-highlighted:bg-surface-200-800',
-    // The keyboard's place shows on the chosen piece too
-    'data-highlighted:outline-primary-600-400 data-highlighted:outline-2 data-highlighted:outline-offset-1',
-    'data-[state=checked]:text-surface-950 dark:data-[state=checked]:text-surface-50 data-[state=checked]:font-semibold',
-    'data-[state=checked]:bg-white dark:data-[state=checked]:bg-surface-700',
-    'data-[state=checked]:shadow-[0_0_0_1px_var(--color-surface-600),0_1px_3px_rgb(0_0_0/0.18)]',
-    'dark:data-[state=checked]:shadow-[0_0_0_1px_var(--color-surface-300),0_1px_3px_rgb(0_0_0/0.5)]',
-  ].join(' ');
 </script>
+
+<!-- A section's name, very small, set into the line above it -->
+{#snippet sectionLabel(text: string)}
+  <Menu.ItemGroupLabel
+    class="text-surface-700-300 flex items-center gap-2 px-2 pt-2 pb-1 text-[0.6875rem] leading-none font-semibold tracking-wider uppercase"
+  >
+    <span>{text}</span>
+    <span aria-hidden="true" class="bg-surface-300-700 h-px flex-1"></span>
+  </Menu.ItemGroupLabel>
+{/snippet}
 
 <span bind:this={holder} class="contents">
   <Menu
@@ -157,30 +147,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <Portal>
       <Menu.Positioner class={drillPositionerClass}>
         <Menu.Content class="{menuContentClass} pointer-events-auto min-w-64">
-          {#if drill.showsMenu}
-            <Menu.ItemGroup
-              aria-label="Layout"
-              class="bg-surface-50 dark:bg-surface-950 border-surface-200-800 rounded-base mb-1 flex gap-1 border p-1"
-            >
-              {#each layouts as choice (choice.value)}
-                <Menu.OptionItem
-                  type="radio"
-                  value="layout-{choice.value}"
-                  checked={layout === choice.value}
-                  onCheckedChange={() => (layout = choice.value)}
-                  closeOnSelect={false}
-                  class={segmentClass}
-                >
-                  <choice.icon class="shrink-0" aria-hidden="true" />
-                  <span>{choice.label}</span>
-                </Menu.OptionItem>
-              {/each}
-            </Menu.ItemGroup>
-          {/if}
-
           {#if sorts?.length && sort && onsort && drill.showsMenu}
-            <Menu.Separator />
-            <Menu.ItemGroup aria-label="Sort">
+            <Menu.ItemGroup>
+              {@render sectionLabel('Sort')}
               <span id="{uid}-reverse" class="sr-only"
                 >Choose again to reverse</span
               >
@@ -230,39 +199,55 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </Menu.ItemGroup>
           {/if}
 
-          {#if fillOption && drill.showsMenu}
-            <Menu.Separator />
-            <!-- Stay open, so the check shows it took -->
-            <Menu.OptionItem
-              type="checkbox"
-              value="fill"
-              checked={fillWithColor.on}
-              closeOnSelect={false}
-              onCheckedChange={(checked) => (fillWithColor.on = checked)}
-              class={menuItemClass}
-            >
-              <span class="min-w-0 flex-1">Fill backgrounds</span>
-              <MenuCheckbox checked={fillWithColor.on} />
-            </Menu.OptionItem>
-            <!-- For the layout shown: a grid and a list each keep their own -->
-            <Menu.OptionItem
-              type="checkbox"
-              value="spaced"
-              checked={isSpaced}
-              closeOnSelect={false}
-              onCheckedChange={(checked) => setSpaced(layout, checked)}
-              class={menuItemClass}
-            >
-              <span class="min-w-0 flex-1">Space between</span>
-              <MenuCheckbox checked={isSpaced} />
-            </Menu.OptionItem>
+          {#if drill.showsMenu}
+            <Menu.ItemGroup>
+              {@render sectionLabel('View')}
+              <!-- Stay open, so the check shows it took -->
+              <Menu.OptionItem
+                type="checkbox"
+                value="list"
+                checked={layout === 'list'}
+                closeOnSelect={false}
+                onCheckedChange={(checked) =>
+                  (layout = checked ? 'list' : 'grid')}
+                class={menuItemClass}
+              >
+                <span class="min-w-0 flex-1">Show as list</span>
+                <MenuCheckbox checked={layout === 'list'} />
+              </Menu.OptionItem>
+              {#if fillOption}
+                <Menu.OptionItem
+                  type="checkbox"
+                  value="fill"
+                  checked={fillWithColor.on}
+                  closeOnSelect={false}
+                  onCheckedChange={(checked) => (fillWithColor.on = checked)}
+                  class={menuItemClass}
+                >
+                  <span class="min-w-0 flex-1">Fill backgrounds</span>
+                  <MenuCheckbox checked={fillWithColor.on} />
+                </Menu.OptionItem>
+                <!-- For the layout shown: a grid and a list each keep their own -->
+                <Menu.OptionItem
+                  type="checkbox"
+                  value="spaced"
+                  checked={isSpaced}
+                  closeOnSelect={false}
+                  onCheckedChange={(checked) => setSpaced(layout, checked)}
+                  class={menuItemClass}
+                >
+                  <span class="min-w-0 flex-1">Space between</span>
+                  <MenuCheckbox checked={isSpaced} />
+                </Menu.OptionItem>
+              {/if}
+            </Menu.ItemGroup>
           {/if}
 
           {#if filters.length}
-            {#if drill.showsMenu}
-              <Menu.Separator />
-            {/if}
-            <Menu.ItemGroup aria-label="Filters">
+            <Menu.ItemGroup>
+              {#if drill.showsMenu}
+                {@render sectionLabel('Filters')}
+              {/if}
               {#each filters as filter (filter.label)}
                 {#if filter.kind === 'choice'}
                   <MenuSubmenu

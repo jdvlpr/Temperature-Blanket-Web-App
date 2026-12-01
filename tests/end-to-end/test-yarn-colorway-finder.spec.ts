@@ -8,7 +8,7 @@ const colorways = (page: Page) =>
 const moreMenuButtons = (page: Page) =>
   page.getByRole('button', { name: /^More for / });
 
-/** The View menu: Grid | List, the sorts and the filters */
+/** The View menu: the sorts, Show as list and the like, and the filters */
 const openView = async (page: Page) => {
   await page.getByRole('button', { name: /^View/ }).click();
   const menu = page.getByRole('menu');
@@ -25,7 +25,7 @@ const sortItem = (page: Page, name: string | RegExp) =>
 /** Switch the results to the list, in the View menu */
 const showList = async (page: Page) => {
   const menu = await openView(page);
-  const list = menu.getByRole('menuitemradio', { name: 'List' });
+  const list = menu.getByRole('menuitemcheckbox', { name: 'Show as list' });
   await list.click();
   await expect(list).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');

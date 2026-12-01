@@ -102,10 +102,10 @@ export const COLORWAY_SORTS = [
     details: 'Closest to your color',
     needsColor: true,
   },
+  { value: 'by-yarn', label: 'Yarn', details: 'By brand, then yarn' },
   { value: 'rainbow', label: 'Hue', details: 'Rainbow order, grays last' },
   { value: 'light-to-dark', label: 'Lightness', details: 'Light to dark' },
   { value: 'name', label: 'Name', details: 'A to Z' },
-  { value: 'by-yarn', label: 'Yarn', details: 'By brand, then yarn' },
 ] as const satisfies readonly {
   value: string;
   label: string;
