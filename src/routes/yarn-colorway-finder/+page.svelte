@@ -210,6 +210,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnColorwayFinderState.onlyStash = false;
   });
 
+  // A weight the chosen brand doesn't have would hide every colorway: off
+  // (once loaded, so a link's weight isn't lost before the yarns are known)
+  $effect(() => {
+    const weightId = yarnColorwayFinderState.selectedYarnWeightId;
+    if (
+      isLoaded &&
+      weightId &&
+      !yarnWeights.some((weight) => weight.id === weightId)
+    )
+      yarnColorwayFinderState.selectedYarnWeightId = '';
+  });
+
   const viewFilters = $derived<ListFilter[]>([
     ...(weightShown && yarnWeights.length
       ? [

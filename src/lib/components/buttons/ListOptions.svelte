@@ -102,6 +102,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } = $props();
 
   const drill = provideMenuDrill();
+  let uid = $props.id();
   let holder = $state<HTMLElement>();
 
   const layouts = [
@@ -124,6 +125,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const segmentClass = [
     'rounded-base flex flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 font-medium',
     'text-surface-800 dark:text-surface-200 data-highlighted:bg-surface-200-800',
+    // The keyboard's place shows on the chosen piece too
+    'data-highlighted:outline-primary-600-400 data-highlighted:outline-2 data-highlighted:outline-offset-1',
     'data-[state=checked]:text-surface-950 dark:data-[state=checked]:text-surface-50 data-[state=checked]:font-semibold',
     'data-[state=checked]:bg-white dark:data-[state=checked]:bg-surface-700',
     'data-[state=checked]:shadow-[0_0_0_1px_var(--color-surface-600),0_1px_3px_rgb(0_0_0/0.18)]',
@@ -178,6 +181,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {#if sorts?.length && sort && onsort && drill.showsMenu}
             <Menu.Separator />
             <Menu.ItemGroup aria-label="Sort">
+              <span id="{uid}-reverse" class="sr-only"
+                >Choose again to reverse</span
+              >
               {#each sorts as option (option.value)}
                 {@const current = option.value === sort}
                 {@const reversible = !!onreverse && canReverse(option.value)}
@@ -191,6 +197,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     else onsort(option.value);
                   }}
                   class={menuItemClass}
+                  aria-describedby={current && reversible
+                    ? `${uid}-reverse`
+                    : undefined}
                   aria-label={current && isReversed
                     ? `${option.label}, reversed`
                     : undefined}
