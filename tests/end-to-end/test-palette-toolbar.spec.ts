@@ -33,7 +33,7 @@ test.describe('Palette toolbar', () => {
     // On the Yarn page, saved and gallery palettes copy their colors into
     // the palette being made (Palette › Open… opens one itself)
     for (const name of [
-      'My Palettes',
+      'My Library',
       'Palette Gallery',
       'Gradients',
       'Choose Colorways',

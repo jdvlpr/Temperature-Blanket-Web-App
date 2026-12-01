@@ -35,7 +35,7 @@ PaletteStatusButton, PaletteTitle, autosave). -->
   <p>
     It works like a project's gauge, without ranges. Press
     <span class="font-bold">Get Colors</span> for
-    <span class="font-bold">My Palettes</span>,
+    <span class="font-bold">My Library</span>,
     <span class="font-bold">Palette Gallery</span>,
     <span class="font-bold">Preset Gradients</span>,
     <span class="font-bold">Choose Colorways</span>,
@@ -52,7 +52,7 @@ PaletteStatusButton, PaletteTitle, autosave). -->
     caption="A palette of six yarn colors."
   />
   <p>
-    Choosing a palette from <span class="font-bold">My Palettes</span> or the
+    Choosing a palette from <span class="font-bold">My Library</span> or the
     <span class="font-bold">Palette Gallery</span> copies its colors into this
     one; it doesn't open that palette. To edit a saved palette itself, press
     <span class="font-bold">Palette</span>, then

@@ -141,7 +141,7 @@ here. -->
   </ol>
   <DocsShot
     src="colors-and-yarn/get-colors"
-    alt="The Get Colors menu: Choose Colorways, From an Image and Random; then My Palettes, Palette Gallery and Preset Gradients; then Paste Colors or Code, each with a short description."
+    alt="The Get Colors menu: Choose Colorways, From an Image and Random; then My Library, Palette Gallery and Preset Gradients; then Paste Colors or Code, each with a short description."
     caption="Get Colors."
   />
   <p>

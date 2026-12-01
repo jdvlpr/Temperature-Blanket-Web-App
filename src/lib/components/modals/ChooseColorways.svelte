@@ -37,9 +37,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   interface Props {
     updateGauge: (update: { _colors: Color[] }) => void;
+    /** Only My Stash (Get Colors › My Library › Stash) */
+    lockStash?: boolean;
   }
 
-  let { updateGauge }: Props = $props();
+  let { updateGauge, lockStash = false }: Props = $props();
 
   let selectedColors: Color[] = $state([]);
   let selectedBrandId = $state('');
@@ -117,6 +119,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     bind:selectedYarnId
     {matchHex}
     defaultSort="by-yarn"
+    {lockStash}
     onSelection={() => (cleared = null)}
     onClickScrollToTop={() => {
       container?.scrollIntoView({

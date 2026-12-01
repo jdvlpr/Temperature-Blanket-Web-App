@@ -16,7 +16,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- My Stash: the colorway menus' Add to / Remove from My Stash, the finder's
 Select (pick, then Actions in the toolbar: palette, project, My Stash, copy), Add All to My Stash (Palette panel, My Palettes cards), My Library's
 Stash page (StashYarnList, StashYarnScreen, Add Yarn), the In My Stash filter
-(finder, Change Color, Choose Colorways), GetPaletteFromImage's My Stash Only
+(finder, Change Color, Choose Colorways), Get Colors › My Library › Stash,
+GetPaletteFromImage's My Stash Only
 and RandomPalette's Use My Stash. Needs accounts, so the steps show only in
 builds with them.
 TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Stash page. -->
@@ -158,6 +159,13 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <h2 id="use-in-palettes" class="text-2xl font-bold">
       Make a Palette From Your Stash
     </h2>
+    <h3 class="text-lg font-bold">Pick From Your Stash</h3>
+    <p>
+      Press <span class="font-bold">Get Colors</span>, then
+      <span class="font-bold">My Library</span>, then
+      <span class="font-bold">Stash</span> at the top. Pick colorways in the
+      order you want them, then press <span class="font-bold">Save</span>.
+    </p>
     <h3 class="text-lg font-bold">Match a Photo to Your Yarn</h3>
     <ol class="ml-6 list-decimal space-y-1">
       <li>

@@ -14,8 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Palettes to use on a gauge from one source, chosen in Get Colors: My
-Palettes (saved), the Palette Gallery (when signed in, with Starred; each with
-the toolbar its page has), or Gradients -->
+Library (saved palettes, or, by a Palettes | Stash switcher, colorways picked
+from My Stash as in Choose Colorways), the Palette Gallery (when signed in, with
+Starred; each with the toolbar its page has), or Gradients -->
 
 <script module lang="ts">
   export type PaletteSourceKind = 'saved' | 'gallery' | 'gradients';
@@ -23,6 +24,8 @@ the toolbar its page has), or Gradients -->
 
 <script lang="ts">
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
+  import ChooseColorways from '#lib/components/modals/ChooseColorways.svelte';
+  import StashSignIn from '#lib/components/modals/StashSignIn.svelte';
   import PaletteSchemes from '#lib/components/PaletteSchemes.svelte';
   import SavedPalettes from '#lib/components/SavedPalettes.svelte';
   import SavedPalettesToolbar from '#lib/components/SavedPalettesToolbar.svelte';
@@ -30,6 +33,11 @@ the toolbar its page has), or Gradients -->
   import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
   import { libraryFilters } from '#lib/state/library-filters.svelte.js';
   import { countGalleryView } from '#lib/accounts/gallery-views.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { STASH_ON, loadStash } from '#lib/utils/stash-actions.js';
+  import { yarnBall } from '@lucide/lab';
+  import { Icon, PackageIcon } from '@lucide/svelte';
+  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import { onMount } from 'svelte';
 
@@ -58,12 +66,20 @@ the toolbar its page has), or Gradients -->
   let top: HTMLElement | undefined = $state();
   let showScrollToTopButton = $state(false);
 
-  // My Palettes' counts, for its toolbar
+  // My Library's saved palettes' counts, for its toolbar
   let total = $state<number | null>(null);
   let matching = $state(0);
 
+  /** My Library's side: saved palettes, or My Stash */
+  let side = $state<'palettes' | 'stash'>('palettes');
+  const hasStash = $derived(source === 'saved' && STASH_ON);
+  const stashCount = $derived(
+    myStash.signedIn && myStash.ready ? myStash.count : null,
+  );
+
   onMount(() => {
     ensureYarnData();
+    if (STASH_ON) loadStash();
   });
 
   $effect(() => {
@@ -80,47 +96,100 @@ the toolbar its page has), or Gradients -->
   });
 </script>
 
-<!-- Out of the column below, so it adds no space -->
-<div bind:this={top}></div>
-<div
-  class="flex w-full max-w-full flex-col px-2 pb-4 sm:min-h-[60svh] sm:w-[36rem] md:w-[44rem] lg:w-[62rem]"
-  bind:this={container}
->
-  {#if !inProject && source !== 'gradients'}
-    <p class="text-surface-700-300 px-2 pb-2 text-sm">
-      Replace this palette's colors with the selected palette.
-      {#if source === 'saved'}
-        To edit a saved palette itself, use <span class="font-bold"
-          >Palette › Open…</span
-        >.
-      {/if}
-    </p>
+{#snippet count(value: number | null)}
+  {#if typeof value === 'number'}
+    <span
+      class="bg-surface-950/10 dark:bg-surface-50/15 rounded-full px-1.5 text-xs tabular-nums"
+      aria-hidden="true">{value}</span
+    >
+    <span class="sr-only">({value})</span>
   {/if}
-  {#if source === 'saved'}
-    <div class="flex flex-col px-2">
-      <SavedPalettesToolbar {total} {matching} />
-    </div>
-    <SavedPalettes
-      {updateGauge}
-      filters={libraryFilters}
-      oncount={(count) => ({ total, matching } = count)}
-    />
-  {:else if source === 'gallery'}
-    <YarnPaletteGallery
-      mode="use"
-      onuse={(palette) => {
-        void countGalleryView(palette.postId);
-        updateGauge({ _colors: palette.colors, _schemeId: 'Custom' });
-      }}
-    />
-  {:else}
-    <PaletteSchemes {updateGauge} bind:numberOfColors />
-  {/if}
+{/snippet}
 
-  {#if showScrollToTopButton}
-    <ToTopButton
-      onClick={() => container?.scrollIntoView({ behavior: 'smooth' })}
-      bottom="1rem"
-    />
+{#if hasStash}
+  <!-- Two equal halves, centered, the whole width on phones (as Mine | Starred) -->
+  <SegmentedControl
+    class="items-center px-2 pb-2"
+    value={side}
+    onValueChange={(e) => {
+      if (e.value === 'palettes' || e.value === 'stash') side = e.value;
+    }}
+  >
+    <SegmentedControl.Label class="sr-only"
+      >Get colors from</SegmentedControl.Label
+    >
+    <SegmentedControl.Control class="grid grid-cols-2 max-sm:w-full">
+      <SegmentedControl.Indicator />
+      <SegmentedControl.Item value="palettes" class="min-w-0">
+        <SegmentedControl.ItemText class="flex items-center gap-1">
+          <Icon iconNode={yarnBall} class="shrink-0" aria-hidden="true" />
+          <span>Palettes</span>
+          {@render count(total)}
+        </SegmentedControl.ItemText>
+        <SegmentedControl.ItemHiddenInput />
+      </SegmentedControl.Item>
+      <SegmentedControl.Item value="stash" class="min-w-0">
+        <SegmentedControl.ItemText class="flex items-center gap-1">
+          <PackageIcon class="shrink-0" aria-hidden="true" />
+          <span>Stash</span>
+          {@render count(stashCount)}
+        </SegmentedControl.ItemText>
+        <SegmentedControl.ItemHiddenInput />
+      </SegmentedControl.Item>
+    </SegmentedControl.Control>
+  </SegmentedControl>
+{/if}
+
+{#if hasStash && side === 'stash'}
+  <!-- Choose Colorways, only My Stash: pick colorways in order, then Use -->
+  {#if myStash.signedIn}
+    <ChooseColorways {updateGauge} lockStash />
+  {:else}
+    <StashSignIn />
   {/if}
-</div>
+{:else}
+  <!-- Out of the column below, so it adds no space -->
+  <div bind:this={top}></div>
+  <div
+    class="flex w-full max-w-full flex-col px-2 pb-4 sm:min-h-[60svh] sm:w-[36rem] md:w-[44rem] lg:w-[62rem]"
+    bind:this={container}
+  >
+    {#if !inProject && source !== 'gradients'}
+      <p class="text-surface-700-300 px-2 pb-2 text-sm">
+        Replace this palette's colors with the selected palette.
+        {#if source === 'saved'}
+          To edit a saved palette itself, use <span class="font-bold"
+            >Palette › Open…</span
+          >.
+        {/if}
+      </p>
+    {/if}
+    {#if source === 'saved'}
+      <div class="flex flex-col px-2">
+        <SavedPalettesToolbar {total} {matching} />
+      </div>
+      <SavedPalettes
+        {updateGauge}
+        filters={libraryFilters}
+        oncount={(count) => ({ total, matching } = count)}
+      />
+    {:else if source === 'gallery'}
+      <YarnPaletteGallery
+        mode="use"
+        onuse={(palette) => {
+          void countGalleryView(palette.postId);
+          updateGauge({ _colors: palette.colors, _schemeId: 'Custom' });
+        }}
+      />
+    {:else}
+      <PaletteSchemes {updateGauge} bind:numberOfColors />
+    {/if}
+
+    {#if showScrollToTopButton}
+      <ToTopButton
+        onClick={() => container?.scrollIntoView({ behavior: 'smooth' })}
+        bottom="1rem"
+      />
+    {/if}
+  </div>
+{/if}

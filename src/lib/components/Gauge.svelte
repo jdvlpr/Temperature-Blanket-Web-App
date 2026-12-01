@@ -49,15 +49,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
     shuffleColors,
   } from '#lib/utils/color-utils.js';
   import { historyChange } from '#lib/utils/feedback.svelte.js';
+  import { STASH_ON } from '#lib/utils/stash-actions.js';
   import {
     BlendIcon,
-    BookmarkIcon,
     CalendarDaysIcon,
     ChevronDownIcon,
     CircleCheckIcon,
     ClipboardPasteIcon,
     ImageIcon,
     LandmarkIcon,
+    LibraryBigIcon,
     RefreshCwIcon,
     ShuffleIcon,
   } from '@lucide/svelte';
@@ -139,14 +140,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Palettes to choose from. On the Yarn page, choosing one copies its colors
   // into the palette being made (Palette › Open… opens one itself), so the
-  // details say so. Bookmark matches Save Palette; Landmark matches Gallery
-  // in the sidebar.
+  // details say so. The icons match the sidebar's My Library and Gallery.
   const paletteSources = $derived([
     {
       value: 'saved',
-      label: 'My Palettes',
-      details: inProject ? 'Ones you saved' : 'Copy colors from one you saved',
-      icon: BookmarkIcon,
+      label: 'My Library',
+      details: inProject
+        ? 'Saved palettes, or colorways in My Stash'
+        : 'Copy colors from a saved palette, or pick from My Stash',
+      icon: LibraryBigIcon,
     },
     {
       value: 'gallery',
@@ -165,7 +167,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   ]);
 
   const paletteSourceTitles: Record<PaletteSourceKind, string> = {
-    saved: 'My Palettes',
+    saved: 'My Library',
     gallery: 'Palette Gallery',
     gradients: 'Preset Gradients',
   };
@@ -175,7 +177,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {
       value: 'colorways',
       label: 'Choose Colorways',
-      details: 'Pick by brand and yarn, or from My Stash',
+      details: 'Pick by brand and yarn',
       icon: CircleCheckIcon,
     },
     {
@@ -217,7 +219,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
               updateGauge,
             },
           },
-          options: { size: 'large', title: paletteSourceTitles[value] },
+          // My Library's Stash side is Choose Colorways, which needs the height
+          options: {
+            size: value === 'saved' && STASH_ON ? 'full' : 'large',
+            title: paletteSourceTitles[value],
+          },
         });
         break;
       case 'colorways':
