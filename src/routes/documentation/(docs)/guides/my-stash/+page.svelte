@@ -102,9 +102,9 @@ TODO: screenshots (DocsShot) of the Select bar and the Stash page. -->
         by brand, yarn or colorway name.
       </li>
       <li>
-        The Yarn Colorway Finder opens on that yarn in Select. Check the
-        colorways you own and press <span class="font-bold">Done</span>. You
-        come back to your Stash list.
+        That yarn's colorways open in the same dialog. Check the ones you own
+        and press <span class="font-bold">Done</span>. Your Stash list shows the
+        yarn.
       </li>
     </ol>
     <p>

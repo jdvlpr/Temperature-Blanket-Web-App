@@ -17,10 +17,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   My Stash's list: one card per yarn (brand · yarn, its weight and how many
   colorways, then a strip of round swatches, +N past a few), each a link to
   that yarn's screen. Sorted by name (brand, then yarn) or by what was added
-  last; the search finds a brand, yarn or colorway. + Add Yarn opens the yarn
-  search. Colorways no longer in the catalog stay under their yarn, counted.
-  Coming back from the finder or a yarn's screen, `focusYarn` scrolls its card
-  into view and focuses it.
+  last; the search finds a brand, yarn or colorway. + Add Yarn opens a dialog:
+  the yarn search, then that yarn's colorways to check off; when it's done, the
+  yarn's card is scrolled into view and focused. Colorways no longer in the
+  catalog stay under their yarn, counted. Coming back from a yarn's screen,
+  `focusYarn` does the same.
 -->
 <script lang="ts" module>
   import type { StashYarnSort } from '#lib/storage/stash.svelte.js';
@@ -34,7 +35,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <script lang="ts">
-  import AddStashYarn from '#lib/components/modals/AddStashYarn.svelte';
   import CollectionToolbar from '#lib/components/CollectionToolbar.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import {
@@ -47,13 +47,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     stashYarnHref,
     stashYarnKey,
   } from '#lib/stash/yarn-key.js';
-  import { dialog } from '#lib/state/page-state.svelte.js';
   import {
     myStash,
     sortStashYarns,
     type StashYarn,
   } from '#lib/storage/stash.svelte.js';
   import { FILTERS_FROM, matchesSearch } from '#lib/utils/collection-filter.js';
+  import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
   import { ChevronRightIcon, PackageIcon, PlusIcon } from '@lucide/svelte';
   import { tick } from 'svelte';
@@ -65,7 +65,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }: {
     /** The catalog is loaded, so names, weights and swatches are the catalog's */
     catalogReady: boolean;
-    /** The yarn whose card to scroll to and focus (arriving back from Select mode or its screen) */
+    /** The yarn whose card to scroll to and focus (arriving back from its screen) */
     focusYarn?: { brandId: string; yarnId: string } | null;
     /** Says something to screen readers (the page's live region) */
     onannounce: (message: string) => void;
@@ -110,23 +110,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     });
 
   function addYarn() {
-    dialog.trigger({
-      type: 'component',
-      component: { ref: AddStashYarn },
-      options: { title: 'Add Yarn' },
+    openStashSelect({
+      onfinish: ({ brandId, yarnId }) => focusRow(brandId, yarnId),
     });
   }
 
-  // Back from Select mode or a yarn's screen: that yarn's card, in view and
-  // focused, and said aloud. Once per arrival, so sorting or searching later
-  // doesn't pull focus back.
-  let focusedFor = '';
-  $effect(() => {
-    if (!focusYarn || !catalogReady || !myStash.ready) return;
-    const { brandId, yarnId } = focusYarn;
-    const key = stashYarnKey(brandId, yarnId);
-    if (focusedFor === key) return;
-    focusedFor = key;
+  // A yarn's card, in view and focused, and said aloud: back from a yarn's
+  // screen, or once Add Yarn's dialog has closed
+  function focusRow(brandId: string, yarnId: string) {
     // The search could hide the card
     view.search = '';
     const yarn = myStash.yarn(brandId, yarnId);
@@ -149,6 +140,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
           : 'Back in My Stash.',
       );
     });
+  }
+
+  // Back from a yarn's screen: once per arrival, so sorting or searching
+  // later doesn't pull focus back.
+  let focusedFor = '';
+  $effect(() => {
+    if (!focusYarn || !catalogReady || !myStash.ready) return;
+    const { brandId, yarnId } = focusYarn;
+    const key = stashYarnKey(brandId, yarnId);
+    if (focusedFor === key) return;
+    focusedFor = key;
+    focusRow(brandId, yarnId);
   });
 </script>
 

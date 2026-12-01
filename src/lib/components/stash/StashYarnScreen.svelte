@@ -17,8 +17,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   One yarn in My Stash: its heading, then only the colorways you own, as the
   finder shows them (cards or rows, each with its ⋮ menu, which has Remove from
   My Stash and its Undo). Colorways the catalog no longer lists sit apart, with
-  a "No longer listed" pill and a Remove button. Select More opens the finder
-  on this yarn in Select mode, coming back here.
+  a "No longer listed" pill and a Remove button. Select More opens a dialog
+  with this yarn's colorways to check off, and the focus comes back to the
+  heading when it closes.
 -->
 <script lang="ts">
   import ViewMenu from '#lib/components/buttons/ViewMenu.svelte';
@@ -27,11 +28,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
   import { CARD_BOX } from '#lib/constants/class-constants.js';
   import { colorwayLabel, messageForRemoveOne } from '#lib/stash/messages.js';
-  import { selectModeHref } from '#lib/stash/select-entry.js';
-  import { stashListHref, stashYarnHref } from '#lib/stash/yarn-key.js';
+  import { stashListHref } from '#lib/stash/yarn-key.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
+  import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { runStash } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
   import {
@@ -82,9 +83,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   const notListed = $derived((yarn?.colorways ?? []).filter((c) => !c.listed));
   const name = $derived(info ? `${info.brandName} · ${info.yarnName}` : '');
-  const returnHere = $derived(stashYarnHref(brandId, yarnId));
 
-  // Arriving from the list or the finder: the heading says where you are
+  // Arriving from the list: the heading says where you are
   $effect(() => {
     if (!focusHeading || !heading || !catalogReady || !myStash.ready) return;
     heading.focus({ preventScroll: false });
@@ -108,6 +108,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
   });
 
+  // The colorways to check off, in a dialog: whichever way it closes, the
+  // focus returns to the heading
+  const selectMore = () =>
+    openStashSelect({
+      yarn: { brandId, yarnId },
+      finalFocus: () => heading ?? null,
+    });
+
   const removeNotListed = (colorway: StashColorway) =>
     runStash(
       () => myStash.removeEntries([colorway.entryId]),
@@ -115,16 +123,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
 </script>
 
-{#snippet selectLink(label: string)}
-  <!-- eslint-disable svelte/no-navigation-without-resolve -- the finder, with its own query -->
-  <a
-    href={selectModeHref({ brandId, yarnId, returnTo: returnHere })}
-    class="btn preset-tonal-primary"
-  >
+{#snippet selectButton(label: string)}
+  <button type="button" class="btn preset-tonal-primary" onclick={selectMore}>
     <ListChecksIcon aria-hidden="true" />
     {label}<span class="sr-only"> from {name}</span>
-  </a>
-  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+  </button>
 {/snippet}
 
 <div class="flex flex-col gap-4">
@@ -172,7 +175,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </header>
 
     <div class="flex flex-wrap items-center gap-2">
-      {@render selectLink(yarn ? 'Select More' : 'Select Colorways')}
+      {@render selectButton(yarn ? 'Select More' : 'Select Colorways')}
       {#if listed.length}
         <ViewMenu bind:value={layout} fillOption compact />
       {/if}

@@ -14,68 +14,23 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 import { describe, expect, it } from 'vitest';
-import {
-  parseSelectEntry,
-  selectModeHref,
-  stashReturnPath,
-} from './select-entry';
-
-describe('stashReturnPath', () => {
-  it('keeps same-site paths, with their query and hash', () => {
-    expect(stashReturnPath('/my-stash?yarn=malabrigo_rios#row')).toBe(
-      '/my-stash?yarn=malabrigo_rios#row',
-    );
-  });
-  it('refuses anything that could leave the site', () => {
-    for (const value of [
-      '',
-      null,
-      'https://example.com',
-      '//example.com',
-      '/\\example.com',
-      'my-stash',
-      '/a\nb',
-      // Dot segments that leave "//host" behind
-      '/..//example.com',
-      '/.//example.com',
-      '/a/..//example.com',
-      '/%2e%2e//example.com',
-    ])
-      expect(stashReturnPath(value)).toBeNull();
-  });
-});
+import { parseSelectEntry } from './select-entry';
 
 describe('parseSelectEntry', () => {
-  it('reads select and return', () => {
-    expect(
-      parseSelectEntry('?select=1&f=malabrigo-rios&return=%2Fmy-stash'),
-    ).toEqual({ select: true, returnTo: '/my-stash' });
-  });
-  it('ignores return without select, and a bad return', () => {
-    expect(parseSelectEntry('?return=%2Fmy-stash')).toEqual({
-      select: false,
-      returnTo: null,
+  it('reads select', () => {
+    expect(parseSelectEntry('?select=1&f=malabrigo-rios')).toEqual({
+      select: true,
     });
+    expect(parseSelectEntry(new URLSearchParams('select=1'))).toEqual({
+      select: true,
+    });
+  });
+  it('is off without select=1, and ignores an old return', () => {
+    expect(parseSelectEntry('')).toEqual({ select: false });
+    expect(parseSelectEntry('?select=0')).toEqual({ select: false });
+    expect(parseSelectEntry('?return=%2Fmy-stash')).toEqual({ select: false });
     expect(parseSelectEntry('?select=1&return=//evil.com')).toEqual({
       select: true,
-      returnTo: null,
     });
-  });
-});
-
-describe('selectModeHref', () => {
-  it('builds the finder address for one yarn', () => {
-    const href = selectModeHref({
-      brandId: 'malabrigo',
-      yarnId: 'rios',
-      returnTo: '/my-stash?yarn=malabrigo-rios',
-    });
-    const url = new URL(href, 'https://x.test');
-    expect(url.pathname).toBe('/yarn-colorway-finder');
-    expect(parseSelectEntry(url.searchParams)).toEqual({
-      select: true,
-      returnTo: '/my-stash?yarn=malabrigo-rios',
-    });
-    expect(url.searchParams.get('f')).toBe('malabrigo-rios');
   });
 });

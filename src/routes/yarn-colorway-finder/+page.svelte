@@ -75,10 +75,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     BTN_SECONDARY,
     DIALOG_BUTTONS,
   } from '#lib/constants/class-constants.js';
-  import { goto } from '$app/navigation';
   import { parseSelectEntry } from '#lib/stash/select-entry.js';
   import { selectSummary } from '#lib/stash/messages.js';
-  import { colorwayKey as stashKey } from '#lib/stash/resolve.js';
+  import { StashPicks } from '#lib/stash/stash-picks.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import {
     STASH_ON,
@@ -112,7 +111,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { Accordion } from '@skeletonlabs/skeleton-svelte';
   import chroma from 'chroma-js';
   import { onMount, tick } from 'svelte';
-  import { SvelteMap } from 'svelte/reactivity';
 
   let urlParams: URLSearchParams | undefined;
   let isLoaded = $state(false);
@@ -176,29 +174,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // ---- Select mode: choose colorways for My Stash ----
   // Owned colorways start checked. Only what differs from My Stash is kept
-  // (key -> what it should become), so choices survive scrolling and filters.
+  // (see StashPicks), so choices survive scrolling and filters.
   let selecting = $state(false);
   let selectBusy = $state(false);
-  /** Where Done and Cancel go back to (entered with ?select=1&return=) */
-  let returnTo = $state<string | null>(null);
-  const picks = new SvelteMap<string, { colorway: Color; want: boolean }>();
+  const picks = new StashPicks();
   let selectButton = $state<HTMLButtonElement>();
   let selectBar = $state<HTMLDivElement>();
   let selectBarHeight = $state(0);
-
-  const isChecked = (colorway: Color) =>
-    picks.get(stashKey(stashRef(colorway)))?.want ??
-    myStash.has(stashRef(colorway));
-
-  function toggleChecked(colorway: Color) {
-    const key = stashKey(stashRef(colorway));
-    const want = !isChecked(colorway);
-    if (want === myStash.has(stashRef(colorway))) picks.delete(key);
-    else picks.set(key, { colorway, want });
-  }
-
-  const adding = $derived([...picks.values()].filter((pick) => pick.want));
-  const removing = $derived([...picks.values()].filter((pick) => !pick.want));
 
   async function startSelecting(focus = true) {
     if (!myStash.signedIn) {
@@ -217,26 +199,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
   async function endSelecting() {
     selecting = false;
     picks.clear();
-    if (returnTo) {
-      const to = returnTo;
-      returnTo = null;
-      await goto(to);
-      return;
-    }
     await tick();
     selectButton?.focus();
   }
 
   async function finishSelecting() {
     if (selectBusy) return;
-    if (!picks.size) {
+    if (picks.isEmpty) {
       await endSelecting();
       return;
     }
     selectBusy = true;
     const done = await applyToStash({
-      add: adding.map((pick) => pick.colorway),
-      remove: removing.map((pick) => pick.colorway),
+      add: picks.adding,
+      remove: picks.removing,
     });
     selectBusy = false;
     // A guest (signed out meanwhile) or an error: the choices stay to try again
@@ -257,8 +233,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     urlParams = new URLSearchParams(window.location.search);
     const entry = parseSelectEntry(urlParams);
     if (entry.select && STASH_ON && myStash.signedIn) {
-      // Opened to choose colorways (from My Library's Stash): start clean,
-      // on the yarn it names
+      // Opened to choose colorways (?select=1): start clean, on the yarn it
+      // names
       yarnColorwayFinderState.selectedBrandId = '';
       yarnColorwayFinderState.selectedYarnId = '';
       yarnColorwayFinderState.selectedYarnWeightId = '';
@@ -309,7 +285,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     filtersOpen = chips.length > 0;
     isLoaded = true;
     if (entry.select && STASH_ON && myStash.signedIn) {
-      returnTo = entry.returnTo;
       void startSelecting(false);
     }
   }
@@ -454,11 +429,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
 
   /** What the cards and rows need while choosing for My Stash; checkboxes, named by their colorway */
-  const selection = $derived(
-    selecting
-      ? { isSelected: isChecked, ontoggle: toggleChecked, checkbox: true }
-      : undefined,
-  );
+  const selection = $derived(selecting ? picks.selection : undefined);
 
   let shareableURL = $derived(
     getShareableURL({
@@ -714,7 +685,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             Checked ones are yours.
           </p>
           <p class="text-center text-sm" role="status" aria-live="polite">
-            {selectSummary(adding.length, removing.length)}
+            {selectSummary(picks.adding.length, picks.removing.length)}
           </p>
           <div class={DIALOG_BUTTONS}>
             <button
