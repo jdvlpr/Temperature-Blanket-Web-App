@@ -666,47 +666,39 @@ export async function saveStash(
     apply.push(input);
   }
 
-  const changed = new Set<string>();
   if (apply.length) {
-    const results = await db.batch([
+    // Two statements however many entries there are (a request may run only 50
+    // queries on the free plan, and each statement in a batch counts): the
+    // entries take consecutive revisions from one bump of the counter, so the
+    // changes feed can still page between them. The array's last entry gets the
+    // counter, the one before it one less, and so on.
+    await db.batch([
       db
         .prepare(
           `insert into "userSync" ("userId", "rev") values (?, ?)
            on conflict ("userId") do update set "rev" = "rev" + ?`,
         )
         .bind(userId, apply.length, apply.length),
-      // The last entry takes the counter, the one before it one less, and so on
-      ...apply.map((input, i) =>
-        db
-          .prepare(
-            `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId",
-               "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt")
-             values (?, ?, ?, ?, ?, ?, ${CURRENT_REV} - ?, ?, ?, ?)
-             on conflict ("userId", "entryId") do update set
-               "brandId" = excluded."brandId", "yarnId" = excluded."yarnId",
-               "hex" = excluded."hex", "name" = excluded."name",
-               "rev" = excluded."rev", "deletedAt" = excluded."deletedAt",
-               "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt"
-             where "stashColorway"."updatedAt" < excluded."updatedAt"`,
-          )
-          .bind(
-            userId,
-            input.entryId,
-            input.brandId,
-            input.yarnId,
-            input.hex,
-            input.name,
-            userId,
-            apply.length - 1 - i,
-            input.deleted ? now : null,
-            input.addedAt,
-            input.updatedAt,
-          ),
-      ),
+      db
+        .prepare(
+          `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId",
+             "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt")
+           select ?, json_extract(value, '$.entryId'), json_extract(value, '$.brandId'),
+             json_extract(value, '$.yarnId'), json_extract(value, '$.hex'),
+             json_extract(value, '$.name'),
+             (select "rev" from "userSync" where "userId" = ?) - (? - 1 - "key"),
+             case when json_extract(value, '$.deleted') then ? else null end,
+             json_extract(value, '$.addedAt'), json_extract(value, '$.updatedAt')
+           from json_each(?) where true
+           on conflict ("userId", "entryId") do update set
+             "brandId" = excluded."brandId", "yarnId" = excluded."yarnId",
+             "hex" = excluded."hex", "name" = excluded."name",
+             "rev" = excluded."rev", "deletedAt" = excluded."deletedAt",
+             "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt"
+           where "stashColorway"."updatedAt" < excluded."updatedAt"`,
+        )
+        .bind(userId, userId, apply.length, now, JSON.stringify(apply)),
     ]);
-    apply.forEach((input, i) => {
-      if ((results[i + 1]?.meta.changes ?? 0) > 0) changed.add(input.entryId);
-    });
   }
 
   const { results: rows } = await db
@@ -714,6 +706,7 @@ export async function saveStash(
     .bind(userId, JSON.stringify(entries.map((e) => e.entryId)))
     .all<StashRow>();
   const saved = new Map(rows.map((r) => [r.entryId, r]));
+  const sent = new Set(apply.map((i) => i.entryId));
   return {
     results: entries.flatMap((input): StashUploadResult[] => {
       if (refused.has(input.entryId))
@@ -730,7 +723,9 @@ export async function saveStash(
             {
               entryId: input.entryId,
               entry: toStash(row),
-              applied: changed.has(input.entryId),
+              // Saved by this request, unless a racing request got in first
+              applied:
+                sent.has(input.entryId) && row.updatedAt === input.updatedAt,
             },
           ]
         : [];

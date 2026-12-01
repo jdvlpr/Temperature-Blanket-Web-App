@@ -157,6 +157,42 @@ describe('saveStash', () => {
     expect(removal.liveCount).toBe(STASH_LIMIT);
   });
 
+  it('takes a few queries however many entries there are, since a request may run only 50 on the free plan', async () => {
+    const { d1 } = setup();
+    let queries = 0;
+    const counted = new Proxy(d1, {
+      get(target, key, receiver) {
+        const value = Reflect.get(target, key, receiver);
+        if (key !== 'prepare') return value;
+        return (sql: string) => {
+          queries++;
+          return (value as (sql: string) => unknown).call(target, sql);
+        };
+      },
+    });
+    const entries = Array.from({ length: 100 }, (_, i) => entry(`e${i}`));
+    const { results } = await saveStash(counted, 'u1', entries, 5000);
+    expect(results).toHaveLength(100);
+    expect(queries).toBeLessThanOrEqual(6);
+    // Consecutive revisions in request order
+    expect(results.map((r) => ('entry' in r ? r.entry.rev : 0))).toEqual(
+      Array.from({ length: 100 }, (_, i) => i + 1),
+    );
+  });
+
+  it('stamps a removal with the server’s time, not the device’s', async () => {
+    const { d1, sqlite } = setup();
+    await saveStash(
+      d1,
+      'u1',
+      [entry('a', { deleted: true, updatedAt: 99_999_999_999_999 })],
+      5000,
+    );
+    expect(
+      sqlite.prepare(`select "deletedAt" from "stashColorway"`).get(),
+    ).toEqual({ deletedAt: 5000 });
+  });
+
   it('keeps accounts apart', async () => {
     const { d1 } = setup();
     await saveStash(d1, 'u1', [entry('a')]);
