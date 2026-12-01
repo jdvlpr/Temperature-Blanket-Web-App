@@ -1235,6 +1235,20 @@ const CARDS: Card[] = [
   { slug: 'choose-ranges', open: async (page) => planner(page, 'gauges') },
   { slug: 'match-your-yarn', open: shot('match-your-yarn/choose-colorways') },
   {
+    slug: 'my-stash',
+    // A colorway's ⋮ menu in the finder, on Add to My Stash
+    open: async (page) => {
+      await shot('explore/colorway-finder')(page);
+      await page
+        .locator('main')
+        .getByRole('button', { name: /^More for / })
+        .first()
+        .click();
+      await settle(page);
+      return menu(page);
+    },
+  },
+  {
     slug: 'knit-along-all-year',
     open: shot('knit-along-all-year/future-days'),
   },
