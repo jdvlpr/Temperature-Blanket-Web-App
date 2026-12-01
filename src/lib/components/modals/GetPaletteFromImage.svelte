@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import SegmentsScroller from '#lib/components/SegmentsScroller.svelte';
   import PaletteStripEditor from '#lib/components/PaletteStripEditor.svelte';
   import DefaultYarnSuggestion from '#lib/components/DefaultYarnSuggestion.svelte';
@@ -638,7 +639,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     <ChevronDownIcon class="icon-sm" /></span
                   >
                 </Menu.Trigger>
-                <Portal>
+                <MenuPortal>
                   <Menu.Positioner>
                     <Menu.Content class={menuContentClass}>
                       {#each PALETTE_STYLES as style (style)}
@@ -656,7 +657,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       {/each}
                     </Menu.Content>
                   </Menu.Positioner>
-                </Portal>
+                </MenuPortal>
               </Menu>
 
               <SortMenu

@@ -23,6 +23,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   submenu on its row. `compact` drops the "Sort:" on phones.
 -->
 <script lang="ts" generics="T extends string">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -34,7 +35,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CheckIcon,
     ChevronDownIcon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
   import MenuSubmenu from '#lib/components/buttons/MenuSubmenu.svelte';
   import {
@@ -127,7 +128,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     >
     <ChevronDownIcon class="icon-sm" aria-hidden="true" />
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner class={drillPositionerClass}>
       <Menu.Content class="{menuContentClass} pointer-events-auto">
         {#each options as option (option.value)}
@@ -194,5 +195,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

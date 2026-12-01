@@ -53,6 +53,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     menuContentClass,
     menuItemClass,
@@ -60,7 +61,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     type Placement,
   } from '#lib/components/menu-styles.js';
   import { EllipsisVerticalIcon } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
 
@@ -178,7 +179,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <EllipsisVerticalIcon aria-hidden="true" />
     {/if}
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner>
       <!-- Second lines wrap rather than widen it (it fits a 320px screen) -->
       <Menu.Content
@@ -204,5 +205,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/each}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

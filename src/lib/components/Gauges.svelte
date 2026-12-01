@@ -13,6 +13,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App. 
 If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     allGaugesAttributes,
     gauges,
@@ -29,7 +30,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ThermometerIcon,
     Trash2Icon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import { onMount, tick } from 'svelte';
   import {
     menuContentClass,
@@ -207,7 +208,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
             >
               <EllipsisVerticalIcon />
             </Menu.Trigger>
-            <Portal>
+            <MenuPortal>
               <Menu.Positioner>
                 <Menu.Content class={menuContentClass}>
                   <Menu.Item value="delete" class={menuItemClass}>
@@ -216,7 +217,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
                   </Menu.Item>
                 </Menu.Content>
               </Menu.Positioner>
-            </Portal>
+            </MenuPortal>
           </Menu>
         {/if}
       </div>
@@ -239,7 +240,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
       >
         <CirclePlusIcon />
       </Menu.Trigger>
-      <Portal>
+      <MenuPortal>
         <Menu.Positioner>
           <Menu.Content class={menuContentClass}>
             {#each addable as { id, label } (id)}
@@ -251,7 +252,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
             {/each}
           </Menu.Content>
         </Menu.Positioner>
-      </Portal>
+      </MenuPortal>
     </Menu>
   {/if}
 

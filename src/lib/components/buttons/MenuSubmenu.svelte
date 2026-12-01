@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   `drill.showsMenu` is false).
 -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -29,7 +30,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/components/menu-styles.js';
   import { getMenuDrill } from '#lib/components/menu-drill.svelte.js';
   import { ChevronLeftIcon, ChevronRightIcon } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import { tick, type Snippet } from 'svelte';
 
   interface Props {
@@ -156,12 +157,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     >
       {@render row()}
     </Menu.TriggerItem>
-    <Portal>
+    <MenuPortal>
       <Menu.Positioner>
         <Menu.Content class={menuContentClass} aria-label={label}>
           {@render choices()}
         </Menu.Content>
       </Menu.Positioner>
-    </Portal>
+    </MenuPortal>
   </Menu>
 {/if}

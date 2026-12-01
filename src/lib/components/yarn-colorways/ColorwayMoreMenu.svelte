@@ -29,6 +29,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   it ends with Remove, for a color in a palette.
 -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     CopyIcon,
@@ -41,7 +42,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     Trash2Icon,
   } from '@lucide/svelte';
   import InsertColorIcon from '#lib/components/buttons/InsertColorIcon.svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -161,7 +162,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </button>
     {/snippet}
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner>
       <Menu.Content class={menuContentClass}>
         {#if link}
@@ -250,5 +251,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

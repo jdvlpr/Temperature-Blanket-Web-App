@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   my progress, which fades the days not made yet (kept per project).
 -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import MenuCheckbox from '#lib/components/buttons/MenuCheckbox.svelte';
   import {
     menuContentClass,
@@ -35,7 +36,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ChevronDownIcon,
     SquarePenIcon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
 </script>
 
 {#if progress.madeThrough}
@@ -50,7 +51,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <span>Progress</span>
       <ChevronDownIcon class="icon-sm" aria-hidden="true" />
     </Menu.Trigger>
-    <Portal>
+    <MenuPortal>
       <Menu.Positioner>
         <Menu.Content class={[menuContentClass, 'w-64']}>
           <Menu.Item value="edit-progress" class={menuItemClass}>
@@ -84,7 +85,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </Menu.OptionItem>
         </Menu.Content>
       </Menu.Positioner>
-    </Portal>
+    </MenuPortal>
   </Menu>
 {:else}
   <button

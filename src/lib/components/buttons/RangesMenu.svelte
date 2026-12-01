@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   of colors shows the result. Manual steps' numbers are set under the menu.
 -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -64,7 +65,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     WandSparklesIcon,
     WrenchIcon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
 
   type RangeGauge = Parameters<typeof withRangeOptions>[0];
@@ -301,7 +302,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <span>Ranges{options ? `: ${triggerMode}` : ''}</span>
     <ChevronDownIcon class="icon-sm" aria-hidden="true" />
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner class={drillPositionerClass}>
       <Menu.Content class="{menuContentClass} pointer-events-auto">
         {#if options}
@@ -451,5 +452,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

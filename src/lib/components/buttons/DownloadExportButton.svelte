@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script>
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import ExportToGoogleSheetModal from '#lib/features/google-sheets/ExportToGoogleSheetModal.svelte';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -34,7 +35,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     menuContentClass,
     menuPositioning,
   } from '#lib/components/menu-styles.js';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
 
   let {
     menuList = ['pdf', 'csv', 'png', 'google-sheet'],
@@ -82,7 +83,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       >{buttonText} <ChevronDownIcon class="icon-sm" /></span
     ></Menu.Trigger
   >
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner>
       <Menu.Content class={menuContentClass}>
         {#if menuList.includes('pdf')}
@@ -128,5 +129,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

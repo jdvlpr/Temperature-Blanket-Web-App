@@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License along with Tem
   after a line (e.g. Grouping's Weeks Start On).
 -->
 <script lang="ts" generics="T extends string">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -26,7 +27,7 @@ You should have received a copy of the GNU General Public License along with Tem
     menuTriggerClass,
   } from '#lib/components/menu-styles.js';
   import { CheckIcon, ChevronDownIcon } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import type { Component, Snippet } from 'svelte';
 
   interface Props {
@@ -71,7 +72,7 @@ You should have received a copy of the GNU General Public License along with Tem
     >
     <ChevronDownIcon class="icon-sm" aria-hidden="true" />
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner>
       <Menu.Content class={menuContentClass}>
         {#each options as option (option.value)}
@@ -104,5 +105,5 @@ You should have received a copy of the GNU General Public License along with Tem
         {/if}
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

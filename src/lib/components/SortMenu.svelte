@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   colors are in, either way round: `current`, or else worked out from them.
 -->
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     getSortedPalette,
@@ -35,7 +36,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ChevronDownIcon,
     ShuffleIcon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -125,7 +126,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       >Sort <ChevronDownIcon class="icon-sm" /></span
     >
   </Menu.Trigger>
-  <Portal>
+  <MenuPortal>
     <Menu.Positioner>
       <Menu.Content class={menuContentClass}>
         {#each PALETTE_SORTS.filter((sort) => allColorsHaveNames || !sort.needsNames) as sort (sort.value)}
@@ -149,5 +150,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </Menu.Item>
       </Menu.Content>
     </Menu.Positioner>
-  </Portal>
+  </MenuPortal>
 </Menu>

@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import { focusGaugeColor } from '#lib/components/GaugeCustomizer.svelte';
   import PaletteStrip from '#lib/components/PaletteStrip.svelte';
   import SelectNumberOfColors from '#lib/components/SelectNumberOfColors.svelte';
@@ -60,7 +61,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     RefreshCwIcon,
     ShuffleIcon,
   } from '@lucide/svelte';
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+  import { Menu } from '@skeletonlabs/skeleton-svelte';
 
   let {
     gauge = $bindable(),
@@ -308,7 +309,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             >Get Colors <ChevronDownIcon class="icon-sm" /></span
           >
         </Menu.Trigger>
-        <Portal>
+        <MenuPortal>
           <Menu.Positioner>
             <Menu.Content class={menuContentClass}>
               {#each [...colorTools, { value: 'divider1', label: null }, ...paletteSources, { value: 'divider2', label: null }, ...colorImport] as source (source.value)}
@@ -331,7 +332,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               {/each}
             </Menu.Content>
           </Menu.Positioner>
-        </Portal>
+        </MenuPortal>
       </Menu>
       <SelectNumberOfColors
         numberOfColors={gauge.colors.length}
