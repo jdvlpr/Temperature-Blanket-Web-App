@@ -14,19 +14,19 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  A yarn colorway's "more" menu (⋮): view it on the site it's listed on (or, when that page is
-  gone, Link Unavailable: where its colors came from), then copy its name or hex
-  code, each showing what it copies, then Where This Color Is From (Yarn
-  Sources, searched for its yarn). On the page's surface it's a plain icon
-  button. On the yarn's color (a card or row filled with it), it's the same
-  size, with a black or white icon, whichever stands out on that color, and
-  a tint of that on hover. Either way it stays tinted while its menu is open, so a tap on a
+  A yarn colorway's "more" menu (⋮), in the iOS app's order and words. For a
+  colorway being browsed: Add to / Remove from My Stash (accounts; a guest is
+  asked to sign in), View at its site (or, when that page is gone, Link
+  Unavailable: where its colors came from), then Copy Name and Copy Color
+  Code, each showing what it copies. For a color in a palette (`oninsert` or
+  `onremove` given): Add a Color Before / After first, then the site, the
+  copies and My Stash, and Remove last. `stash={false}` leaves My Stash out
+  (a checkbox card, where the check or the bar's Actions decide).
+  On the page's surface the trigger is a plain icon button. On the yarn's
+  color (a card or row filled with it), it's the same size, with a black or
+  white icon, whichever stands out on that color, and a tint of that on
+  hover. Either way it stays tinted while its menu is open, so a tap on a
   phone (which has no hover) shows it too.
-  With My Stash on (accounts), a catalog colorway's menu has Add to My Stash /
-  Remove from My Stash (a guest is asked to sign in); `stash={false}` leaves it
-  out (a checkbox card, where the check or the bar's Actions decide).
-  With `oninsert`, it offers Add color before / after, and with `onremove`,
-  it ends with Remove, for a color in a palette.
 -->
 <script lang="ts">
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
@@ -35,7 +35,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CopyIcon,
     EllipsisVerticalIcon,
     ExternalLinkIcon,
-    InfoIcon,
     Link2OffIcon,
     PackageMinusIcon,
     PackagePlusIcon,
@@ -61,9 +60,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     stashRef,
   } from '#lib/utils/stash-actions.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
-  import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
   import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
-  import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
   import {
     colorwayLink,
     copyColorwayText,
@@ -74,11 +71,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     colorway: Color;
     /** What the trigger sits on: the page's surface, or the colorway's color */
     on?: 'surface' | 'color';
-    /** Offers Add Color Before and After, for a new color next to this one */
+    /** Offers Add a Color Before and After, for a new color next to this one */
     oninsert?: (where: 'before' | 'after') => void;
     /** How the palette's colors run, for the Add items' icons: side by side (a grid) or one under another */
     insertAxis?: 'row' | 'column';
-    /** Offers Remove, e.g. "Remove color 3" */
+    /** Offers Remove, e.g. "Remove Color 3" */
     onremove?: () => void;
     removeLabel?: string;
     /** Offers Add to / Remove from My Stash for a catalog colorway (default on) */
@@ -91,7 +88,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     oninsert,
     insertAxis = 'column',
     onremove,
-    removeLabel = 'Remove',
+    removeLabel = 'Remove Color',
     stash = true,
   }: Props = $props();
   let stashItem = $derived(STASH_ON && stash && isStashable(colorway));
@@ -107,25 +104,40 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!link) return null;
     return {
       ...link,
-      label: link.site ? `View on ${link.site}` : 'View this colorway',
+      label: `View at ${link.site ?? "the Maker's Site"}`,
     };
   });
 
   let copies = $derived(
     [
-      { value: 'copy-name', label: 'Copy name', text: colorway.name },
-      { value: 'copy-hex', label: 'Copy hex', text: colorway.hex },
+      { value: 'copy-name', label: 'Copy Name', text: colorway.name },
+      { value: 'copy-hex', label: 'Copy Color Code', text: colorway.hex },
     ].filter((copy): copy is typeof copy & { text: string } =>
       Boolean(copy.text),
     ),
   );
 
-  // A yarn's colorway (not a color of one's own) has a source
-  let sourceSearch = $derived(
-    yarnSourcesSearch(colorway.brandName, colorway.yarnName),
-  );
+  // A color in a palette: Add Before / After first and Remove last
+  let inPalette = $derived(Boolean(oninsert || onremove));
+  let hasLink = $derived(Boolean(link || colorway.unavailable));
 
-  // For Back from Yarn Sources to return to (the menu item is gone by then)
+  // The menu's groups in order, with a line between each
+  let groups = $derived.by(() => {
+    const groups: ('stash' | 'link' | 'copy' | 'insert' | 'remove')[] = [];
+    if (inPalette) {
+      if (oninsert) groups.push('insert');
+      if (hasLink) groups.push('link');
+      if (copies.length || stashItem) groups.push('copy');
+      if (onremove) groups.push('remove');
+    } else {
+      if (stashItem) groups.push('stash');
+      if (hasLink) groups.push('link');
+      if (copies.length) groups.push('copy');
+    }
+    return groups;
+  });
+
+  // For Back from Link Unavailable to return to (the menu item is gone by then)
   let trigger = $state<HTMLButtonElement>();
 </script>
 
@@ -142,8 +154,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'insert-before') oninsert?.('before');
     else if (details.value === 'insert-after') oninsert?.('after');
     else if (details.value === 'remove') onremove?.();
-    else if (details.value === 'yarn-sources')
-      openYarnSources({ search: sourceSearch, opener: trigger });
     else if (details.value === 'link-unavailable')
       openLinkUnavailable(colorway, trigger);
   }}
@@ -165,90 +175,88 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <MenuPortal>
     <Menu.Positioner>
       <Menu.Content class={menuContentClass}>
-        {#if link}
-          <Menu.Item value="link" class={menuItemClass}>
-            {#snippet element(attributes)}
-              <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn shops' and makers' own pages -->
-              <!-- The item's menu behavior, typed for its default div -->
-              <a
-                {...attributes as HTMLAnchorAttributes}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
-                <span>{link.label}</span>
-                <span class="sr-only">(opens in a new tab)</span>
-              </a>
-              <!-- eslint-enable svelte/no-navigation-without-resolve -->
-            {/snippet}
-          </Menu.Item>
-          <Menu.Separator />
-        {:else if colorway.unavailable}
-          <!-- In its link's place: where its colors came from, and why the page is gone -->
-          <Menu.Item value="link-unavailable" class={menuItemClass}>
-            <Link2OffIcon aria-hidden="true" />
-            <span>Link Unavailable…</span>
-          </Menu.Item>
-          <Menu.Separator />
-        {/if}
-        {#if stashItem}
-          <Menu.Item value="stash" class={menuItemClass}>
-            {#if owned}
-              <PackageMinusIcon aria-hidden="true" />
-              <span>Remove from My Stash</span>
+        {#each groups as group, i (group)}
+          <!-- My Stash, here or after the copies -->
+          {#snippet stashEntry()}
+            <Menu.Item value="stash" class={menuItemClass}>
+              {#if owned}
+                <PackageMinusIcon aria-hidden="true" />
+                <span>Remove from My Stash</span>
+              {:else}
+                <PackagePlusIcon aria-hidden="true" />
+                <span>Add to My Stash</span>
+              {/if}
+            </Menu.Item>
+          {/snippet}
+          {#if i > 0}<Menu.Separator />{/if}
+          {#if group === 'stash'}
+            {@render stashEntry()}
+          {:else if group === 'link'}
+            {#if link}
+              <Menu.Item value="link" class={menuItemClass}>
+                {#snippet element(attributes)}
+                  <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn shops' and makers' own pages -->
+                  <!-- The item's menu behavior, typed for its default div -->
+                  <a
+                    {...attributes as HTMLAnchorAttributes}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
+                    <span>{link.label}</span>
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+                {/snippet}
+              </Menu.Item>
             {:else}
-              <PackagePlusIcon aria-hidden="true" />
-              <span>Add to My Stash</span>
+              <!-- In its link's place: where its colors came from, and why the page is gone -->
+              <Menu.Item value="link-unavailable" class={menuItemClass}>
+                <Link2OffIcon aria-hidden="true" />
+                <span>Link Unavailable…</span>
+              </Menu.Item>
             {/if}
-          </Menu.Item>
-          <Menu.Separator />
-        {/if}
-        {#each copies as copy (copy.value)}
-          <Menu.Item value={copy.value} class={menuItemClass}>
-            <CopyIcon aria-hidden="true" />
-            <span>{copy.label}</span>
-            <span
-              class="text-surface-700-300 ml-auto truncate pl-4 text-xs {copy.value ===
-              'copy-hex'
-                ? 'font-mono'
-                : ''}">{copy.text}</span
-            >
-          </Menu.Item>
+          {:else if group === 'copy'}
+            {#each copies as copy (copy.value)}
+              <Menu.Item value={copy.value} class={menuItemClass}>
+                <CopyIcon aria-hidden="true" />
+                <span>{copy.label}</span>
+                <span
+                  class="text-surface-700-300 ml-auto truncate pl-4 text-xs {copy.value ===
+                  'copy-hex'
+                    ? 'font-mono'
+                    : ''}">{copy.text}</span
+                >
+              </Menu.Item>
+            {/each}
+            {#if inPalette && stashItem}
+              {@render stashEntry()}
+            {/if}
+          {:else if group === 'insert'}
+            <Menu.Item value="insert-before" class={menuItemClass}>
+              <InsertColorIcon
+                where="before"
+                layout={insertLayout}
+                aria-hidden="true"
+              />
+              <span>Add a Color Before</span>
+            </Menu.Item>
+            <Menu.Item value="insert-after" class={menuItemClass}>
+              <InsertColorIcon
+                where="after"
+                layout={insertLayout}
+                aria-hidden="true"
+              />
+              <span>Add a Color After</span>
+            </Menu.Item>
+          {:else if group === 'remove'}
+            <Menu.Item value="remove" class={menuItemClass}>
+              <Trash2Icon aria-hidden="true" />
+              <span>{removeLabel}</span>
+            </Menu.Item>
+          {/if}
         {/each}
-        {#if sourceSearch}
-          <Menu.Separator />
-          <Menu.Item value="yarn-sources" class={menuItemClass}>
-            <InfoIcon aria-hidden="true" />
-            <span>Where This Color Is From…</span>
-          </Menu.Item>
-        {/if}
-        {#if oninsert}
-          <Menu.Separator />
-          <Menu.Item value="insert-before" class={menuItemClass}>
-            <InsertColorIcon
-              where="before"
-              layout={insertLayout}
-              aria-hidden="true"
-            />
-            <span>Add color before</span>
-          </Menu.Item>
-          <Menu.Item value="insert-after" class={menuItemClass}>
-            <InsertColorIcon
-              where="after"
-              layout={insertLayout}
-              aria-hidden="true"
-            />
-            <span>Add color after</span>
-          </Menu.Item>
-        {/if}
-        {#if onremove}
-          {#if !oninsert}<Menu.Separator />{/if}
-          <Menu.Item value="remove" class={menuItemClass}>
-            <Trash2Icon aria-hidden="true" />
-            <span>{removeLabel}</span>
-          </Menu.Item>
-        {/if}
       </Menu.Content>
     </Menu.Positioner>
   </MenuPortal>

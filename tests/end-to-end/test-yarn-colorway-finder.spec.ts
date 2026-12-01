@@ -87,15 +87,15 @@ test.describe('Yarn Colorway Finder', () => {
     await more.click();
 
     const link = page.getByRole('menuitem', {
-      name: /View on |View this colorway/,
+      name: /^View at /,
     });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(
-      page.getByRole('menuitem', { name: /Copy name/ }),
+      page.getByRole('menuitem', { name: /Copy Name/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole('menuitem', { name: /Copy hex #/ }),
+      page.getByRole('menuitem', { name: /Copy Color Code #/ }),
     ).toBeVisible();
 
     await page.keyboard.press('Escape');
@@ -110,7 +110,7 @@ test.describe('Yarn Colorway Finder', () => {
     await moreMenuButtons(page).first().focus();
     await page.keyboard.press('Enter');
     const link = page.getByRole('menuitem', {
-      name: /View on |View this colorway/,
+      name: /^View at /,
     });
     await expect(link).toBeVisible();
 
@@ -129,11 +129,11 @@ test.describe('Yarn Colorway Finder', () => {
     await moreMenuButtons(page).first().click();
     await expect(
       page.getByRole('menuitem', {
-        name: /View on |View this colorway/,
+        name: /^View at /,
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole('menuitem', { name: /Copy hex #/ }),
+      page.getByRole('menuitem', { name: /Copy Color Code #/ }),
     ).toBeVisible();
   });
 

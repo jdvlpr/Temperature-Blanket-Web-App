@@ -94,9 +94,10 @@ RangesMenu, range-format. Section ids are the old single page's
       and press Space again.
     </li>
     <li>
-      <span class="font-bold">More (⋮):</span> the yarn's shop page, copy its
-      name or hex code, <span class="font-bold">Add color before</span> or
-      <span class="font-bold">after</span>, or remove it.
+      <span class="font-bold">More (⋮):</span>
+      <span class="font-bold">Add a Color Before</span> or
+      <span class="font-bold">After</span>, the yarn's shop page, copy its name
+      or color code, add it to My Stash, or remove it.
     </li>
     <li>
       <span class="font-bold">Number of colors:</span> the menu in the toolbar above

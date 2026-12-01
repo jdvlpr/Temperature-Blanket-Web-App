@@ -1116,7 +1116,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
       : undefined}
     insertAxis={preferences.value.layout === 'grid' ? 'row' : 'column'}
     onremove={movable && !isStaticGauge ? () => removeColor(index) : undefined}
-    removeLabel="Remove color {index + 1}"
+    removeLabel="Remove Color {index + 1}"
   />
 {/snippet}
 
