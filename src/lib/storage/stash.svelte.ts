@@ -54,9 +54,9 @@ export type StashEntry = {
   entryId: string;
   brandId: string;
   yarnId: string;
-  /** Lowercase #rrggbb, as last resolved against the catalog */
+  /** Lowercase #rrggbb, as saved (matched to the catalog on every read) */
   hex: string;
-  /** As last resolved against the catalog */
+  /** As saved (matched to the catalog on every read) */
   name: string;
   /** Milliseconds since the epoch, like the updatedAt in $lib/sync */
   addedAt: number;
@@ -111,13 +111,15 @@ function identityOf(index: CatalogIndex<ColorwayRef>, entry: StashEntry) {
 }
 
 /**
- * Rewrites entries the catalog has renamed or sampled again to its current name
- * and hex (an ordinary change, so it syncs and heals once), and tombstones
- * duplicates: two entries for one colorway (two devices added it offline) keep
- * the earliest `addedAt`. Only the owner's live entries. Returns the same array
- * when nothing needed doing.
+ * Tombstones duplicates: two entries for one colorway (two devices added it
+ * offline) keep the earliest `addedAt`, and the entry ID breaks a tie, so every
+ * device keeps the same copy and none tombstones the other's. Only the owner's
+ * live entries. Entries are never rewritten to the catalog's current name or
+ * hex: they stay as saved and are matched to the catalog on every read, so
+ * devices with different catalog versions never fight over a row. Returns the
+ * same array when there are no duplicates.
  */
-export function normalizeEntries(
+export function collapseDuplicates(
   all: StashEntry[],
   owner: string,
   index: CatalogIndex<ColorwayRef>,
@@ -125,7 +127,7 @@ export function normalizeEntries(
 ): StashEntry[] {
   const mine = all
     .filter((e) => !e.deleted && e.sync.ownerUserId === owner)
-    .map((e) => ({ e, ...identityOf(index, e) }))
+    .map((e) => ({ e, key: identityOf(index, e).key }))
     .sort(
       (a, b) =>
         a.e.addedAt - b.e.addedAt || (a.e.entryId < b.e.entryId ? -1 : 1),
@@ -134,27 +136,13 @@ export function normalizeEntries(
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
   const seen = new Set<string>();
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
-  const rewrite = new Map<string, StashEntry>();
-  for (const { e, key, resolution } of mine) {
-    if (seen.has(key)) {
-      rewrite.set(e.entryId, changed(e, now, { deleted: true }));
-      continue;
-    }
-    seen.add(key);
-    if (resolution.status === 'listed' && resolution.changed) {
-      const { colorway } = resolution;
-      rewrite.set(
-        e.entryId,
-        changed(e, now, {
-          brandId: colorway.brandId,
-          yarnId: colorway.yarnId,
-          hex: colorway.hex.toLowerCase(),
-          name: colorway.name,
-        }),
-      );
-    }
+  const removed = new Map<string, StashEntry>();
+  for (const { e, key } of mine) {
+    if (seen.has(key))
+      removed.set(e.entryId, changed(e, now, { deleted: true }));
+    else seen.add(key);
   }
-  return rewrite.size ? all.map((e) => rewrite.get(e.entryId) ?? e) : all;
+  return removed.size ? all.map((e) => removed.get(e.entryId) ?? e) : all;
 }
 
 export class StashStorage {
@@ -526,14 +514,14 @@ class MyStashState {
     this.ready = false;
   }
 
-  /** Heals renamed or re-sampled entries and collapses duplicates, once the catalog is here */
+  /** Collapses duplicate entries, once the catalog is here to tell what's a duplicate */
   private async tidy() {
     const owner = StashStorage.syncOwner();
     const index = this.catalog;
     if (!owner || !index || !StashStorage.isAvailable()) return;
-    if (normalizeEntries(this.entries, owner, index) === this.entries) return;
+    if (collapseDuplicates(this.entries, owner, index) === this.entries) return;
     const next = await StashStorage.change((all) =>
-      normalizeEntries(all, owner, index),
+      collapseDuplicates(all, owner, index),
     );
     this.entries = next.filter(
       (e) => !e.deleted && e.sync.ownerUserId === owner,

@@ -98,7 +98,8 @@ export type PaletteUploadResult =
 
 /**
  * One colorway in My Stash as the account keeps it. `brandId`, `yarnId`, `hex`
- * and `name` are as last resolved against the catalog (see $lib/stash/resolve).
+ * and `name` are as saved, never rewritten; devices match them to the catalog on
+ * every read (see $lib/stash/resolve).
  * The newest `updatedAt` wins; `deleted` is a record so other devices remove it.
  */
 export type StashRecord = {

@@ -47,7 +47,7 @@ export type Resolution<C extends ColorwayRef> =
       status: 'listed';
       colorway: C;
       via: ResolveVia;
-      /** The entry's brand, yarn, hex or name differs from the colorway's: the device rewrites it */
+      /** The entry's brand, yarn, hex or name differs from the colorway's. Entries are never rewritten; show the colorway's current name and hex */
       changed: boolean;
     }
   | { status: 'not-listed' };

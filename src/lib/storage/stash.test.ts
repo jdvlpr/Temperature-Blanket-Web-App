@@ -18,7 +18,7 @@ import { STASH_LIMIT } from '#lib/sync/protocol.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   myStash,
-  normalizeEntries,
+  collapseDuplicates,
   sortStashYarns,
   StashStorage,
   type StashEntry,
@@ -322,8 +322,8 @@ describe('My Stash', () => {
     expect(myStash.count).toBe(0);
   });
 
-  it('heals a renamed or re-sampled entry as an ordinary change, once', async () => {
-    vi_mockStore.data.set('stash_colorways', [
+  it('never rewrites a renamed or re-sampled entry: it stays as saved and shows the catalog’s name', async () => {
+    const stale = [
       entry('r', {
         brandId: 'b1',
         yarnId: 'y1',
@@ -336,25 +336,24 @@ describe('My Stash', () => {
         hex: '#333300',
         name: 'Gamma',
       }),
-      entry('ok', ALPHA),
-    ]);
+    ];
+    vi_mockStore.data.set('stash_colorways', stale);
     vi.setSystemTime(7_000);
     const onChange = vi.fn();
     StashStorage.onChange = onChange;
     await myStash.refresh();
-    expect(
-      live().map((e) => [e.entryId, e.name, e.hex, e.updatedAt, e.sync.dirty]),
-    ).toEqual([
-      ['r', 'Beta', '#222222', 7_000, true],
-      ['s', 'Gamma', '#333333', 7_000, true],
-      ['ok', 'Alpha', '#111111', 100, false],
+    expect(stored()).toEqual(stale);
+    expect(onChange).not.toHaveBeenCalled();
+    // Resolved on read
+    expect(myStash.yarns[0].colorways.map((c) => [c.name, c.hex])).toEqual([
+      ['Beta', '#222222'],
+      ['Gamma', '#333333'],
     ]);
-    expect(onChange).toHaveBeenCalledTimes(1);
-    await myStash.refresh();
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(myStash.has(BETA)).toBe(true);
+    expect(myStash.has(GAMMA)).toBe(true);
   });
 
-  it('collapses two entries for one colorway: the earliest addedAt stays', () => {
+  it('collapses two entries for one colorway: the earliest addedAt stays, the entry id breaks a tie', () => {
     const all = [
       entry('late', ALPHA, { addedAt: 500 }),
       entry('early', ALPHA, { addedAt: 200 }),
@@ -366,7 +365,7 @@ describe('My Stash', () => {
       }),
     ];
     const index = buildCatalogIndex(CATALOG);
-    const next = normalizeEntries(all, 'u1', index, 9_000);
+    const next = collapseDuplicates(all, 'u1', index, 9_000);
     const byId = Object.fromEntries(next.map((e) => [e.entryId, e]));
     expect(byId.early.deleted).toBeUndefined();
     expect(byId.late).toMatchObject({
@@ -379,12 +378,24 @@ describe('My Stash', () => {
     // Another account's entry is left alone
     expect(byId.theirs).toBe(all[4]);
     // Nothing to do: the same array comes back
-    expect(normalizeEntries(next, 'u1', index, 9_001)).toBe(next);
+    expect(collapseDuplicates(next, 'u1', index, 9_001)).toBe(next);
+  });
+
+  it('keeps the same copy on every device, whatever order they hold them in', () => {
+    const index = buildCatalogIndex(CATALOG);
+    const a = entry('aaa', ALPHA, { addedAt: 300 });
+    const b = entry('bbb', ALPHA, { addedAt: 300 });
+    const kept = (all: StashEntry[]) =>
+      collapseDuplicates(all, 'u1', index)
+        .filter((e) => !e.deleted)
+        .map((e) => e.entryId);
+    expect(kept([a, b])).toEqual(['aaa']);
+    expect(kept([b, a])).toEqual(['aaa']);
   });
 
   it('collapses duplicates that are no longer listed by what they say', () => {
     const lost = { brandId: 'gone', yarnId: 'y', hex: '#999999', name: 'Lost' };
-    const next = normalizeEntries(
+    const next = collapseDuplicates(
       [entry('a', lost, { addedAt: 2 }), entry('b', lost, { addedAt: 1 })],
       'u1',
       buildCatalogIndex(CATALOG),

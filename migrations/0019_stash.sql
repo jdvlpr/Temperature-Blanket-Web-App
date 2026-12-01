@@ -1,19 +1,20 @@
 -- My Stash: the catalog colorways a person owns (src/lib/server/sync/store.ts,
 -- src/lib/stash). One row per colorway. Colorways have no id in the catalog, so a
--- row keeps its brand, yarn, hex and name as last resolved, and a device matches
--- them to the catalog by name or hex (src/lib/stash/resolve.ts); when the catalog
--- renames or re-samples one, a device rewrites the row. Revisions share the
+-- row keeps its brand, yarn, hex and name as saved, and a device matches them
+-- to the catalog by name or hex on every read (src/lib/stash/resolve.ts); rows
+-- are never rewritten when the catalog renames or re-samples a colorway, so
+-- devices with different catalog versions can't fight over one. Revisions share the
 -- "userSync" counter, so the changes feed carries stash rows with projects,
 -- palettes and preferences. Times are milliseconds since the epoch.
 create table "stashColorway" (
   "userId" text not null references "user" ("id") on delete cascade,
-  -- Made by the device (a UUID), so a rename or re-sample updates the row in place
+  -- Made by the device (a UUID), so a removal and its undo share one row
   "entryId" text not null,
   "brandId" text not null,
   "yarnId" text not null,
-  -- Lowercase #rrggbb, as last resolved
+  -- Lowercase #rrggbb, as saved
   "hex" text not null,
-  -- As last resolved
+  -- As saved
   "name" text not null,
   "rev" integer not null,
   -- A removed colorway keeps its row (deletedAt set) so other devices learn of
