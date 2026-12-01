@@ -51,7 +51,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import LegacyMigrationError from './modals/LegacyMigrationError.svelte';
 
   const pathname = $derived(page.url.pathname);
-  const library = $derived(['/my-projects', '/my-palettes'].includes(pathname));
+  const library = $derived(
+    ['/my-projects', '/my-palettes', '/my-stash'].includes(pathname),
+  );
   const gallery = $derived(
     ['/gallery', '/gallery/palettes'].includes(pathname),
   );
@@ -169,9 +171,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <!-- Back to the side that was open last (after loading: a link's address
   isn't updated from the server's) -->
   <a
-    href={mounted && librarySection.value === 'palettes'
-      ? resolve('/my-palettes')
-      : resolve('/my-projects')}
+    href={!mounted
+      ? resolve('/my-projects')
+      : librarySection.value === 'palettes'
+        ? resolve('/my-palettes')
+        : __ACCOUNTS_ENABLED__ && librarySection.value === 'stash'
+          ? resolve('/my-stash')
+          : resolve('/my-projects')}
     class={[LINK, library && CURRENT]}
     aria-current={library ? 'page' : undefined}
   >

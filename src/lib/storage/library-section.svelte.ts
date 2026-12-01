@@ -13,11 +13,12 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Which side of My Library and of the Gallery (Projects or Palettes) was open
-// last on this device, so each sidebar link goes back to it. Projects the
-// first time.
+// Which side of My Library (Projects, Palettes or Stash) and of the Gallery
+// (Projects or Palettes) was open last on this device, so each sidebar link
+// goes back to it. Projects the first time.
 
-export type LibrarySection = 'projects' | 'palettes';
+export type GallerySection = 'projects' | 'palettes';
+export type LibrarySection = GallerySection | 'stash';
 
 class Section<T extends string> {
   #value = $state<T>() as T;
@@ -53,10 +54,10 @@ class Section<T extends string> {
 
 export const librarySection = new Section<LibrarySection>(
   'my_library_section',
-  ['projects', 'palettes'],
+  ['projects', 'palettes', 'stash'],
 );
 
-export const gallerySection = new Section<LibrarySection>('gallery_section', [
+export const gallerySection = new Section<GallerySection>('gallery_section', [
   'projects',
   'palettes',
 ]);

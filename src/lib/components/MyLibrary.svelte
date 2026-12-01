@@ -14,16 +14,16 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  My Library's frame, around its Projects page or its Yarn Palettes page: where
+  My Library's frame, around its Projects, Yarn Palettes or Stash page: where
   things are kept, whose name gallery pages show, Sign In, Projects | Yarn
-  Palettes with how many of each, and the Trash. Only what's saved here:
+  Palettes | Stash (with accounts on) with how many of each, and the Trash. Only what's saved here:
   starred gallery pages are in the Gallery, under its Starred toggle (old
   `?show=starred` links go there). Signed in, projects, palettes
   and the Trash sync to the account, and each project and palette can be
   published to the gallery as a snapshot, with the account's name or without.
 -->
 <script lang="ts" module>
-  // Projects | Yarn Palettes switches pages, so these ask the server once per
+  // Projects | Yarn Palettes | Stash switches pages, so these ask the server once per
   // account while the app is open, not on every switch: requests are shared
   // by everyone on the free plan. Changes still reload the gallery pages, and
   // the Trash dialog refreshes its own list.
@@ -47,6 +47,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { librarySection } from '#lib/storage/library-section.svelte.js';
   import { savedPalettes } from '#lib/storage/palettes.svelte.js';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { STASH_SIGN_IN_MESSAGE } from '#lib/stash/messages.js';
   import {
     ProjectStorage,
     savedProjects,
@@ -79,7 +81,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     currentTotal,
     children,
   }: {
-    current: 'projects' | 'palettes';
+    current: 'projects' | 'palettes' | 'stash';
     /** How many the list on this page has, once it knows */
     currentTotal?: number | null;
     children: Snippet;
@@ -93,7 +95,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let trashedProjectCount = $state(0);
   // Each page's Trash has only its own kind
   let trashCount = $derived(
-    current === 'projects' ? trashedProjectCount : savedPalettes.deleted.length,
+    current === 'projects'
+      ? trashedProjectCount
+      : current === 'palettes'
+        ? savedPalettes.deleted.length
+        : 0,
   );
 
   const signedIn = $derived(
@@ -104,9 +110,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   onMount(() => {
     if (!showsStarred(page.url)) return;
     const gallery =
-      current === 'projects'
-        ? resolve('/gallery')
-        : resolve('/gallery/palettes');
+      current === 'palettes'
+        ? resolve('/gallery/palettes')
+        : resolve('/gallery');
     goto(withStarred(gallery), { replaceState: true });
   });
   // Signed in with sync on: projects are kept in the account
@@ -117,7 +123,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // palette they came from (once for the page, not per row)
   $effect(() => {
     const id = account.summary?.id;
-    if (!signedIn || !id) return;
+    // My Stash has no gallery pages to show, so it doesn't ask for them
+    if (!signedIn || !id || current === 'stash') return;
     const load = !galleryPages.loaded || galleryLoadedFor !== id;
     galleryLoadedFor = id;
     return galleryPages.start({ load });
@@ -137,6 +144,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const palettesCount = $derived(
     palettesLoaded ? savedPalettes.items.length : null,
   );
+  // My Stash's colorways (signed in; read from this device, no catalog needed)
+  const stashCount = $derived(
+    __ACCOUNTS_ENABLED__ && myStash.signedIn && myStash.ready
+      ? myStash.count
+      : null,
+  );
+  $effect(() => {
+    if (__ACCOUNTS_ENABLED__ && browser && myStash.signedIn && !myStash.ready)
+      void myStash.refresh().catch(() => {
+        // No count until the next try
+      });
+  });
 
   // The account's Trash once (and again in the dialog), not on every change
   onMount(async () => {
@@ -171,7 +190,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   <div class="-mt-2 flex flex-col gap-2">
     <p class={[PAGE_TEXT, 'text-surface-700-300 text-sm']}>
-      {#if synced}
+      {#if current === 'stash'}
+        {#if signedIn}
+          My Stash is saved to your account and shows up on every device where
+          you're signed in.
+        {:else}
+          My Stash is the yarn colorways you own, for finding, filtering and
+          matching palettes to what you have.
+        {/if}
+      {:else if synced}
         Your projects and yarn palettes are saved to your account and show up on
         every device where you're signed in.
       {:else}
@@ -191,7 +218,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ]}
     >
       <p class="min-w-48 flex-1 text-sm">
-        Sign in to keep your projects and yarn palettes on all your devices.
+        {#if current === 'stash'}
+          {STASH_SIGN_IN_MESSAGE}
+        {:else}
+          Sign in to keep your projects and yarn palettes on all your devices.
+        {/if}
       </p>
 
       <a
@@ -208,18 +239,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {current}
       projectsHref={resolve('my-projects')}
       palettesHref={resolve('my-palettes')}
+      stashHref={__ACCOUNTS_ENABLED__ ? resolve('my-stash') : undefined}
       projectsCount={current === 'projects'
         ? (currentTotal ?? projectsCount)
         : projectsCount}
       palettesCount={current === 'palettes'
         ? (currentTotal ?? palettesCount)
         : palettesCount}
+      stashCount={current === 'stash'
+        ? (currentTotal ?? stashCount)
+        : stashCount}
     />
   </div>
 
   <section class="flex flex-col gap-2" aria-labelledby="library-list">
     <h2 id="library-list" class="sr-only">
-      {current === 'projects' ? 'Projects' : 'Yarn Palettes'}
+      {current === 'projects'
+        ? 'Projects'
+        : current === 'palettes'
+          ? 'Yarn Palettes'
+          : 'Stash'}
     </h2>
     {@render children()}
   </section>
@@ -228,7 +267,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   name gallery pages show (it's changed in Profile settings), where those pages
   are listed, and deleted things, in a dialog. Trash only shows when there's
   something in it. -->
-  {#if browser && (showGallery || trashCount)}
+  {#if browser && current !== 'stash' && (showGallery || trashCount)}
     <ul class={[PANEL_LIST, 'w-full']}>
       {#if showGallery}
         {#if ownerName}

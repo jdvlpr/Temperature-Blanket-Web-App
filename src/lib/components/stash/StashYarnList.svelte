@@ -1,0 +1,254 @@
+<!-- Copyright (c) 2026, Thomas (https://github.com/jdvlpr)
+
+This file is part of Temperature-Blanket-Web-App.
+
+Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
+
+Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+If not, see <https://www.gnu.org/licenses/>. -->
+
+<!-- @component
+  My Stash's list: one card per yarn (brand · yarn, its weight and how many
+  colorways, then a strip of round swatches, +N past a few), each a link to
+  that yarn's screen. Sorted by name (brand, then yarn) or by what was added
+  last; the search finds a brand, yarn or colorway. + Add Yarn opens the yarn
+  search. Colorways no longer in the catalog stay under their yarn, counted.
+  Coming back from the finder or a yarn's screen, `focusYarn` scrolls its card
+  into view and focuses it.
+-->
+<script lang="ts">
+  import AddStashYarn from '#lib/components/modals/AddStashYarn.svelte';
+  import CollectionToolbar from '#lib/components/CollectionToolbar.svelte';
+  import Spinner from '#lib/components/Spinner.svelte';
+  import {
+    CARD_BOX,
+    CARD_HOVER,
+    ROW_FOCUS,
+  } from '#lib/constants/class-constants.js';
+  import {
+    stashRowId,
+    stashYarnHref,
+    stashYarnKey,
+  } from '#lib/stash/yarn-key.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
+  import {
+    myStash,
+    sortStashYarns,
+    type StashYarn,
+    type StashYarnSort,
+  } from '#lib/storage/stash.svelte.js';
+  import { FILTERS_FROM, matchesSearch } from '#lib/utils/collection-filter.js';
+  import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
+  import { ChevronRightIcon, PackageIcon, PlusIcon } from '@lucide/svelte';
+  import { tick } from 'svelte';
+
+  let {
+    catalogReady,
+    focusYarn = null,
+    onannounce,
+  }: {
+    /** The catalog is loaded, so names, weights and swatches are the catalog's */
+    catalogReady: boolean;
+    /** The yarn whose card to scroll to and focus (arriving back from Select mode or its screen) */
+    focusYarn?: { brandId: string; yarnId: string } | null;
+    /** Says something to screen readers (the page's live region) */
+    onannounce: (message: string) => void;
+  } = $props();
+
+  const SORTS = [
+    { value: 'name', label: 'Name', details: 'Brand, then yarn, A to Z' },
+    { value: 'recent', label: 'Recently Added', details: 'Newest first' },
+  ] as const satisfies readonly {
+    value: StashYarnSort;
+    label: string;
+    details: string;
+  }[];
+
+  let search = $state('');
+  let sort = $state<StashYarnSort>('name');
+
+  const total = $derived(myStash.yarns.length);
+  const yarns = $derived(sortStashYarns(myStash.yarns, sort));
+  const shown = $derived(
+    search.trim()
+      ? yarns.filter((yarn) =>
+          matchesSearch(search, [
+            yarn.brandName,
+            yarn.yarnName,
+            ...yarn.colorways.map((colorway) => colorway.name),
+          ]),
+        )
+      : yarns,
+  );
+  const showFilters = $derived(
+    total > FILTERS_FROM || !!search || sort !== 'name',
+  );
+
+  // Swatches that fit on one line: fewer on phones (320px)
+  const PHONE_SWATCHES = 7;
+  const SWATCHES = 10;
+
+  const title = (yarn: StashYarn) => `${yarn.brandName} · ${yarn.yarnName}`;
+  const summary = (yarn: StashYarn) =>
+    stashYarnSummary({
+      weightName: catalogYarnInfo(yarn.brandId, yarn.yarnId)?.weightName,
+      colorways: yarn.colorways.length,
+      notListed: yarn.colorways.filter((colorway) => !colorway.listed).length,
+    });
+
+  function addYarn() {
+    dialog.trigger({
+      type: 'component',
+      component: { ref: AddStashYarn },
+      options: { title: 'Add Yarn' },
+    });
+  }
+
+  // Back from Select mode or a yarn's screen: that yarn's card, in view and
+  // focused, and said aloud. Once per arrival, so sorting or searching later
+  // doesn't pull focus back.
+  let focusedFor = '';
+  $effect(() => {
+    if (!focusYarn || !catalogReady || !myStash.ready) return;
+    const { brandId, yarnId } = focusYarn;
+    const key = stashYarnKey(brandId, yarnId);
+    if (focusedFor === key) return;
+    focusedFor = key;
+    const yarn = myStash.yarn(brandId, yarnId);
+    void tick().then(() => {
+      const card = document.getElementById(stashRowId(brandId, yarnId));
+      const link = card?.querySelector<HTMLElement>('a');
+      if (!card || !link) {
+        // Nothing of it left in My Stash
+        const info = catalogYarnInfo(brandId, yarnId);
+        onannounce(
+          `Back in My Stash. ${info ? `${info.brandName} · ${info.yarnName} has` : 'That yarn has'} no colorways in it.`,
+        );
+        return;
+      }
+      card.scrollIntoView({ block: 'center' });
+      link.focus({ preventScroll: true });
+      onannounce(
+        yarn
+          ? `Back in My Stash, at ${title(yarn)}. ${summary(yarn)}.`
+          : 'Back in My Stash.',
+      );
+    });
+  });
+</script>
+
+{#snippet addYarnButton()}
+  <button type="button" class="btn preset-tonal-primary" onclick={addYarn}>
+    <PlusIcon aria-hidden="true" />
+    Add Yarn
+  </button>
+{/snippet}
+
+{#if !myStash.ready || !catalogReady}
+  <div class="mx-auto my-6" role="status" aria-label="Loading My Stash">
+    <Spinner />
+  </div>
+{:else if !total}
+  <!-- Empty: what My Stash is for, and the way in -->
+  <div
+    class={[CARD_BOX, 'flex flex-col items-start gap-3 p-4!']}
+    data-testid="stash-empty"
+  >
+    <PackageIcon class="opacity-70" aria-hidden="true" />
+    <p class="max-w-prose">
+      My Stash is the yarn you own. Add a yarn, check off its colorways, and the
+      Yarn Colorway Finder can show only what you have.
+    </p>
+    {@render addYarnButton()}
+  </div>
+{:else}
+  <CollectionToolbar
+    kind="colorway"
+    yarn={false}
+    viewMenu={false}
+    searchIcon="search"
+    searchLabel="Search My Stash"
+    searchPlaceholder="Brand, yarn or colorway"
+    bind:search
+    sortOptions={SORTS}
+    {sort}
+    onsort={(chosen) => (sort = chosen)}
+    {showFilters}
+  >
+    {#snippet actions()}
+      {@render addYarnButton()}
+    {/snippet}
+  </CollectionToolbar>
+  <p class="text-surface-700-300 text-sm" aria-live="polite">
+    {#if search.trim()}
+      {shown.length.toLocaleString()} of {total.toLocaleString()}
+      {total === 1 ? 'yarn' : 'yarns'}
+    {/if}
+  </p>
+
+  {#if shown.length}
+    <ul class="flex w-full flex-col gap-2" aria-label="Yarn in My Stash">
+      {#each shown as yarn (stashYarnKey(yarn.brandId, yarn.yarnId))}
+        {@const count = yarn.colorways.length}
+        <li id={stashRowId(yarn.brandId, yarn.yarnId)} class="scroll-mt-24">
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, with a query -->
+          <a
+            href={stashYarnHref(yarn.brandId, yarn.yarnId)}
+            data-sveltekit-preload-data="tap"
+            class={[
+              CARD_BOX,
+              CARD_HOVER,
+              'flex w-full items-center gap-3',
+              ROW_FOCUS,
+            ]}
+          >
+            <span class="flex min-w-0 flex-1 flex-col gap-1">
+              <span class="font-semibold text-pretty">{title(yarn)}</span>
+              <span class="text-surface-700-300 text-xs">{summary(yarn)}</span>
+              <!-- The strip repeats the count above, so it's silent -->
+              <span
+                class="mt-1 flex flex-wrap items-center gap-1"
+                aria-hidden="true"
+              >
+                {#each yarn.colorways.slice(0, SWATCHES) as colorway, i (colorway.entryId)}
+                  <span
+                    class={[
+                      'size-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]',
+                      i >= PHONE_SWATCHES && 'max-sm:hidden',
+                    ]}
+                    style="background:{colorway.hex}"
+                  ></span>
+                {/each}
+                {#if count > PHONE_SWATCHES}
+                  <span class="text-xs font-semibold tabular-nums sm:hidden"
+                    >+{count - PHONE_SWATCHES}</span
+                  >
+                {/if}
+                {#if count > SWATCHES}
+                  <span class="text-xs font-semibold tabular-nums max-sm:hidden"
+                    >+{count - SWATCHES}</span
+                  >
+                {/if}
+              </span>
+            </span>
+            <ChevronRightIcon
+              class="icon-sm shrink-0 opacity-50"
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <div class="bg-warning-500/20 card my-2 w-full p-4">
+      <p>No Matching Yarn</p>
+      <p class="text-sm">Try a different brand, yarn or colorway name</p>
+    </div>
+  {/if}
+{/if}

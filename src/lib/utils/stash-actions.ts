@@ -56,9 +56,14 @@ export const stashRef = (color: Color): ColorwayRef => ({
   name: color.name ?? '',
 });
 
-/** Loads My Stash for a signed-in person (safe to call often). Guests have none. */
+/**
+ * Loads My Stash (its entries and the catalog) for a signed-in person; safe to
+ * call often, as load() is one shared promise. Not guarded by `ready`: a sync
+ * pass reads the entries (ready) without the catalog, and `has()` needs it.
+ * Guests have none.
+ */
 export function loadStash() {
-  if (STASH_ON && myStash.signedIn && !myStash.ready)
+  if (STASH_ON && myStash.signedIn)
     void myStash.load().catch(() => {
       // The catalog didn't load: My Stash stays unshown until the next try
     });

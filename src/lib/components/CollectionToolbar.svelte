@@ -23,7 +23,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   in), a Starred toggle comes first: only the pages starred, apart from the
   filters (no chip, not counted, nor cleared: the toggle shows it's on). Sort, View, then Filters last, so the panel
   always opens right below the button, even when the row wraps on phones. With `showFilters` off, only View and the page's actions show, for
-  short lists.
+  short lists. `viewMenu` off drops View (My Stash's list has no grid).
 -->
 <script lang="ts" generics="T extends string, S extends string = string">
   import { FIELD_GROUP, FIELD_ICON } from '#lib/constants/class-constants.js';
@@ -68,6 +68,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     canReverse,
     submenu,
     layout = $bindable('grid'),
+    viewMenu = true,
     showFilters = true,
     disabled = false,
     onchange,
@@ -75,7 +76,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     actions,
   }: {
     /** What's listed, for the "Only" filter's description */
-    kind: 'project' | 'palette';
+    kind: 'project' | 'palette' | 'colorway';
     search?: string;
     searchLabel?: string;
     searchPlaceholder?: string;
@@ -101,6 +102,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** One sort's own choices, e.g. Popular's period (see SortSelectMenu) */
     submenu?: ComponentProps<typeof SortSelectMenu<T>>['submenu'];
     layout?: PageLayout;
+    /** Offers View; off for a list that is only rows (My Stash) */
+    viewMenu?: boolean;
     /** Off for short lists: just View and the actions */
     showFilters?: boolean;
     disabled?: boolean;
@@ -257,7 +260,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           compact
         />
       {/if}
-      <ViewMenu bind:value={layout} compact={showFilters} />
+      {#if viewMenu}
+        <ViewMenu bind:value={layout} compact={showFilters} />
+      {/if}
       {#if showFilters && hasHidden}
         <FiltersButton
           bind:this={filtersButton}

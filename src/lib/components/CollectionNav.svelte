@@ -14,8 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Projects | Yarn Palettes, between two pages that list the same kind of
-  things (My Library, the Gallery, an owner's gallery page). Two links, each
+  Projects | Yarn Palettes (| Stash, in My Library with accounts on), between
+  pages that list the same kind of things (My Library, the Gallery, an owner's
+  gallery page). Two or three links, each
   to its own page, that look like a segmented control (`.segments`, main.css):
   the current one a raised piece on the track. Links, not a choice, so they
   open in a new tab and say they're pages. Equal widths, so the semibold
@@ -25,21 +26,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
 -->
 <script lang="ts">
   import { yarnBall } from '@lucide/lab';
-  import { Icon, ThermometerSunIcon } from '@lucide/svelte';
+  import { Icon, PackageIcon, ThermometerSunIcon } from '@lucide/svelte';
 
   let {
     current,
     projectsHref,
     palettesHref,
+    stashHref,
     projectsCount,
     palettesCount,
+    stashCount,
     label,
   }: {
-    current: 'projects' | 'palettes';
+    current: 'projects' | 'palettes' | 'stash';
     projectsHref: string;
     palettesHref: string;
+    /** Offers Stash as a third link (My Library) */
+    stashHref?: string;
     projectsCount?: number | null;
     palettesCount?: number | null;
+    stashCount?: number | null;
     /** Names the links for screen readers, e.g. "My Library" */
     label: string;
   } = $props();
@@ -63,16 +69,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
       text: 'Yarn Palettes',
       count: palettesCount,
     },
+    ...(stashHref
+      ? [{ key: 'stash', href: stashHref, text: 'Stash', count: stashCount }]
+      : []),
   ]);
+  const three = $derived(items.length === 3);
 </script>
 
 <nav aria-label={label}>
-  <ul class="segments inline-grid grid-cols-2 max-sm:grid max-sm:w-full">
+  <ul
+    class={[
+      'segments inline-grid max-sm:grid max-sm:w-full',
+      three ? 'grid-cols-3' : 'grid-cols-2',
+    ]}
+  >
     {#each items as { key, href, text, count } (key)}
       {@const isCurrent = key === current}
       <!-- The smallest phones: a count in the thousands takes the icon's room -->
-      {@const iconClass =
-        typeof count === 'number' && count >= 1000
+      {@const iconClass = three
+        ? 'max-sm:hidden'
+        : typeof count === 'number' && count >= 1000
           ? 'max-[22.5rem]:hidden'
           : ''}
       <li class="flex min-w-0">
@@ -81,15 +97,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {href}
           data-sveltekit-preload-data="hover"
           aria-current={isCurrent ? 'page' : undefined}
-          class="segment btn w-full gap-1"
+          class={['segment btn w-full gap-1', three && 'max-sm:px-1']}
         >
           {#if key === 'palettes'}
             <!-- The yarn ball, as in Create › Palette -->
             <Icon iconNode={yarnBall} aria-hidden="true" class={iconClass} />
+          {:else if key === 'stash'}
+            <PackageIcon aria-hidden="true" class={iconClass} />
           {:else}
             <ThermometerSunIcon aria-hidden="true" class={iconClass} />
           {/if}
-          <span class="flex items-center gap-1">
+          <span
+            class={[
+              'flex items-center gap-1',
+              three && 'max-sm:flex-col max-sm:gap-0.5',
+            ]}
+          >
             <span>
               {#if key === 'palettes'}<span class="max-sm:hidden">Yarn</span>
                 Palettes{:else}{text}{/if}
