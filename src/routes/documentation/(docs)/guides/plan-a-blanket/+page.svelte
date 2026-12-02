@@ -285,11 +285,11 @@ here. -->
     so. Border and joining yarn aren't included.
     {#if __ACCOUNTS_ENABLED__}
       If you keep track of how much yarn you have in
-      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, a each
-      colorway shows how much you have and, when it's not enough, how short you
-      are. <span class="font-bold">Change</span> lets you edit the amount and
-      skein size, and <span class="font-bold">Add</span> puts a colorway that isn't
-      in My Stash there.
+      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, each
+      colorway shows how much you have beside what it needs.
+      <span class="font-bold">Change</span>
+      lets you edit the amount and skein size, and
+      <span class="font-bold">Add</span> puts a colorway that isn't in My Stash there.
     {/if}
     The estimate is saved in your project's link.
   </p>

@@ -1,9 +1,9 @@
 <!-- @component
   A colorway's yarn lines, the same in the Yarn Needed panel and under a color
   in the gauge's ranges (View › Yarn Details): what the project needs ("Needs
-  about 180 g", with "Short by 40 g" when My Stash holds less), then how much is
-  in My Stash with a Change button that opens that colorway's amount dialog in
-  place (amount and skein size), short or not. A colorway with no amount says
+  about 180 g"), then how much is in My Stash with a Change button that opens
+  that colorway's amount dialog in place (amount and skein size). No warning
+  when My Stash holds less: the two figures say it. A colorway with no amount says
   "No amount in My Stash"; one that isn't in My Stash says "None in My Stash"
   with Add, which adds it and opens the same dialog. Nothing about My Stash
   for a guest or a color with no yarn. Never inside a button.
@@ -77,13 +77,7 @@
     >
       <PackageIcon class="icon-sm shrink-0" aria-hidden="true" />
       {#if line.entry}
-        <span
-          >{held ? `${held} in My Stash` : 'No amount in My Stash'}<span
-            aria-hidden="true"
-          >
-            ·</span
-          ></span
-        >
+        <span>{held ? `${held} in My Stash` : 'No amount in My Stash'}</span>
         <button
           type="button"
           class={buttonClass}
@@ -91,7 +85,7 @@
           onclick={() => line.entry && change(line.entry)}>Change</button
         >
       {:else}
-        <span>None in My Stash<span aria-hidden="true"> ·</span></span>
+        <span>None in My Stash</span>
         <button
           type="button"
           class={buttonClass}
