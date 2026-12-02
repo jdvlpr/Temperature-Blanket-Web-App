@@ -585,16 +585,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- In My Stash: its icon, and on phones (no column names) the words -->
 {#snippet inStash(text: string)}
-  <span class="flex min-w-0 items-start gap-1.5 text-pretty">
-    <PackageIcon
-      class="icon-sm mt-0.5 shrink-0 opacity-70"
+  <!-- The icon in the text's line, so it stays beside the first word when the text wraps -->
+  <span class="text-pretty"
+    ><PackageIcon
+      class="icon-sm mr-1.5 inline align-[-0.15em] opacity-70"
       aria-hidden="true"
-    />
-    <span>
-      <span class="sr-only hidden sm:inline">In My Stash:&nbsp;</span
-      >{text}<span class="sm:hidden">&nbsp;in My Stash</span>
-    </span>
-  </span>
+    /><span class="sr-only hidden sm:inline">In My Stash:&nbsp;</span
+    >{text}<span class="sm:hidden">&nbsp;in My Stash</span></span
+  >
 {/snippet}
 
 {#snippet names(line: NeedLineWithStash)}
