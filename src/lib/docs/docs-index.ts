@@ -110,10 +110,6 @@ export const GUIDES: DocsPage[] = [
       'overview',
       'new project',
       'getting started',
-      'how much yarn',
-      'yarn needed',
-      'yardage',
-      'estimate yarn',
     ],
   },
   {
@@ -194,7 +190,26 @@ export const GUIDES: DocsPage[] = [
       'no longer listed',
       'amount',
       'skeins',
+    ],
+  },
+  {
+    kind: 'guide',
+    slug: 'yarn-needed',
+    title: 'Estimate the Yarn You Need',
+    summary:
+      'Weigh a test swatch to see about how much of each colorway your project needs, and compare it with My Stash.',
+    keywords: [
       'how much yarn',
+      'yarn needed',
+      'yardage',
+      'estimate yarn',
+      'test swatch',
+      'weigh',
+      'grams',
+      'skeins',
+      'still need',
+      'enough yarn',
+      'buy',
     ],
   },
   {

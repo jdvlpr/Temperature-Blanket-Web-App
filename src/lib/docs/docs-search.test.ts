@@ -10,6 +10,8 @@ describe('keywordSearch', () => {
     expect(firstSlug('wrong temperature')).toBe('weather-doesnt-match');
     expect(firstSlug('backup')).toBe('move-or-back-up');
     expect(firstSlug('print')).toBe('print-and-track');
+    expect(firstSlug('how much yarn')).toBe('yarn-needed');
+    expect(firstSlug('test swatch')).toBe('yarn-needed');
   });
 
   it('matches plurals, partial words, case and apostrophes', () => {

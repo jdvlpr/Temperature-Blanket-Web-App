@@ -256,44 +256,14 @@ here. -->
   <h2 id="yarn-needed" class="text-2xl font-bold">
     Optional: Estimate the Yarn You Need
   </h2>
-  <ol class="ml-6 list-decimal space-y-1">
-    <li>
-      Under your preview's settings, press <span class="font-bold"
-        >Yarn Needed…</span
-      >
-      (it's in the <span class="font-bold">Project</span> menu too). It names a
-      test swatch to make: the project's first day (or its first few days or
-      rounds, when each one is small), such as one row of 300 stitches. Make it,
-      weigh it, choose <span class="font-bold">g</span> or
-      <span class="font-bold">oz</span>, enter its weight and press
-      <span class="font-bold">Save</span>. If part of your project is already
-      made, you can weigh those days and enter that instead.
-    </li>
-    <li>
-      The list shows how much of each colorway the project needs. Each colorway
-      is added up across all your gauges, and each amount includes 10% extra for
-      tails and tension. Days that are bigger in your design, like later rounds,
-      count for more. If you weighed days you've made and have made more since, <span
-        class="font-bold">Update</span
-      > lets you weigh them for a closer estimate.
-    </li>
-    <li>
-      Each color in your gauges also shows what it needs; press it to open Yarn
-      Needed with that color highlighted. The PDF has a
-      <span class="font-bold">Yarn</span> column beside the days in each range.
-    </li>
-  </ol>
   <p>
-    Until every day's weather is in, the amounts are for the days so far and say
-    so. Border and joining yarn aren't included.
-    {#if __ACCOUNTS_ENABLED__}
-      If you keep track of how much yarn you have in
-      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, each
-      colorway shows how much you have beside what it needs. Press a colorway to
-      change its amount and skein size, or to
-      <span class="font-bold">Add</span> it to My Stash if it isn't there.
-    {/if}
-    The estimate is saved in your project's link.
+    Under your preview's settings, press <span class="font-bold"
+      >Yarn Needed…</span
+    >, then make and weigh the small test swatch it names. It shows about how
+    much of each colorway your project needs.
+    <a href="/documentation/guides/yarn-needed" class="link"
+      >Estimating the yarn you need</a
+    >.
   </p>
 </section>
 

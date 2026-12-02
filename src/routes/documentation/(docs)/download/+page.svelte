@@ -64,8 +64,7 @@ single page's (OLD_ANCHORS). -->
       <span class="font-bold">Space between colors</span>,
       <span class="font-bold">Days in ranges</span>,
       <span class="font-bold">Yarn needed</span> (once your project has a
-      <a href="/documentation/guides/plan-a-blanket" class="link"
-        >yarn estimate</a
+      <a href="/documentation/guides/yarn-needed" class="link">yarn estimate</a
       >) and <span class="font-bold">HTML color codes</span> if you want them.
     </li>
     <li>
