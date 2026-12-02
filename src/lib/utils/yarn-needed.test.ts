@@ -15,6 +15,8 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  colorwayNeed,
+  formatSkeins,
   formatNeeded,
   needKey,
   parseYarnHash,
@@ -348,5 +350,56 @@ describe('the hash', () => {
     );
     expect(sameMeasure(undefined, undefined)).toBe(true);
     expect(sameMeasure({ grams: 1, units: 2 }, undefined)).toBe(false);
+  });
+});
+
+describe('colorwayNeed', () => {
+  const yarn = { skein: { grams: 100, yards: 200 } };
+  it('gives skeins to one decimal, rounded up', () => {
+    expect(formatSkeins(1.71)).toBe('1.8 skeins');
+    expect(formatSkeins(1)).toBe('1 skein');
+    expect(formatSkeins(0.5)).toBe('0.5 skeins');
+  });
+  it('says what is still needed when My Stash holds less', () => {
+    const need = colorwayNeed({
+      padded: 178,
+      units: 'metric',
+      fields: { amount: 1, amountUnit: 'skeins' },
+      yarn,
+    });
+    expect(need.skeins).toBe('1.8 skeins');
+    expect(need.hasAmount).toBe(true);
+    expect(need.stillNeed).toBe('about 80 g');
+    expect(need.stillNeedSkeins).toBe('0.8 skeins');
+  });
+  it('says nothing more when My Stash has enough, or no amount', () => {
+    const enough = colorwayNeed({
+      padded: 178,
+      units: 'metric',
+      fields: { amount: 2, amountUnit: 'skeins' },
+      yarn,
+    });
+    expect(enough.stillNeed).toBeNull();
+    const none = colorwayNeed({
+      padded: 178,
+      units: 'metric',
+      fields: null,
+      yarn,
+    });
+    expect(none.hasAmount).toBe(false);
+    expect(none.stillNeed).toBeNull();
+  });
+  it('uses a typed skein size, and has no skeins with none known', () => {
+    expect(
+      colorwayNeed({
+        padded: 178,
+        units: 'metric',
+        fields: { skeinGrams: 50 },
+        yarn,
+      }).skeins,
+    ).toBe('3.6 skeins');
+    expect(
+      colorwayNeed({ padded: 178, units: 'metric', fields: null }).skeins,
+    ).toBeNull();
   });
 });

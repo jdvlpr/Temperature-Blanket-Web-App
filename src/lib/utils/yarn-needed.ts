@@ -32,7 +32,16 @@
 // is one line). A fixed 10% is added for tails and tension, and what's short in
 // My Stash is worked out from that figure.
 
-import { gramsTo, weightUnitFor, formatWeight } from '#lib/stash/amounts.js';
+import {
+  formatWeight,
+  gramsInStash,
+  gramsTo,
+  skeinSizeFor,
+  weightUnitFor,
+  type Skein,
+  type StashAmountFields,
+} from '#lib/stash/amounts.js';
+import type { YarnSkeinSize } from '#lib/stash/skein-sizes.js';
 import type { Unit } from '#lib/types/weather-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
@@ -286,3 +295,51 @@ export const sameMeasure = (
   a: YarnMeasure | undefined,
   b: YarnMeasure | undefined,
 ) => a?.grams === b?.grams && a?.units === b?.units;
+
+/** Skeins to one decimal, rounded up so it's never less than needed: "1.8 skeins", "1 skein" */
+export function formatSkeins(skeins: number): string {
+  const tenths = Math.ceil(skeins * 10 - 1e-9) / 10;
+  return `${tenths.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${tenths === 1 ? 'skein' : 'skeins'}`;
+}
+
+/**
+ * A colorway's need in detail, for its page in Yarn Needed, from the amount
+ * and skein size as they stand (typed, not yet saved, too): the skeins the
+ * need makes (by the skein's weight: its own, the person's for the yarn, else
+ * the catalog's default; null when none is known), and, when My Stash holds an
+ * amount that's less, what's still needed, in weight and skeins.
+ * `fields` null: not in My Stash.
+ */
+export function colorwayNeed({
+  padded,
+  units,
+  fields,
+  yarn,
+  own,
+}: {
+  padded: number;
+  units: Unit;
+  fields: StashAmountFields | null;
+  yarn?: { skein?: Skein } | null;
+  own?: YarnSkeinSize | null;
+}): {
+  /** "1.8 skeins", or null with no skein weight known */
+  skeins: string | null;
+  /** Whether My Stash has an amount for it */
+  hasAmount: boolean;
+  /** What's still needed ("about 80 g"), or null when it has enough or no amount */
+  stillNeed: string | null;
+  stillNeedSkeins: string | null;
+} {
+  const skeinGrams = skeinSizeFor(fields ?? {}, yarn, own).grams;
+  const skeinsOf = (grams: number) =>
+    skeinGrams && skeinGrams > 0 ? formatSkeins(grams / skeinGrams) : null;
+  const have = fields ? gramsInStash(fields, yarn, own) : null;
+  const short = shortBy(padded, have, units);
+  return {
+    skeins: skeinsOf(roundUpWeight(padded, units)),
+    hasAmount: typeof fields?.amount === 'number' && !!fields.amountUnit,
+    stillNeed: short === null ? null : formatNeeded(short, units),
+    stillNeedSkeins: short === null ? null : skeinsOf(short),
+  };
+}

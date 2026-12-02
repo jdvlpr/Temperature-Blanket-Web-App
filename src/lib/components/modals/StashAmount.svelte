@@ -64,6 +64,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     yardsFrom,
     yardsTo,
     type Skein,
+    type StashAmountFields,
   } from '#lib/stash/amounts.js';
   import type { YarnSkeinSize } from '#lib/stash/skein-sizes.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
@@ -115,6 +116,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     };
     /** In Yarn Needed's colorway page: no colorway header (the page has it), and Save and Cancel go back to the list */
     embedded?: boolean;
+    /** The amount and skein size as typed (not yet saved), whenever they change: the colorway page's figures follow them */
+    ondraft?: (fields: StashAmountFields) => void;
     /** Several colorways at once: `current` is what they all share */
     batch?: {
       kind: 'amount' | 'skein';
@@ -139,6 +142,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     forYarn,
     batch,
     embedded = false,
+    ondraft,
   }: Props = $props();
 
   // Done: back to Yarn Needed's list from its colorway page, else closed
@@ -402,6 +406,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
     saving = false;
     if (ok) leave();
   }
+
+  // What's typed, for a page that shows figures from it as they change
+  $effect(() => {
+    ondraft?.({
+      amount: hasAmount ? amount : null,
+      amountUnit: hasAmount ? unit : null,
+      skeinGrams: skeinGramsToSave,
+      skeinYards: skeinYardsToSave,
+    });
+  });
 
   // Remove Amount: a single colorway's amount, its skein size kept as saved
   const removable = untrack(() => !batch && !forYarn) && start.amount !== null;

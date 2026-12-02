@@ -13,7 +13,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   One colorway's page in Yarn Needed (utils/open-yarn-needed.ts), in place of
   the list with Back to it: opened from a row of the list, or straight from a
   gauge color's "Needs about 180 g". The colorway and what it needs, then In My
-  Stash: the amount and skein size form (StashAmount, embedded: Save and
+  Stash: its need in skeins too, and what's still needed when My Stash holds
+  less (or that there's none in My Stash yet), following the fields as they're
+  typed; the amount and skein size form (StashAmount, embedded: Save and
   Cancel go back to the list), Add for a colorway that isn't in My Stash
   (then the form), or, for a guest, a nudge to sign in.
 -->
@@ -28,7 +30,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
   import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
-  import { formatNeeded, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
+  import {
+    colorwayNeed,
+    formatNeeded,
+    YARN_MARGIN,
+  } from '#lib/utils/yarn-needed.js';
+  import type { StashAmountFields } from '#lib/stash/amounts.js';
+  import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
+  import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { LogInIcon, PlusIcon } from '@lucide/svelte';
 
   interface Props {
@@ -45,6 +54,37 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const name = $derived(line?.name || line?.hex || 'This color');
   const yarnName = $derived(
     [line?.brandName, line?.yarnName].filter(Boolean).join(' · '),
+  );
+
+  // The amount and skein size as typed in the form below, before Save
+  let draft = $state<StashAmountFields | null>(null);
+  const signedIn = $derived(STASH_ON && myStash.signedIn);
+  const need = $derived(
+    line
+      ? colorwayNeed({
+          padded: line.padded,
+          units,
+          fields: signedIn && line.entry ? (draft ?? line.entry) : null,
+          yarn: catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
+          own: skeinSizeOf(
+            preferences.value.skeinSizes,
+            line.brandId ?? '',
+            line.yarnId ?? '',
+          ),
+        })
+      : null,
+  );
+  // Nothing in My Stash yet: not added, or no amount (signed in, My Stash loaded)
+  const noneYet = $derived(
+    !line || !signedIn || !line.inCatalog || need?.stillNeed
+      ? ''
+      : !line.entry
+        ? myStash.known
+          ? 'None in My Stash yet'
+          : ''
+        : !need?.hasAmount
+          ? 'No amount in My Stash yet'
+          : '',
   );
 
   // Straight from a gauge color, the list never loaded My Stash
@@ -82,8 +122,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <span class="mt-1 text-sm tabular-nums">
           Needs <span class="font-semibold"
             >{formatNeeded(line.padded, units)}</span
-          >
+          >{#if need?.skeins}
+            <span aria-hidden="true">·</span>
+            <span class="font-semibold">{need.skeins}</span>{/if}
           {yarnNeededState.soFar ? 'for the days so far' : ''}
+        </span>
+        <!-- Follows the fields as they're typed -->
+        <span class="text-sm tabular-nums" aria-live="polite">
+          {#if need?.stillNeed}
+            Still need <span class="font-semibold">{need.stillNeed}</span
+            >{#if need.stillNeedSkeins}
+              <span aria-hidden="true">·</span>
+              <span class="font-semibold">{need.stillNeedSkeins}</span>{/if}
+          {:else if noneYet}
+            {noneYet}
+          {/if}
         </span>
         <span class="text-surface-700-300 text-xs"
           >Includes {Math.round(YARN_MARGIN * 100)}% extra.</span
@@ -112,10 +165,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </a>
         {:else if line.entry}
           {#key line.entry.entryId}
-            <StashAmount {...stashAmountProps(line.entry, yarnName)} embedded />
+            <StashAmount
+              {...stashAmountProps(line.entry, yarnName)}
+              embedded
+              ondraft={(fields) => (draft = fields)}
+            />
           {/key}
         {:else if myStash.known}
-          <p>None in My Stash.</p>
           <button
             type="button"
             class="btn preset-tonal-primary self-start"
