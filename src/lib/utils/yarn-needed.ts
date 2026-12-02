@@ -230,7 +230,7 @@ export function roundUpWeight(grams: number, units: Unit): number {
   return unit === 'oz' ? rounded * (grams / value) : rounded;
 }
 
-/** "180 g": what a colorway needs, rounded up (the PDF's Yarn column, under "incl. 10% extra") */
+/** "180 g": what a colorway needs, rounded up (the PDF's Yarn column; the gauge's note says it has 10% extra) */
 export const formatNeededFigure = (padded: number, units: Unit): string =>
   formatWeight(roundUpWeight(padded, units), units);
 

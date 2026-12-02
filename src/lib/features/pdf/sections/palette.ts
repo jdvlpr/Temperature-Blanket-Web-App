@@ -258,12 +258,11 @@ function outlineBlock(
   pdf.doc.roundedRect(left, top, width, bottom - top, RADIUS, RADIUS, 'S');
 }
 
-/** The Yarn cell, as tall as a day's: "Yarn", "180 g", "incl. 10%" */
+/** The Yarn cell, as tall as a day's: "Yarn", "180 g" (the gauge's note says it has 10% extra) */
 function needsLines(needs: string) {
   return [
     { text: 'Yarn', size: SIZE.small, bold: false, muted: true },
     { text: needs, size: SIZE.small, bold: true, muted: false },
-    { text: 'incl. 10% extra', size: SIZE.small, bold: false, muted: true },
   ];
 }
 
@@ -399,8 +398,9 @@ function drawList(
 
     if (item.needs) {
       const x = left + width - PAD - NEEDS_WIDTH + 2;
-      let y = top + (height - dayHeight) / 2;
-      for (const line of needsLines(item.needs)) {
+      const lines = needsLines(item.needs);
+      let y = top + (height - lineHeight(SIZE.small) * lines.length) / 2;
+      for (const line of lines) {
         y += paragraph(pdf, [line.text], x, y, {
           size: line.size,
           bold: line.bold,
