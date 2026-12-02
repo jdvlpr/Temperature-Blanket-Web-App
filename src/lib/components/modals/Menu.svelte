@@ -428,7 +428,7 @@ the same color) says it's waiting here -->
       </PanelGroup>
     {/if}
 
-    <!-- Yarn Needed: its own big dialog, as Download PDF (too wide for the panel, so no Back to the menu) -->
+    <!-- Yarn Needed: its own large dialog (too wide for the panel, so no Back to the menu) -->
     {#if hasProject && previews.active}
       <PanelGroup label="Yarn Needed">
         <li>

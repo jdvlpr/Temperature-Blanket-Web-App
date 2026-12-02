@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Opens the Yarn Needed dialog, as big as Download PDF's, the same from design
+// Opens the Yarn Needed dialog (large: wide enough for the list and a pane), the same from design
 // Settings, the Project menu, or a gauge color's Yarn Needed tile (that one
 // with its colorway's row highlighted). On narrow screens a colorway's amount
 // in My Stash opens in its place, with Back to the list; on wide ones it's a
@@ -28,7 +28,7 @@ export const YARN_NEEDED_TITLE = 'Yarn Needed';
 /** The Yarn Needed dialog's options */
 const yarnNeededOptions = {
   title: YARN_NEEDED_TITLE,
-  size: 'xlarge',
+  size: 'large',
   returnable: true,
 } as const;
 
@@ -63,7 +63,7 @@ export function openYarnNeededColorway(lineKey: string) {
     },
     options: {
       title: 'Amount in My Stash',
-      size: 'xlarge',
+      size: 'large',
       keepHeight: true,
     },
   });

@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  The Yarn Needed dialog (utils/open-yarn-needed.ts; as big as Download PDF's,
+  The Yarn Needed dialog (utils/open-yarn-needed.ts; large, wide enough for a pane,
   from design Settings, the Project menu, or a gauge color's Yarn Needed tile,
   which passes `highlight`: that row highlighted and scrolled to). Across the
   top, the weight of a test swatch (the first unit of the project, or the
@@ -44,7 +44,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
-  import { ChevronRightIcon, PlusIcon, XIcon } from '@lucide/svelte';
+  import { PencilIcon, PlusIcon, XIcon } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -168,8 +168,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   const units = $derived(preferences.value.units ?? 'metric');
-  // A colorway with a yarn has a page of its own (its amount in My Stash)
-  const opens = (line: NeedLineWithStash) => STASH_ON && line.inCatalog;
   const signedIn = $derived(STASH_ON && myStash.signedIn);
   const stashColumn = $derived(signedIn);
 
@@ -204,10 +202,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let marked = $state(untrack(() => highlight ?? null));
   const markedKey = $derived(pane ? chosen : marked);
 
-  const rowButton = (key: string) =>
+  const rowOf = (key: string) =>
     dialog.scrollElement?.querySelector<HTMLElement>(
       `[data-line-key="${CSS.escape(key)}"]`,
     ) ?? null;
+  /** A row's button (Edit Amount, Add Amount or Add to My Stash), if it has one */
+  const rowButton = (key: string) =>
+    rowOf(key)?.querySelector<HTMLElement>('button') ?? null;
 
   async function choose(key: string) {
     marked = key;
@@ -250,10 +251,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!key) return;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        const button = rowButton(key);
-        if (!button) return;
-        button.focus({ preventScroll: true });
-        button.closest('li')?.scrollIntoView({
+        rowButton(key)?.focus({ preventScroll: true });
+        rowOf(key)?.scrollIntoView({
           block: 'center',
           behavior: motion.reduced ? 'auto' : 'smooth',
         });
@@ -502,34 +501,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <li
     class={[
       COLUMNS,
-      'rounded-container relative items-center gap-y-1 p-2',
-      opens(line) && 'hover:bg-surface-200-800',
+      'rounded-container items-center gap-y-1 p-2',
       marked && 'bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
     ]}
     aria-current={marked ? 'true' : undefined}
+    data-line-key={line.key}
   >
-    <!-- The name is the row's button, its tap area the whole row (the stash
-    cell's own buttons sit above it) -->
     <span class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
       <ColorSwatch hex={line.hex} small />
-      {#if opens(line)}
-        <button
-          type="button"
-          data-line-key={line.key}
-          class="focus-visible:after:ring-primary-600-400 after:rounded-container flex min-w-0 flex-1 flex-col text-left leading-tight outline-none after:absolute after:inset-0 focus-visible:after:ring-2"
-          onclick={() => choose(line.key)}
-        >
-          {@render names(line)}
-        </button>
-        <ChevronRightIcon
-          class="icon-sm shrink-0 opacity-50 lg:hidden"
-          aria-hidden="true"
-        />
-      {:else}
-        <span class="flex min-w-0 flex-1 flex-col leading-tight">
-          {@render names(line)}
-        </span>
-      {/if}
+      <span class="flex min-w-0 flex-1 flex-col leading-tight">
+        {@render names(line)}
+      </span>
     </span>
 
     <span class="flex flex-col tabular-nums">
@@ -546,8 +528,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </span>
 
     {#if stashColumn}
+      <!-- Its button opens the colorway's amount in My Stash (the pane, or its page) -->
       <span
-        class="relative z-10 flex flex-col items-end text-right text-sm tabular-nums sm:items-start sm:text-left"
+        class="flex flex-col items-end gap-1 text-right text-sm tabular-nums sm:items-start sm:text-left"
       >
         {#if !line.inCatalog}
           <!-- No yarn: nothing to keep in My Stash -->
@@ -560,6 +543,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
               /></span
             >
           {/if}
+          <button
+            type="button"
+            class="btn btn-sm preset-tonal-surface"
+            onclick={() => choose(line.key)}
+          >
+            <PencilIcon />
+            Edit Amount<span class="sr-only"> for {line.name || line.hex}</span>
+          </button>
         {:else if line.entry}
           <button
             type="button"
@@ -567,7 +558,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             onclick={() => choose(line.key)}
           >
             <PlusIcon />
-            Add Amount
+            Add Amount<span class="sr-only"> for {line.name || line.hex}</span>
           </button>
         {:else if myStash.known}
           <button
@@ -577,7 +568,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             onclick={() => void addThenChoose(line)}
           >
             <PlusIcon />
-            Add to My Stash
+            Add<span class="sr-only"> {line.name || line.hex}</span> to My Stash
           </button>
         {/if}
       </span>
