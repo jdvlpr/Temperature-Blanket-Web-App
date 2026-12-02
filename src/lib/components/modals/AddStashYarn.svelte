@@ -15,10 +15,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Choosing a yarn's colorways for My Stash, all in this dialog. Add Yarn
 (My Library › Stash) starts at the search: pick a yarn (a brand alone waits for
-one) and its colorways follow, as checkboxes with the owned ones already
+one) and its colorways follow, as checkboxes with the ones in My Stash already
 checked, the count of changes under them, and Cancel / Done in the footer. Done
 saves every add and remove as one change with one Undo. A yarn's own screen
-(Select More) opens straight at its colorways, with no search to go back to.
+(Edit Colorways) opens straight at its colorways, with no search to go back to.
 Back (the header's) returns to the search and drops the picks. -->
 
 <script lang="ts">
@@ -195,8 +195,8 @@ Back (the header's) returns to the search and drops the picks. -->
   the search as it was and nothing in it unmounts while it closes -->
   <div class="flex flex-col gap-4 px-4 pt-2" hidden={step !== 'search'}>
     <p>
-      Search for a yarn you own. Next you'll check off its colorways that are in
-      your stash.
+      Search for a yarn to add to My Stash. Next you'll check off its colorways
+      to keep track of.
     </p>
     <div bind:this={searchBox}>
       <SelectYarn

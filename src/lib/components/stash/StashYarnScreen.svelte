@@ -14,24 +14,28 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  One yarn in My Stash: its heading, then only the colorways you own, as the
-  finder shows them (cards or rows, each with its ⋮ menu, which has Remove from
-  My Stash and its Undo). Colorways the catalog no longer lists sit apart, with
-  a "No longer listed" pill and a Remove button. Select More opens a dialog
-  with this yarn's colorways to check off, and the focus comes back to the
-  heading when it closes.
+  One yarn in My Stash: its heading, then only its colorways in My Stash, as
+  the finder shows them (cards or rows, each with its ⋮ menu, which has Remove
+  from My Stash and its Undo). Colorways the catalog no longer lists sit apart,
+  with a "No longer listed" pill and a Remove button. Edit Colorways opens a
+  dialog with this yarn's colorways to check off, and the focus comes back to
+  the heading when it closes. Select picks colorways here, ones no longer
+  listed too, then Actions (the finder's menu, less Add to My Stash) or Cancel.
   With `pick` it picks colors (Get Colors › My Library › Stash): Back is a
   button (`onback`), every colorway is a checkbox, ones no longer listed too,
-  and there's no Select More or Remove.
+  and there's no Edit Colorways, Select or Remove.
 -->
 <script lang="ts">
   import ListOptions from '#lib/components/buttons/ListOptions.svelte';
+  import MoreMenu from '#lib/components/buttons/MoreMenu.svelte';
+  import { menuTriggerClass } from '#lib/components/menu-styles.js';
   import Spinner from '#lib/components/Spinner.svelte';
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
   import SelectCheck from '#lib/components/yarn-colorways/SelectCheck.svelte';
   import {
     checkboxLabel,
+    colorwayKey,
     type ColorwaySelection,
   } from '#lib/components/yarn-colorways/colorway-utils.js';
   import {
@@ -39,18 +43,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CARD_HOVER,
     ROW_FOCUS,
   } from '#lib/constants/class-constants.js';
-  import { colorwayLabel, messageForRemoveOne } from '#lib/stash/messages.js';
+  import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
+  import {
+    colorwayLabel,
+    messageForRemoveAll,
+    messageForRemoveOne,
+  } from '#lib/stash/messages.js';
+  import { selectedCount } from '#lib/stash/pick-actions.js';
+  import { pickMenuItems } from '#lib/stash/pick-menu.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
   import { stashListHref } from '#lib/stash/yarn-key.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
-  import { runStash } from '#lib/utils/stash-actions.js';
+  import { loadStash, runStash } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
   import {
     ArrowLeftIcon,
+    ChevronDownIcon,
     ListChecksIcon,
     PackageMinusIcon,
+    PackagePlusIcon,
+    XIcon,
   } from '@lucide/svelte';
   import { tick } from 'svelte';
 
@@ -138,11 +153,91 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // The colorways to check off, in a dialog: whichever way it closes, the
   // focus returns to the heading
-  const selectMore = () =>
+  const editColorways = () =>
     openStashSelect({
       yarn: { brandId, yarnId },
       finalFocus: () => heading ?? null,
     });
+
+  // ---- Select: pick colorways here, then choose what to do with them ----
+  // As the finder's: picks keep the order they were ticked in, an action
+  // ends Select, Cancel (or Escape) clears the picks
+  let selecting = $state(false);
+  const picks = new FinderPicks();
+  let selectButton = $state<HTMLButtonElement>();
+  // Wraps the Actions button, which Select moves focus to
+  let actionsHolder = $state<HTMLElement>();
+
+  // The checkboxes: picking colors for Get Colors, else Select's picks
+  const selection = $derived(pick ?? (selecting ? picks.selection : undefined));
+
+  async function startSelecting() {
+    loadStash();
+    picks.clear();
+    selecting = true;
+    await tick();
+    actionsHolder?.querySelector('button')?.focus();
+  }
+
+  async function endSelecting() {
+    selecting = false;
+    picks.clear();
+    await tick();
+    // Select is gone when nothing's left in this yarn
+    (selectButton ?? heading)?.focus();
+  }
+
+  /** Leaving for another page: nothing to focus, and the picks aren't kept */
+  function leaveSelecting() {
+    selecting = false;
+    picks.clear();
+  }
+
+  // Escape ends Select, unless it was closing a menu or dialog, or leaving a field
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !selecting || event.defaultPrevented) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      dialog.opened ||
+      target?.closest('[role="menu"], input, textarea, select, [role="dialog"]')
+    )
+      return;
+    void endSelecting();
+  }
+
+  // Each colorway's entry, by its key as a pick (ones no longer listed by
+  // their saved name and hex), so Remove takes both kinds at once
+  const entryIds = $derived(
+    new Map(
+      (yarn?.colorways ?? []).map((c) => [
+        colorwayKey(
+          c.listed && c.colorway ? (c.colorway as Color) : asColor(c),
+        ),
+        c.entryId,
+      ]),
+    ),
+  );
+
+  async function removePicks() {
+    const ids = picks.colors
+      .map((color) => entryIds.get(colorwayKey(color)))
+      .filter((id): id is string => !!id);
+    const done = await runStash(
+      () => myStash.removeEntries(ids),
+      messageForRemoveAll,
+    );
+    if (done) await endSelecting();
+  }
+
+  const actionItems = $derived(
+    pickMenuItems({
+      colors: picks.colors,
+      // Everything here is in My Stash: Remove, and no Add
+      stash: { inStash: picks.size, onremove: () => void removePicks() },
+      onleave: leaveSelecting,
+      oncopied: () => void endSelecting(),
+    }),
+  );
 
   const removeNotListed = (colorway: StashColorway) =>
     runStash(
@@ -167,12 +262,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </span>
 {/snippet}
 
-{#snippet selectButton(label: string)}
-  <button type="button" class="btn preset-tonal-primary" onclick={selectMore}>
-    <ListChecksIcon aria-hidden="true" />
-    {label}<span class="sr-only"> from {name}</span>
+{#snippet editButton(label: string)}
+  <button
+    type="button"
+    class="btn preset-tonal-primary"
+    onclick={editColorways}
+  >
+    <PackagePlusIcon aria-hidden="true" />
+    {label}<span class="sr-only"> of {name}</span>
   </button>
 {/snippet}
+
+<svelte:window {onkeydown} />
 
 <div class="flex flex-col gap-4">
   {#if onback}
@@ -229,36 +330,70 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </p>
     </header>
 
-    <div class="flex flex-wrap items-center gap-2">
-      {#if !pick}
-        {@render selectButton(yarn ? 'Select More' : 'Select Colorways')}
+    <!-- While selecting, under the top bar as the page scrolls, so Actions
+    and Cancel stay in reach -->
+    <div
+      class={[
+        'flex flex-wrap items-center gap-2',
+        selecting &&
+          'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 border-b py-2',
+      ]}
+    >
+      {#if selecting}
+        <span bind:this={actionsHolder} class="contents">
+          <MoreMenu
+            items={actionItems}
+            label="Actions"
+            title="Actions"
+            triggerClass="btn preset-tonal-primary"
+          >
+            <span
+              >Actions <span class="tabular-nums"
+                >({picks.size.toLocaleString()})</span
+              ></span
+            >
+            <ChevronDownIcon class="icon-sm" aria-hidden="true" />
+          </MoreMenu>
+        </span>
+        <button type="button" class={menuTriggerClass} onclick={endSelecting}
+          ><XIcon aria-hidden="true" /><span>Cancel</span></button
+        >
+      {:else if !pick}
+        {@render editButton(yarn ? 'Edit Colorways' : 'Add Colorways')}
       {/if}
       {#if listed.length}
         <ListOptions bind:layout fillOption />
+      {/if}
+      {#if !pick && !selecting && yarn}
+        <button
+          bind:this={selectButton}
+          type="button"
+          class={menuTriggerClass}
+          onclick={() => void startSelecting()}
+        >
+          <ListChecksIcon aria-hidden="true" />
+          <span>Select</span>
+        </button>
       {/if}
     </div>
 
     {#if !yarn}
       <p data-testid="stash-yarn-empty">
-        None of this yarn's colorways are in My Stash. Select Colorways to check
-        off the ones you own.
+        None of this yarn's colorways are in My Stash. Add Colorways to check
+        off the ones to keep track of.
       </p>
     {/if}
 
     {#if listed.length}
-      <section class="flex flex-col gap-2" aria-label="Colorways you own">
+      <section class="flex flex-col gap-2" aria-label="Colorways in My Stash">
         {#if layout === 'grid'}
           <ColorwayCards
             colorways={listed}
             showStashBadge={false}
-            selection={pick}
+            {selection}
           />
         {:else}
-          <ColorwayRows
-            colorways={listed}
-            showStashBadge={false}
-            selection={pick}
-          />
+          <ColorwayRows colorways={listed} showStashBadge={false} {selection} />
         {/if}
       </section>
     {/if}
@@ -278,10 +413,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </p>
         <ul class="flex w-full flex-col gap-2">
           {#each notListed as colorway (colorway.entryId)}
-            {#if pick}
+            {#if selection}
               {@const color = asColor(colorway)}
-              {@const checked = pick.isSelected(color)}
-              {@const number = checked ? pick.pickNumber?.(color) : undefined}
+              {@const checked = selection.isSelected(color)}
+              {@const number = checked
+                ? selection.pickNumber?.(color)
+                : undefined}
               <li>
                 <button
                   type="button"
@@ -295,7 +432,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     'flex w-full items-center gap-3 text-left',
                     checked && 'ring-primary-600-400 ring-2 ring-inset',
                   ]}
-                  onclick={() => pick.ontoggle(color)}
+                  onclick={() => selection.ontoggle(color)}
                 >
                   <SelectCheck selected={checked} {number} />
                   {@render notListedInfo(colorway)}
@@ -320,4 +457,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </section>
     {/if}
   {/if}
+  <!-- The count is on the Actions button; said here as it changes -->
+  <p class="sr-only" role="status" aria-live="polite">
+    {selecting ? selectedCount(picks.size) : ''}
+  </p>
 </div>

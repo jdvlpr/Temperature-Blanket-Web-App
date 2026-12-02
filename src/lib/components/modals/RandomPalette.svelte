@@ -82,7 +82,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const usingStash = $derived(useStash && stashChoice.available);
   const stashDetails = $derived.by(() => {
     if (!stashChoice.available) return stashChoice.reason;
-    const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} you own`;
+    const owned = `${stashChoice.count.toLocaleString()} ${stashChoice.count === 1 ? 'colorway' : 'colorways'} in My Stash`;
     return usingStash
       ? `Picking from the ${owned}.`
       : `Pick from the ${owned}.`;

@@ -217,8 +217,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   >
     <PackageIcon class="opacity-70" aria-hidden="true" />
     <p class="max-w-prose">
-      My Stash is the yarn you own. Add a yarn, check off its colorways, and the
-      Yarn Colorway Finder can show only what you have.
+      My Stash is a list of colorways you keep track of. Add a yarn, check off
+      its colorways, and the Yarn Colorway Finder can show only those.
     </p>
     {#if onopen}
       <!-- Not over this dialog: on its own page -->

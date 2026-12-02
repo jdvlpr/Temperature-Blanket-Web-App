@@ -28,9 +28,9 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
 
 {#if __ACCOUNTS_ENABLED__}
   <p>
-    My Stash is the list of yarn colorways you own. Mark the ones you have, and
-    the Yarn Colorway Finder can show only those, and a palette can be made from
-    them.
+    My Stash is a list of yarn colorways you keep track of. Add the ones you
+    want, and the Yarn Colorway Finder can show only those, and a palette can be
+    made from them.
   </p>
 
   <section class="flex flex-col gap-3">
@@ -55,14 +55,14 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
   </section>
 
   <section class="flex flex-col gap-3">
-    <h2 id="add" class="text-2xl font-bold">Add Yarn You Own</h2>
+    <h2 id="add" class="text-2xl font-bold">Add Yarn to My Stash</h2>
     <h3 class="text-lg font-bold">One Colorway at a Time</h3>
     <p>
       On any colorway, in the Yarn Colorway Finder, in
       <span class="font-bold">Change Color</span> and
       <span class="font-bold">Choose Colorways</span>, or on a color in a
       palette, press its <span class="font-bold">⋮</span> menu and choose
-      <span class="font-bold">Add to My Stash</span>. Colorways you own show
+      <span class="font-bold">Add to My Stash</span>. Colorways in My Stash show
       <span class="font-bold">In My Stash</span>. To take one out, choose
       <span class="font-bold">Remove from My Stash</span>.
     </p>
@@ -74,8 +74,8 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
         >, choose your yarn, and press <span class="font-bold">Select</span>.
       </li>
       <li>
-        Check every colorway you own. Select starts with nothing picked, and
-        each one you check shows its number. The
+        Check every colorway to add. Select starts with nothing picked, and each
+        one you check shows its number. The
         <span class="font-bold">Actions</span> button counts them, like "Actions (3)".
         Your picks stay as you scroll or change filters.
       </li>
@@ -118,9 +118,9 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
         by brand, yarn or colorway name.
       </li>
       <li>
-        That yarn's colorways open in the same dialog. Check the ones you own
-        and press <span class="font-bold">Done</span>. Your Stash list shows the
-        yarn.
+        That yarn's colorways open in the same dialog. Check the ones to keep
+        track of and press <span class="font-bold">Done</span>. Your Stash list
+        shows the yarn.
       </li>
     </ol>
     <p>
@@ -134,10 +134,13 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <p>
       <span class="font-bold">My Library</span>,
       <span class="font-bold">Stash</span>
-      lists your yarns, each with swatches of the colorways you own. Sort them by
-      name or by <span class="font-bold">Recently Added</span>. Press a yarn to
-      see only your colorways of it. There you can remove colorways, or press
-      <span class="font-bold">Select More</span> to check off more.
+      lists your yarns, each with swatches of their colorways in My Stash. Sort them
+      by name or by <span class="font-bold">Recently Added</span>. Press a yarn
+      to see only its colorways in My Stash. There, press
+      <span class="font-bold">Edit Colorways</span> to check off more or uncheck
+      some, or press <span class="font-bold">Select</span> to pick colorways,
+      then choose <span class="font-bold">Actions</span>: remove them, make a
+      palette or a project from them, or copy their names or hex codes.
     </p>
   </section>
 
@@ -181,11 +184,11 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       </li>
     </ol>
     <p>
-      Each color shows the closest colorway you own. To use only some of your
-      yarn, pick a yarn, brand or weight below the switch: the lists show only
-      what's in My Stash. If My Stash has fewer colorways than the palette has
-      colors, Auto Palette picks fewer colors, and colors you pick by hand may
-      share a colorway. The switch says so.
+      Each color shows the closest colorway in My Stash. To use only some of
+      your yarn, pick a yarn, brand or weight below the switch: the lists show
+      only what's in My Stash. If My Stash has fewer colorways than the palette
+      has colors, Auto Palette picks fewer colors, and colors you pick by hand
+      may share a colorway. The switch says so.
     </p>
     <h3 class="text-lg font-bold">Random Colors From Your Stash</h3>
     <p>
@@ -193,7 +196,7 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       <span class="font-bold">Random</span>, and turn on
       <span class="font-bold">Use My Stash</span>. Locked colors stay. The yarn
       and weight lists then show only what's in My Stash, so you can pick from
-      one yarn, brand or weight you own. If there are fewer colorways than
+      one yarn, brand or weight in My Stash. If there are fewer colorways than
       colors, some repeat.
     </p>
     <p>
@@ -234,8 +237,8 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <p>
       <span class="font-bold">In My Stash</span> works together with the other filters,
       so a brand, weight or color filter can hide it. Remove the chips to see everything
-      you own. My Stash is saved to your account, so a change can take a moment to
-      show on another device.
+      in My Stash. My Stash is saved to your account, so a change can take a moment
+      to show on another device.
     </p>
     <h3 class="text-lg font-bold">My yarn isn't in the catalog</h3>
     <p>

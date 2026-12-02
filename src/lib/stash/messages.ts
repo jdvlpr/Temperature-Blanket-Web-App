@@ -21,7 +21,7 @@ import { escapeHtml } from '#lib/utils/string-utils.js';
 
 /** What a signed-out visitor is told when they try My Stash */
 export const STASH_SIGN_IN_MESSAGE =
-  'Sign in to keep track of the yarn you own in My Stash.';
+  'Sign in to keep track of yarn colorways in My Stash.';
 
 /** The counts of a store result (`StashDone`), as far as the wording needs */
 export type StashCounts = {

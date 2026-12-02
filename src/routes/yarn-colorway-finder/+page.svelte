@@ -70,22 +70,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
   import { menuTriggerClass } from '#lib/components/menu-styles.js';
   import { resolve } from '$app/paths';
-  import MoreMenu, {
-    type MoreMenuItem,
-  } from '#lib/components/buttons/MoreMenu.svelte';
+  import MoreMenu from '#lib/components/buttons/MoreMenu.svelte';
   import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
-  import {
-    hexCodesText,
-    messageForCopiedHexes,
-    messageForCopiedNames,
-    namesText,
-    needsPicks,
-    paletteReason,
-    selectedCount,
-  } from '#lib/stash/pick-actions.js';
+  import { pickMenuItems } from '#lib/stash/pick-menu.js';
+  import { selectedCount } from '#lib/stash/pick-actions.js';
   import { parseSelectEntry } from '#lib/stash/select-entry.js';
-  import { startingPaletteSearch } from '#lib/state/starting-palette.js';
-  import { dialog, toast } from '#lib/state/page-state.svelte.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { getYarnPageURL } from '#lib/utils/color-utils.js';
   import { changedAny } from '#lib/stash/messages.js';
@@ -112,17 +102,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     ChevronDownIcon,
     CircleQuestionMarkIcon,
-    HashIcon,
-    LayoutGridIcon,
     ListChecksIcon,
-    PackageMinusIcon,
-    PackagePlusIcon,
     Link2OffIcon,
     PackageIcon,
-    PaletteIcon,
     PlusIcon,
     SearchIcon,
-    TypeIcon,
     XIcon,
   } from '@lucide/svelte';
   import { Accordion } from '@skeletonlabs/skeleton-svelte';
@@ -260,17 +244,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : [],
   );
 
-  /** The new palette's link on the Yarn page: the picks' hex codes in the order picked, with their yarns, so they stay catalog colorways */
-  const picksYarnPageLink = (origin: string) =>
-    getYarnPageURL({ colors: picks.colors, origin });
-
-  // A palette in the Yarn Palette Creator, unsaved, from the picks
-  function createPalette() {
-    const href = picksYarnPageLink('');
-    leaveSelecting();
-    window.location.assign(resolve('/yarn') + href.slice('/yarn'.length));
-  }
-
   // A colorway's Find Similar Colors: the color search, best match first
   function findSimilar(colorway: Color) {
     if (!colorway.hex) return;
@@ -282,15 +255,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   function startPaletteWith(colorway: Color) {
     const href = getYarnPageURL({ colors: [colorway], origin: '' });
     window.location.assign(resolve('/yarn') + href.slice('/yarn'.length));
-  }
-
-  // A new project in the planner with the picks on its Temperature gauge, the
-  // way the Yarn page's Start a Project with It does it. That one asks to save
-  // its palette first; the picks aren't a palette yet, so there's nothing to save.
-  function startProject() {
-    const link = picksYarnPageLink(window.location.origin);
-    leaveSelecting();
-    window.location.assign(resolve('/') + startingPaletteSearch(link));
   }
 
   async function addPicksToStash() {
@@ -305,107 +269,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (done) await endSelecting();
   }
 
-  // Writes the clipboard before anything is awaited (Safari wants that), and
-  // says what was copied. Select ends only if it worked.
-  async function copyPicks(text: string, message: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      toast.trigger({
-        message: 'Unable to copy to clipboard',
-        category: 'error',
-      });
-      return;
-    }
-    toast.trigger({ message });
-    await endSelecting();
-  }
-
-  const actionItems = $derived.by((): MoreMenuItem[] => {
-    const count = picks.size;
-    const none = needsPicks(count);
-    const palette = paletteReason(count);
-    const pick = (item: MoreMenuItem, reason: string | null): MoreMenuItem =>
-      reason ? { ...item, disabled: true, detail: reason } : item;
-    // My Stash first, and only signed in (a guest has none to add to)
-    const stash = STASH_ON && myStash.signedIn;
-    return [
-      ...(stash
-        ? [
-            pick(
-              {
-                value: 'add-stash',
-                label: 'Add to My Stash',
-                icon: PackagePlusIcon,
-                onselect: () => void addPicksToStash(),
-              },
-              none,
-            ),
-            ...(ownedPicks.length
-              ? [
-                  {
-                    value: 'remove-stash',
-                    label: 'Remove from My Stash',
-                    icon: PackageMinusIcon,
-                    detail: `${ownedPicks.length.toLocaleString()} of ${count.toLocaleString()} picked ${ownedPicks.length === 1 ? 'is' : 'are'} in it`,
-                    onselect: () => void removePicksFromStash(),
-                  },
-                ]
-              : []),
-          ]
-        : []),
-      pick(
-        {
-          value: 'create-palette',
-          label: 'Create Palette',
-          icon: PaletteIcon,
-          detail: 'In the Yarn Palette Creator',
-          separate: stash,
-          onselect: createPalette,
-        },
-        palette,
-      ),
-      pick(
-        {
-          value: 'start-project',
-          label: 'Start a Project with Them',
-          icon: LayoutGridIcon,
-          detail: 'In the Project Planner, on the Temperature gauge',
-          onselect: startProject,
-        },
-        palette,
-      ),
-      pick(
-        {
-          value: 'copy-names',
-          label: 'Copy Names',
-          icon: TypeIcon,
-          separate: true,
-          detail: 'Brand, yarn and name, one a line',
-          onselect: () =>
-            void copyPicks(
-              namesText(picks.colors),
-              messageForCopiedNames(count),
-            ),
-        },
-        none,
-      ),
-      pick(
-        {
-          value: 'copy-hex',
-          label: 'Copy Hex Codes',
-          icon: HashIcon,
-          detail: 'Separated by commas',
-          onselect: () =>
-            void copyPicks(
-              hexCodesText(picks.colors),
-              messageForCopiedHexes(count),
-            ),
-        },
-        none,
-      ),
-    ];
-  });
+  const actionItems = $derived(
+    pickMenuItems({
+      colors: picks.colors,
+      // My Stash only signed in (a guest has none to add to)
+      stash:
+        STASH_ON && myStash.signedIn
+          ? {
+              onadd: () => void addPicksToStash(),
+              inStash: ownedPicks.length,
+              showCount: true,
+              onremove: () => void removePicksFromStash(),
+            }
+          : undefined,
+      onleave: leaveSelecting,
+      oncopied: () => void endSelecting(),
+    }),
+  );
 
   $effect(() => {
     if (STASH_ON) loadStash();

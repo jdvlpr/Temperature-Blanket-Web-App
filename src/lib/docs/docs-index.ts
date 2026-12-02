@@ -174,7 +174,7 @@ export const GUIDES: DocsPage[] = [
     slug: 'my-stash',
     title: 'Keep Track of Your Yarn in My Stash',
     summary:
-      'Mark the yarn colorways you own, then show only those, match a photo to them, or pick random colors from them.',
+      'Keep track of yarn colorways, then show only those, match a photo to them, or pick random colors from them.',
     keywords: [
       'stash',
       'my stash',

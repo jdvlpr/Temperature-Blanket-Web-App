@@ -69,8 +69,8 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
   {#if __ACCOUNTS_ENABLED__}
     <p>
       With an account, the easiest way to start from a stash is
-      <a href="/documentation/guides/my-stash" class="link">My Stash</a>. Mark
-      the colorways you own once, then show only those in the finder, in
+      <a href="/documentation/guides/my-stash" class="link">My Stash</a>. Add
+      your colorways to it once, then show only those in the finder, in
       <span class="font-bold">Change Color</span> and in
       <span class="font-bold">Choose Colorways</span>, or match a photo or pick
       random colors from them.
@@ -123,7 +123,7 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
       any yarn of a weight). Each color shows its closest colorway, with other
       close yarns to swap in.
       {#if __ACCOUNTS_ENABLED__}
-        To use only yarn you own, turn on
+        To use only yarn in My Stash, turn on
         <span class="font-bold">My Stash Only</span>
         (<a href="/documentation/guides/my-stash#use-in-palettes" class="link"
           >about My Stash</a

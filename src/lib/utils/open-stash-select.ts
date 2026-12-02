@@ -14,8 +14,8 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Opens the dialog where colorways are checked for My Stash (AddStashYarn):
-// at its yarn search (Add Yarn), or straight at one yarn's colorways (Select
-// More on its screen). Nothing leaves the page.
+// at its yarn search (Add Yarn), or straight at one yarn's colorways (Edit
+// Colorways on its screen). Nothing leaves the page.
 
 import AddStashYarn from '#lib/components/modals/AddStashYarn.svelte';
 import { dialog } from '#lib/state/page-state.svelte.js';
@@ -30,7 +30,7 @@ export function openStashSelect({
 }: {
   /** Open at this yarn's colorways instead of the search */
   yarn?: YarnRef;
-  /** The dialog's header; "Add Yarn" with the search, "Select Colorways" at a yarn */
+  /** The dialog's header; "Add Yarn" with the search, "Edit Colorways" at a yarn */
   title?: string;
   /** Done has closed the dialog: the yarn it was for */
   onfinish?: (yarn: YarnRef) => void;
@@ -41,7 +41,7 @@ export function openStashSelect({
     type: 'component',
     component: { ref: AddStashYarn, props: { yarn, onfinish } },
     options: {
-      title: title ?? (yarn ? 'Select Colorways' : 'Add Yarn'),
+      title: title ?? (yarn ? 'Edit Colorways' : 'Add Yarn'),
       size: yarn ? 'large' : 'small',
     },
   });

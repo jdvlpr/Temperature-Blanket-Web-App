@@ -83,11 +83,14 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
 
 <svelte:head>
   <title>{title}</title>
-  <meta name="description" content="The yarn colorways you own" />
+  <meta name="description" content="The yarn colorways you keep track of" />
   <meta name="robots" content="noindex" />
 
   <meta property="og:title" content="My Stash" />
-  <meta property="og:description" content="The yarn colorways you own" />
+  <meta
+    property="og:description"
+    content="The yarn colorways you keep track of"
+  />
   <meta property="og:url" content="{PUBLIC_BASE_URL}/my-stash" />
   <meta property="og:type" content="website" />
 </svelte:head>
