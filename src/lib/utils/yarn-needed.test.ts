@@ -18,9 +18,11 @@ import {
   formatNeeded,
   needKey,
   parseYarnHash,
+  sameMeasure,
   roundUpWeight,
   shortBy,
-  suggestTestDay,
+  suggestSwatchUnits,
+  swatchSize,
   yarnHashPart,
   yarnNeeded,
   type YarnPiece,
@@ -41,14 +43,17 @@ const custom = { hex: '#00ff00' };
 const equalDays = (hexes: string[]): YarnPiece[] =>
   hexes.map((hex, dayIndex) => ({ dayIndex, hex, size: 1 }));
 
+/** A swatch of the first `units` units weighing `grams` */
+const swatch = (grams: number, units = 1) => ({ grams, units });
+
 const line = (result: ReturnType<typeof yarnNeeded>, key: string) =>
   result?.lines.find((l) => l.key === key);
 
 describe('yarnNeeded', () => {
-  it('totals days times the average, with 10% on top', () => {
+  it('totals days times the swatch weight, with 10% on top', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#ff0000', '#ff0000', '#0000ff', '#0000ff']),
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 4,
       colors: [red, blue],
     });
@@ -58,20 +63,73 @@ describe('yarnNeeded', () => {
     expect(result?.total).toBeCloseTo(44);
   });
 
-  it('scales by size: a day twice as big takes twice the yarn, the total staying days × average', () => {
+  it('scales by size: a day three times the swatch day takes three times its yarn', () => {
     const pieces: YarnPiece[] = [
       { dayIndex: 0, hex: '#ff0000', size: 1 },
       { dayIndex: 1, hex: '#0000ff', size: 3 },
     ];
     const result = yarnNeeded({
       pieces,
-      gramsPerDay: 20,
+      measure: swatch(20),
       countedDays: 2,
       colors: [red, blue],
     });
-    expect(result?.meanSize).toBe(2);
+    expect(result?.swatchSize).toBe(1);
+    expect(line(result, needKey(red))?.grams).toBeCloseTo(20);
+    expect(line(result, needKey(blue))?.grams).toBeCloseTo(60);
+  });
+
+  it('scales a swatch of several rounds by the size of its first rounds, not an average', () => {
+    // Rounds growing 1, 8, 16, 24 (a square's rounds); the first two weigh 18 g
+    const pieces: YarnPiece[] = [1, 8, 16, 24].map((size, dayIndex) => ({
+      dayIndex,
+      hex: '#ff0000',
+      size,
+    }));
+    const result = yarnNeeded({
+      pieces,
+      measure: swatch(18, 2),
+      countedDays: 4,
+      colors: [red],
+    });
+    expect(result?.swatchSize).toBe(9);
+    // 2 g a stitch: all 49 stitches of the four rounds
+    expect(line(result, needKey(red))?.grams).toBeCloseTo(98);
+  });
+
+  it('scales rows of varying length by the first rows', () => {
+    const pieces: YarnPiece[] = [
+      { dayIndex: 0, hex: '#ff0000', size: 100 },
+      { dayIndex: 1, hex: '#0000ff', size: 300 },
+      { dayIndex: 2, hex: '#ff0000', size: 200 },
+    ];
+    const result = yarnNeeded({
+      pieces,
+      measure: swatch(5, 1),
+      countedDays: 3,
+      colors: [red, blue],
+    });
+    // 5 g for the first 100 stitches
+    expect(line(result, needKey(red))?.grams).toBeCloseTo(15);
+    expect(line(result, needKey(blue))?.grams).toBeCloseTo(15);
+  });
+
+  it('measures a swatch of several colors in a day as a whole', () => {
+    const pieces: YarnPiece[] = [
+      { dayIndex: 0, hex: '#ff0000', size: 1 },
+      { dayIndex: 0, hex: '#0000ff', size: 1 },
+      { dayIndex: 1, hex: '#ff0000', size: 1 },
+      { dayIndex: 1, hex: '#0000ff', size: 1 },
+    ];
+    const result = yarnNeeded({
+      pieces,
+      measure: swatch(10),
+      countedDays: 2,
+      colors: [red, blue],
+    });
+    // 10 g for 2 stitches: 5 g a stitch
     expect(line(result, needKey(red))?.grams).toBeCloseTo(10);
-    expect(line(result, needKey(blue))?.grams).toBeCloseTo(30);
+    expect(line(result, needKey(blue))?.grams).toBeCloseTo(10);
   });
 
   it('splits a day with several colors by share', () => {
@@ -81,7 +139,7 @@ describe('yarnNeeded', () => {
     ];
     const result = yarnNeeded({
       pieces,
-      gramsPerDay: 40,
+      measure: swatch(40),
       countedDays: 1,
       colors: [red, blue],
     });
@@ -92,7 +150,7 @@ describe('yarnNeeded', () => {
   it('adds one colorway used in several gauges (same brand, yarn and name) into one line', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#ff0000', '#ff0001', '#0000ff']),
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 3,
       // The same colorway twice, as in two gauges, one with a slightly different hex
       colors: [red, { ...red, hex: '#ff0001' }, blue],
@@ -104,7 +162,7 @@ describe('yarnNeeded', () => {
   it('gives a custom hex its own line, not in the catalog', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#00ff00', '#ff0000']),
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 2,
       colors: [custom, red],
     });
@@ -117,7 +175,7 @@ describe('yarnNeeded', () => {
   it('prefers a color with a yarn when a hex is both', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#ff0000']),
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 1,
       colors: [{ hex: '#FF0000' }, red],
     });
@@ -127,7 +185,7 @@ describe('yarnNeeded', () => {
   it('counts only the days so far', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#ff0000', '#ff0000', '#ff0000', '#ff0000']),
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 3,
       colors: [red],
     });
@@ -141,7 +199,7 @@ describe('yarnNeeded', () => {
         { dayIndex: 0, hex: '#ff0000', size: 1 },
         { dayIndex: 0, hex: '#ffffff', size: 1 },
       ],
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 1,
       colors: [red],
     });
@@ -155,10 +213,12 @@ describe('yarnNeeded', () => {
       countedDays: 1,
       colors: [red],
     };
-    expect(yarnNeeded({ ...args, gramsPerDay: undefined })).toBeNull();
-    expect(yarnNeeded({ ...args, gramsPerDay: 0 })).toBeNull();
-    expect(yarnNeeded({ ...args, gramsPerDay: 5, pieces: [] })).toBeNull();
-    expect(yarnNeeded({ ...args, gramsPerDay: 5, countedDays: 0 })).toBeNull();
+    expect(yarnNeeded({ ...args, measure: undefined })).toBeNull();
+    expect(yarnNeeded({ ...args, measure: swatch(0) })).toBeNull();
+    expect(yarnNeeded({ ...args, measure: swatch(5), pieces: [] })).toBeNull();
+    expect(
+      yarnNeeded({ ...args, measure: swatch(5), countedDays: 0 }),
+    ).toBeNull();
   });
 
   it('ignores pieces with no size and a bad day', () => {
@@ -169,7 +229,7 @@ describe('yarnNeeded', () => {
         { dayIndex: 0, hex: '#ff0000', size: 0 },
         { dayIndex: 0.5, hex: '#ff0000', size: 1 },
       ],
-      gramsPerDay: 10,
+      measure: swatch(10),
       countedDays: 1,
       colors: [red],
     });
@@ -177,31 +237,52 @@ describe('yarnNeeded', () => {
   });
 });
 
-describe('suggestTestDay', () => {
-  it('picks the day closest to the mean size', () => {
-    const pieces: YarnPiece[] = [
-      { dayIndex: 0, hex: 'a', size: 1 },
-      { dayIndex: 1, hex: 'a', size: 5 },
-      { dayIndex: 2, hex: 'a', size: 6 },
-    ];
-    // mean 4: day 1 (5) is closest
-    expect(suggestTestDay(pieces, 3)).toEqual({ dayIndex: 1, colors: 1 });
+describe('suggestSwatchUnits', () => {
+  it('is 1 when the units are all the same size', () => {
+    expect(suggestSwatchUnits(equalDays(['a', 'a', 'a']), 3)).toBe(1);
   });
 
-  it('takes the first day when all are equal, and counts its colors', () => {
+  it('is the fewest first rounds that reach the mean round when they grow', () => {
+    // 1, 8, 16, 24: mean 12.25; 1 + 8 = 9 is short, 1 + 8 + 16 = 25 reaches it
+    const pieces: YarnPiece[] = [1, 8, 16, 24].map((size, dayIndex) => ({
+      dayIndex,
+      hex: 'a',
+      size,
+    }));
+    expect(suggestSwatchUnits(pieces, 4)).toBe(3);
+  });
+
+  it('is 1 when the first unit is already as big as the mean (rows of varying length)', () => {
+    const pieces: YarnPiece[] = [300, 100, 200].map((size, dayIndex) => ({
+      dayIndex,
+      hex: 'a',
+      size,
+    }));
+    expect(suggestSwatchUnits(pieces, 3)).toBe(1);
+    // A short first row takes a second: 100 + 300 reaches the mean of 200
+    expect(
+      suggestSwatchUnits(
+        [100, 300, 200].map((size, dayIndex) => ({ dayIndex, hex: 'a', size })),
+        3,
+      ),
+    ).toBe(2);
+  });
+
+  it('adds the colors of a day together', () => {
     const pieces: YarnPiece[] = [
       { dayIndex: 0, hex: 'a', size: 1 },
-      { dayIndex: 0, hex: 'B', size: 1 },
+      { dayIndex: 0, hex: 'b', size: 1 },
       { dayIndex: 1, hex: 'a', size: 1 },
       { dayIndex: 1, hex: 'b', size: 1 },
     ];
-    expect(suggestTestDay(pieces, 2)).toEqual({ dayIndex: 0, colors: 2 });
+    expect(suggestSwatchUnits(pieces, 2)).toBe(1);
+    expect(swatchSize(pieces, 1)).toBe(2);
+    expect(swatchSize(pieces, 2)).toBe(4);
   });
 
-  it('only looks at the days so far, and is null with none', () => {
-    const pieces = equalDays(['a', 'a']);
-    expect(suggestTestDay(pieces, 0)).toBeNull();
-    expect(suggestTestDay([], 5)).toBeNull();
+  it('only looks at the days so far, and is 1 with none', () => {
+    expect(suggestSwatchUnits(equalDays(['a', 'a']), 0)).toBe(1);
+    expect(suggestSwatchUnits([], 5)).toBe(1);
   });
 });
 
@@ -229,20 +310,43 @@ describe('weights', () => {
 });
 
 describe('the hash', () => {
-  it('writes tenths of a gram, and nothing when unset', () => {
-    expect(yarnHashPart(12.34)).toBe('&y=123');
-    expect(yarnHashPart(0.04)).toBe('');
+  it('writes tenths of a gram and the units, and nothing when unset', () => {
+    expect(yarnHashPart({ grams: 12.34, units: 1 })).toBe('&y=123-1');
+    expect(yarnHashPart({ grams: 340, units: 92 })).toBe('&y=3400-92');
+    expect(yarnHashPart({ grams: 0.04, units: 1 })).toBe('');
     expect(yarnHashPart(undefined)).toBe('');
-    expect(yarnHashPart(0)).toBe('');
-    expect(yarnHashPart(1e9)).toBe('&y=100000');
+    expect(yarnHashPart({ grams: 0, units: 1 })).toBe('');
+    expect(yarnHashPart({ grams: 5, units: 0 })).toBe('');
+    expect(yarnHashPart({ grams: 5, units: 1.5 })).toBe('');
+    expect(yarnHashPart({ grams: 1e9, units: 3 })).toBe('&y=100000-3');
   });
 
-  it('reads only a whole positive number', () => {
-    expect(parseYarnHash('123')).toBe(12.3);
-    expect(parseYarnHash('0')).toBeUndefined();
-    expect(parseYarnHash('-5')).toBeUndefined();
-    expect(parseYarnHash('1.5')).toBeUndefined();
+  it('reads only exactly tenths-units, in range', () => {
+    expect(parseYarnHash('123-1')).toEqual({ grams: 12.3, units: 1 });
+    expect(parseYarnHash('100000-99999')).toEqual({
+      grams: 10000,
+      units: 99999,
+    });
+    expect(parseYarnHash('123')).toBeUndefined();
+    expect(parseYarnHash('123-')).toBeUndefined();
+    expect(parseYarnHash('-1')).toBeUndefined();
+    expect(parseYarnHash('0-1')).toBeUndefined();
+    expect(parseYarnHash('5-0')).toBeUndefined();
+    expect(parseYarnHash('100001-1')).toBeUndefined();
+    expect(parseYarnHash('1.5-1')).toBeUndefined();
+    expect(parseYarnHash('5-1-2')).toBeUndefined();
     expect(parseYarnHash('abc')).toBeUndefined();
     expect(parseYarnHash(undefined)).toBeUndefined();
+  });
+
+  it('compares measurements', () => {
+    expect(sameMeasure({ grams: 1, units: 2 }, { grams: 1, units: 2 })).toBe(
+      true,
+    );
+    expect(sameMeasure({ grams: 1, units: 2 }, { grams: 1, units: 3 })).toBe(
+      false,
+    );
+    expect(sameMeasure(undefined, undefined)).toBe(true);
+    expect(sameMeasure({ grams: 1, units: 2 }, undefined)).toBe(false);
   });
 });

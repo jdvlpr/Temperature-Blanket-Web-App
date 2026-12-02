@@ -13,10 +13,10 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Yarn Needed: how much of each colorway a project takes, from one number the
-// person measures (the yarn one average day or other unit takes) and what the
-// design draws. Pure functions; the design's pieces are in
-// $lib/utils/yarn-pieces.ts, and the reactive parts in
+// Yarn Needed: how much of each colorway a project takes, from one weight the
+// person measures (a test swatch: the first few days' units of the design, made
+// and weighed) and what the design draws. Pure functions; the design's pieces
+// are in $lib/utils/yarn-pieces.ts, and the reactive parts in
 // $lib/state/yarn-needed.svelte.ts.
 //
 // A design draws pieces (a stitch run, a square's cells, a round, a band): each
@@ -24,13 +24,13 @@
 // it takes next to the others (stitches, or area for rounds that grow). A day
 // is whatever the weather holds an entry for: a day, or a week when grouped.
 //
-//   piece grams = average × piece size ÷ mean unit size
+//   piece grams = measured grams × piece size ÷ size of the swatch's units
 //
-// where the mean unit size is the mean, over the counted days, of each day's
-// pieces added up, so the total is the days times the average, however the
-// sizes vary. Each colorway's pieces are added up (the same colorway in
-// several gauges or ranges is one line). A fixed 10% is added for tails and
-// tension, and what's short in My Stash is worked out from that figure.
+// where the swatch is the first N units from the start of the project, so the
+// measurement is the real start of the project, not an average. Each
+// colorway's pieces are added up (the same colorway in several gauges or ranges
+// is one line). A fixed 10% is added for tails and tension, and what's short in
+// My Stash is worked out from that figure.
 
 import { gramsTo, weightUnitFor, formatWeight } from '#lib/stash/amounts.js';
 import type { Unit } from '#lib/types/weather-types.js';
@@ -39,11 +39,22 @@ import type { Color } from '#lib/types/yarn-types.js';
 /** The extra added to every figure, for tails, gauge and mistakes */
 export const YARN_MARGIN = 0.1;
 
-/** The project's hash parameter for the estimate: whole tenths of a gram */
+/** The project's hash parameter for the estimate: `<tenths of a gram>-<units>` */
 export const YARN_HASH_KEY = 'y';
 
-/** The most yarn one day's unit can take, in grams */
-export const MAX_YARN_PER_UNIT = 10_000;
+/** The most a test swatch can weigh, in grams */
+export const MAX_YARN_SWATCH = 10_000;
+
+/** The most units (days or weeks) a test swatch can be */
+export const MAX_YARN_SWATCH_UNITS = 99_999;
+
+/** A weighed test swatch: what the first `units` units of the project weigh */
+export type YarnMeasure = {
+  /** Grams, to a tenth */
+  grams: number;
+  /** How many units (days, or weeks when grouped) from the start it covers */
+  units: number;
+};
 
 /** One piece a design draws, in one color, for one day */
 export type YarnPiece = {
@@ -77,13 +88,11 @@ export type NeedLine = NeedColor & {
 export type YarnNeeded = {
   /** Days counted (those with pieces) */
   days: number;
-  /** The average piece size per day that grams are scaled by */
-  meanSize: number;
+  /** The size of the swatch's units, which the measured grams are scaled by */
+  swatchSize: number;
   lines: NeedLine[];
   /** All lines, with the margin */
   total: number;
-  /** The day to make as a test: the one whose drawn size is closest to the mean */
-  testDay: { dayIndex: number; colors: number } | null;
 };
 
 const lower = (hex: string | undefined) => (hex ?? '').toLowerCase();
@@ -97,45 +106,46 @@ export function needKey(color: NeedColor): string {
 
 const hasYarn = (color: NeedColor) => !needKey(color).startsWith('hex|');
 
-/** The piece sizes, days counted, and test day: everything but the colors */
-function dayTotals(pieces: YarnPiece[], countedDays: number) {
+const counts = (piece: YarnPiece) =>
+  piece.size > 0 && Number.isInteger(piece.dayIndex) && piece.dayIndex >= 0;
+
+/** Each day's pieces added up, for the days below `limit` */
+function dayTotals(pieces: YarnPiece[], limit: number) {
   const totals = new Map<number, number>();
-  const colors = new Map<number, Set<string>>();
   for (const piece of pieces) {
-    if (
-      !(piece.size > 0) ||
-      !Number.isInteger(piece.dayIndex) ||
-      piece.dayIndex < 0 ||
-      piece.dayIndex >= countedDays
-    )
-      continue;
+    if (!counts(piece) || piece.dayIndex >= limit) continue;
     totals.set(piece.dayIndex, (totals.get(piece.dayIndex) ?? 0) + piece.size);
-    const hexes = colors.get(piece.dayIndex) ?? new Set<string>();
-    hexes.add(lower(piece.hex));
-    colors.set(piece.dayIndex, hexes);
   }
-  return { totals, colors };
+  return totals;
 }
 
-/** The day to make as a test (first one when several are as close), or null */
-export function suggestTestDay(
+/** The size of the first `units` units (days) of the design: what a swatch of them takes */
+export function swatchSize(pieces: YarnPiece[], units: number): number {
+  let sum = 0;
+  for (const total of dayTotals(pieces, units).values()) sum += total;
+  return sum;
+}
+
+/**
+ * How many units a test swatch is, from the start: 1 when the days are all the
+ * same size; else the fewest whose total reaches the mean day's size, so it's
+ * about an average day's yarn and can be weighed. Of the days so far (1 with none).
+ */
+export function suggestSwatchUnits(
   pieces: YarnPiece[],
   countedDays: number,
-): YarnNeeded['testDay'] {
-  const { totals, colors } = dayTotals(pieces, countedDays);
-  if (!totals.size) return null;
-  const mean = [...totals.values()].reduce((a, b) => a + b, 0) / totals.size;
-  let best: number | null = null;
-  for (const [dayIndex, total] of [...totals].sort((a, b) => a[0] - b[0])) {
-    if (
-      best === null ||
-      Math.abs(total - mean) < Math.abs((totals.get(best) ?? 0) - mean) - 1e-9
-    )
-      best = dayIndex;
+): number {
+  const totals = dayTotals(pieces, countedDays);
+  if (totals.size < 2) return 1;
+  const sizes = [...totals].sort((a, b) => a[0] - b[0]).map(([, size]) => size);
+  const mean = sizes.reduce((a, b) => a + b, 0) / sizes.length;
+  if (sizes.every((size) => Math.abs(size - sizes[0]) < 1e-9)) return 1;
+  let cumulative = 0;
+  for (let n = 1; n <= sizes.length; n++) {
+    cumulative += sizes[n - 1];
+    if (cumulative >= mean - 1e-9) return n;
   }
-  return best === null
-    ? null
-    : { dayIndex: best, colors: colors.get(best)?.size ?? 1 };
+  return sizes.length;
 }
 
 /**
@@ -144,24 +154,25 @@ export function suggestTestDay(
  * `colors` are the gauges' colors, which say which colorway a piece's hex is
  * (first one with a hex, one with a yarn before one without). A piece in a
  * color no gauge has is left out of the lines but still counts toward the
- * day's size. Null when there's nothing to work out.
+ * swatch's size. Null when there's nothing to work out.
  */
 export function yarnNeeded({
   pieces,
-  gramsPerDay,
+  measure,
   countedDays,
   colors,
 }: {
   pieces: YarnPiece[];
-  gramsPerDay: number | null | undefined;
+  measure: YarnMeasure | null | undefined;
   countedDays: number;
   colors: NeedColor[];
 }): YarnNeeded | null {
-  if (!gramsPerDay || !(gramsPerDay > 0)) return null;
-  const { totals } = dayTotals(pieces, countedDays);
+  if (!measure || !(measure.grams > 0) || !(measure.units >= 1)) return null;
+  const totals = dayTotals(pieces, countedDays);
   if (!totals.size) return null;
+  const size = swatchSize(pieces, measure.units);
+  if (!(size > 0)) return null;
   const days = totals.size;
-  const meanSize = [...totals.values()].reduce((a, b) => a + b, 0) / days;
 
   const byHex = new Map<string, NeedColor>();
   for (const color of colors) {
@@ -173,16 +184,11 @@ export function yarnNeeded({
 
   const lines = new Map<string, NeedLine>();
   for (const piece of pieces) {
-    if (
-      !(piece.size > 0) ||
-      !totals.has(piece.dayIndex) ||
-      piece.dayIndex >= countedDays
-    )
-      continue;
+    if (!counts(piece) || !totals.has(piece.dayIndex)) continue;
     const color = byHex.get(lower(piece.hex));
     if (!color) continue;
     const key = needKey(color);
-    const grams = (gramsPerDay * piece.size) / meanSize;
+    const grams = (measure.grams * piece.size) / size;
     const line = lines.get(key);
     if (line) line.grams += grams;
     else
@@ -204,10 +210,9 @@ export function yarnNeeded({
   list.sort((a, b) => b.grams - a.grams);
   return {
     days,
-    meanSize,
+    swatchSize: size,
     lines: list,
     total: list.reduce((sum, line) => sum + line.padded, 0),
-    testDay: suggestTestDay(pieces, countedDays),
   };
 }
 
@@ -246,16 +251,34 @@ export function shortBy(
     : null;
 }
 
-/** The hash part for the estimate (`&y=…`), or '' when there isn't one */
-export function yarnHashPart(grams: number | null | undefined): string {
-  if (!grams || !(grams > 0)) return '';
-  const tenths = Math.round(Math.min(grams, MAX_YARN_PER_UNIT) * 10);
-  return tenths > 0 ? `&${YARN_HASH_KEY}=${tenths}` : '';
+/** The hash part for the estimate (`&y=<tenths of a gram>-<units>`), or '' when there isn't one */
+export function yarnHashPart(measure: YarnMeasure | null | undefined): string {
+  if (!measure || !(measure.grams > 0)) return '';
+  const units = measure.units;
+  if (!Number.isInteger(units) || units < 1 || units > MAX_YARN_SWATCH_UNITS)
+    return '';
+  const tenths = Math.round(Math.min(measure.grams, MAX_YARN_SWATCH) * 10);
+  return tenths > 0 ? `&${YARN_HASH_KEY}=${tenths}-${units}` : '';
 }
 
-/** The estimate in a hash's `y` value (tenths of a gram), or undefined when it isn't a whole positive number */
-export function parseYarnHash(value: string | undefined): number | undefined {
-  if (!value || !/^\d{1,7}$/.test(value)) return undefined;
-  const tenths = +value;
-  return tenths > 0 ? Math.min(tenths / 10, MAX_YARN_PER_UNIT) : undefined;
+/**
+ * The estimate in a hash's `y` value, or undefined unless it is exactly
+ * `<tenths of a gram>-<units>`: whole positive numbers, no more than 10,000 g
+ */
+export function parseYarnHash(
+  value: string | undefined,
+): YarnMeasure | undefined {
+  const match = value ? /^(\d{1,6})-(\d{1,5})$/.exec(value) : null;
+  if (!match) return undefined;
+  const tenths = +match[1];
+  const units = +match[2];
+  if (tenths < 1 || tenths > MAX_YARN_SWATCH * 10 || units < 1)
+    return undefined;
+  return { grams: tenths / 10, units };
 }
+
+/** The same measurement (for settings that change as one) */
+export const sameMeasure = (
+  a: YarnMeasure | undefined,
+  b: YarnMeasure | undefined,
+) => a?.grams === b?.grams && a?.units === b?.units;

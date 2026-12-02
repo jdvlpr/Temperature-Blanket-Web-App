@@ -139,9 +139,9 @@ export const loadProjectFromURL = async (
     }
   }
 
-  // Load the Yarn Needed estimate (the `y` param, tenths of a gram), none when absent
+  // Load the Yarn Needed estimate (the `y` param, `<tenths of a gram>-<units>`), none when absent
   if (previews.active)
-    previews.active.settings.yarnPerUnit = parseYarnHash(params.y?.value);
+    previews.active.settings.yarnTest = parseYarnHash(params.y?.value);
 
   // Load Weather Source (added in v1.823)
   loadWeatherSource: if (exists(params.s)) {

@@ -21,22 +21,31 @@
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
+import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
-import { dayOf, shortDay } from '#lib/utils/project-progress.js';
+import { dayOf } from '#lib/utils/project-progress.js';
 import { hasValues } from '#lib/utils/weather-days.js';
 import {
   needKey,
-  suggestTestDay,
+  suggestSwatchUnits,
+  swatchSize,
   yarnNeeded,
   type NeedColor,
   type NeedLine,
+  type YarnMeasure,
   type YarnNeeded,
   type YarnUnit,
 } from '#lib/utils/yarn-needed.js';
+import { swatchDates, swatchDetail } from '#lib/utils/yarn-swatch.js';
+
+/** Designs whose pieces are stitches, so a swatch can be given as a stitch count */
+const STITCH_DESIGNS = ['rows', 'cosq', 'rsun'];
 
 class YarnNeededState {
-  /** Grams per unit as entered for the open design, or undefined */
-  perUnit = $derived(previews.active?.settings.yarnPerUnit);
+  /** The weighed test swatch as entered for the open design, or undefined */
+  measure: YarnMeasure | undefined = $derived(
+    previews.active?.settings.yarnTest,
+  );
 
   /** What "Yarn per ..." says: the design's piece, or a week where its days are weeks */
   unit: YarnUnit = $derived.by(() => {
@@ -66,10 +75,10 @@ class YarnNeededState {
 
   result = $derived.by((): YarnNeeded | null => {
     const preview = previews.active;
-    if (!preview || !this.perUnit) return null;
+    if (!preview || !this.measure) return null;
     return yarnNeeded({
       pieces: preview.yarnPieces,
-      gramsPerDay: this.perUnit,
+      measure: this.measure,
       countedDays: this.countedDays,
       colors: this.colors,
     });
@@ -81,18 +90,49 @@ class YarnNeededState {
     return this.result?.lines.find((line) => line.key === key);
   }
 
-  /** The day to make as a test: the one drawn closest to the average size (shown before an estimate is entered too) */
-  testDay = $derived(
-    suggestTestDay(previews.active?.yarnPieces ?? [], this.countedDays),
+  /** How many units the test swatch is to be (shown before one is entered too) */
+  swatchUnits = $derived(
+    suggestSwatchUnits(previews.active?.yarnPieces ?? [], this.countedDays),
   );
 
-  /** The test day as words: "Jun 1", or "the week of Jun 1" */
-  testDayLabel = $derived.by(() => {
-    const date = weather.data[this.testDay?.dayIndex ?? -1]?.date;
-    if (!date) return '';
-    const day = shortDay(dayOf(date));
-    return weather.grouping === 'week' ? `the week of ${day}` : day;
+  /**
+   * The units from the start that are made, through Progress's day (none when
+   * it isn't set), as far as the weather goes: what could be weighed instead
+   */
+  madeUnits = $derived.by(() => {
+    if (!progress.madeThrough) return 0;
+    let made = 0;
+    while (made < this.countedDays && progress.isMadeAt(made)) made++;
+    return made;
   });
+
+  /** A swatch's first and last day, as `swatchDates` words them (year when asked, else when not this one's) */
+  datesFor(units: number, year?: boolean): string {
+    const first = weather.data[0]?.date;
+    if (!first || units < 1) return '';
+    const start = dayOf(first);
+    const last =
+      progress.lastDayAt(Math.min(units, weather.data.length) - 1) ?? start;
+    return swatchDates(
+      start,
+      last,
+      year ??
+        (last.slice(0, 4) !== String(new Date().getFullYear()) ||
+          start.slice(0, 4) !== String(new Date().getFullYear())),
+    );
+  }
+
+  /** What's in a swatch of `units` units: its stitches or units, in words */
+  detailFor(units: number): string {
+    const preview = previews.active;
+    return swatchDetail({
+      units,
+      size: swatchSize(preview?.yarnPieces ?? [], units),
+      noun: this.unit,
+      stitches: !!preview && STITCH_DESIGNS.includes(preview.id),
+      fixedRow: preview?.id === 'rows' && this.unit === 'row',
+    });
+  }
 }
 
 export const yarnNeededState = new YarnNeededState();

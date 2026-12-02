@@ -45,7 +45,7 @@ const {
       | {
           id: string;
           extraColorDetails?: unknown;
-          settings: { yarnPerUnit?: number };
+          settings: { yarnTest?: { grams: number; units: number } };
         }
       | undefined,
     load: vi.fn(),
@@ -164,20 +164,23 @@ describe('loadFromHistory - preview switching', () => {
     expect(mockPreviews.load).not.toHaveBeenCalled();
   });
 
-  it('restores the Yarn Needed estimate (y, tenths of a gram), and clears it when the other state has none', async () => {
+  it('restores the Yarn Needed estimate (y, tenths of a gram and units), and clears it when the other state has none', async () => {
     mockPreviews.active = {
       id: 'clnr',
-      settings: { yarnPerUnit: 12.3 },
+      settings: { yarnTest: { grams: 12.3, units: 1 } },
     };
-    mockProject.history.current = '&clnr=1&y=123';
+    mockProject.history.current = '&clnr=1&y=123-1';
     mockProject.history.previous = '&clnr=1';
     await loadFromHistory({ action: 'Undo' });
-    expect(mockPreviews.active?.settings.yarnPerUnit).toBeUndefined();
+    expect(mockPreviews.active?.settings.yarnTest).toBeUndefined();
 
     mockProject.history.current = '&clnr=1';
-    mockProject.history.next = '&clnr=1&y=45';
+    mockProject.history.next = '&clnr=1&y=45-7';
     await loadFromHistory({ action: 'Redo' });
-    expect(mockPreviews.active?.settings.yarnPerUnit).toBe(4.5);
+    expect(mockPreviews.active?.settings.yarnTest).toEqual({
+      grams: 4.5,
+      units: 7,
+    });
   });
 
   it('restores accent/border color details when only the x param changed', async () => {

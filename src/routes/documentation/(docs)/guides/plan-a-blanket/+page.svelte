@@ -260,17 +260,20 @@ here. -->
     <li>
       Under your preview's settings, find <span class="font-bold"
         >Yarn Needed</span
-      >. It names a day to make as a test: weigh your yarn before and after
-      making it, and enter the difference in
-      <span class="font-bold">Yarn per...</span> (a row, square or round, depending
-      on your design). If that day uses several colors, weigh each one and enter the
-      total.
+      >. It names a test swatch to make: the project's first day (or its first
+      few days or rounds, when each one is small), such as one row of 300
+      stitches. Make it, weigh it, choose <span class="font-bold">g</span> or
+      <span class="font-bold">oz</span>, enter its weight and press
+      <span class="font-bold">Save</span>. If part of your project is already
+      made, you can weigh those days and enter that instead.
     </li>
     <li>
       The list shows how much of each colorway the project needs. Each colorway
       is added up across all your gauges, and each amount includes 10% extra for
       tails and tension. Days that are bigger in your design, like later rounds,
-      count for more.
+      count for more. If you weighed days you've made and have made more since, <span
+        class="font-bold">Update</span
+      > lets you weigh them for a closer estimate.
     </li>
     <li>
       Each color in your gauges also shows what it needs, and the PDF has a

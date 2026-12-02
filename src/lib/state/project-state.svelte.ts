@@ -167,8 +167,8 @@ class ProjectClass {
       hash += `&n=${seasonsToUrlHash(preferences.value.seasons)}`;
     }
 
-    // Add the Yarn Needed estimate (tenths of a gram) of the open design, if entered
-    hash += yarnHashPart(previews.active?.settings.yarnPerUnit);
+    // Add the Yarn Needed estimate (`<tenths of a gram>-<units>`) of the open design, if entered
+    hash += yarnHashPart(previews.active?.settings.yarnTest);
 
     // Add units hash
     hash += preferences.value.units === 'metric' ? '&u=m' : '&u=i';

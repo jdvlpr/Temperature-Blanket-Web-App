@@ -35,7 +35,7 @@ import type { Color } from '#lib/types/yarn-types.js';
 import { getProjectParametersFromURLHash } from '#lib/utils/project-utils.svelte.js';
 import { parseGaugeURLHash } from '#lib/utils/load-project-utils.svelte.js';
 import { seasonsFromUrlHash } from '#lib/utils/seasons-utils.svelte.js';
-import { parseYarnHash } from '#lib/utils/yarn-needed.js';
+import { parseYarnHash, sameMeasure } from '#lib/utils/yarn-needed.js';
 import {
   EXTRA_COLORS_HASH_KEY,
   extraColorDetailsFromUrlHash,
@@ -197,8 +197,8 @@ export const loadFromHistory = async ({
   // Change the Yarn Needed estimate (the `y` param)
   if (previews.active) {
     const estimate = parseYarnHash(newParams.y?.value);
-    if (previews.active.settings.yarnPerUnit !== estimate) {
-      previews.active.settings.yarnPerUnit = estimate;
+    if (!sameMeasure(previews.active.settings.yarnTest, estimate)) {
+      previews.active.settings.yarnTest = estimate;
       message = 'Yarn Needed';
     }
   }

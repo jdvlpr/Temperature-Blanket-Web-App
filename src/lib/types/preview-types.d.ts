@@ -47,10 +47,11 @@ export interface Preview {
 export interface BasePreviewSettings {
   useSeasonTargets: boolean;
   /**
-   * Yarn Needed: the yarn one day's unit of the design takes on average, in
-   * grams. Unset until entered; kept in the project's link as `&y=` (tenths of a gram).
+   * Yarn Needed: what a test swatch of the project's first `units` units
+   * weighs, in grams. Unset until entered; kept in the project's link as
+   * `&y=<tenths of a gram>-<units>`.
    */
-  yarnPerUnit?: number;
+  yarnTest?: { grams: number; units: number };
 }
 
 /** A secondary weather param assigned to one or more square/section indexes. */
