@@ -22,6 +22,7 @@ import type { StoredProject } from '#lib/storage/projects.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { timestampFromLegacyProjectId } from '#lib/utils/project-id-utils.js';
 import { seasonsToUrlHash } from '#lib/utils/seasons-utils.svelte.js';
+import { yarnHashPart } from '#lib/utils/yarn-needed.js';
 
 export class HistoryStateClass {
   stack: string[] = $state([]);
@@ -165,6 +166,9 @@ class ProjectClass {
     if (previews.active && previews.active.settings.useSeasonTargets) {
       hash += `&n=${seasonsToUrlHash(preferences.value.seasons)}`;
     }
+
+    // Add the Yarn Needed estimate (tenths of a gram) of the open design, if entered
+    hash += yarnHashPart(previews.active?.settings.yarnPerUnit);
 
     // Add units hash
     hash += preferences.value.units === 'metric' ? '&u=m' : '&u=i';

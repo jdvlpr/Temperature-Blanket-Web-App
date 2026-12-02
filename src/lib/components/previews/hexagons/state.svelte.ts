@@ -17,6 +17,8 @@ import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { hexagonPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type { WeatherParam } from '#lib/types/gauge-types.js';
 import type {
   BasePreviewSettings,
@@ -125,6 +127,16 @@ export class HexagonsPreviewClass {
   ROUND_SIZE = 10;
 
   sections = $state<HexagonsSection[]>([]);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return hexagonPieces(this.sections);
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return 'hexagon';
+  }
 
   // *******************
   // User settings properties

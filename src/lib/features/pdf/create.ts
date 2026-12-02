@@ -23,6 +23,7 @@ import { allGaugesAttributes, gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import type { GaugeStateInterface } from '#lib/types/gauge-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
@@ -32,6 +33,7 @@ import {
 } from '#lib/utils/range-utils.svelte.js';
 import { rangeRuleSentence } from '#lib/utils/range-format.js';
 import { pluralize } from '#lib/utils/string-utils.js';
+import { formatNeeded, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
 import { INK, SIZE, paragraph, wrap, type Pdf } from './draw';
 import { addAppFont } from './fonts';
 import { Flow, lineHeight, pageBox } from './layout';
@@ -84,9 +86,12 @@ function gaugeItems(
           };
         })
       : undefined;
+    // Yarn Needed, once an estimate is entered: this colorway's total for the project
+    const need = yarnNeededState.lineFor(color);
     return {
       ...yarnFields(color, settings),
       number: i + 1,
+      needs: need ? formatNeeded(need.padded, units) : undefined,
       range: !r
         ? undefined
         : isCategory || r.label
@@ -100,6 +105,16 @@ function gaugeItems(
       days,
     };
   });
+}
+
+/** What the Yarn column says it's for, once an estimate is entered (a colorway's total is across all gauges) */
+function yarnNeededNotes(): string[] {
+  const result = yarnNeededState.result;
+  if (!result) return [];
+  const days = `${result.days} ${pluralize(weather.grouping, result.days)}`;
+  return [
+    `Yarn needed is for ${yarnNeededState.soFar ? `the ${days} so far` : `all ${days}`}, with ${Math.round(YARN_MARGIN * 100)}% extra, adding up a colorway across all gauges. Border and joining yarn aren't included.`,
+  ];
 }
 
 /** A section's heading and the lines under it, kept with what follows */
@@ -162,16 +177,12 @@ export async function createPdf({
   for (const gauge of chosen) {
     startSection(flow);
     const isCategory = gauge.unit.type === 'category';
-    heading(
-      pdf,
-      flow,
-      gauge.label,
+    heading(pdf, flow, gauge.label, [
       !isCategory && gauge.rangeOptions
-        ? [
-            `${gauge.colors.length} colors. ${rangeRuleSentence(gauge.rangeOptions, gauge.id)}`,
-          ]
-        : [`${gauge.colors.length} colors.`],
-    );
+        ? `${gauge.colors.length} colors. ${rangeRuleSentence(gauge.rangeOptions, gauge.id)}`
+        : `${gauge.colors.length} colors.`,
+      ...yarnNeededNotes(),
+    ]);
     drawStrip(pdf, flow, gauge.colors ?? []);
     flow.y += 4;
     drawPalette(pdf, flow, gaugeItems(gauge, settings), {

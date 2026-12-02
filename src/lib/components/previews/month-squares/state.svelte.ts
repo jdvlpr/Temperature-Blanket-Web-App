@@ -2,6 +2,8 @@ import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { squareRoundPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type { BasePreviewSettings } from '#lib/types/preview-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import type { WeatherParam } from '#lib/types/gauge-types.js';
@@ -88,6 +90,16 @@ export class MonthSquaresPreviewClass {
   previewComponent = Preview;
 
   sections = $state<MonthSquaresSection[]>([]);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return squareRoundPieces(this.sections, this.STITCH_SIZE);
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return weather.grouping === 'week' ? 'week' : 'round';
+  }
 
   STITCH_SIZE = 10;
 

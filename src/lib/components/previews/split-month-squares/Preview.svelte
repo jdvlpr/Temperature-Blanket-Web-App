@@ -145,6 +145,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       points = getPoints({ x, y, roundWidth, roundHeight });
 
       square = {
+        width: roundWidth,
         isWeather,
         dayIndex: _dayIndex,
         sides: [

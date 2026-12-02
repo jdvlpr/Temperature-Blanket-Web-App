@@ -110,6 +110,10 @@ export const GUIDES: DocsPage[] = [
       'overview',
       'new project',
       'getting started',
+      'how much yarn',
+      'yarn needed',
+      'yardage',
+      'estimate yarn',
     ],
   },
   {
@@ -188,6 +192,9 @@ export const GUIDES: DocsPage[] = [
       'add yarn',
       'only my stash',
       'no longer listed',
+      'amount',
+      'skeins',
+      'how much yarn',
     ],
   },
   {

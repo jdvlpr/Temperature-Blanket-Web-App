@@ -51,6 +51,8 @@ export type PaletteItem = {
   range?: RangeParts | { label: string };
   /** Days in its range, for each of the gauge's targets */
   days?: { label: string; count: string; percent: string }[];
+  /** Yarn Needed for the project, "~180 g", once an estimate is entered */
+  needs?: string;
 };
 
 const PAD = 3;
@@ -58,6 +60,8 @@ const RADIUS = 1.8;
 const SWATCH_R = 4.2;
 const RANGE_SIZE = 11;
 const DAY_WIDTH = 20;
+/** The Yarn column beside the days: "~180 g", under its label */
+const NEEDS_WIDTH = 20;
 
 const colorsFor = (item: PaletteItem, filled: boolean) =>
   filled
@@ -254,6 +258,15 @@ function outlineBlock(
   pdf.doc.roundedRect(left, top, width, bottom - top, RADIUS, RADIUS, 'S');
 }
 
+/** The Yarn cell, as tall as a day's: "Yarn", "~180 g", "incl. 10%" */
+function needsLines(needs: string) {
+  return [
+    { text: 'Yarn', size: SIZE.small, bold: false, muted: true },
+    { text: needs, size: SIZE.small, bold: true, muted: false },
+    { text: 'incl. 10% extra', size: SIZE.small, bold: false, muted: true },
+  ];
+}
+
 /** One day cell: "High", "20 days", "5.5%" */
 function dayLines(day: NonNullable<PaletteItem['days']>[number]) {
   return [
@@ -274,6 +287,7 @@ function drawList(
   const { left, width } = flow.box;
   const dayCount = items[0]?.days?.length ?? 0;
   const daysWidth = dayCount * DAY_WIDTH;
+  const needsWidth = items.some((item) => item.needs) ? NEEDS_WIDTH : 0;
   const rangeColumn = Math.min(
     Math.max(0, ...items.map((item) => rangeSpace(pdf, item))),
     width * 0.34,
@@ -284,6 +298,7 @@ function drawList(
     width -
     PAD -
     daysWidth -
+    needsWidth -
     (rangeColumn ? rangeColumn + 4 : 0) -
     textX;
   const dayHeight = lineHeight(SIZE.small) * 3;
@@ -307,7 +322,7 @@ function drawList(
       Math.max(
         SWATCH_R * 2,
         blocksHeight(blocks),
-        dayCount ? dayHeight : 0,
+        dayCount || needsWidth ? dayHeight : 0,
         item.range ? rangeLines : 0,
       ) +
       PAD * 2;
@@ -360,7 +375,7 @@ function drawList(
       ink,
     );
 
-    const rangeRight = left + width - PAD - daysWidth;
+    const rangeRight = left + width - PAD - daysWidth - needsWidth;
     if (item.range)
       drawRange(pdf, item, {
         x: rangeRight,
@@ -381,6 +396,18 @@ function drawList(
         });
       }
     });
+
+    if (item.needs) {
+      const x = left + width - PAD - NEEDS_WIDTH + 2;
+      let y = top + (height - dayHeight) / 2;
+      for (const line of needsLines(item.needs)) {
+        y += paragraph(pdf, [line.text], x, y, {
+          size: line.size,
+          bold: line.bold,
+          color: line.muted ? ink.muted : ink.text,
+        });
+      }
+    }
 
     flow.y = top + height;
     if (spaced && index < items.length - 1) flow.y += GRID_GAP;
@@ -422,7 +449,9 @@ function drawGrid(
           ? lineHeight(RANGE_SIZE)
           : wrap(pdf, item.range.label, inner, { size: SIZE.body, bold: true })
               .length * lineHeight(SIZE.body);
-      const daysHeight = (item.days?.length ?? 0) * lineHeight(SIZE.small);
+      const daysHeight =
+        ((item.days?.length ?? 0) + (item.needs ? 1 : 0)) *
+        lineHeight(SIZE.small);
       const height =
         pad +
         swatchSpace(item) +
@@ -491,7 +520,9 @@ function drawGrid(
       y += blocksHeight(blocks);
 
       // The range and days sit at the card's bottom, lined up across the row
-      const daysHeight = (item.days?.length ?? 0) * lineHeight(SIZE.small);
+      const daysHeight =
+        ((item.days?.length ?? 0) + (item.needs ? 1 : 0)) *
+        lineHeight(SIZE.small);
       let bottom = top + rowHeight - pad - daysHeight;
       if (item.range) {
         bottom -= rangeHeight + (daysHeight ? 2 : 0);
@@ -519,6 +550,18 @@ function drawGrid(
           'right',
         );
         dayY += lineHeight(SIZE.small);
+      }
+      if (item.needs) {
+        const baseline = dayY + ptToMm(SIZE.small) * 0.8;
+        text(pdf, 'Yarn', x, baseline, { size: SIZE.small, color: ink.muted });
+        text(
+          pdf,
+          item.needs,
+          x + inner,
+          baseline,
+          { size: SIZE.small, bold: true, color: ink.text },
+          'right',
+        );
       }
     }
     flow.y = top + rowHeight + (spaced ? GRID_GAP : 0);

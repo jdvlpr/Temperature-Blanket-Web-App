@@ -17,6 +17,8 @@ import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { hexagonRoundPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type { WeatherParam } from '#lib/types/gauge-types.js';
 import type { BasePreviewSettings } from '#lib/types/preview-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
@@ -104,6 +106,20 @@ export class HexagonRoundsPreviewClass {
   previewComponent = Preview;
 
   sections = $state<HexagonRoundsSection[]>([]);
+
+  /**
+   * What the preview draws in each color, for Yarn Needed. The last `layoutBorder`
+   * days are only drawn as the layout's border rings, not in `sections`, so as
+   * border they're left out ("Border and joining yarn aren't included").
+   */
+  get yarnPieces() {
+    return hexagonRoundPieces(this.sections);
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return 'round';
+  }
 
   borderHexagons = $state<HexagonRoundsSection[]>([]);
 

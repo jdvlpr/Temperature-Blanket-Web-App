@@ -49,6 +49,7 @@ import {
 } from '#lib/utils/extra-colors-utils.js';
 import { getProjectParametersFromURLHash } from '#lib/utils/project-utils.svelte.js';
 import { seasonsFromUrlHash } from '#lib/utils/seasons-utils.svelte.js';
+import { parseYarnHash } from '#lib/utils/yarn-needed.js';
 import type {
   GaugeAttributes,
   GaugeRange,
@@ -137,6 +138,10 @@ export const loadProjectFromURL = async (
           : {};
     }
   }
+
+  // Load the Yarn Needed estimate (the `y` param, tenths of a gram), none when absent
+  if (previews.active)
+    previews.active.settings.yarnPerUnit = parseYarnHash(params.y?.value);
 
   // Load Weather Source (added in v1.823)
   loadWeatherSource: if (exists(params.s)) {

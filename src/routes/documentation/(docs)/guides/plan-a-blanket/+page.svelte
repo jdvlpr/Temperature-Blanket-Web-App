@@ -253,6 +253,43 @@ here. -->
 </section>
 
 <section class="flex flex-col gap-3">
+  <h2 id="yarn-needed" class="text-2xl font-bold">
+    Optional: Estimate the Yarn You Need
+  </h2>
+  <ol class="ml-6 list-decimal space-y-1">
+    <li>
+      Under your preview's settings, find <span class="font-bold"
+        >Yarn Needed</span
+      >. It names a day to make as a test: weigh your yarn before and after
+      making it, and enter the difference in
+      <span class="font-bold">Yarn per...</span> (a row, square or round, depending
+      on your design). If that day uses several colors, weigh each one and enter the
+      total.
+    </li>
+    <li>
+      The list shows how much of each colorway the project needs. Each colorway
+      is added up across all your gauges, and each amount includes 10% extra for
+      tails and tension. Days that are bigger in your design, like later rounds,
+      count for more.
+    </li>
+    <li>
+      Each color in your gauges also shows what it needs, and the PDF has a
+      <span class="font-bold">Yarn</span> column beside the days in each range.
+    </li>
+  </ol>
+  <p>
+    Until every day's weather is in, the amounts are for the days so far and say
+    so. Border and joining yarn aren't included.
+    {#if __ACCOUNTS_ENABLED__}
+      If you keep track of how much yarn you have in
+      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, a
+      colorway you don't have enough of shows how short you are.
+    {/if}
+    The estimate is saved in your project's link.
+  </p>
+</section>
+
+<section class="flex flex-col gap-3">
   <h2 id="if-something-goes-wrong" class="text-2xl font-bold">
     If Something Goes Wrong
   </h2>

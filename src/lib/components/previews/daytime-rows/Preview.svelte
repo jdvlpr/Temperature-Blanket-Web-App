@@ -124,6 +124,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             height: daytimeRowsPreview.STITCH_SIZE,
             x,
             y,
+            dayIndex,
           });
           x += calcWidth;
         }
@@ -160,7 +161,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }}
   >
     {#each daytimeRowsPreview.sections as day, i (i)}
-      <g data-dayindex={i}>
+      <g data-dayindex={day[0]?.dayIndex ?? i}>
         {#each day as { color, height, x, y, width }, keyIndex (keyIndex)}
           <rect {width} {height} fill={color} {x} {y} />
         {/each}

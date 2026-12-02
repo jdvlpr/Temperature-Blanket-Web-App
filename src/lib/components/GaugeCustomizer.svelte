@@ -38,6 +38,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '@floating-ui/dom';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import RangeArrow from '#lib/components/RangeArrow.svelte';
+  import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
+  import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import RangeUnit from '#lib/components/RangeUnit.svelte';
   import { spaced } from '#lib/components/item-spacing.js';
   import {
@@ -836,6 +838,7 @@ and glows on undo or redo. -->
 
 <!-- The yarn: its name and "Brand · Yarn", or its hex code; opens Change Color -->
 {#snippet yarn(index: number, color: Color, swatch: boolean)}
+  {@const needLine = showRanges ? yarnNeededStash.lineFor(color) : undefined}
   <button
     type="button"
     class="yarn-button btn rounded-tile {hoverTint} h-auto w-fit max-w-full min-w-0 justify-start gap-3 px-2 py-1 text-left"
@@ -864,6 +867,10 @@ and glows on undo or redo. -->
           <SearchIcon class="inline size-3" aria-hidden="true" /> Find matching yarn
         {/if}
       </span>
+      <!-- Yarn Needed, once an estimate is entered: what the project needs of this colorway -->
+      {#if needLine}
+        <YarnNeedStatus line={needLine} compact {filled} class="mt-0.5" />
+      {/if}
     </span>
   </button>
 {/snippet}

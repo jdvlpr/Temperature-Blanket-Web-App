@@ -42,7 +42,12 @@ const {
   mockPreviews: {
     all: [{ id: 'rows' }, { id: 'clnr' }] as unknown[],
     active: undefined as
-      { id: string; extraColorDetails?: unknown } | undefined,
+      | {
+          id: string;
+          extraColorDetails?: unknown;
+          settings: { yarnPerUnit?: number };
+        }
+      | undefined,
     load: vi.fn(),
   },
   mockWeather: {
@@ -159,10 +164,27 @@ describe('loadFromHistory - preview switching', () => {
     expect(mockPreviews.load).not.toHaveBeenCalled();
   });
 
+  it('restores the Yarn Needed estimate (y, tenths of a gram), and clears it when the other state has none', async () => {
+    mockPreviews.active = {
+      id: 'clnr',
+      settings: { yarnPerUnit: 12.3 },
+    };
+    mockProject.history.current = '&clnr=1&y=123';
+    mockProject.history.previous = '&clnr=1';
+    await loadFromHistory({ action: 'Undo' });
+    expect(mockPreviews.active?.settings.yarnPerUnit).toBeUndefined();
+
+    mockProject.history.current = '&clnr=1';
+    mockProject.history.next = '&clnr=1&y=45';
+    await loadFromHistory({ action: 'Redo' });
+    expect(mockPreviews.active?.settings.yarnPerUnit).toBe(4.5);
+  });
+
   it('restores accent/border color details when only the x param changed', async () => {
     mockPreviews.active = {
       id: 'clnr',
       extraColorDetails: { accent: { hex: '#000000', name: 'Old' } },
+      settings: {},
     };
     mockProject.history.current = '&clnr=1&x=a000000';
     mockProject.history.previous = '&clnr=1&x=af0f3f3!be8e3e2';

@@ -179,6 +179,18 @@ vi.mock('#lib/state/weather-state.svelte.js', () => ({
   },
 }));
 
+// Yarn Needed: nothing until a test sets an estimate
+const yarnNeeded = vi.hoisted(() => ({
+  state: {
+    result: null as { days: number } | null,
+    soFar: false,
+    lineFor: (_color: unknown): { padded: number } | undefined => undefined,
+  },
+}));
+vi.mock('#lib/state/yarn-needed.svelte.js', () => ({
+  yarnNeededState: yarnNeeded.state,
+}));
+
 vi.mock('#lib/state/preview-state.svelte.js', () => ({
   previews: {
     active: null,
@@ -285,5 +297,37 @@ describe('createPdf', () => {
           Buffer.from(doc.output('arraybuffer')),
         );
     });
+  }
+
+  // Yarn column (list) and line (grid), beside the days in range
+  for (const layout of ['list', 'grid'] as const) {
+    it(
+      `builds a PDF with Yarn Needed: ${layout}`,
+      { timeout: 30_000 },
+      async () => {
+        yarnNeeded.state.result = { days: 70 };
+        yarnNeeded.state.soFar = true;
+        yarnNeeded.state.lineFor = () => ({ padded: 183 });
+        try {
+          const { createPdf } = await import('./create');
+          const doc = await createPdf({
+            settings: { ...base, layout },
+            gaugeIds: ['temp', 'moon'],
+            name: 'Ho Chi Minh City 2025',
+            download: false,
+          });
+          expect(doc.getNumberOfPages()).toBeGreaterThan(3);
+          const out = process.env.PDF_OUT;
+          if (out)
+            writeFileSync(
+              join(out, `yarn-${layout}.pdf`),
+              Buffer.from(doc.output('arraybuffer')),
+            );
+        } finally {
+          yarnNeeded.state.result = null;
+          yarnNeeded.state.lineFor = () => undefined;
+        }
+      },
+    );
   }
 });

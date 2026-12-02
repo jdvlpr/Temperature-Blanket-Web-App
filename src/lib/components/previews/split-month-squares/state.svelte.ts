@@ -2,6 +2,8 @@ import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { splitRoundPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type { BasePreviewSettings } from '#lib/types/preview-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import type { WeatherParam } from '#lib/types/gauge-types.js';
@@ -31,6 +33,8 @@ interface SplitMonthSquaresPreviewSettings extends BasePreviewSettings {
 }
 
 export interface SplitMonthSquaresSection {
+  /** How wide the round is, in drawing units (it grows round by round) */
+  width: number;
   isWeather: boolean;
   dayIndex: number;
   sides: { color: Color['hex']; points: string }[];
@@ -83,6 +87,24 @@ export class SplitMonthSquaresPreviewClass {
   previewComponent = Preview;
 
   sections = $state<SplitMonthSquaresSection[]>([]);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return splitRoundPieces(
+      this.sections.map((round) => ({
+        width: round.width,
+        isWeather: round.isWeather,
+        dayIndex: round.dayIndex,
+        colors: round.sides.map((side) => side.color),
+      })),
+      this.STITCH_SIZE,
+    );
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return weather.grouping === 'week' ? 'week' : 'round';
+  }
 
   STITCH_SIZE = 10;
 

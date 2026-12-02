@@ -2,6 +2,8 @@ import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { equalPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type {
   BasePreviewSettings,
   SecondaryTarget,
@@ -86,6 +88,22 @@ export class SquaresPreviewClass {
   SQUARE_SECTION_SIZE = 10;
 
   sections = $state<SquaresSection[][]>([]);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return equalPieces(
+      this.sections.flat().map((cell) => ({
+        dayIndex: cell.dayIndex,
+        color: cell.color,
+        counts: cell.isWeatherSquare,
+      })),
+    );
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return 'square';
+  }
 
   // *******************
   // User settings properties

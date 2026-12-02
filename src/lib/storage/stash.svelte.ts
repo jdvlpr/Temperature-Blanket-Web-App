@@ -486,6 +486,37 @@ class MyStashState {
     return inStash(index, this.keys, colorway);
   }
 
+  // Each catalog colorway's entry (the first of any duplicates), for a guest none
+  private byKey = $derived.by(() => {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
+    const map = new Map<string, StashEntry>();
+    const index = this.catalog;
+    if (!index || !this.signedIn) return map;
+    for (const entry of this.entries) {
+      const key = identityOf(index, entry).key;
+      if (!map.has(key)) map.set(key, entry);
+    }
+    return map;
+  });
+
+  /**
+   * The entry for a colorway (a catalog colorway, or a palette color from an
+   * older catalog, matched like has()), or null: not in My Stash, a guest, or
+   * the catalog isn't loaded yet. Reactive. Its amount fields say how much.
+   */
+  entryFor(colorway: ColorwayRef): StashEntry | null {
+    const index = this.catalog;
+    if (!index) return null;
+    const key = colorwayKey(colorway);
+    const direct = this.byKey.get(key);
+    if (direct) return direct;
+    if (index.byKey.has(key)) return null;
+    const resolution = resolveEntry(index, colorway);
+    return resolution.status === 'listed'
+      ? (this.byKey.get(colorwayKey(resolution.colorway)) ?? null)
+      : null;
+  }
+
   /**
    * My Stash by yarn, brand then yarn A to Z (see sortStashYarns for another
    * order), each with its colorways. Resolved against the catalog, so renamed

@@ -4,6 +4,8 @@ import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { project } from '#lib/state/project-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { runPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import type { BasePreviewSettings } from '#lib/types/preview-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
@@ -32,6 +34,8 @@ interface RowsStitch {
   x: number;
   y: number;
   isWeatherSection: boolean;
+  /** Filler or a season with no targets: not one of the days' own yarn */
+  isExtra: boolean;
   dayIndex: number;
 }
 
@@ -289,6 +293,8 @@ export class RowsPreviewClass {
             x,
             y: y2,
             isWeatherSection,
+            isExtra:
+              !isWeatherSection || activeTargets[paramIndex] === EXTRAS_TARGET,
             dayIndex,
           });
         }
@@ -308,9 +314,11 @@ export class RowsPreviewClass {
           stitchYRow += currentVisualRowHeight;
           currentVisualRowHeight = 0; // Reset for next row
         }
-
-        sections.push(section);
       }
+
+      // Once per day: a day wrapping onto more rows is still one section
+      // (pushing it for each row drew it again and counted its stitches again)
+      if (section.length) sections.push(section);
     }
 
     return {
@@ -330,6 +338,29 @@ export class RowsPreviewClass {
   });
 
   sections = $derived(this.layout.sections);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return runPieces(
+      this.sections.flat().map((run) => ({
+        width: run.width,
+        color: run.color,
+        dayIndex: run.dayIndex,
+        counts: run.isWeatherSection && !run.isExtra,
+      })),
+      this.stitchSize,
+    );
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    // A row a day only with one color and a fixed length; else a day is several rows or stitches
+    return this.settings.lengthTarget === 'none' &&
+      !this.settings.useSeasonTargets &&
+      this.settings.selectedTargets.length === 1
+      ? 'row'
+      : 'day';
+  }
 
   height = $derived(this.layout.height);
 

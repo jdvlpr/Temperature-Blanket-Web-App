@@ -2,6 +2,8 @@ import { HOURS_PER_DAY } from '#lib/constants/weather-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { runPieces } from '#lib/utils/yarn-pieces.js';
+import type { YarnUnit } from '#lib/utils/yarn-needed.js';
 import type { BasePreviewSettings } from '#lib/types/preview-types.js';
 import type { WeatherParam } from '#lib/types/gauge-types.js';
 import { dateToISO8601String } from '#lib/utils/date-utils.js';
@@ -23,6 +25,8 @@ export interface DaytimeRowsSection {
   height: number;
   x: number;
   y: number;
+  /** Index into the weather it was drawn from: days without daylight have no row, so it isn't the row's number */
+  dayIndex: number;
 }
 
 export class DaytimeRowsPreviewClass {
@@ -61,6 +65,16 @@ export class DaytimeRowsPreviewClass {
   previewComponent = Preview;
 
   sections = $state<DaytimeRowsSection[][]>([]);
+
+  /** What the preview draws in each color, for Yarn Needed */
+  get yarnPieces() {
+    return runPieces(this.sections.flat(), this.STITCH_SIZE);
+  }
+
+  /** What "Yarn per ..." calls one of the days' pieces */
+  get yarnUnit(): YarnUnit {
+    return 'row';
+  }
 
   STITCH_SIZE = 10;
 

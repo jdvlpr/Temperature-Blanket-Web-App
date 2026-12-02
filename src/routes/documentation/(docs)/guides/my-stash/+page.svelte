@@ -145,6 +145,27 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
   </section>
 
   <section class="flex flex-col gap-3">
+    <h2 id="amounts" class="text-2xl font-bold">Say How Much You Have</h2>
+    <p>
+      In <span class="font-bold">My Library</span>,
+      <span class="font-bold">Stash</span>, open a yarn and press
+      <span class="font-bold">Add Amount</span>
+      on a colorway (or its amount, to change it). Enter how much you have, as a number
+      of skeins or as a weight in grams or ounces, and press
+      <span class="font-bold">Save</span>. For skeins, the skein's size comes
+      from the catalog when it has one, or you can enter it yourself, since the
+      same yarn can come in different sizes.
+    </p>
+    <p>
+      When you've entered how much yarn your project takes in
+      <a href="/documentation/guides/plan-a-blanket#yarn-needed" class="link"
+        >Yarn Needed</a
+      >, a colorway that's in My Stash and short shows how much more you need.
+      Colorways with no amount are left out of that.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-3">
     <h2 id="only-my-stash" class="text-2xl font-bold">Show Only Your Yarn</h2>
     <p>
       In the Yarn Colorway Finder, press <span class="font-bold">View</span>
