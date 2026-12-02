@@ -648,6 +648,12 @@ export async function syncAccount(
             addedAt: e.addedAt,
             updatedAt: e.updatedAt,
             deleted: e.deleted === true,
+            // Left out (not null) when this copy never had them, so the
+            // account's amounts stay; an explicit null clears them
+            amount: e.amount,
+            amountUnit: e.amountUnit,
+            skeinGrams: e.skeinGrams,
+            skeinYards: e.skeinYards,
           })),
         );
       } catch (e) {

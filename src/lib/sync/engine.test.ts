@@ -774,6 +774,33 @@ describe('syncAccount: My Stash', () => {
     expect(calls[0]).toBe('settle e0 7 true');
   });
 
+  it('sends amounts as the device has them: left out when it never had them, null when cleared', async () => {
+    const { local, sync } = setup();
+    local.push(
+      entry('none'),
+      { ...entry('set'), amount: 2, amountUnit: 'skeins', skeinGrams: null },
+      { ...entry('cleared'), amount: null, amountUnit: null },
+    );
+    const sent: Record<string, unknown>[] = [];
+    await sync({
+      uploadStash: async (batch) => {
+        // As the wire has it: undefined fields never go
+        sent.push(...JSON.parse(JSON.stringify(batch)));
+        return [];
+      },
+    });
+    const by = (id: string) => sent.find((e) => e.entryId === id)!;
+    expect('amount' in by('none')).toBe(false);
+    expect('skeinGrams' in by('none')).toBe(false);
+    expect(by('set')).toMatchObject({
+      amount: 2,
+      amountUnit: 'skeins',
+      skeinGrams: null,
+    });
+    expect('skeinYards' in by('set')).toBe(false);
+    expect(by('cleared')).toMatchObject({ amount: null, amountUnit: null });
+  });
+
   it('drops entries the account refused, and says how many were over the limit', async () => {
     const { local, calls, sync } = setup();
     local.push(entry('full'), entry('bad'), entry('ok'));

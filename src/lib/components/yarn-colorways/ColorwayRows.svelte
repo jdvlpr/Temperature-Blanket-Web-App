@@ -45,6 +45,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     type ColorwaySelection,
   } from './colorway-utils';
   import StashBadge from './StashBadge.svelte';
+  import StashAmountButton from './StashAmountButton.svelte';
   import { STASH_ON, loadStash } from '#lib/utils/stash-actions.js';
   import { spaced } from '#lib/components/item-spacing.js';
   import { fillFromSwatch, fillWithColor, mutedText } from './fill-with-color';
@@ -58,6 +59,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onfindsimilar?: (colorway: Color) => void;
     /** Offers Start a Palette with It in each one's ⋮ menu */
     onstartpalette?: (colorway: Color) => void;
+    /** My Stash's amount for a colorway (the yarn's screen): its text, and the edit that opens it (a card that is itself a button shows only the text) */
+    amountFor?: (
+      colorway: Color,
+    ) => { text: string | null; onedit: () => void } | undefined;
   }
 
   let {
@@ -66,6 +71,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     showStashBadge = true,
     onfindsimilar,
     onstartpalette,
+    amountFor,
   }: Props = $props();
 
   $effect(() => {
@@ -130,6 +136,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </span>
     {/if}
     {#if showStashBadge}<StashBadge {colorway} class="mt-0.5" />{/if}
+    {#if amountFor}
+      {@const amount = amountFor(colorway)}
+      {#if amount}
+        <StashAmountButton
+          text={amount.text}
+          label={colorway.name || colorway.hex || 'colorway'}
+          onedit={selection ? undefined : amount.onedit}
+        />
+      {/if}
+    {/if}
     <!-- Under the name where the list is narrow, so the name keeps its room -->
     {#if match !== undefined}{@render matchPill(
         match,

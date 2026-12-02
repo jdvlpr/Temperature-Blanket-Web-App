@@ -114,7 +114,24 @@ export type StashRecord = {
   addedAt: number;
   updatedAt: number;
   deleted: boolean;
+  /**
+   * How much the account has, as typed (migration 0020). The server always sends
+   * these (null when not entered); older servers omit them. On a save, a field
+   * that is absent leaves the account's value as it is, and an explicit null
+   * clears it (older apps omit them, so this must never wipe a value).
+   */
+  amount?: number | null;
+  amountUnit?: StashAmountUnit | null;
+  /** One skein's weight and length, for amounts in skeins; null: the catalog's default */
+  skeinGrams?: number | null;
+  skeinYards?: number | null;
 };
+
+export const STASH_AMOUNT_UNITS = ['skeins', 'g', 'oz'] as const;
+export type StashAmountUnit = (typeof STASH_AMOUNT_UNITS)[number];
+/** Sane upper bounds (in the amount's own unit, and a skein's grams and yards) */
+export const MAX_STASH_AMOUNT = 100000;
+export const MAX_STASH_SKEIN = 10000;
 
 export type StashInput = Omit<StashRecord, 'rev'>;
 

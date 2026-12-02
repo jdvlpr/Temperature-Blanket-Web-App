@@ -34,6 +34,7 @@ import {
 import {
   STASH_LIMIT,
   STASH_LIMIT_MESSAGE,
+  type StashAmountUnit,
   type StashRecord,
 } from '#lib/sync/protocol.js';
 import type { Color } from '#lib/types/yarn-types.js';
@@ -64,7 +65,26 @@ export type StashEntry = {
   updatedAt: number;
   /** Removed. Set instead of dropping the entry, so the removal syncs; the entry goes once the account knows */
   deleted?: true;
+  /**
+   * How much there is, as typed (see $lib/stash/amounts). Missing (not null) on
+   * entries from before amounts and on new ones, and then left out of uploads, so
+   * the account's value is never wiped by a copy that doesn't know it; null
+   * (cleared here) uploads as an explicit clear.
+   */
+  amount?: number | null;
+  amountUnit?: StashAmountUnit | null;
+  /** One skein's weight and length for amounts in skeins; null: the catalog's default */
+  skeinGrams?: number | null;
+  skeinYards?: number | null;
   sync: StashSyncState;
+};
+
+/** The amount fields as the editor sets them: all four at once, null for "not set" */
+export type StashAmountInput = {
+  amount: number | null;
+  amountUnit: StashAmountUnit | null;
+  skeinGrams: number | null;
+  skeinYards: number | null;
 };
 
 const STASH_KEY = 'stash_colorways';
@@ -88,8 +108,42 @@ const fromRecord = (record: StashRecord, userId: string): StashEntry => ({
   name: record.name,
   addedAt: record.addedAt,
   updatedAt: record.updatedAt,
+  // Left missing when an older server doesn't send them (see StashEntry)
+  ...(record.amount !== undefined && { amount: record.amount }),
+  ...(record.amountUnit !== undefined && { amountUnit: record.amountUnit }),
+  ...(record.skeinGrams !== undefined && { skeinGrams: record.skeinGrams }),
+  ...(record.skeinYards !== undefined && { skeinYards: record.skeinYards }),
   sync: { ownerUserId: userId, rev: record.rev, dirty: false },
 });
+
+const AMOUNT_KEYS = [
+  'amount',
+  'amountUnit',
+  'skeinGrams',
+  'skeinYards',
+] as const;
+
+/** An entry's four amount fields, null where none (what the editor shows and Undo restores) */
+const amountOf = (entry: StashEntry): StashAmountInput => ({
+  amount: entry.amount ?? null,
+  amountUnit: entry.amountUnit ?? null,
+  skeinGrams: entry.skeinGrams ?? null,
+  skeinYards: entry.skeinYards ?? null,
+});
+
+/** No amount means no unit or skein size; a skein size only goes with skeins */
+function tidyAmount(input: StashAmountInput): StashAmountInput {
+  if (input.amount === null || input.amountUnit === null)
+    return {
+      amount: null,
+      amountUnit: null,
+      skeinGrams: null,
+      skeinYards: null,
+    };
+  return input.amountUnit === 'skeins'
+    ? input
+    : { ...input, skeinGrams: null, skeinYards: null };
+}
 
 /** An entry as a change here: marked changed, with a newer time */
 const changed = (
@@ -325,7 +379,7 @@ export type StashColorway = {
   colorway: Color | null;
   /** The catalog marks it discontinued */
   unavailable: boolean;
-};
+} & StashAmountInput;
 
 export type StashYarn = {
   brandId: string;
@@ -350,6 +404,10 @@ export type StashDone = {
   /** Not added because My Stash holds STASH_LIMIT */
   refusedForLimit: number;
 };
+
+export type StashAmountResult =
+  | { ok: true; undo: () => Promise<void> }
+  | { ok: false; reason: 'signed-out' | 'not-found' };
 
 export type StashResult =
   | (StashDone & { undo: () => Promise<StashDone> })
@@ -475,6 +533,7 @@ class MyStashState {
         listed: !!listed,
         colorway: listed?.colorway ?? null,
         unavailable: !!listed?.colorway.unavailable,
+        ...amountOf(entry),
       });
     }
     const yarns = sortStashYarns([...byYarn.values()], 'name');
@@ -671,6 +730,48 @@ class MyStashState {
 
     const undo = () => this.undoChange(owner, addedIds, removedEntries);
     return { ...done, undo };
+  }
+
+  /**
+   * Sets how much of one colorway there is (the amount editor's Save): one
+   * change however many fields, so one upload. No amount (or no unit) clears all
+   * four fields; a skein size is kept only for amounts in skeins. Nothing is
+   * written when nothing differs. `undo` puts the previous values back.
+   */
+  async setAmount(
+    entryId: string,
+    input: StashAmountInput,
+  ): Promise<StashAmountResult> {
+    const owner = StashStorage.syncOwner();
+    if (!owner) return { ok: false, reason: 'signed-out' };
+    const wanted = tidyAmount(input);
+    const seen: { before: StashAmountInput | null } = { before: null };
+    const next = await StashStorage.change((all) => {
+      seen.before = null;
+      const mine = all.find(
+        (e) =>
+          e.entryId === entryId && !e.deleted && e.sync.ownerUserId === owner,
+      );
+      if (!mine) return all;
+      const was = amountOf(mine);
+      seen.before = was;
+      if (AMOUNT_KEYS.every((key) => was[key] === wanted[key])) return all;
+      return all.map((e) => (e === mine ? changed(e, Date.now(), wanted) : e));
+    });
+    const previous = seen.before;
+    if (!previous) return { ok: false, reason: 'not-found' };
+    this.entries = next.filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+    return {
+      ok: true,
+      undo: async () => {
+        // After signing out (or into another account) it does nothing, like
+        // undoing an add or remove
+        if (StashStorage.syncOwner() !== owner) return;
+        await this.setAmount(entryId, previous);
+      },
+    };
   }
 
   /** Takes back a change: removes what it added, brings back what it removed */

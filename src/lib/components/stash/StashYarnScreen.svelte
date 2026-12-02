@@ -33,6 +33,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import ColorwayCards from '#lib/components/yarn-colorways/ColorwayCards.svelte';
   import ColorwayRows from '#lib/components/yarn-colorways/ColorwayRows.svelte';
   import SelectCheck from '#lib/components/yarn-colorways/SelectCheck.svelte';
+  import StashAmountButton from '#lib/components/yarn-colorways/StashAmountButton.svelte';
   import {
     checkboxLabel,
     colorwayKey,
@@ -43,6 +44,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CARD_HOVER,
     ROW_FOCUS,
   } from '#lib/constants/class-constants.js';
+  import { formatAmount } from '#lib/stash/amounts.js';
   import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
   import {
     colorwayLabel,
@@ -53,9 +55,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { pickMenuItems } from '#lib/stash/pick-menu.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { stashListHref } from '#lib/stash/yarn-key.js';
+  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
+  import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { loadStash, runStash } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
@@ -239,6 +243,35 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }),
   );
 
+  // ---- Amounts: shown on every colorway here (not when picking colors), each
+  // the button that opens its editor ----
+  const units = $derived(preferences.value.units ?? 'metric');
+  const byKey = $derived(
+    new Map(
+      (yarn?.colorways ?? []).map((c) => [
+        colorwayKey(
+          c.listed && c.colorway ? (c.colorway as Color) : asColor(c),
+        ),
+        c,
+      ]),
+    ),
+  );
+  const amountFor = $derived(
+    pick
+      ? undefined
+      : (color: Color) => {
+          const c = byKey.get(colorwayKey(color));
+          return c
+            ? {
+                text: formatAmount(c, units),
+                onedit: () => openStashAmount(c, name),
+              }
+            : undefined;
+        },
+  );
+  const editAmount = (colorway: StashColorway) =>
+    openStashAmount(colorway, name);
+
   const removeNotListed = (colorway: StashColorway) =>
     runStash(
       () => myStash.removeEntries([colorway.entryId]),
@@ -246,7 +279,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
 </script>
 
-{#snippet notListedInfo(colorway: StashColorway)}
+{#snippet notListedInfo(colorway: StashColorway, editable = false)}
   <span
     class="size-12 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
     style="background:{colorway.hex}"
@@ -259,6 +292,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       class="bg-surface-200-800 text-surface-950-50 mt-0.5 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
       >No longer listed</span
     >
+    {#if !pick}
+      <StashAmountButton
+        text={formatAmount(colorway, units)}
+        label={colorway.name}
+        onedit={editable ? () => editAmount(colorway) : undefined}
+      />
+    {/if}
   </span>
 {/snippet}
 
@@ -410,9 +450,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
             colorways={listed}
             showStashBadge={false}
             {selection}
+            {amountFor}
           />
         {:else}
-          <ColorwayRows colorways={listed} showStashBadge={false} {selection} />
+          <ColorwayRows
+            colorways={listed}
+            showStashBadge={false}
+            {selection}
+            {amountFor}
+          />
         {/if}
       </section>
     {/if}
@@ -459,7 +505,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               </li>
             {:else}
               <li class={[CARD_BOX, 'flex items-center gap-3']}>
-                {@render notListedInfo(colorway)}
+                {@render notListedInfo(colorway, true)}
                 <button
                   type="button"
                   class="btn hover:preset-tonal-surface shrink-0"

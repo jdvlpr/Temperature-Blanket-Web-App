@@ -56,6 +56,11 @@ export function messageForRemoveOne(
     : `${name} isn’t in My Stash`;
 }
 
+/** An amount saved for one colorway: "Saved amount for Teal"; "Cleared amount for Teal" when removed */
+export function messageForAmount(label: string, cleared: boolean): string {
+  return `${cleared ? 'Cleared' : 'Saved'} amount for ${escapeHtml(label)}`;
+}
+
 /**
  * Add All to My Stash: "Added 8 · 2 aren't catalog yarn". Parts that are zero
  * are left out. Nothing to say (everything refused for the limit, which has its

@@ -18,6 +18,9 @@
 // has to decompress or parse the project.
 
 import {
+  MAX_STASH_AMOUNT,
+  MAX_STASH_SKEIN,
+  STASH_AMOUNT_UNITS,
   SYNC_HEADERS,
   type PaletteInput,
   type StashInput,
@@ -152,6 +155,21 @@ export function parsePaletteInput(body: unknown): Parsed<PaletteInput> {
   };
 }
 
+/** A finite number above `min` (or at it, when `inclusive`) and at most `max` */
+function inRange(
+  value: unknown,
+  min: number,
+  max: number,
+  inclusive: boolean,
+): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    (inclusive ? value >= min : value > min) &&
+    value <= max
+  );
+}
+
 /**
  * One My Stash entry from a save's JSON body. Strict: the fields come from the
  * catalog, so anything else is a bug or someone poking. A name isn't cleaned,
@@ -183,6 +201,29 @@ export function parseStashInput(item: unknown): Parsed<StashInput> {
   const updatedAt = time(b.updatedAt);
   if (addedAt === null || updatedAt === null) return invalid('Invalid times');
   if (typeof b.deleted !== 'boolean') return invalid('Invalid deleted flag');
+
+  // Amounts are optional: a missing key stays missing (the store leaves the
+  // account's value alone), an explicit null clears it
+  const amounts: Partial<StashInput> = {};
+  if ('amount' in b) {
+    if (b.amount !== null && !inRange(b.amount, 0, MAX_STASH_AMOUNT, true))
+      return invalid('Invalid amount');
+    amounts.amount = b.amount as number | null;
+  }
+  if ('amountUnit' in b) {
+    if (
+      b.amountUnit !== null &&
+      !(STASH_AMOUNT_UNITS as readonly unknown[]).includes(b.amountUnit)
+    )
+      return invalid('Invalid amount unit');
+    amounts.amountUnit = b.amountUnit as StashInput['amountUnit'];
+  }
+  for (const key of ['skeinGrams', 'skeinYards'] as const) {
+    if (!(key in b)) continue;
+    if (b[key] !== null && !inRange(b[key], 0, MAX_STASH_SKEIN, false))
+      return invalid('Invalid skein size');
+    amounts[key] = b[key] as number | null;
+  }
   return {
     ok: true,
     value: {
@@ -194,6 +235,7 @@ export function parseStashInput(item: unknown): Parsed<StashInput> {
       addedAt,
       updatedAt,
       deleted: b.deleted,
+      ...amounts,
     },
   };
 }

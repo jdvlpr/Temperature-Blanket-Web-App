@@ -147,7 +147,8 @@ async function savedStash(db: D1Database | undefined, userId: string) {
   try {
     const { results } = await db
       .prepare(
-        `select "brandId", "yarnId", "name", "hex", "addedAt" from "stashColorway"
+        `select "brandId", "yarnId", "name", "hex", "addedAt", "amount",
+           "amountUnit", "skeinGrams", "skeinYards" from "stashColorway"
          where "userId" = ? and "deletedAt" is null
          order by "brandId", "yarnId", "name"`,
       )
@@ -158,6 +159,10 @@ async function savedStash(db: D1Database | undefined, userId: string) {
         name: string;
         hex: string;
         addedAt: number;
+        amount: number | null;
+        amountUnit: string | null;
+        skeinGrams: number | null;
+        skeinYards: number | null;
       }>();
     return results.map((c) => ({
       brandId: c.brandId,
@@ -165,9 +170,12 @@ async function savedStash(db: D1Database | undefined, userId: string) {
       name: c.name,
       hex: c.hex,
       addedAt: new Date(c.addedAt).toISOString(),
+      ...(c.amount !== null && { amount: c.amount, amountUnit: c.amountUnit }),
+      ...(c.skeinGrams !== null && { skeinGrams: c.skeinGrams }),
+      ...(c.skeinYards !== null && { skeinYards: c.skeinYards }),
     }));
   } catch {
-    // Not set up yet (migration 0019)
+    // Not set up yet (migrations 0019, 0020)
     return null;
   }
 }

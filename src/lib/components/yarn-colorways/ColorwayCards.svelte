@@ -45,6 +45,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     type ColorwaySelection,
   } from './colorway-utils';
   import StashBadge from './StashBadge.svelte';
+  import StashAmountButton from './StashAmountButton.svelte';
   import { STASH_ON, stashRef, loadStash } from '#lib/utils/stash-actions.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { spaced } from '#lib/components/item-spacing.js';
@@ -59,6 +60,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onfindsimilar?: (colorway: Color) => void;
     /** Offers Start a Palette with It in each one's ⋮ menu */
     onstartpalette?: (colorway: Color) => void;
+    /** My Stash's amount for a colorway (the yarn's screen): its text, and the edit that opens it (a card that is itself a button shows only the text) */
+    amountFor?: (
+      colorway: Color,
+    ) => { text: string | null; onedit: () => void } | undefined;
   }
 
   let {
@@ -67,6 +72,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     showStashBadge = true,
     onfindsimilar,
     onstartpalette,
+    amountFor,
   }: Props = $props();
 
   let filled = $derived(fillWithColor.on);
@@ -87,7 +93,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         matchPercent(colorway) !== undefined ||
         colorway.unavailable ||
         owned(colorway),
-    ),
+    ) || amountFor !== undefined,
   );
   // Literal, so Tailwind finds them. The card's own gap, not the grid's.
   let rows = $derived(
@@ -130,9 +136,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.brandName} · {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
-  {#if match !== undefined || colorway.unavailable || owned(colorway)}
+  {#if match !== undefined || colorway.unavailable || owned(colorway) || amountFor}
     <span class="flex flex-col items-start gap-1 pt-1">
       {#if showStashBadge}<StashBadge {colorway} />{/if}
+      {#if amountFor}
+        {@const amount = amountFor(colorway)}
+        {#if amount}
+          <StashAmountButton
+            text={amount.text}
+            label={colorway.name || colorway.hex || 'colorway'}
+            onedit={selection ? undefined : amount.onedit}
+          />
+        {/if}
+      {/if}
       {#if match !== undefined}
         <span
           class="bg-surface-200-800 text-surface-950-50 w-fit rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums"

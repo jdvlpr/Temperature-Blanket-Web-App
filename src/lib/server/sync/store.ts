@@ -18,7 +18,7 @@
 // request well inside the free plan's CPU limit. A deleted project keeps its R2
 // copy for TRASH_DAYS (the Trash). Saved palettes are small, so they live in D1
 // (migrations/0006_trash_and_palettes.sql) and share the revision counter, as do
-// the colorways of My Stash (migrations/0019_stash.sql).
+// the colorways of My Stash (migrations/0019_stash.sql, 0020_stash_amounts.sql).
 
 import { trashCutoff } from '#lib/storage/trash.js';
 import type {
@@ -26,6 +26,7 @@ import type {
   PaletteInput,
   PaletteRecord,
   ProjectMeta,
+  StashAmountUnit,
   StashInput,
   StashRecord,
   StashUploadResult,
@@ -129,6 +130,10 @@ type StashRow = {
   deletedAt: number | null;
   addedAt: number;
   updatedAt: number;
+  amount: number | null;
+  amountUnit: StashAmountUnit | null;
+  skeinGrams: number | null;
+  skeinYards: number | null;
 };
 
 const toStash = (row: StashRow): StashRecord => ({
@@ -141,6 +146,10 @@ const toStash = (row: StashRow): StashRecord => ({
   addedAt: row.addedAt,
   updatedAt: row.updatedAt,
   deleted: row.deletedAt !== null,
+  amount: row.amount,
+  amountUnit: row.amountUnit,
+  skeinGrams: row.skeinGrams,
+  skeinYards: row.skeinYards,
 });
 
 type PreferencesRow = { rev: number; values: string };
@@ -663,7 +672,26 @@ export async function saveStash(
       }
       liveCount++;
     } else if (input.deleted && wasLive) liveCount--;
-    apply.push(input);
+    // An amount field the save leaves out keeps the account's value (older
+    // apps never send them); an explicit null clears it. Folded in here from
+    // the row already read, so the upsert below stays one statement.
+    apply.push({
+      ...input,
+      amount:
+        input.amount !== undefined ? input.amount : (mine?.amount ?? null),
+      amountUnit:
+        input.amountUnit !== undefined
+          ? input.amountUnit
+          : (mine?.amountUnit ?? null),
+      skeinGrams:
+        input.skeinGrams !== undefined
+          ? input.skeinGrams
+          : (mine?.skeinGrams ?? null),
+      skeinYards:
+        input.skeinYards !== undefined
+          ? input.skeinYards
+          : (mine?.skeinYards ?? null),
+    });
   }
 
   if (apply.length) {
@@ -682,19 +710,24 @@ export async function saveStash(
       db
         .prepare(
           `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId",
-             "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt")
+             "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt",
+             "amount", "amountUnit", "skeinGrams", "skeinYards")
            select ?, json_extract(value, '$.entryId'), json_extract(value, '$.brandId'),
              json_extract(value, '$.yarnId'), json_extract(value, '$.hex'),
              json_extract(value, '$.name'),
              (select "rev" from "userSync" where "userId" = ?) - (? - 1 - "key"),
              case when json_extract(value, '$.deleted') then ? else null end,
-             json_extract(value, '$.addedAt'), json_extract(value, '$.updatedAt')
+             json_extract(value, '$.addedAt'), json_extract(value, '$.updatedAt'),
+             json_extract(value, '$.amount'), json_extract(value, '$.amountUnit'),
+             json_extract(value, '$.skeinGrams'), json_extract(value, '$.skeinYards')
            from json_each(?) where true
            on conflict ("userId", "entryId") do update set
              "brandId" = excluded."brandId", "yarnId" = excluded."yarnId",
              "hex" = excluded."hex", "name" = excluded."name",
              "rev" = excluded."rev", "deletedAt" = excluded."deletedAt",
-             "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt"
+             "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt",
+             "amount" = excluded."amount", "amountUnit" = excluded."amountUnit",
+             "skeinGrams" = excluded."skeinGrams", "skeinYards" = excluded."skeinYards"
            where "stashColorway"."updatedAt" < excluded."updatedAt"`,
         )
         .bind(userId, userId, apply.length, now, JSON.stringify(apply)),

@@ -26,6 +26,7 @@ import {
   colorwayLabel,
   messageForAddAll,
   messageForAddOne,
+  messageForAmount,
   messageForApply,
   messageForRemoveAll,
   messageForRemoveOne,
@@ -35,6 +36,7 @@ import { dialog, toast } from '#lib/state/page-state.svelte.js';
 import {
   STASH_LIMIT_MESSAGE,
   myStash,
+  type StashAmountInput,
   type StashDone,
   type StashResult,
 } from '#lib/storage/stash.svelte.js';
@@ -187,3 +189,47 @@ export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
       }),
     messageForApply,
   );
+
+/**
+ * Saves how much of a colorway there is (the amount dialog's Save): one change
+ * and one upload, with a toast and Undo like a removal's. Returns whether it
+ * went through.
+ */
+export async function saveStashAmount(
+  entryId: string,
+  input: StashAmountInput,
+  label: string,
+): Promise<boolean> {
+  if (!myStash.signedIn) {
+    promptStashSignIn();
+    return false;
+  }
+  try {
+    const result = await myStash.setAmount(entryId, input);
+    if (!result.ok) {
+      if (result.reason === 'signed-out') promptStashSignIn();
+      else errorToast('That colorway isn’t in My Stash anymore.');
+      return false;
+    }
+    toast.trigger({
+      message: messageForAmount(label, input.amount === null),
+      action: {
+        label: 'Undo',
+        response: () => {
+          result.undo().then(
+            () => toast.trigger({ message: 'Undone', timeout: 3000 }),
+            (e) => {
+              console.warn("Can't undo the My Stash amount", e);
+              errorToast('Couldn’t undo that. Please try again.');
+            },
+          );
+        },
+      },
+    });
+    return true;
+  } catch (e) {
+    console.warn("Can't change My Stash", e);
+    errorToast('Couldn’t update My Stash. Please try again.');
+    return false;
+  }
+}

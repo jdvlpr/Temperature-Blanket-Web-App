@@ -128,7 +128,7 @@ describe('saveStash', () => {
   it('refuses entries beyond the live limit on their own, but never a removal or a change to one it has', async () => {
     const { d1, sqlite } = setup();
     const insert = sqlite.prepare(
-      `insert into "stashColorway" values ('u1', ?, 'b', 'y', '#000000', 'n', 1, ?, 1, 1)`,
+      `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId", "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt") values ('u1', ?, 'b', 'y', '#000000', 'n', 1, ?, 1, 1)`,
     );
     for (let i = 0; i < STASH_LIMIT - 1; i++) insert.run(`seed-${i}`, null);
     // Removed ones don't count
@@ -203,6 +203,71 @@ describe('saveStash', () => {
     });
     expect(await listChanges(d1, 'u1', 0, 100)).toMatchObject({
       stash: [{ entryId: 'a', name: 'Color a' }],
+    });
+  });
+
+  it('keeps amounts a save leaves out, and clears one sent as null', async () => {
+    const { d1, sqlite } = setup();
+    await saveStash(d1, 'u1', [
+      entry('a', {
+        amount: 2.5,
+        amountUnit: 'skeins',
+        skeinGrams: 100,
+        skeinYards: 200,
+      }),
+    ]);
+    // An older app saves a rename without the fields: they stay
+    const renamed = await saveStash(d1, 'u1', [
+      entry('a', { name: 'Renamed', updatedAt: 2000 }),
+    ]);
+    expect(renamed.results[0]).toMatchObject({
+      applied: true,
+      entry: {
+        name: 'Renamed',
+        amount: 2.5,
+        amountUnit: 'skeins',
+        skeinGrams: 100,
+        skeinYards: 200,
+      },
+    });
+    // A removal and its undo without them keep them too
+    await saveStash(d1, 'u1', [entry('a', { deleted: true, updatedAt: 3000 })]);
+    const back = await saveStash(d1, 'u1', [entry('a', { updatedAt: 4000 })]);
+    expect(back.results[0]).toMatchObject({
+      entry: { amount: 2.5, amountUnit: 'skeins' },
+    });
+    // Explicit null clears just that field; a value replaces
+    await saveStash(d1, 'u1', [
+      entry('a', { updatedAt: 5000, skeinGrams: null, amount: 3 }),
+    ]);
+    expect(sqlite.prepare(`select * from "stashColorway"`).get()).toMatchObject(
+      {
+        amount: 3,
+        amountUnit: 'skeins',
+        skeinGrams: null,
+        skeinYards: 200,
+      },
+    );
+    // A stale change doesn't touch them
+    await saveStash(d1, 'u1', [
+      entry('a', { updatedAt: 4500, amount: null, amountUnit: null }),
+    ]);
+    expect(
+      sqlite.prepare(`select "amount" from "stashColorway"`).get(),
+    ).toEqual({ amount: 3 });
+  });
+
+  it('a new entry without amounts has them null, and the feed carries them', async () => {
+    const { d1 } = setup();
+    await saveStash(d1, 'u1', [
+      entry('a'),
+      entry('b', { amount: 150, amountUnit: 'g' }),
+    ]);
+    expect(await listChanges(d1, 'u1', 0, 100)).toMatchObject({
+      stash: [
+        { entryId: 'a', amount: null, amountUnit: null, skeinGrams: null },
+        { entryId: 'b', amount: 150, amountUnit: 'g' },
+      ],
     });
   });
 
@@ -337,6 +402,63 @@ describe('parseStashInput', () => {
       });
     expect(parseStashInput(null)).toMatchObject({ ok: false });
     expect(parseStashInput('a')).toMatchObject({ ok: false });
+  });
+
+  it('leaves amount fields out when absent, and keeps null and values as sent', () => {
+    expect(ok()).toEqual({ ok: true, value: entry('id-1') });
+    const absent = ok();
+    expect(absent.ok && 'amount' in absent.value).toBe(false);
+    expect(
+      ok({
+        amount: null,
+        amountUnit: null,
+        skeinGrams: null,
+        skeinYards: null,
+      }),
+    ).toMatchObject({
+      ok: true,
+      value: {
+        amount: null,
+        amountUnit: null,
+        skeinGrams: null,
+        skeinYards: null,
+      },
+    });
+    expect(
+      ok({ amount: 0, amountUnit: 'oz', skeinGrams: 100.5, skeinYards: 364 }),
+    ).toMatchObject({
+      ok: true,
+      value: {
+        amount: 0,
+        amountUnit: 'oz',
+        skeinGrams: 100.5,
+        skeinYards: 364,
+      },
+    });
+    // Only the fields sent
+    const some = ok({ amountUnit: 'g' });
+    expect(some.ok && Object.keys(some.value)).not.toContain('amount');
+  });
+
+  it('refuses amounts that make no sense', () => {
+    for (const bad of [
+      { amount: -1 },
+      { amount: 1e9 },
+      { amount: Infinity },
+      { amount: NaN },
+      { amount: '5' },
+      { amountUnit: 'lb' },
+      { amountUnit: 5 },
+      { skeinGrams: 0 },
+      { skeinGrams: -5 },
+      { skeinYards: 0 },
+      { skeinYards: 1e9 },
+      { skeinYards: '100' },
+    ])
+      expect(ok(bad), JSON.stringify(bad)).toMatchObject({
+        ok: false,
+        status: 400,
+      });
   });
 
   it('keeps a name as given, since devices match it exactly', () => {

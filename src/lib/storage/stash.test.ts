@@ -234,6 +234,131 @@ describe('My Stash', () => {
     ]);
   });
 
+  it('sets an amount in one change, shows it on the yarn, and one Undo puts it back', async () => {
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    const onChange = vi.fn();
+    StashStorage.onChange = onChange;
+    vi.setSystemTime(2_000);
+    const set = await myStash.setAmount('e1', {
+      amount: 2.5,
+      amountUnit: 'skeins',
+      skeinGrams: 198,
+      skeinYards: 364,
+    });
+    expect(set.ok).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(live()).toMatchObject([
+      {
+        amount: 2.5,
+        amountUnit: 'skeins',
+        skeinGrams: 198,
+        skeinYards: 364,
+        updatedAt: 2_000,
+        sync: { dirty: true },
+      },
+    ]);
+    expect(myStash.yarn('b1', 'y1')?.colorways[0]).toMatchObject({
+      amount: 2.5,
+      amountUnit: 'skeins',
+    });
+
+    // The same values again write nothing
+    await myStash.setAmount('e1', {
+      amount: 2.5,
+      amountUnit: 'skeins',
+      skeinGrams: 198,
+      skeinYards: 364,
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(3_000);
+    if (!set.ok) throw new Error('not set');
+    await set.undo();
+    // Back to nothing entered, as explicit nulls so the account clears them too
+    expect(live()).toMatchObject([
+      {
+        amount: null,
+        amountUnit: null,
+        skeinGrams: null,
+        skeinYards: null,
+        updatedAt: 3_000,
+        sync: { dirty: true },
+      },
+    ]);
+  });
+
+  it('keeps a skein size only for skeins, and no amount clears every field', async () => {
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    await myStash.setAmount('e1', {
+      amount: 150,
+      amountUnit: 'g',
+      skeinGrams: 100,
+      skeinYards: 200,
+    });
+    expect(live()[0]).toMatchObject({
+      amount: 150,
+      amountUnit: 'g',
+      skeinGrams: null,
+      skeinYards: null,
+    });
+    await myStash.setAmount('e1', {
+      amount: null,
+      amountUnit: 'g',
+      skeinGrams: 100,
+      skeinYards: null,
+    });
+    expect(live()[0]).toMatchObject({ amount: null, amountUnit: null });
+  });
+
+  it('says so for a colorway that is gone or when signed out, and Undo does nothing for another account', async () => {
+    expect(
+      await myStash.setAmount('nope', {
+        amount: 1,
+        amountUnit: 'skeins',
+        skeinGrams: null,
+        skeinYards: null,
+      }),
+    ).toEqual({ ok: false, reason: 'not-found' });
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    const set = await myStash.setAmount('e1', {
+      amount: 1,
+      amountUnit: 'skeins',
+      skeinGrams: null,
+      skeinYards: null,
+    });
+    if (!set.ok) throw new Error('not set');
+    const before = JSON.stringify(stored());
+    owner = 'u2';
+    await set.undo();
+    expect(JSON.stringify(stored())).toBe(before);
+    owner = null;
+    expect(
+      await myStash.setAmount('e1', {
+        amount: 3,
+        amountUnit: 'skeins',
+        skeinGrams: null,
+        skeinYards: null,
+      }),
+    ).toEqual({ ok: false, reason: 'signed-out' });
+  });
+
+  it('takes amounts in from the account, and leaves them missing when an older server sends none', async () => {
+    await StashStorage.applyFromAccount('u1', [
+      record({ entryId: 'a', amount: 3, amountUnit: 'oz', skeinGrams: null }),
+      record({ entryId: 'b', hex: '#222222', name: 'Beta' }),
+    ]);
+    const [a, b] = stored();
+    expect(a).toMatchObject({
+      amount: 3,
+      amountUnit: 'oz',
+      skeinGrams: null,
+    });
+    expect('amount' in b).toBe(false);
+  });
+
   it('applies adds and removes together, in one undo', async () => {
     await myStash.add([ALPHA, BETA]);
     const result = await myStash.apply({

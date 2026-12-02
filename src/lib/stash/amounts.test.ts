@@ -1,0 +1,117 @@
+// Copyright (c) 2024 - 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+import { describe, expect, it } from 'vitest';
+import {
+  formatAmount,
+  formatLength,
+  formatSkein,
+  formatWeight,
+  gramsInStash,
+  skeinSizeFor,
+} from './amounts';
+
+const yarn = { skein: { grams: 100, yards: 200 } };
+
+describe('gramsInStash', () => {
+  it('multiplies skeins by the colorway’s own skein weight, else the yarn’s', () => {
+    expect(
+      gramsInStash(
+        { amount: 2.5, amountUnit: 'skeins', skeinGrams: 198 },
+        yarn,
+      ),
+    ).toBeCloseTo(495);
+    expect(gramsInStash({ amount: 2, amountUnit: 'skeins' }, yarn)).toBe(200);
+    expect(
+      gramsInStash({ amount: 2, amountUnit: 'skeins', skeinGrams: null }, yarn),
+    ).toBe(200);
+  });
+
+  it('knows skeins with no skein weight anywhere as null', () => {
+    expect(gramsInStash({ amount: 2, amountUnit: 'skeins' }, null)).toBeNull();
+    expect(gramsInStash({ amount: 2, amountUnit: 'skeins' }, {})).toBeNull();
+    // A length alone says nothing about weight
+    expect(
+      gramsInStash({ amount: 2, amountUnit: 'skeins', skeinYards: 300 }, {}),
+    ).toBeNull();
+  });
+
+  it('takes grams as they are and converts ounces', () => {
+    expect(gramsInStash({ amount: 150, amountUnit: 'g' }, yarn)).toBe(150);
+    expect(gramsInStash({ amount: 2, amountUnit: 'oz' })).toBeCloseTo(56.699);
+  });
+
+  it('is null with no amount or no unit, and zero is an amount', () => {
+    expect(gramsInStash({})).toBeNull();
+    expect(gramsInStash({ amount: null, amountUnit: null }, yarn)).toBeNull();
+    expect(gramsInStash({ amount: 5, amountUnit: null }, yarn)).toBeNull();
+    expect(gramsInStash({ amount: 0, amountUnit: 'g' })).toBe(0);
+  });
+});
+
+describe('skeinSizeFor', () => {
+  it('falls back part by part', () => {
+    expect(skeinSizeFor({ skeinGrams: 50 }, yarn)).toEqual({
+      grams: 50,
+      yards: 200,
+    });
+    expect(skeinSizeFor({}, null)).toEqual({ grams: null, yards: null });
+  });
+});
+
+describe('formatting', () => {
+  it('says skeins as typed, singular for one', () => {
+    expect(formatAmount({ amount: 2, amountUnit: 'skeins' }, 'metric')).toBe(
+      '2 skeins',
+    );
+    expect(formatAmount({ amount: 1, amountUnit: 'skeins' }, 'metric')).toBe(
+      '1 skein',
+    );
+    expect(
+      formatAmount({ amount: 0.5, amountUnit: 'skeins' }, 'imperial'),
+    ).toBe('0.5 skeins');
+    expect(formatAmount({ amount: 2.25, amountUnit: 'skeins' }, 'metric')).toBe(
+      '2.25 skeins',
+    );
+  });
+
+  it('shows a weight in the units preference, whichever unit it was typed in', () => {
+    expect(formatAmount({ amount: 150, amountUnit: 'g' }, 'metric')).toBe(
+      '150 g',
+    );
+    expect(formatAmount({ amount: 150, amountUnit: 'g' }, 'imperial')).toBe(
+      '5.3 oz',
+    );
+    expect(formatAmount({ amount: 4, amountUnit: 'oz' }, 'imperial')).toBe(
+      '4 oz',
+    );
+    expect(formatAmount({ amount: 4, amountUnit: 'oz' }, 'metric')).toBe(
+      '113.4 g',
+    );
+    expect(formatAmount({}, 'metric')).toBeNull();
+  });
+
+  it('shows skein sizes and lengths in the units preference', () => {
+    expect(formatWeight(198.447, 'imperial')).toBe('7 oz');
+    expect(formatLength(364, 'imperial')).toBe('364 yd');
+    expect(formatLength(364, 'metric')).toBe('333 m');
+    expect(formatSkein({ grams: 100, yards: 200 }, 'metric')).toBe(
+      '100 g · 183 m',
+    );
+    expect(formatSkein({ grams: 198.447, yards: 364 }, 'imperial')).toBe(
+      '7 oz · 364 yd',
+    );
+  });
+});

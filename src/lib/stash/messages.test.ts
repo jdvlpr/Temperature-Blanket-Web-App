@@ -19,6 +19,7 @@ import {
   messageForAddOne,
   messageForApply,
   messageForRemoveAll,
+  messageForAmount,
   messageForRemoveOne,
   selectSummary,
   type StashCounts,
@@ -103,5 +104,13 @@ describe('messageForRemoveAll', () => {
   });
   it('says so when none of them were in My Stash', () => {
     expect(messageForRemoveAll(counts())).toBe('None of those are in My Stash');
+  });
+});
+
+describe('messageForAmount', () => {
+  it('says saved or cleared, escaping the name', () => {
+    expect(messageForAmount('Teal', false)).toBe('Saved amount for Teal');
+    expect(messageForAmount('Teal', true)).toBe('Cleared amount for Teal');
+    expect(messageForAmount('<b>', false)).toBe('Saved amount for &lt;b&gt;');
   });
 });

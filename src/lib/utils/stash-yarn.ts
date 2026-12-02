@@ -25,6 +25,8 @@ export type StashYarnInfo = {
   yarnName: string;
   /** "Worsted", when the catalog gives the yarn a weight */
   weightName?: string;
+  /** The catalog's default skein size for the yarn, when it has one */
+  skein?: { grams: number; yards: number };
 };
 
 /** A yarn from the catalog, or undefined when it isn't there (or isn't loaded yet) */
@@ -41,6 +43,7 @@ export function catalogYarnInfo(
     weightName: yarn.weightId
       ? ALL_YARN_WEIGHTS.find((weight) => weight.id === yarn.weightId)?.name
       : undefined,
+    skein: yarn.skein,
   };
 }
 
