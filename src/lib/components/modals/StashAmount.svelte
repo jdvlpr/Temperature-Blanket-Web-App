@@ -33,6 +33,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   value, only filled fields are applied (an amount is required to set amounts,
   a weight or length to set skein sizes), and one Save is one change and one Undo.
 
+  In both, "Use this skein size for all colorways of this yarn" (off, enabled
+  once a size is typed) saves the typed size as the person's size for the yarn
+  instead of the colorway's own (theirs is cleared), and, when other colorways
+  of the yarn have a size of their own, offers to clear theirs too: one Save,
+  one toast, one Undo for the preference and every colorway.
+
   With `forYarn` it sets the person's skein size for the whole yarn ("Skein
   Size for This Yarn", a synced preference, opened from the yarn's screen):
   only the weight and length, starting from `yarnSize`, a Reset to Default
@@ -76,6 +82,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     saveStashAmount,
     saveStashAmounts,
     saveYarnSkeinSize,
+    type YarnSizeChange,
   } from '#lib/utils/stash-actions.js';
 
   interface Props {
@@ -91,6 +98,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     defaultSkein?: Skein;
     /** The person's skein size for the yarn (preferences.skeinSizes), used by colorways with no size of their own */
     yarnSize?: YarnSkeinSize | null;
+    /** The yarn these colorways belong to (single and batch): "Use this skein size for all colorways of this yarn" sets the person's size for it */
+    yarn?: {
+      brandId: string;
+      yarnId: string;
+      /** Entry ids of the yarn's colorways that have a skein size of their own now */
+      ownEntryIds: string[];
+    };
     /** The yarn's own skein size, not a colorway's: `current` is `yarnSize` as fields */
     forYarn?: {
       brandId: string;
@@ -118,6 +132,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     current,
     defaultSkein,
     yarnSize,
+    yarn,
     forYarn,
     batch,
   }: Props = $props();
@@ -276,9 +291,40 @@ If not, see <https://www.gnu.org/licenses/>. -->
     skeinLengthUnit: skeinYardsToSave === null ? null : lengthUnit,
   });
 
-  // Colorways with a size of their own: set this size for them too (off)
+  // The skein size for all colorways of the yarn (off, and only with a size typed)
+  let useForYarn = $state(false);
+  const forAll = $derived(!!yarn && !forYarn && useForYarn && hasSkein);
+  // Colorways with a size of their own: set this size for them too (off). With
+  // the size for the whole yarn, the other colorways of it (the ones saved
+  // here follow it anyway)
   let includeOwn = $state(false);
-  const ownCount = $derived(forYarn?.ownEntryIds.length ?? 0);
+  const editedIds = $derived(
+    new Set(batch ? batch.entryIds : entryId ? [entryId] : []),
+  );
+  const othersOwn = $derived(
+    (yarn?.ownEntryIds ?? []).filter((id) => !editedIds.has(id)),
+  );
+  const ownCount = $derived(
+    forYarn ? forYarn.ownEntryIds.length : forAll ? othersOwn.length : 0,
+  );
+
+  // What is saved for the whole yarn along with the colorway(s), when ticked
+  const yarnChange = $derived<YarnSizeChange | undefined>(
+    yarn && forAll
+      ? {
+          brandId: yarn.brandId,
+          yarnId: yarn.yarnId,
+          yarnName,
+          size: {
+            grams: skeinGramsToSave,
+            yards: skeinYardsToSave,
+            weightUnit,
+            lengthUnit,
+          },
+          clearOwn: includeOwn ? othersOwn : [],
+        }
+      : undefined,
+  );
 
   let saving = $state(false);
   async function saveYarn(size: YarnSkeinSize | null) {
@@ -323,7 +369,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
         patch.skeinYards = skeinFields.skeinYards;
         patch.skeinLengthUnit = lengthUnit;
       }
-      const done = await saveStashAmounts(batch.entryIds, patch, batch.kind);
+      const done = await saveStashAmounts(
+        batch.entryIds,
+        patch,
+        batch.kind,
+        yarnChange,
+      );
       saving = false;
       if (done) {
         batch.onsaved?.();
@@ -339,6 +390,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         ...skeinFields,
       },
       name,
+      yarnChange,
     );
     saving = false;
     if (ok) dialog.close();
@@ -497,7 +549,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   </fieldset>
 
-  {#if forYarn && ownCount > 0}
+  {#if yarn && !forYarn}
+    <label class="flex items-start gap-3">
+      <input
+        type="checkbox"
+        class="checkbox mt-0.5 shrink-0"
+        bind:checked={useForYarn}
+        disabled={!hasSkein}
+      />
+      <span class="text-pretty"
+        >Use this skein size for all colorways of this yarn</span
+      >
+    </label>
+  {/if}
+
+  {#if ownCount > 0}
     <label class="flex items-start gap-3">
       <input
         type="checkbox"

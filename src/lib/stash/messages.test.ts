@@ -23,6 +23,7 @@ import {
   messageForBatchAmount,
   messageForRemoveOne,
   messageForYarnSkein,
+  messageWithYarnSkein,
   selectSummary,
   type StashCounts,
 } from './messages';
@@ -135,6 +136,17 @@ describe('messageForYarnSkein', () => {
     );
     expect(messageForYarnSkein('A <b>', true)).toBe(
       'Skein size reset for A &lt;b&gt;',
+    );
+  });
+});
+
+describe('messageWithYarnSkein', () => {
+  it('joins an amount message with the yarn’s part, or says just the yarn’s', () => {
+    expect(messageWithYarnSkein('Saved amount for Rose', 'A · B')).toBe(
+      'Saved amount for Rose · Skein size set for A · B',
+    );
+    expect(messageWithYarnSkein(null, 'A · B')).toBe(
+      'Skein size set for A · B',
     );
   });
 });

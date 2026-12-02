@@ -291,6 +291,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     openStashAmounts({
       colorways,
       kind,
+      yarnName: name,
       defaultSkein: catalogYarnInfo(brandId, yarnId)?.skein,
       onsaved: () => void endSelecting(),
       finalFocus: () => selectButton ?? heading ?? null,

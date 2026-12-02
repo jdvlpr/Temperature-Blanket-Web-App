@@ -21,6 +21,7 @@ import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
 import { dialog } from '#lib/state/page-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
+import { myStash } from '#lib/storage/stash.svelte.js';
 import {
   batchAmountSummary,
   type Skein,
@@ -36,6 +37,15 @@ export type StashAmountTarget = {
   name: string;
   hex: string;
 } & StashAmountFields;
+
+/** The yarn a colorway save can set the skein size for: its colorways that have a size of their own now */
+const yarnOf = (brandId: string, yarnId: string) => ({
+  brandId,
+  yarnId,
+  ownEntryIds: (myStash.yarn(brandId, yarnId)?.colorways ?? [])
+    .filter((c) => c.skeinGrams != null || c.skeinYards != null)
+    .map((c) => c.entryId),
+});
 
 export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
   dialog.trigger({
@@ -61,6 +71,7 @@ export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
           colorway.brandId,
           colorway.yarnId,
         ),
+        yarn: yarnOf(colorway.brandId, colorway.yarnId),
       },
     },
     options: { title: 'Amount in My Stash', size: 'small' },
@@ -76,11 +87,14 @@ export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
 export function openStashAmounts({
   colorways,
   kind,
+  yarnName,
   defaultSkein,
   onsaved,
   finalFocus,
 }: {
   colorways: StashAmountTarget[];
+  /** "Brand · Yarn" */
+  yarnName: string;
   kind: 'amount' | 'skein';
   defaultSkein?: Skein;
   onsaved?: () => void;
@@ -94,7 +108,7 @@ export function openStashAmounts({
       props: {
         entryId: '',
         name: '',
-        yarnName: '',
+        yarnName,
         hex: '',
         current: shared,
         defaultSkein,
@@ -105,6 +119,9 @@ export function openStashAmounts({
               colorways[0].yarnId,
             )
           : null,
+        yarn: colorways[0]
+          ? yarnOf(colorways[0].brandId, colorways[0].yarnId)
+          : undefined,
         batch: {
           kind,
           entryIds: colorways.map((c) => c.entryId),

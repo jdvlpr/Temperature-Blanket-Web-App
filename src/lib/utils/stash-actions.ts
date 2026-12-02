@@ -32,6 +32,7 @@ import {
   messageForRemoveAll,
   messageForRemoveOne,
   messageForYarnSkein,
+  messageWithYarnSkein,
 } from '#lib/stash/messages.js';
 import type { ColorwayRef } from '#lib/stash/resolve.js';
 import {
@@ -47,6 +48,8 @@ import {
   myStash,
   type StashAmountInput,
   type StashAmountPatch,
+  type StashAmountResult,
+  type StashAmountsResult,
   type StashDone,
   type StashResult,
 } from '#lib/storage/stash.svelte.js';
@@ -201,15 +204,141 @@ export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
   );
 
 /**
+ * A skein size set for the whole yarn along with a colorway save ("Use this
+ * skein size for all colorways of this yarn"): the person's size for the yarn
+ * is set, the colorways saved follow it (their own size is cleared instead of
+ * stored), and `clearOwn` (other colorways of the yarn with a size of their
+ * own) follow it too.
+ */
+export type YarnSizeChange = {
+  brandId: string;
+  yarnId: string;
+  /** "Brand · Yarn" */
+  yarnName: string;
+  size: YarnSkeinSize;
+  clearOwn: string[];
+};
+
+/**
+ * Sets (or with `size` null removes) the person's skein size for a yarn after
+ * `primary` (the colorway save that goes with it, if any) and the clearing of
+ * `clearOwn`'s own sizes, with one toast and one Undo that puts back the
+ * preference and every colorway change. Nothing is set when `primary` fails.
+ * Returns whether it went through.
+ */
+async function saveWithYarnSize({
+  brandId,
+  yarnId,
+  size,
+  clearOwn = [],
+  primary,
+  primaryMissing = '',
+  message,
+}: {
+  brandId: string;
+  yarnId: string;
+  size: YarnSkeinSize | null;
+  clearOwn?: string[];
+  primary?: () => Promise<StashAmountResult | StashAmountsResult>;
+  /** What to say when `primary`'s colorways aren't in My Stash anymore */
+  primaryMissing?: string;
+  /** Said once everything is saved */
+  message: () => string;
+}): Promise<boolean> {
+  if (!myStash.signedIn) {
+    promptStashSignIn();
+    return false;
+  }
+  const previous = skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId);
+  const undos: (() => Promise<void>)[] = [];
+  try {
+    if (primary) {
+      const result = await primary();
+      if (!result.ok) {
+        if (result.reason === 'signed-out') promptStashSignIn();
+        else errorToast(primaryMissing);
+        return false;
+      }
+      undos.push(result.undo);
+    }
+    if (clearOwn.length) {
+      const cleared = await myStash.setAmounts(clearOwn, CLEAR_OWN_SKEIN);
+      if (!cleared.ok && cleared.reason === 'signed-out') {
+        promptStashSignIn();
+        return false;
+      }
+      if (cleared.ok) undos.push(cleared.undo);
+    }
+    // A new object each time, so the change is seen (and synced)
+    preferences.value.skeinSizes = withSkeinSize(
+      preferences.value.skeinSizes,
+      brandId,
+      yarnId,
+      size,
+    );
+  } catch (e) {
+    console.warn("Can't change the skein size", e);
+    errorToast('Couldn’t update the skein size. Please try again.');
+    return false;
+  }
+  toast.trigger({
+    message: message(),
+    action: {
+      label: 'Undo',
+      response: () => {
+        // Only this yarn goes back, so another device's change to a different one stays
+        preferences.value.skeinSizes = withSkeinSize(
+          preferences.value.skeinSizes,
+          brandId,
+          yarnId,
+          previous,
+        );
+        // One after the other: each is a change to the same store
+        undos
+          .reduce((done, undo) => done.then(undo), Promise.resolve())
+          .then(
+            () => toast.trigger({ message: 'Undone', timeout: 3000 }),
+            (e) => {
+              console.warn("Can't undo the skein size", e);
+              errorToast('Couldn’t undo that. Please try again.');
+            },
+          );
+      },
+    },
+  });
+  return true;
+}
+
+/**
  * Saves how much of a colorway there is (the amount dialog's Save): one change
- * and one upload, with a toast and Undo like a removal's. Returns whether it
- * went through.
+ * and one upload, with a toast and Undo like a removal's. With `yarn` the typed
+ * skein size becomes the person's size for the whole yarn instead of the
+ * colorway's own. Returns whether it went through.
  */
 export async function saveStashAmount(
   entryId: string,
   input: StashAmountInput,
   label: string,
+  yarn?: YarnSizeChange,
 ): Promise<boolean> {
+  if (yarn) {
+    const had = myStash
+      .yarn(yarn.brandId, yarn.yarnId)
+      ?.colorways.find((c) => c.entryId === entryId)?.amount;
+    return saveWithYarnSize({
+      ...yarn,
+      primary: () =>
+        myStash.setAmount(entryId, { ...input, ...CLEAR_OWN_SKEIN }),
+      primaryMissing: 'That colorway isn’t in My Stash anymore.',
+      message: () =>
+        messageWithYarnSkein(
+          input.amount !== null || had != null
+            ? messageForAmount(label, input.amount === null)
+            : null,
+          yarn.yarnName,
+        ),
+    });
+  }
   if (!myStash.signedIn) {
     promptStashSignIn();
     return false;
@@ -246,14 +375,37 @@ export async function saveStashAmount(
 
 /**
  * Saves an amount or a skein size for several colorways (the batch dialog's
- * Save): one change and one upload, one toast, one Undo. Returns whether it
- * went through.
+ * Save): one change and one upload, one toast, one Undo. With `yarn` the typed
+ * skein size becomes the person's size for the whole yarn instead of each
+ * colorway's own. Returns whether it went through.
  */
 export async function saveStashAmounts(
   entryIds: string[],
   patch: StashAmountPatch,
   kind: 'amount' | 'skein',
+  yarn?: YarnSizeChange,
 ): Promise<boolean> {
+  if (yarn) {
+    let applied = 0;
+    return saveWithYarnSize({
+      ...yarn,
+      primary: async () => {
+        const result = await myStash.setAmounts(entryIds, {
+          ...patch,
+          ...CLEAR_OWN_SKEIN,
+        });
+        if (result.ok) applied = result.applied;
+        return result;
+      },
+      primaryMissing: 'Those colorways aren’t in My Stash anymore.',
+      // A skein size alone is said by the yarn's part
+      message: () =>
+        messageWithYarnSkein(
+          kind === 'amount' ? messageForBatchAmount(kind, applied) : null,
+          yarn.yarnName,
+        ),
+    });
+  }
   if (!myStash.signedIn) {
     promptStashSignIn();
     return false;
@@ -296,7 +448,7 @@ export async function saveStashAmounts(
  * same change, so one toast has one Undo that puts back both. Returns whether
  * it went through.
  */
-export async function saveYarnSkeinSize({
+export const saveYarnSkeinSize = ({
   brandId,
   yarnId,
   yarnName,
@@ -308,55 +460,11 @@ export async function saveYarnSkeinSize({
   yarnName: string;
   size: YarnSkeinSize | null;
   clearOwn?: string[];
-}): Promise<boolean> {
-  if (!myStash.signedIn) {
-    promptStashSignIn();
-    return false;
-  }
-  const previous = skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId);
-  let colorways: Awaited<ReturnType<typeof myStash.setAmounts>> | null = null;
-  try {
-    if (clearOwn.length) {
-      colorways = await myStash.setAmounts(clearOwn, CLEAR_OWN_SKEIN);
-      if (!colorways.ok && colorways.reason === 'signed-out') {
-        promptStashSignIn();
-        return false;
-      }
-    }
-    // A new object each time, so the change is seen (and synced)
-    preferences.value.skeinSizes = withSkeinSize(
-      preferences.value.skeinSizes,
-      brandId,
-      yarnId,
-      size,
-    );
-  } catch (e) {
-    console.warn("Can't change the skein size", e);
-    errorToast('Couldn’t update the skein size. Please try again.');
-    return false;
-  }
-  const cleared = colorways?.ok ? colorways : null;
-  toast.trigger({
-    message: messageForYarnSkein(yarnName, size === null),
-    action: {
-      label: 'Undo',
-      response: () => {
-        // Only this yarn goes back, so another device's change to a different one stays
-        preferences.value.skeinSizes = withSkeinSize(
-          preferences.value.skeinSizes,
-          brandId,
-          yarnId,
-          previous,
-        );
-        (cleared ? cleared.undo() : Promise.resolve()).then(
-          () => toast.trigger({ message: 'Undone', timeout: 3000 }),
-          (e) => {
-            console.warn("Can't undo the skein size", e);
-            errorToast('Couldn’t undo that. Please try again.');
-          },
-        );
-      },
-    },
+}): Promise<boolean> =>
+  saveWithYarnSize({
+    brandId,
+    yarnId,
+    size,
+    clearOwn,
+    message: () => messageForYarnSkein(yarnName, size === null),
   });
-  return true;
-}
