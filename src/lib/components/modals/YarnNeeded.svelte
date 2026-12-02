@@ -413,29 +413,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ]}
     >
       <div class="flex min-w-0 flex-col gap-2">
-        <!-- Sticks under the dialog's header as the list scrolls -->
+        <p class="font-bold">
+          {#if yarnNeededState.soFar}
+            For the {days} {noun} so far
+          {:else}
+            For all {days} {noun}
+          {/if}
+        </p>
+        <!-- The columns' names, stuck under the dialog's header as the list
+        scrolls (each cell also says what it is to screen readers) -->
         <div
-          class="bg-surface-50 dark:bg-surface-950 sticky top-(--dialog-top-bar) z-10 flex flex-col gap-2 pb-1"
+          aria-hidden="true"
+          class={[
+            COLUMNS,
+            'text-surface-700-300 border-surface-200-800 bg-surface-50 dark:bg-surface-950 sticky top-(--dialog-top-bar) z-10 hidden border-b px-2 py-1 text-xs font-semibold sm:grid',
+          ]}
         >
-          <p class="font-bold">
-            {#if yarnNeededState.soFar}
-              For the {days} {noun} so far
-            {:else}
-              For all {days} {noun}
-            {/if}
-          </p>
-          <!-- The columns' names (each cell also says what it is to screen readers) -->
-          <div
-            aria-hidden="true"
-            class={[
-              COLUMNS,
-              'text-surface-700-300 border-surface-200-800 hidden border-b px-2 pb-1 text-xs font-semibold sm:grid',
-            ]}
-          >
-            <span>Yarn</span>
-            <span>Needed</span>
-            {#if stashColumn}<span>In My Stash</span>{/if}
-          </div>
+          <span>Yarn</span>
+          <span>Needed</span>
+          {#if stashColumn}<span>In My Stash</span>{/if}
         </div>
         <ul class="flex flex-col" aria-label="Yarn needed by colorway">
           {#each yarnNeededStash.lines as line (line.key)}
