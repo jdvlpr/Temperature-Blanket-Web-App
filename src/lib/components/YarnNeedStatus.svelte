@@ -14,10 +14,10 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  What a colorway needs for the project ("~180 g"), and a warning when My Stash
+  What a colorway needs for the project ("about 180 g"), and a warning when My Stash
   holds less ("Short by 40 g": icon and words, never color alone). Nothing for
   how much is in My Stash when it covers it: that's the stash's to say, and a
-  colorway that's fine shows no mark. Compact (a gauge's color row) says "Needs ~180 g".
+  colorway that's fine shows no mark. Compact (a gauge's color row) says "Needs about 180 g".
 -->
 <script lang="ts">
   import { mutedText } from '#lib/components/yarn-colorways/fill-with-color.js';
@@ -29,7 +29,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   interface Props {
     line: NeedLineWithStash;
-    /** "Needs ~180 g" on one line, for a row of the gauge */
+    /** "Needs about 180 g" on one line, for a row of the gauge */
     compact?: boolean;
     /** On a yarn's color: no dimmed or tinted text, which could lose contrast */
     filled?: boolean;

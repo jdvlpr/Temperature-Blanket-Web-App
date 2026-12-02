@@ -65,7 +65,9 @@ export const isStashable = (
 ): boolean => !!color.brandId && !!color.yarnId && !!color.hex;
 
 /** A color as My Stash matches it (a palette color has no name until the catalog gives one) */
-export const stashRef = (color: Color): ColorwayRef => ({
+export const stashRef = (
+  color: Partial<Pick<Color, 'brandId' | 'yarnId' | 'hex' | 'name'>>,
+): ColorwayRef => ({
   brandId: color.brandId ?? '',
   yarnId: color.yarnId ?? '',
   hex: color.hex ?? '',
@@ -165,7 +167,9 @@ export async function runStash(
   return done;
 }
 
-export const addToStash = (color: Color) =>
+export const addToStash = (
+  color: Partial<Pick<Color, 'brandId' | 'yarnId' | 'hex' | 'name'>>,
+) =>
   runStash(
     () => myStash.add([stashRef(color)]),
     (done) => messageForAddOne(done, colorwayLabel(color)),

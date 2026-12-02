@@ -291,9 +291,9 @@ describe('weights', () => {
     expect(roundUpWeight(176.4, 'metric')).toBe(180);
     expect(roundUpWeight(180, 'metric')).toBe(180);
     expect(roundUpWeight(0, 'metric')).toBe(0);
-    expect(formatNeeded(176.4, 'metric')).toBe('~180 g');
-    expect(formatNeeded(28.3495 * 2, 'imperial')).toBe('~2 oz');
-    expect(formatNeeded(28.3495 * 2.01, 'imperial')).toBe('~2.1 oz');
+    expect(formatNeeded(176.4, 'metric')).toBe('about 180 g');
+    expect(formatNeeded(28.3495 * 2, 'imperial')).toBe('about 2 oz');
+    expect(formatNeeded(28.3495 * 2.01, 'imperial')).toBe('about 2.1 oz');
   });
 
   it('is short by the figure shown less what is in My Stash, or not short', () => {

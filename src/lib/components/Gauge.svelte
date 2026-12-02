@@ -413,7 +413,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <span class="flex min-w-0 flex-1 flex-col">
               <span>Yarn Details</span>
               <span class="text-surface-700-300 text-xs"
-                >Needed, in My Stash, skein size</span
+                >Needed and in My Stash</span
               >
             </span>
             <MenuCheckbox checked={preferences.value.yarnDetails !== false} />

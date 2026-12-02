@@ -230,9 +230,13 @@ export function roundUpWeight(grams: number, units: Unit): number {
   return unit === 'oz' ? rounded * (grams / value) : rounded;
 }
 
-/** "~180 g" */
+/** "180 g": what a colorway needs, rounded up (the PDF's Yarn column, under "incl. 10% extra") */
+export const formatNeededFigure = (padded: number, units: Unit): string =>
+  formatWeight(roundUpWeight(padded, units), units);
+
+/** "about 180 g": spelled out, as a "~" can read as a minus sign */
 export const formatNeeded = (padded: number, units: Unit): string =>
-  `~${formatWeight(roundUpWeight(padded, units), units)}`;
+  `about ${formatNeededFigure(padded, units)}`;
 
 /**
  * Against what My Stash holds (null: not in it, or no amount known): how much

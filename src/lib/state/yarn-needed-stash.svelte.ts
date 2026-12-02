@@ -18,7 +18,7 @@
 // colors and colorways not in My Stash have needs only.
 
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
-import { gramsInStash, skeinLineFor } from '#lib/stash/amounts.js';
+import { gramsInStash } from '#lib/stash/amounts.js';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
 import { myStash, type StashEntry } from '#lib/storage/stash.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
@@ -39,8 +39,6 @@ export type NeedLineWithStash = NeedLine & {
   short: number | null;
   /** The My Stash entry behind inStash, to change its amount in place */
   entry: StashEntry | null;
-  /** The skein size the grams rest on, for an amount in skeins, m or yd, and where it came from; null otherwise */
-  skeinLine: { text: string; source: 'own' | 'yarn' | 'default' } | null;
 };
 
 class YarnNeededStashState {
@@ -68,7 +66,6 @@ class YarnNeededStashState {
         inStash,
         short: shortBy(line.padded, inStash, units),
         entry,
-        skeinLine: entry ? skeinLineFor(entry, yarn, own, units) : null,
       };
     });
   });

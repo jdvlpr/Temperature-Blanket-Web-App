@@ -489,6 +489,11 @@ class MyStashState {
   /** Entries are read (and the catalog, once load() has run) */
   ready = $state(false);
 
+  /** Entries and the catalog are both loaded, so a colorway's missing entry means it isn't in My Stash */
+  get known(): boolean {
+    return this.ready && this.catalog !== null;
+  }
+
   /** Whether someone is signed in: guests see the UI, but adding opens sign in */
   get signedIn(): boolean {
     return StashStorage.syncOwner() !== null;

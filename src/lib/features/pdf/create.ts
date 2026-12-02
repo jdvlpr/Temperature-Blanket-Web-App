@@ -33,7 +33,7 @@ import {
 } from '#lib/utils/range-utils.svelte.js';
 import { rangeRuleSentence } from '#lib/utils/range-format.js';
 import { pluralize } from '#lib/utils/string-utils.js';
-import { formatNeeded, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
+import { formatNeededFigure, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
 import { INK, SIZE, paragraph, wrap, type Pdf } from './draw';
 import { addAppFont } from './fonts';
 import { Flow, lineHeight, pageBox } from './layout';
@@ -91,7 +91,7 @@ function gaugeItems(
     return {
       ...yarnFields(color, settings),
       number: i + 1,
-      needs: need ? formatNeeded(need.padded, units) : undefined,
+      needs: need ? formatNeededFigure(need.padded, units) : undefined,
       range: !r
         ? undefined
         : isCategory || r.label

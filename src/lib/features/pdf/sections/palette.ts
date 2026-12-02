@@ -51,7 +51,7 @@ export type PaletteItem = {
   range?: RangeParts | { label: string };
   /** Days in its range, for each of the gauge's targets */
   days?: { label: string; count: string; percent: string }[];
-  /** Yarn Needed for the project, "~180 g", once an estimate is entered */
+  /** Yarn Needed for the project, "180 g", once an estimate is entered */
   needs?: string;
 };
 
@@ -60,7 +60,7 @@ const RADIUS = 1.8;
 const SWATCH_R = 4.2;
 const RANGE_SIZE = 11;
 const DAY_WIDTH = 20;
-/** The Yarn column beside the days: "~180 g", under its label */
+/** The Yarn column beside the days: "180 g", under its label */
 const NEEDS_WIDTH = 20;
 
 const colorsFor = (item: PaletteItem, filled: boolean) =>
@@ -258,7 +258,7 @@ function outlineBlock(
   pdf.doc.roundedRect(left, top, width, bottom - top, RADIUS, RADIUS, 'S');
 }
 
-/** The Yarn cell, as tall as a day's: "Yarn", "~180 g", "incl. 10%" */
+/** The Yarn cell, as tall as a day's: "Yarn", "180 g", "incl. 10%" */
 function needsLines(needs: string) {
   return [
     { text: 'Yarn', size: SIZE.small, bold: false, muted: true },
