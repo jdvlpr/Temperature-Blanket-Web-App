@@ -79,6 +79,7 @@ open in the panel, with a Back button to it. -->
     RulerIcon,
     SquarePenIcon,
     ChartNoAxesColumnIncreasingIcon,
+    PackageIcon,
     CloudAlertIcon,
     CopyPlusIcon,
     DownloadIcon,
@@ -112,6 +113,10 @@ open in the panel, with a Back button to it. -->
   import { openProjectScreen } from './open-project.js';
   import { openGaugePalette } from './gauge-palette.js';
   import KeyboardShortcuts from './KeyboardShortcuts.svelte';
+  import YarnNeeded from './YarnNeeded.svelte';
+  import { previews } from '#lib/state/preview-state.svelte.js';
+  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
+  import { yarnNeededOptions } from '#lib/utils/open-yarn-needed.js';
 
   const ROW = PANEL_ROW;
 
@@ -416,6 +421,36 @@ the same color) says it's waiting here -->
                   : progress.progress.finished
                     ? `Finished · through ${shortDay(progress.madeThrough)}`
                     : `${progress.progress.percent}% made · through ${shortDay(progress.madeThrough)}`}</span
+              >
+            </span>
+            <ChevronRightIcon class="icon-sm shrink-0 opacity-50" />
+          </button>
+        </li>
+      </PanelGroup>
+    {/if}
+
+    <!-- Yarn Needed: its dialog, in place of the menu with Back to it -->
+    {#if hasProject && previews.active}
+      <PanelGroup label="Yarn Needed">
+        <li>
+          <button
+            type="button"
+            class={ROW}
+            onclick={() =>
+              dialog.trigger({
+                type: 'component',
+                component: { ref: YarnNeeded },
+                options: yarnNeededOptions,
+              })}
+            data-testid="menu-yarn-needed"
+          >
+            <PackageIcon class="shrink-0 opacity-70" />
+            <span class="flex flex-1 flex-col">
+              <span>Yarn Needed</span>
+              <span class="text-xs opacity-70"
+                >{yarnNeededState.measure
+                  ? `From a ${Number(yarnNeededState.measure.grams.toFixed(1))} g test swatch`
+                  : 'About how much yarn each color needs'}</span
               >
             </span>
             <ChevronRightIcon class="icon-sm shrink-0 opacity-50" />

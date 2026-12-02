@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeeded from '#lib/components/YarnNeeded.svelte';
+  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import { withExtraColorDetails } from '#lib/utils/extra-colors-utils.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -213,4 +213,4 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {/if}
 </div>
 
-<YarnNeeded />
+<YarnNeededSummary />

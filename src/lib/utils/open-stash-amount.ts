@@ -13,9 +13,9 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Opens the dialog for how much of a colorway is in My Stash (StashAmount):
-// from its amount on the yarn's screen, or from Yarn Needed's note about the
-// default skein size. Nothing leaves the page.
+// Opens the dialog for how much of a colorway is in My Stash (StashAmount)
+// from its amount on the yarn's screen. Yarn Needed's colorway page shows the
+// same form in place (stashAmountProps). Nothing leaves the page.
 
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
@@ -47,32 +47,40 @@ const yarnOf = (brandId: string, yarnId: string) => ({
     .map((c) => c.entryId),
 });
 
+/** StashAmount's props for one colorway: in its own dialog, or on Yarn Needed's colorway page */
+export function stashAmountProps(
+  colorway: StashAmountTarget,
+  yarnName: string,
+) {
+  return {
+    entryId: colorway.entryId,
+    name: colorway.name || colorway.hex,
+    yarnName,
+    hex: colorway.hex,
+    current: {
+      amount: colorway.amount ?? null,
+      amountUnit: colorway.amountUnit ?? null,
+      skeinGrams: colorway.skeinGrams ?? null,
+      skeinYards: colorway.skeinYards ?? null,
+      skeinWeightUnit: colorway.skeinWeightUnit ?? null,
+      skeinLengthUnit: colorway.skeinLengthUnit ?? null,
+    },
+    defaultSkein: catalogYarnInfo(colorway.brandId, colorway.yarnId)?.skein,
+    yarnSize: skeinSizeOf(
+      preferences.value.skeinSizes,
+      colorway.brandId,
+      colorway.yarnId,
+    ),
+    yarn: yarnOf(colorway.brandId, colorway.yarnId),
+  };
+}
+
 export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
   dialog.trigger({
     type: 'component',
     component: {
       ref: StashAmount,
-      props: {
-        entryId: colorway.entryId,
-        name: colorway.name || colorway.hex,
-        yarnName,
-        hex: colorway.hex,
-        current: {
-          amount: colorway.amount ?? null,
-          amountUnit: colorway.amountUnit ?? null,
-          skeinGrams: colorway.skeinGrams ?? null,
-          skeinYards: colorway.skeinYards ?? null,
-          skeinWeightUnit: colorway.skeinWeightUnit ?? null,
-          skeinLengthUnit: colorway.skeinLengthUnit ?? null,
-        },
-        defaultSkein: catalogYarnInfo(colorway.brandId, colorway.yarnId)?.skein,
-        yarnSize: skeinSizeOf(
-          preferences.value.skeinSizes,
-          colorway.brandId,
-          colorway.yarnId,
-        ),
-        yarn: yarnOf(colorway.brandId, colorway.yarnId),
-      },
+      props: stashAmountProps(colorway, yarnName),
     },
     options: { title: 'Amount in My Stash', size: 'small' },
   });

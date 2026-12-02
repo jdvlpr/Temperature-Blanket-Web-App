@@ -258,11 +258,13 @@ here. -->
   </h2>
   <ol class="ml-6 list-decimal space-y-1">
     <li>
-      Under your preview's settings, find <span class="font-bold"
-        >Yarn Needed</span
-      >. It names a test swatch to make: the project's first day (or its first
-      few days or rounds, when each one is small), such as one row of 300
-      stitches. Make it, weigh it, choose <span class="font-bold">g</span> or
+      Under your preview's settings, press <span class="font-bold"
+        >Yarn Needed…</span
+      >
+      (it's in the <span class="font-bold">Project</span> menu too). It names a
+      test swatch to make: the project's first day (or its first few days or
+      rounds, when each one is small), such as one row of 300 stitches. Make it,
+      weigh it, choose <span class="font-bold">g</span> or
       <span class="font-bold">oz</span>, enter its weight and press
       <span class="font-bold">Save</span>. If part of your project is already
       made, you can weigh those days and enter that instead.
@@ -276,7 +278,8 @@ here. -->
       > lets you weigh them for a closer estimate.
     </li>
     <li>
-      Each color in your gauges also shows what it needs, and the PDF has a
+      Each color in your gauges also shows what it needs; press it to open that
+      color in Yarn Needed. The PDF has a
       <span class="font-bold">Yarn</span> column beside the days in each range.
     </li>
   </ol>
@@ -286,10 +289,9 @@ here. -->
     {#if __ACCOUNTS_ENABLED__}
       If you keep track of how much yarn you have in
       <a href="/documentation/guides/my-stash" class="link">My Stash</a>, each
-      colorway shows how much you have beside what it needs.
-      <span class="font-bold">Change</span>
-      lets you edit the amount and skein size, and
-      <span class="font-bold">Add</span> puts a colorway that isn't in My Stash there.
+      colorway shows how much you have beside what it needs. Press a colorway to
+      change its amount and skein size, or to
+      <span class="font-bold">Add</span> it to My Stash if it isn't there.
     {/if}
     The estimate is saved in your project's link.
   </p>

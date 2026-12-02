@@ -14,24 +14,36 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Yarn Needed, in each design's settings: the weight of a test swatch (the
-  first unit of the project, or the first few when they're small; or the days
-  already made), entered in g or oz, kept in grams with how many units it covers
-  in the project's link as `&y=`. From it, what each colorway needs for the days
-  so far, with 10% extra, against My Stash when signed in. The sums are in
-  $lib/utils/yarn-needed.ts.
+  The Yarn Needed dialog (utils/open-yarn-needed.ts: from design Settings, the
+  Project menu, or a gauge color's "Needs about 180 g"): what it does, always
+  first; then the weight of a test swatch (the first unit of the project, or the
+  first few when they're small; or the days already made), entered in g or oz,
+  kept in grams with how many units it covers in the project's link as `&y=`.
+  From it, what each colorway needs for the days so far, with 10% extra, and
+  what My Stash holds when signed in. A colorway with a yarn opens its own page
+  (YarnNeededColorway: its amount in My Stash), with Back to this list. Done
+  saves a weight typed but not saved. The sums are in $lib/utils/yarn-needed.ts.
 -->
 <script lang="ts">
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
-  import YarnLines from '#lib/components/YarnLines.svelte';
-  import { FIELD_GROUP } from '#lib/constants/class-constants.js';
+  import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
+  import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
+  import { BTN_PRIMARY, FIELD_GROUP } from '#lib/constants/class-constants.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
+  import { preferences } from '#lib/storage/preferences.svelte.js';
+  import { openYarnNeededColorway } from '#lib/utils/open-yarn-needed.js';
+  import { ChevronRightIcon } from '@lucide/svelte';
   import { previews } from '#lib/state/preview-state.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
-  import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
+  import {
+    inStashText,
+    yarnNeededStash,
+    type NeedLineWithStash,
+  } from '#lib/state/yarn-needed-stash.svelte.js';
   import { gramsFrom, gramsTo } from '#lib/stash/amounts.js';
   import { pluralize } from '#lib/utils/string-utils.js';
-  import { loadStash } from '#lib/utils/stash-actions.js';
+  import { loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
   import { MAX_YARN_SWATCH, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
   import { swatchHint } from '#lib/utils/yarn-swatch.js';
   import { untrack } from 'svelte';
@@ -96,31 +108,42 @@ If not, see <https://www.gnu.org/licenses/>. -->
     error = '';
   }
 
-  function save(event?: Event) {
+  function save(event?: Event): boolean {
     event?.preventDefault();
     const preview = previews.active;
-    if (!preview) return;
+    if (!preview) return false;
     const typed = text.trim().replace(',', '.');
     const value = Number(typed);
     if (typed === '' || !Number.isFinite(value) || value <= 0) {
       error = 'Enter the weight of your test swatch.';
-      return;
+      return false;
     }
     if (value > maxShown) {
       error = `Enter a weight up to ${maxShown} ${weightUnit}.`;
-      return;
+      return false;
     }
     // To tenths of a gram, as the link holds it, so it comes back the same
     const grams = Math.round(gramsFrom(value, weightUnit) * 10) / 10;
     if (grams <= 0) {
       error = 'That is too small. Enter the weight of your test swatch.';
-      return;
+      return false;
     }
     error = '';
     preview.settings.yarnTest = { grams, units: enteredUnits };
     text = shown(grams);
     editing = false;
+    return true;
   }
+
+  // Done: a weight typed and not saved is saved first (an error keeps it open)
+  function finish() {
+    if (editing && text.trim() && !save()) return;
+    dialog.close();
+  }
+
+  const units = $derived(preferences.value.units ?? 'metric');
+  // A colorway with a yarn has a page of its own (its amount in My Stash)
+  const opens = (line: NeedLineWithStash) => STASH_ON && line.inCatalog;
 
   function remove() {
     if (previews.active) previews.active.settings.yarnTest = undefined;
@@ -151,24 +174,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 
   // The saved swatch, in words
-  const savedFor = $derived.by(() => {
-    if (!measure) return '';
-    const dates = yarnNeededState.datesFor(measure.units);
-    return measure.units === 1
-      ? dates
-      : `the first ${measure.units} ${unitNoun(measure.units)} (${dates})`;
-  });
+  const savedFor = $derived(yarnNeededState.savedFor);
   // A saved swatch of days made, and more made since
   const reweigh = $derived(
     !!measure && measure.units > swatchUnits && madeUnits > measure.units,
   );
 </script>
 
-<form
-  class="preset-outlined-surface-300-700 card flex w-full max-w-2xl flex-col items-start gap-4 p-4"
-  onsubmit={save}
->
-  <p class="text-2xl font-bold">Yarn Needed</p>
+<div class="flex flex-col items-start gap-4 px-4 pt-1 text-left">
+  <p class="text-pretty">
+    Weigh a small test swatch made with your yarn, and this works out about how
+    much of each color your project needs. Each amount includes {Math.round(
+      YARN_MARGIN * 100,
+    )}% extra for tails and tension. Border and joining yarn aren't included.
+  </p>
 
   {#if measure && !editing}
     <div class="flex w-full flex-col gap-1">
@@ -195,7 +214,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/if}
     </div>
   {:else}
-    <div class="flex w-full max-w-sm flex-col gap-2">
+    <form class="flex w-full max-w-sm flex-col gap-2" onsubmit={save}>
       {#if isSuggested}
         <p id="yarn-test-hint" class="text-pretty">{hint}</p>
         {#if madeUnits > 0 && madeUnits !== swatchUnits}
@@ -269,7 +288,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >
         </p>
       {/if}
-    </div>
+    </form>
   {/if}
 
   {#if result && yarnNeededStash.lines.length}
@@ -281,28 +300,52 @@ If not, see <https://www.gnu.org/licenses/>. -->
           For all {days} {noun}
         {/if}
       </p>
-      <ul class="flex flex-col gap-2" aria-label="Yarn needed by colorway">
+      <ul class="-mx-2 flex flex-col" aria-label="Yarn needed by colorway">
         {#each yarnNeededStash.lines as line (line.key)}
-          <li class="flex min-w-0 items-center gap-3">
-            <ColorSwatch hex={line.hex} small />
-            <span class="flex min-w-0 flex-1 flex-col leading-tight">
-              <span class="font-semibold text-pretty break-words">
-                {line.name || line.hex}
-              </span>
-              {#if line.brandName && line.yarnName}
-                <span class="text-surface-700-300 text-xs text-pretty">
-                  {line.brandName} · {line.yarnName}
-                </span>
-              {/if}
-              <YarnLines {line} class="mt-0.5" />
-            </span>
+          {@const stash = inStashText(line, units)}
+          <li>
+            {#if opens(line)}
+              <button
+                type="button"
+                class="hover:bg-surface-200-800 focus-visible:ring-primary-600-400 rounded-container flex w-full min-w-0 items-center gap-3 p-2 text-left focus-visible:ring-2 focus-visible:outline-none"
+                onclick={() => openYarnNeededColorway(line.key)}
+              >
+                {@render row(line, stash)}
+                <ChevronRightIcon
+                  class="icon-sm shrink-0 opacity-50"
+                  aria-hidden="true"
+                />
+              </button>
+            {:else}
+              <div class="flex min-w-0 items-center gap-3 p-2">
+                {@render row(line, stash)}
+              </div>
+            {/if}
           </li>
         {/each}
       </ul>
-      <p class="text-surface-700-300 text-sm text-pretty">
-        Each amount includes {Math.round(YARN_MARGIN * 100)}% extra. Border and
-        joining yarn aren't included.
-      </p>
     </div>
   {/if}
-</form>
+</div>
+
+<DialogFooter>
+  <button type="button" class={BTN_PRIMARY} onclick={finish}>Done</button>
+</DialogFooter>
+
+{#snippet row(line: NeedLineWithStash, stash: string | null)}
+  <ColorSwatch hex={line.hex} small />
+  <span class="flex min-w-0 flex-1 flex-col leading-tight">
+    <span class="font-semibold text-pretty break-words">
+      {line.name || line.hex}
+    </span>
+    {#if line.brandName && line.yarnName}
+      <span class="text-surface-700-300 text-xs text-pretty">
+        {line.brandName} · {line.yarnName}
+      </span>
+    {/if}
+    <YarnNeedStatus {line} compact class="mt-0.5" />
+    {#if stash}
+      <span class="text-surface-700-300 text-xs">{stash}</span>
+    {/if}
+  </span>
+{/snippet}

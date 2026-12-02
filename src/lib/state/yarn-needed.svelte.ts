@@ -24,6 +24,7 @@ import { previews } from '#lib/state/preview-state.svelte.js';
 import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
 import { dayOf } from '#lib/utils/project-progress.js';
+import { pluralize } from '#lib/utils/string-utils.js';
 import { hasValues } from '#lib/utils/weather-days.js';
 import {
   needKey,
@@ -133,6 +134,16 @@ class YarnNeededState {
       fixedRow: preview?.id === 'rows' && this.unit === 'row',
     });
   }
+
+  /** The saved swatch's days in words: "Jan 1", or "the first 3 days (Jan 1–3)"; empty with none */
+  savedFor = $derived.by(() => {
+    const units = this.measure?.units;
+    if (!units) return '';
+    const dates = this.datesFor(units);
+    return units === 1
+      ? dates
+      : `the first ${units} ${pluralize(weather.grouping, units)} (${dates})`;
+  });
 }
 
 export const yarnNeededState = new YarnNeededState();

@@ -412,9 +412,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <PackageIcon class="shrink-0" aria-hidden="true" />
             <span class="flex min-w-0 flex-1 flex-col">
               <span>Yarn Details</span>
-              <span class="text-surface-700-300 text-xs"
-                >Needed and in My Stash</span
-              >
+              <span class="text-surface-700-300 text-xs">Needed</span>
             </span>
             <MenuCheckbox checked={preferences.value.yarnDetails !== false} />
           </Menu.OptionItem>

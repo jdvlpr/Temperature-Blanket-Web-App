@@ -872,9 +872,9 @@ and glows on undo or redo. -->
   </button>
 {/snippet}
 
-<!-- Yarn Details (the palette card's View menu, on by default): the same yarn
-lines as the Yarn Needed panel, beside the yarn's button (a button can't hold
-the Change button) -->
+<!-- Yarn Details (the palette card's View menu, on by default): what each color
+needs, beside the yarn's button (a button can't hold the button opening Yarn
+Needed on that colorway) -->
 {#snippet yarnLines(color: Color)}
   {@const needLine =
     showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined}

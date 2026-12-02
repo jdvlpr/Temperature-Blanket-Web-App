@@ -15,8 +15,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   How much of a colorway is in My Stash (opened by utils/open-stash-amount.ts
-  from a colorway's amount on the yarn's screen, or from Yarn Needed's note about
-  the default skein size): one row, an amount joined to its unit (skeins, g, oz,
+  from a colorway's amount on the yarn's screen, or `embedded` in Yarn
+  Needed's colorway page, which shows the colorway itself and where Save and
+  Cancel go back to the list): one row, an amount joined to its unit (skeins, g, oz,
   m or yd, whatever the units preference; a new amount starts in skeins and an
   existing one keeps its unit), and the size of one skein for any amount: its
   weight (g or oz) and length (m or yd), each a number joined to its own unit,
@@ -24,7 +25,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   preference's (empty uses the person's skein size for the yarn, else the
   catalog's default).
   Switching a unit converts the number shown. Save is the only thing that
-  writes (one change, one upload, and an Undo); an empty amount clears it, and
+  writes (one change, one upload, and an Undo); an empty amount (or Remove Amount) clears it, and
   a skein size is kept whatever the amount. A skein field left as it was shown
   keeps its exact stored value, so opening and saving never drifts.
 
@@ -112,6 +113,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       /** Entry ids of the yarn's colorways that have a skein size of their own */
       ownEntryIds: string[];
     };
+    /** In Yarn Needed's colorway page: no colorway header (the page has it), and Save and Cancel go back to the list */
+    embedded?: boolean;
     /** Several colorways at once: `current` is what they all share */
     batch?: {
       kind: 'amount' | 'skein';
@@ -135,7 +138,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     yarn,
     forYarn,
     batch,
+    embedded = false,
   }: Props = $props();
+
+  // Done: back to Yarn Needed's list from its colorway page, else closed
+  const leave = () => (embedded ? dialog.dismiss() : dialog.close());
 
   // What was saved when the dialog opened: the form's start, and what an untouched field keeps
   const start = untrack(() => current);
@@ -338,7 +345,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       clearOwn: size && includeOwn ? forYarn.ownEntryIds : [],
     });
     saving = false;
-    if (ok) dialog.close();
+    if (ok) leave();
   }
 
   async function save(event: SubmitEvent) {
@@ -378,7 +385,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       saving = false;
       if (done) {
         batch.onsaved?.();
-        dialog.close();
+        leave();
       }
       return;
     }
@@ -393,12 +400,31 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnChange,
     );
     saving = false;
-    if (ok) dialog.close();
+    if (ok) leave();
+  }
+
+  // Remove Amount: a single colorway's amount, its skein size kept as saved
+  const removable = untrack(() => !batch && !forYarn) && start.amount !== null;
+  async function removeAmount() {
+    if (saving) return;
+    saving = true;
+    const ok = await saveStashAmount(
+      entryId,
+      { ...start, amount: null, amountUnit: null },
+      name,
+    );
+    saving = false;
+    if (ok) leave();
   }
 </script>
 
-<form class="flex flex-col gap-4 px-4 pt-1 text-left" onsubmit={save}>
-  {#if forYarn}
+<form
+  class={['flex flex-col gap-4 text-left', !embedded && 'px-4 pt-1']}
+  onsubmit={save}
+>
+  {#if embedded}
+    <!-- The colorway page shows the colorway -->
+  {:else if forYarn}
     <p class="font-semibold text-pretty">{yarnName}</p>
   {:else if batch}
     <p class="font-semibold">
@@ -588,9 +614,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
         onclick={() => void saveYarn(null)}>Reset to Default</button
       >
     {/if}
-    <button type="button" class={BTN_SECONDARY} onclick={() => dialog.close()}
-      >Cancel</button
-    >
+    {#if removable}
+      <button
+        type="button"
+        class={BTN_SECONDARY}
+        disabled={saving}
+        onclick={() => void removeAmount()}>Remove Amount</button
+      >
+    {/if}
+    <button type="button" class={BTN_SECONDARY} onclick={leave}>Cancel</button>
     <button
       type="submit"
       class={BTN_PRIMARY}

@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeeded from '#lib/components/YarnNeeded.svelte';
+  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import NumberInputButton from '#lib/components/buttons/NumberInputButton.svelte';
   import ToggleSwitchGroup from '#lib/components/buttons/ToggleSwitchGroup.svelte';
   import PreviewInfo from '#lib/components/PreviewInfo.svelte';
@@ -73,4 +73,4 @@ If not, see <https://www.gnu.org/licenses/>. -->
   />
 </div>
 
-<YarnNeeded />
+<YarnNeededSummary />

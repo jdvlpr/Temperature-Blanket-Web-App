@@ -167,8 +167,8 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       When you've entered how much yarn your project takes in
       <a href="/documentation/guides/plan-a-blanket#yarn-needed" class="link"
         >Yarn Needed</a
-      >, a colorway that's in My Stash and short shows how much more you need.
-      Colorways with no amount are left out of that.
+      >, each colorway shows how much of it is in My Stash beside what your
+      project needs. Press a colorway there to change its amount.
     </p>
   </section>
 
