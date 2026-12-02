@@ -62,8 +62,11 @@ single page's (OLD_ANCHORS). -->
       (a row for each color) or a <span class="font-bold">Grid</span> (a card
       for each), with <span class="font-bold">Fill with color</span>,
       <span class="font-bold">Space between colors</span>,
-      <span class="font-bold">Days in ranges</span> and
-      <span class="font-bold">HTML color codes</span> if you want them.
+      <span class="font-bold">Days in ranges</span>,
+      <span class="font-bold">Yarn needed</span> (once your project has a
+      <a href="/documentation/guides/plan-a-blanket" class="link"
+        >yarn estimate</a
+      >) and <span class="font-bold">HTML color codes</span> if you want them.
     </li>
     <li>
       <span class="font-bold">Page Size:</span> US Letter or A4.
@@ -98,7 +101,8 @@ single page's (OLD_ANCHORS). -->
   <p>
     The weather and your gauges' colors and ranges, in a new spreadsheet in your
     Google Drive. Choose the weather and gauges to include, and whether to show
-    the number of days in each range. Under the weather is your project's link,
+    the number of days in each range and, once your project has a yarn estimate,
+    how much of each color you need. Under the weather is your project's link,
     so you can open the project again from the sheet, even on another device.
     Google asks you to sign in; if nothing appears, allow pop-ups for this site.
   </p>

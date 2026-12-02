@@ -242,6 +242,7 @@ const base: PdfSettings = {
   spaced: false,
   showDaysInRange: true,
   hex: true,
+  yarnNeeded: true,
   pageSize: 'letter',
   summary: true,
   additionalColors: true,

@@ -226,6 +226,7 @@ Settings and user preferences are stored in the browser's Local Storage.
 | `summary`           | A first page with the project and its preview   | `true`                                               | `true`, `false`       |
 | `additionalColors`  | The preview's border and accent colors          | `true`                                               | `true`, `false`       |
 | `hex`               | Each color's HTML color code                    | `false`                                              | `true`, `false`       |
+| `yarnNeeded`        | Each color's Yarn column, with an estimate      | `true`                                               | `true`, `false`       |
 | `weatherDataParams` | The weather table's columns; none leaves it out | `['tmax', 'tavg', 'tmin']`                           | weather parameter ids |
 
 **`preferences.effects` fields** (motion, set in the Preferences dialog; missing until a setting is first changed, and filled in from the defaults when read — 7.0.0):

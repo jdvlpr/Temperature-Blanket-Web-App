@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { onMount } from 'svelte';
   import { dialog, toast } from '#lib/state/page-state.svelte.js';
   import { gauges } from '#lib/state/gauges-state.svelte.js';
@@ -52,6 +53,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Additional options
   let includeDayCounts = $state(true);
+  let includeYarnNeeded = $state(true);
+  // Only with a Yarn Needed estimate
+  let hasYarnNeeded = $derived(!!yarnNeededState.result);
 
   // Check which gauges are available
   let hasTempGauge = $derived(gauges.allCreated.some((g) => g.id === 'temp'));
@@ -83,6 +87,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         moon: applyMoonGauge && hasMoonGauge,
       },
       includeDayCounts,
+      includeYarnNeeded: includeYarnNeeded && hasYarnNeeded,
     };
 
     try {
@@ -234,6 +239,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
         />
         <span>Show number of days in ranges</span>
       </label>
+      {#if hasYarnNeeded}
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            class="checkbox"
+            bind:checked={includeYarnNeeded}
+          />
+          <span>Show yarn needed</span>
+        </label>
+      {/if}
     </div>
   {/if}
 

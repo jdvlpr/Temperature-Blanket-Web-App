@@ -35,6 +35,8 @@ export type PdfSettings = {
   showDaysInRange: boolean;
   /** Each color's HTML color code */
   hex: boolean;
+  /** Each color's Yarn column and its note, when the project has a Yarn Needed estimate */
+  yarnNeeded: boolean;
   pageSize: PdfPageSize;
   /** A first page with the project, its preview and its palettes */
   summary: boolean;
@@ -60,6 +62,7 @@ export function defaultPageSize(locale?: string): PdfPageSize {
 
 export const DEFAULT_PDF_SETTINGS: Omit<SavedPdfSettings, 'pageSize'> = {
   hex: false,
+  yarnNeeded: true,
   summary: true,
   additionalColors: true,
   weatherDataParams: ['tmax', 'tavg', 'tmin'],

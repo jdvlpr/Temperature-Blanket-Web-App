@@ -91,7 +91,10 @@ function gaugeItems(
     return {
       ...yarnFields(color, settings),
       number: i + 1,
-      needs: need ? formatNeededFigure(need.padded, units) : undefined,
+      needs:
+        need && settings.yarnNeeded
+          ? formatNeededFigure(need.padded, units)
+          : undefined,
       range: !r
         ? undefined
         : isCategory || r.label
@@ -181,7 +184,7 @@ export async function createPdf({
       !isCategory && gauge.rangeOptions
         ? `${gauge.colors.length} colors. ${rangeRuleSentence(gauge.rangeOptions, gauge.id)}`
         : `${gauge.colors.length} colors.`,
-      ...yarnNeededNotes(),
+      ...(settings.yarnNeeded ? yarnNeededNotes() : []),
     ]);
     drawStrip(pdf, flow, gauge.colors ?? []);
     flow.y += 4;

@@ -17,7 +17,10 @@ import { MONTHS, MOON_PHASE_NAMES } from '#lib/constants/weather-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { gramsTo, weightUnitFor } from '#lib/stash/amounts.js';
+import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
+import { roundUpWeight, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
 import { getTextColor } from '#lib/utils/color-utils.js';
 import type { ExportOptions, SpreadsheetData } from './types';
 
@@ -351,6 +354,22 @@ function getWeatherDataColumnLetters(
   return letters;
 }
 
+/** Columns before the day counts: From, To, Color, Yarn Info, and Yarn Needed when on */
+const infoColumns = (options: ExportOptions) =>
+  options.includeYarnNeeded ? 5 : 4;
+
+/** A colorway's Yarn Needed as a plain number in the units' weight (180, 6.4), or '' without one */
+function yarnNeededCell(
+  color: (typeof gauges.allCreated)[0]['colors'][number] | undefined,
+): number | string {
+  const line = color ? yarnNeededState.lineFor(color) : undefined;
+  if (!line) return '';
+  const units = preferences.value.units ?? 'metric';
+  const unit = weightUnitFor(units);
+  const value = gramsTo(roundUpWeight(line.padded, units), unit);
+  return unit === 'oz' ? Math.round(value * 10) / 10 : Math.round(value);
+}
+
 function createGaugeLegendData(
   gauge: (typeof gauges.allCreated)[0],
   options: ExportOptions,
@@ -386,6 +405,11 @@ function createGaugeLegendData(
     'Color\n(Hex)',
     'Yarn Info',
   ];
+  if (options.includeYarnNeeded) {
+    headerRow.push(
+      `Yarn Needed (${weightUnitFor(preferences.value.units ?? 'metric')})\nincl. ${Math.round(YARN_MARGIN * 100)}% extra`,
+    );
+  }
 
   if (options.includeDayCounts && applicableTypes.length > 0) {
     // Add Day Count headers
@@ -426,6 +450,7 @@ function createGaugeLegendData(
       color?.hex || '',
       yarnInfo,
     ];
+    if (options.includeYarnNeeded) row.push(yarnNeededCell(color));
 
     if (options.includeDayCounts && applicableTypes.length > 0) {
       // Day Counts
@@ -471,7 +496,7 @@ function createGaugeLegendData(
       const totalDays = weather.data.length;
 
       for (let k = 0; k < applicableTypes.length; k++) {
-        const colIdxOfCount = 4 + k;
+        const colIdxOfCount = infoColumns(options) + k;
         const letter = getColumnLetter(colIdxOfCount);
         const rowIdx = i + 2;
         // Formula: =E2 / 365
@@ -565,7 +590,7 @@ function createPercentageFormatRequests(
   if (count === 0) return requests;
 
   const headerRows = 1;
-  const startCol = 4 + count; // Start after 'Info' (4) + DayCount cols (count)
+  const startCol = infoColumns(options) + count; // After the info columns + DayCount cols (count)
 
   // Apply percentage format to the Percentage columns for all data rows
   if (gauge.ranges && gauge.ranges.length > 0) {
@@ -614,7 +639,7 @@ function createLegendMergeRequests(
   );
   const count = applicableTypes.length;
 
-  const totalLegendCols = 4 + 2 * count;
+  const totalLegendCols = infoColumns(options) + 2 * count;
 
   // Header Row Formatting (Bold + Wrap + Alignment)
   requests.push({
@@ -686,7 +711,8 @@ function createResizeRequests(
   const count = getApplicableTypesCount(gauge, options);
   // Columns: 0(Start), 1(End), 2(Color), 3(Info), ...
   // Auto-resize all columns used
-  const totalCols = 4 + (options.includeDayCounts ? 2 * count : 0);
+  const totalCols =
+    infoColumns(options) + (options.includeDayCounts ? 2 * count : 0);
   return [
     {
       autoResizeDimensions: {

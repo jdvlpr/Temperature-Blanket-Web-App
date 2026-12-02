@@ -34,6 +34,8 @@ export interface ExportOptions {
   };
   /** Whether to include day counts and percentages in gauge tabs */
   includeDayCounts: boolean;
+  /** A Yarn Needed column after Yarn Info, in g or oz (only with an estimate) */
+  includeYarnNeeded: boolean;
 }
 
 export interface SpreadsheetData {

@@ -41,6 +41,7 @@ rest is remembered. -->
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { ProjectStorage } from '#lib/storage/projects.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
+  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import {
     FileTextIcon,
     LayoutGridIcon,
@@ -416,6 +417,14 @@ choice's icon beside it, and what it's for below -->
             `How many ${weather.grouping}s fall in each range`,
             settings.showDaysInRange,
             (checked) => (settings.showDaysInRange = checked),
+          )}
+        {/if}
+        {#if yarnNeededState.result}
+          {@render check(
+            'Yarn needed',
+            'How much of each colorway the project needs',
+            settings.yarnNeeded,
+            (checked) => (settings.yarnNeeded = checked),
           )}
         {/if}
         {@render check(
