@@ -127,7 +127,7 @@ export type StashRecord = {
   skeinYards?: number | null;
 };
 
-export const STASH_AMOUNT_UNITS = ['skeins', 'g', 'oz'] as const;
+export const STASH_AMOUNT_UNITS = ['skeins', 'g', 'oz', 'm', 'yd'] as const;
 export type StashAmountUnit = (typeof STASH_AMOUNT_UNITS)[number];
 /** Sane upper bounds (in the amount's own unit, and a skein's grams and yards) */
 export const MAX_STASH_AMOUNT = 100000;

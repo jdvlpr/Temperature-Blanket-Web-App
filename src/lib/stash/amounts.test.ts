@@ -21,6 +21,7 @@ import {
   formatWeight,
   gramsInStash,
   skeinSizeFor,
+  usesDefaultSkein,
 } from './amounts';
 
 const yarn = { skein: { grams: 100, yards: 200 } };
@@ -58,6 +59,92 @@ describe('gramsInStash', () => {
     expect(gramsInStash({ amount: null, amountUnit: null }, yarn)).toBeNull();
     expect(gramsInStash({ amount: 5, amountUnit: null }, yarn)).toBeNull();
     expect(gramsInStash({ amount: 0, amountUnit: 'g' })).toBe(0);
+  });
+});
+
+describe('lengths in stash', () => {
+  it('takes yards to grams by the skein’s grams per yard', () => {
+    // 100 g per 200 yd: 0.5 g a yard
+    expect(gramsInStash({ amount: 400, amountUnit: 'yd' }, yarn)).toBeCloseTo(
+      200,
+    );
+    expect(gramsInStash({ amount: 182.88, amountUnit: 'm' }, yarn)).toBeCloseTo(
+      100,
+    );
+    expect(
+      gramsInStash(
+        { amount: 100, amountUnit: 'yd', skeinGrams: 50, skeinYards: 100 },
+        yarn,
+      ),
+    ).toBeCloseTo(50);
+    // Each part falls back on its own
+    expect(
+      gramsInStash({ amount: 100, amountUnit: 'yd', skeinGrams: 50 }, yarn),
+    ).toBeCloseTo(25);
+  });
+
+  it('is null without both a skein weight and length', () => {
+    expect(gramsInStash({ amount: 100, amountUnit: 'yd' }, null)).toBeNull();
+    expect(
+      gramsInStash({ amount: 100, amountUnit: 'm', skeinGrams: 100 }, {}),
+    ).toBeNull();
+    expect(
+      gramsInStash({ amount: 100, amountUnit: 'm', skeinYards: 200 }, {}),
+    ).toBeNull();
+  });
+
+  it('says a length as typed', () => {
+    expect(formatAmount({ amount: 320, amountUnit: 'm' }, 'imperial')).toBe(
+      '320 m',
+    );
+    expect(formatAmount({ amount: 350, amountUnit: 'yd' }, 'metric')).toBe(
+      '350 yd',
+    );
+  });
+});
+
+describe('usesDefaultSkein', () => {
+  it('is true when skeins use the yarn’s skein weight', () => {
+    expect(usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, yarn)).toBe(
+      true,
+    );
+    // A length typed alone doesn't matter to skeins
+    expect(
+      usesDefaultSkein(
+        { amount: 2, amountUnit: 'skeins', skeinGrams: 90 },
+        yarn,
+      ),
+    ).toBe(false);
+  });
+
+  it('is true for m and yd when either part comes from the default', () => {
+    expect(usesDefaultSkein({ amount: 300, amountUnit: 'm' }, yarn)).toBe(true);
+    expect(
+      usesDefaultSkein({ amount: 300, amountUnit: 'yd', skeinGrams: 90 }, yarn),
+    ).toBe(true);
+    expect(
+      usesDefaultSkein(
+        { amount: 300, amountUnit: 'yd', skeinGrams: 90, skeinYards: 180 },
+        yarn,
+      ),
+    ).toBe(false);
+  });
+
+  it('is false for weights, no amount, no default or an unknown total', () => {
+    expect(usesDefaultSkein({ amount: 100, amountUnit: 'g' }, yarn)).toBe(
+      false,
+    );
+    expect(usesDefaultSkein({}, yarn)).toBe(false);
+    expect(usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, null)).toBe(
+      false,
+    );
+    expect(usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, {})).toBe(
+      false,
+    );
+    // A length with only a weight known is not a total
+    expect(
+      usesDefaultSkein({ amount: 2, amountUnit: 'm', skeinGrams: 90 }, {}),
+    ).toBe(false);
   });
 });
 

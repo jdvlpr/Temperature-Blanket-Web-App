@@ -150,11 +150,12 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       In <span class="font-bold">My Library</span>,
       <span class="font-bold">Stash</span>, open a yarn and press
       <span class="font-bold">Add Amount</span>
-      on a colorway (or its amount, to change it). Enter how much you have, as a number
-      of skeins or as a weight in grams or ounces, and press
-      <span class="font-bold">Save</span>. For skeins, the skein's size comes
-      from the catalog when it has one, or you can enter it yourself, since the
-      same yarn can come in different sizes.
+      on a colorway (or its amount, to change it). Enter how much you have and choose
+      its unit: skeins, grams, ounces, meters or yards. Then press
+      <span class="font-bold">Save</span>. For skeins, meters and yards, the
+      default skein size comes from the catalog when it has one, and you can
+      enter your own, since the same yarn can come in different sizes. It's used
+      to work out how much yarn you have in grams.
     </p>
     <p>
       When you've entered how much yarn your project takes in

@@ -38,6 +38,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '@floating-ui/dom';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import RangeArrow from '#lib/components/RangeArrow.svelte';
+  import YarnDefaultSkeinNote from '#lib/components/YarnDefaultSkeinNote.svelte';
   import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import RangeUnit from '#lib/components/RangeUnit.svelte';
@@ -875,6 +876,15 @@ and glows on undo or redo. -->
   </button>
 {/snippet}
 
+<!-- When the colorway's My Stash grams use the default skein size: a note and
+a Change button, beside the yarn's button (a button can't hold one) -->
+{#snippet skeinNote(color: Color)}
+  {@const needLine = showRanges ? yarnNeededStash.lineFor(color) : undefined}
+  {#if needLine}
+    <YarnDefaultSkeinNote line={needLine} {filled} class="px-2" />
+  {/if}
+{/snippet}
+
 <!-- e.g. "105 → 92"; what each range includes is said once, above the list -->
 <!-- `column` pads the numbers so they line up down a list -->
 <!-- While it's being edited, the button stays (unseen, with the saved number)
@@ -1321,6 +1331,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
         </div>
         <div class="@container flex flex-1 flex-col gap-1 p-2 text-left">
           {@render yarn(index, color, false)}
+          {@render skeinNote(color)}
           <!-- At the bottom, so they line up with the cards beside it -->
           {#if showRanges}
             <div class="mt-auto flex">{@render range(index, false)}</div>
@@ -1351,7 +1362,10 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
           <span
             class="col-start-2 row-start-1 flex min-h-14 min-w-0 items-center"
           >
-            {@render yarn(index, color, swatchShown)}
+            <span class="flex min-w-0 flex-col items-start">
+              {@render yarn(index, color, swatchShown)}
+              {@render skeinNote(color)}
+            </span>
           </span>
           {#if showRanges}
             <!-- Under the yarn's name on a phone; its own columns where there's room -->

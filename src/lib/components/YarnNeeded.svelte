@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
+  import YarnDefaultSkeinNote from '#lib/components/YarnDefaultSkeinNote.svelte';
   import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
   import { previews } from '#lib/state/preview-state.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
@@ -170,6 +171,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {formatWeight(line.inStash, units)} in My Stash
                 </span>
               {/if}
+              <YarnDefaultSkeinNote {line} class="mt-0.5" />
             </span>
             <span class="flex shrink-0 flex-col items-end text-right">
               <YarnNeedStatus {line} class="justify-end" />

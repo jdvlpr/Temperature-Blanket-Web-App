@@ -14,14 +14,24 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Opens the dialog for how much of a colorway is in My Stash (StashAmount):
-// from its amount on the yarn's screen. Nothing leaves the page.
+// from its amount on the yarn's screen, or from Yarn Needed's note about the
+// default skein size. Nothing leaves the page.
 
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { dialog } from '#lib/state/page-state.svelte.js';
-import type { StashColorway } from '#lib/storage/stash.svelte.js';
+import type { StashAmountFields } from '#lib/stash/amounts.js';
 import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
 
-export function openStashAmount(colorway: StashColorway, yarnName: string) {
+/** A colorway in My Stash: a stash entry or a Stash list's colorway */
+export type StashAmountTarget = {
+  entryId: string;
+  brandId: string;
+  yarnId: string;
+  name: string;
+  hex: string;
+} & StashAmountFields;
+
+export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
   dialog.trigger({
     type: 'component',
     component: {
@@ -32,10 +42,10 @@ export function openStashAmount(colorway: StashColorway, yarnName: string) {
         yarnName,
         hex: colorway.hex,
         current: {
-          amount: colorway.amount,
-          amountUnit: colorway.amountUnit,
-          skeinGrams: colorway.skeinGrams,
-          skeinYards: colorway.skeinYards,
+          amount: colorway.amount ?? null,
+          amountUnit: colorway.amountUnit ?? null,
+          skeinGrams: colorway.skeinGrams ?? null,
+          skeinYards: colorway.skeinYards ?? null,
         },
         defaultSkein: catalogYarnInfo(colorway.brandId, colorway.yarnId)?.skein,
       },

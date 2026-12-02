@@ -131,7 +131,7 @@ const amountOf = (entry: StashEntry): StashAmountInput => ({
   skeinYards: entry.skeinYards ?? null,
 });
 
-/** No amount means no unit or skein size; a skein size only goes with skeins */
+/** No amount means no unit or skein size; a skein size only goes with skeins and lengths (m, yd) */
 function tidyAmount(input: StashAmountInput): StashAmountInput {
   if (input.amount === null || input.amountUnit === null)
     return {
@@ -140,7 +140,9 @@ function tidyAmount(input: StashAmountInput): StashAmountInput {
       skeinGrams: null,
       skeinYards: null,
     };
-  return input.amountUnit === 'skeins'
+  return input.amountUnit === 'skeins' ||
+    input.amountUnit === 'm' ||
+    input.amountUnit === 'yd'
     ? input
     : { ...input, skeinGrams: null, skeinYards: null };
 }
@@ -766,7 +768,7 @@ class MyStashState {
   /**
    * Sets how much of one colorway there is (the amount editor's Save): one
    * change however many fields, so one upload. No amount (or no unit) clears all
-   * four fields; a skein size is kept only for amounts in skeins. Nothing is
+   * four fields; a skein size is kept only for amounts in skeins, m or yd. Nothing is
    * written when nothing differs. `undo` puts the previous values back.
    */
   async setAmount(

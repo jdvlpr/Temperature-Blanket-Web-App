@@ -312,6 +312,23 @@ describe('My Stash', () => {
     expect(live()[0]).toMatchObject({ amount: null, amountUnit: null });
   });
 
+  it('keeps a skein size for lengths too', async () => {
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    await myStash.setAmount('e1', {
+      amount: 320,
+      amountUnit: 'm',
+      skeinGrams: 100,
+      skeinYards: 200,
+    });
+    expect(live()[0]).toMatchObject({
+      amount: 320,
+      amountUnit: 'm',
+      skeinGrams: 100,
+      skeinYards: 200,
+    });
+  });
+
   it('says so for a colorway that is gone or when signed out, and Undo does nothing for another account', async () => {
     expect(
       await myStash.setAmount('nope', {

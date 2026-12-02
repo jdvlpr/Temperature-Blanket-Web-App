@@ -15,13 +15,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   How much of a colorway is in My Stash (opened by utils/open-stash-amount.ts
-  from a colorway's amount on the yarn's screen): an amount, in skeins or a
-  weight (grams or ounces, by the units preference), and, for skeins, the size
-  of one (its weight and length, in the units preference; empty uses the
-  catalog's size for the yarn). Save is the only thing that writes (one change,
-  one upload, and an Undo); an empty amount clears it. Values shown are the
-  stored ones converted to the units preference, and one left as it was shown
-  keeps its stored value, so opening and saving never drifts.
+  from a colorway's amount on the yarn's screen, or from Yarn Needed's note about
+  the default skein size): one row, an amount joined to its unit (skeins, g, oz,
+  m or yd, whatever the units preference; a new amount starts in skeins and an
+  existing one keeps its unit), and, for skeins and lengths, the size of one
+  skein (its weight and length in the units preference; empty uses the catalog's
+  default skein size for the yarn). Save is the only thing that writes (one
+  change, one upload, and an Undo); an empty amount clears it. A skein size
+  shown is the stored one converted to the units preference, and one left as it
+  was shown keeps its stored value, so opening and saving never drifts.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -29,6 +31,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     BTN_PRIMARY,
     BTN_SECONDARY,
+    FIELD_GROUP,
   } from '#lib/constants/class-constants.js';
   import {
     METERS_PER_YARD,
@@ -48,7 +51,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/sync/protocol.js';
   import type { StashAmountInput } from '#lib/storage/stash.svelte.js';
   import { saveStashAmount } from '#lib/utils/stash-actions.js';
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 
   interface Props {
     entryId: string;
@@ -59,7 +61,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     hex: string;
     /** What is saved now (null: not entered) */
     current: StashAmountInput;
-    /** The catalog's skein size for the yarn, when it has one */
+    /** The catalog's default skein size for the yarn, when it has one */
     defaultSkein?: Skein;
   }
 
@@ -80,44 +82,31 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const lengthShown = (yards: number) =>
     round(imperial ? yards : yards * METERS_PER_YARD, 0);
 
-  type Mode = 'skeins' | 'weight';
-  const startMode: Mode =
-    start.amountUnit === 'skeins' || !start.amountUnit ? 'skeins' : 'weight';
-  let mode = $state<Mode>(startMode);
+  // Always all five, whatever the units preference
+  const unitItems: { value: StashAmountUnit; text: string }[] = [
+    { value: 'skeins', text: 'Skeins' },
+    { value: 'g', text: 'g' },
+    { value: 'oz', text: 'oz' },
+    { value: 'm', text: 'm' },
+    { value: 'yd', text: 'yd' },
+  ];
+
+  let unit = $state<StashAmountUnit>(start.amountUnit ?? 'skeins');
+  const usesSkein = $derived(
+    unit === 'skeins' || unit === 'm' || unit === 'yd',
+  );
+
   // What the fields show at the start, to tell whether a field was changed
-  const startAmount: number | null =
-    start.amount === null
-      ? null
-      : start.amountUnit === 'g' || start.amountUnit === 'oz'
-        ? weightShown(gramsFrom(start.amount, start.amountUnit))
-        : start.amount;
   const startSkeinWeight =
     start.skeinGrams === null ? null : weightShown(start.skeinGrams);
   const startSkeinLength =
     start.skeinYards === null ? null : lengthShown(start.skeinYards);
 
-  let amount = $state<number | null>(startAmount);
+  let amount = $state<number | null>(start.amount);
   let skeinWeight = $state<number | null>(startSkeinWeight);
   let skeinLength = $state<number | null>(startSkeinLength);
 
-  /** The amount and unit to save: a field left as it was shown keeps its stored value */
-  const amountToSave = $derived.by(
-    (): {
-      amount: number | null;
-      unit: StashAmountUnit | null;
-    } => {
-      if (amount === null || !Number.isFinite(amount))
-        return { amount: null, unit: null };
-      if (mode === 'skeins') return { amount, unit: 'skeins' };
-      if (
-        mode === startMode &&
-        amount === startAmount &&
-        (start.amountUnit === 'g' || start.amountUnit === 'oz')
-      )
-        return { amount: start.amount, unit: start.amountUnit };
-      return { amount, unit: weightUnit };
-    },
-  );
+  const hasAmount = $derived(amount !== null && Number.isFinite(amount));
 
   const skeinGramsToSave = $derived(
     skeinWeight === null || !Number.isFinite(skeinWeight)
@@ -140,7 +129,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : '',
   );
   const sizeError = $derived(
-    mode === 'skeins' &&
+    usesSkein &&
       ((skeinGramsToSave !== null &&
         (skeinGramsToSave <= 0 || skeinGramsToSave > MAX_STASH_SKEIN)) ||
         (skeinYardsToSave !== null &&
@@ -150,15 +139,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   const invalid = $derived(!!amountError || !!sizeError);
 
-  const modeItems = $derived([
-    { value: 'skeins', text: 'Skeins' },
-    { value: 'weight', text: imperial ? 'Ounces' : 'Grams' },
-  ]);
-
   const defaultText = $derived(
     defaultSkein
-      ? `Leave empty to use this yarn’s usual skein (${formatSkein(defaultSkein, units)}).`
-      : 'The catalog has no usual skein size for this yarn.',
+      ? `Leave empty to use the default skein size: ${formatSkein(defaultSkein, units)}.`
+      : 'This yarn has no default skein size in the catalog.',
   );
 
   let saving = $state(false);
@@ -166,14 +150,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     event.preventDefault();
     if (invalid || saving) return;
     saving = true;
-    const { amount: value, unit } = amountToSave;
     const ok = await saveStashAmount(
       entryId,
       {
-        amount: value,
-        amountUnit: unit,
-        skeinGrams: unit === 'skeins' ? skeinGramsToSave : null,
-        skeinYards: unit === 'skeins' ? skeinYardsToSave : null,
+        amount: hasAmount ? amount : null,
+        amountUnit: hasAmount ? unit : null,
+        skeinGrams: usesSkein ? skeinGramsToSave : null,
+        skeinYards: usesSkein ? skeinYardsToSave : null,
       },
       name,
     );
@@ -182,10 +165,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 </script>
 
-<form class="flex flex-col gap-5 px-4 pt-2 text-left" onsubmit={save}>
+<form class="flex flex-col gap-4 px-4 pt-1 text-left" onsubmit={save}>
   <div class="flex items-center gap-3">
     <span
-      class="size-10 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
+      class="size-8 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
       style="background:{hex}"
       aria-hidden="true"
     ></span>
@@ -196,22 +179,27 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </div>
 
   <div class="flex flex-col gap-1">
-    <label class="label" for="stash-amount">
-      <span class="label-text font-bold">Amount in My Stash</span>
-    </label>
-    <input
-      id="stash-amount"
-      type="number"
-      class="input"
-      inputmode="decimal"
-      min="0"
-      step="any"
-      bind:value={amount}
-      aria-invalid={amountError ? 'true' : undefined}
-      aria-describedby="stash-amount-hint{amountError
-        ? ' stash-amount-error'
-        : ''}"
-    />
+    <label class="label-text font-bold" for="stash-amount">Amount</label>
+    <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
+      <input
+        id="stash-amount"
+        type="number"
+        class="input min-w-0"
+        inputmode="decimal"
+        min="0"
+        step="any"
+        bind:value={amount}
+        aria-invalid={amountError ? 'true' : undefined}
+        aria-describedby="stash-amount-hint{amountError
+          ? ' stash-amount-error'
+          : ''}"
+      />
+      <select class="select w-auto" aria-label="Unit" bind:value={unit}>
+        {#each unitItems as { value, text } (value)}
+          <option {value}>{text}</option>
+        {/each}
+      </select>
+    </div>
     <p id="stash-amount-hint" class="text-surface-700-300 text-sm">
       Leave empty to remove the amount.
     </p>
@@ -222,35 +210,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   </div>
 
-  <SegmentedControl
-    value={mode}
-    onValueChange={(e) => {
-      if (e.value === 'skeins' || e.value === 'weight') mode = e.value;
-    }}
-  >
-    <SegmentedControl.Label class="label-text font-bold"
-      >Amount is in</SegmentedControl.Label
-    >
-    <SegmentedControl.Control class="grid grid-cols-2 max-sm:w-full">
-      <SegmentedControl.Indicator />
-      {#each modeItems as { value, text } (value)}
-        <SegmentedControl.Item {value} class="min-w-0">
-          <SegmentedControl.ItemText>{text}</SegmentedControl.ItemText>
-          <SegmentedControl.ItemHiddenInput />
-        </SegmentedControl.Item>
-      {/each}
-    </SegmentedControl.Control>
-  </SegmentedControl>
-
-  {#if mode === 'skeins'}
-    <fieldset class="flex flex-col gap-2">
+  {#if usesSkein}
+    <fieldset class="flex flex-col gap-1">
       <legend class="label-text mb-1 font-bold">Skein size</legend>
       <div class="grid grid-cols-2 gap-2">
         <label class="flex flex-col gap-1">
           <span class="text-sm">Weight ({weightUnit})</span>
           <input
             type="number"
-            class="input"
+            class="input min-w-0"
             inputmode="decimal"
             min="0"
             step="any"
@@ -268,7 +236,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span class="text-sm">Length ({lengthUnit})</span>
           <input
             type="number"
-            class="input"
+            class="input min-w-0"
             inputmode="decimal"
             min="0"
             step="any"

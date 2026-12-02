@@ -440,6 +440,14 @@ describe('parseStashInput', () => {
     expect(some.ok && Object.keys(some.value)).not.toContain('amount');
   });
 
+  it('accepts every amount unit, lengths included', () => {
+    for (const amountUnit of ['skeins', 'g', 'oz', 'm', 'yd'])
+      expect(ok({ amount: 320, amountUnit }), amountUnit).toMatchObject({
+        ok: true,
+        value: { amount: 320, amountUnit },
+      });
+  });
+
   it('refuses amounts that make no sense', () => {
     for (const bad of [
       { amount: -1 },

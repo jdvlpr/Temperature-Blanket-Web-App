@@ -283,7 +283,9 @@ here. -->
     {#if __ACCOUNTS_ENABLED__}
       If you keep track of how much yarn you have in
       <a href="/documentation/guides/my-stash" class="link">My Stash</a>, a
-      colorway you don't have enough of shows how short you are.
+      colorway you don't have enough of shows how short you are. When that uses
+      the default skein size, a note says so, and
+      <span class="font-bold">Change</span> lets you enter your skein size.
     {/if}
     The estimate is saved in your project's link.
   </p>

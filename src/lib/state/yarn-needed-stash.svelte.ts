@@ -18,8 +18,8 @@
 // colors and colorways not in My Stash have needs only.
 
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
-import { gramsInStash } from '#lib/stash/amounts.js';
-import { myStash } from '#lib/storage/stash.svelte.js';
+import { gramsInStash, usesDefaultSkein } from '#lib/stash/amounts.js';
+import { myStash, type StashEntry } from '#lib/storage/stash.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { STASH_ON } from '#lib/utils/stash-actions.js';
 import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
@@ -36,6 +36,10 @@ export type NeedLineWithStash = NeedLine & {
   inStash: number | null;
   /** How short My Stash is by the figure shown, or null when it covers it or isn't compared */
   short: number | null;
+  /** The My Stash entry behind inStash, to change its amount in place */
+  entry: StashEntry | null;
+  /** The grams in My Stash rest on the catalog's default skein size, not the colorway's own */
+  usesDefaultSkein: boolean;
 };
 
 class YarnNeededStashState {
@@ -51,13 +55,15 @@ class YarnNeededStashState {
               name: line.name ?? '',
             })
           : null;
-      const inStash = entry
-        ? gramsInStash(
-            entry,
-            catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
-          )
-        : null;
-      return { ...line, inStash, short: shortBy(line.padded, inStash, units) };
+      const yarn = catalogYarnInfo(line.brandId ?? '', line.yarnId ?? '');
+      const inStash = entry ? gramsInStash(entry, yarn) : null;
+      return {
+        ...line,
+        inStash,
+        short: shortBy(line.padded, inStash, units),
+        entry,
+        usesDefaultSkein: entry ? usesDefaultSkein(entry, yarn) : false,
+      };
     });
   });
 
