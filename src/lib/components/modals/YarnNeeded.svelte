@@ -32,7 +32,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
-  import { BTN_PRIMARY, FIELD_GROUP } from '#lib/constants/class-constants.js';
+  import {
+    BTN_PRIMARY,
+    BTN_SECONDARY,
+    FIELD_GROUP,
+  } from '#lib/constants/class-constants.js';
+  import DiscardChanges from '#lib/components/modals/DiscardChanges.svelte';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { openYarnNeededColorway } from '#lib/utils/open-yarn-needed.js';
@@ -44,7 +49,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
-  import { PackageIcon, PencilIcon, PlusIcon, XIcon } from '@lucide/svelte';
+  import { PackageIcon, PencilIcon, PlusIcon } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -199,9 +204,40 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let chosen = $state<string | null>(null);
   const pane = $derived(wide.current && !!chosen);
   let paneTitle = $state<HTMLElement | null>(null);
-  // The row highlighted: the one in the pane, else the one asked for
+  // The row highlighted: the one in the pane while it's open, else the one
+  // asked for, for a moment (it fades: see onMount)
   let marked = $state(untrack(() => highlight ?? null));
   const markedKey = $derived(pane ? chosen : marked);
+
+  // The pane's form: its buttons are this dialog's footer while it's open
+  const PANE_FORM = 'yarn-needed-pane-amount';
+  let paneForm = $state({ dirty: false, canSave: false });
+  // Leaving the pane's form with changes not saved: asked first
+  let asking = $state<(() => void) | null>(null);
+  const ask = (go: () => void) => {
+    if (pane && paneForm.dirty) asking = go;
+    else go();
+  };
+  const beforeClose = () => {
+    if (!pane || !paneForm.dirty) return true;
+    asking = () => {
+      dialog.beforeClose = null;
+      dialog.close();
+    };
+    return false;
+  };
+  onMount(() => {
+    dialog.beforeClose = beforeClose;
+    return () => {
+      if (dialog.beforeClose === beforeClose) dialog.beforeClose = null;
+    };
+  });
+  const chosenName = $derived(
+    (() => {
+      const line = yarnNeededStash.lines.find((each) => each.key === chosen);
+      return line?.name || line?.hex || 'this colorway';
+    })(),
+  );
 
   const rowOf = (key: string) =>
     dialog.scrollElement?.querySelector<HTMLElement>(
@@ -211,20 +247,24 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const rowButton = (key: string) =>
     rowOf(key)?.querySelector<HTMLElement>('button') ?? null;
 
-  async function choose(key: string) {
-    marked = key;
+  function choose(key: string) {
     if (!wide.current) {
       openYarnNeededColorway(key);
       return;
     }
-    chosen = key;
-    await tick();
-    paneTitle?.focus({ preventScroll: true });
+    if (key === chosen) return;
+    ask(async () => {
+      paneForm = { dirty: false, canSave: false };
+      chosen = key;
+      await tick();
+      paneTitle?.focus({ preventScroll: true });
+    });
   }
 
   function closePane() {
     const key = chosen;
     chosen = null;
+    paneForm = { dirty: false, canSave: false };
     if (key) tick().then(() => rowButton(key)?.focus({ preventScroll: true }));
   }
 
@@ -246,10 +286,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Opened from a gauge color, or back from a colorway's page: its row in
   // view with the focus on it, once the dialog has opened (and Back has put
-  // the list back where it was)
+  // the list back where it was), highlighted for a moment
   onMount(() => {
     const key = untrack(() => highlight);
     if (!key) return;
+    let fade: ReturnType<typeof setTimeout> | undefined;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         rowButton(key)?.focus({ preventScroll: true });
@@ -257,8 +298,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           block: 'center',
           behavior: motion.reduced ? 'auto' : 'smooth',
         });
+        fade = setTimeout(() => (marked = null), 2500);
       }),
     );
+    return () => clearTimeout(fade);
   });
 
   function remove() {
@@ -459,32 +502,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
           aria-labelledby="yarn-needed-pane-title"
           in:fly={{ x: 24, duration: motion.reduced ? 0 : 200 }}
         >
-          <div class="flex items-center gap-2">
-            <h3
-              id="yarn-needed-pane-title"
-              tabindex="-1"
-              bind:this={paneTitle}
-              class="flex-1 text-lg font-bold outline-none"
-            >
-              Amount in My Stash
-            </h3>
-            <button
-              type="button"
-              class="btn-icon hover:preset-tonal-surface"
-              aria-label="Close"
-              title="Close"
-              onclick={closePane}
-            >
-              <XIcon />
-            </button>
-          </div>
+          <h3
+            id="yarn-needed-pane-title"
+            tabindex="-1"
+            bind:this={paneTitle}
+            class="text-lg font-bold outline-none"
+          >
+            Amount in My Stash
+          </h3>
           {#key chosen}
             <YarnNeededColorway
               lineKey={chosen}
               pane
-              onleave={(saved) => {
-                if (!saved) closePane();
-              }}
+              formId={PANE_FORM}
+              onstate={(state) => (paneForm = state)}
+              onleave={closePane}
             />
           {/key}
         </aside>
@@ -493,9 +525,39 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {/if}
 </div>
 
-<DialogFooter>
-  <button type="button" class={BTN_PRIMARY} onclick={finish}>Done</button>
-</DialogFooter>
+<!-- The pane's form's buttons while it's open (one filled button at a time),
+else Done -->
+{#if pane && asking}
+  <DiscardChanges
+    what="{chosenName}'s amount"
+    onkeep={() => (asking = null)}
+    ondiscard={() => {
+      const go = asking;
+      asking = null;
+      paneForm = { ...paneForm, dirty: false };
+      go?.();
+    }}
+  />
+{:else if pane}
+  <DialogFooter>
+    <!-- Under the pane (as wide as it), right of the list -->
+    <div class="ml-auto flex w-88 max-w-full justify-center gap-2">
+      <button type="button" class={BTN_SECONDARY} onclick={() => ask(closePane)}
+        >Cancel</button
+      >
+      <button
+        type="submit"
+        form={PANE_FORM}
+        class={BTN_PRIMARY}
+        disabled={!paneForm.canSave}>Save</button
+      >
+    </div>
+  </DialogFooter>
+{:else}
+  <DialogFooter>
+    <button type="button" class={BTN_PRIMARY} onclick={finish}>Done</button>
+  </DialogFooter>
+{/if}
 
 {#snippet row(line: NeedLineWithStash)}
   {@const need = needOf(line)}
@@ -506,7 +568,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <li
     class={[
       COLUMNS,
-      'items-center gap-y-1 px-2 py-3',
+      'items-center gap-y-1 px-2 py-3 transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none',
       marked &&
         'rounded-container bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
     ]}

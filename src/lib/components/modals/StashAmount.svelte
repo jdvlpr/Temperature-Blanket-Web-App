@@ -120,6 +120,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onleave?: (saved: boolean) => void;
     /** Its buttons pinned to the dialog's bottom (off in Yarn Needed's side pane, beside the list) */
     stickyFooter?: boolean;
+    /** Its own Cancel and Save (off where its opener draws them, with `form={formId}`) */
+    buttons?: boolean;
+    /** The form's id, for a Save button outside it */
+    formId?: string;
+    /** Whether anything differs from what's saved, and whether Save can save now */
+    onstate?: (state: { dirty: boolean; canSave: boolean }) => void;
     /** The amount and skein size as typed (not yet saved), whenever they change: the colorway page's figures follow them */
     ondraft?: (fields: StashAmountFields) => void;
     /** Several colorways at once: `current` is what they all share */
@@ -148,6 +154,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     embedded = false,
     onleave,
     stickyFooter = true,
+    buttons = true,
+    formId,
+    onstate,
     ondraft,
   }: Props = $props();
 
@@ -413,6 +422,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (ok) leave();
   }
 
+  // Changed from what's saved (sizes to a hundredth, as they're shown back)
+  const same = (a: number | null | undefined, b: number | null | undefined) =>
+    a == null || b == null
+      ? (a ?? null) === (b ?? null)
+      : Math.abs(a - b) < 0.01;
+  const dirty = $derived(
+    !same(hasAmount ? amount : null, start.amount) ||
+      (hasAmount ? unit : null) !== (start.amountUnit ?? null) ||
+      !same(skeinGramsToSave, start.skeinGrams) ||
+      !same(skeinYardsToSave, start.skeinYards) ||
+      useForYarn ||
+      includeOwn,
+  );
+  $effect(() => {
+    onstate?.({ dirty, canSave: !(invalid || missing || saving) });
+  });
+
   // What's typed, for a page that shows figures from it as they change
   $effect(() => {
     ondraft?.({
@@ -425,6 +451,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <form
+  id={formId}
   class={['flex flex-col gap-4 text-left', !embedded && 'px-4 pt-1']}
   onsubmit={save}
 >
@@ -611,22 +638,24 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </label>
   {/if}
 
-  <DialogFooter sticky={stickyFooter}>
-    {#if forYarn && yarnSize}
-      <button
-        type="button"
-        class={BTN_SECONDARY}
-        disabled={saving}
-        onclick={() => void saveYarn(null)}>Reset to Default</button
+  {#if buttons}
+    <DialogFooter sticky={stickyFooter}>
+      {#if forYarn && yarnSize}
+        <button
+          type="button"
+          class={BTN_SECONDARY}
+          disabled={saving}
+          onclick={() => void saveYarn(null)}>Reset to Default</button
+        >
+      {/if}
+      <button type="button" class={BTN_SECONDARY} onclick={() => leave(false)}
+        >Cancel</button
       >
-    {/if}
-    <button type="button" class={BTN_SECONDARY} onclick={() => leave(false)}
-      >Cancel</button
-    >
-    <button
-      type="submit"
-      class={BTN_PRIMARY}
-      disabled={invalid || missing || saving}>Save</button
-    >
-  </DialogFooter>
+      <button
+        type="submit"
+        class={BTN_PRIMARY}
+        disabled={invalid || missing || saving}>Save</button
+      >
+    </DialogFooter>
+  {/if}
 </form>

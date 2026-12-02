@@ -14,9 +14,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   in the side pane beside the list on wide screens, or on its own page in place
   of the list (Back to it) on narrow ones. Only My Stash, no figures (the
   list's row has them): the colorway, then the amount and skein size form
-  (StashAmount, embedded), Add to My Stash for a colorway that isn't in it
-  (then the form), or, for a guest, a nudge to sign in. `onleave` is where
-  Save and Cancel go.
+  (StashAmount, embedded, without its own buttons), Add to My Stash for a
+  colorway that isn't in it (then the form), or, for a guest, a nudge to sign
+  in. On its page, one pinned Save; Back, Close and Escape with changes not
+  saved ask first (DiscardChanges). In the pane, Yarn Needed draws the
+  buttons (Save with `form={formId}`) from `onstate`. `onleave` is where Save
+  goes.
 -->
 <script lang="ts">
   import { page } from '$app/state';
@@ -27,18 +30,64 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
   import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
+  import DiscardChanges from '#lib/components/modals/DiscardChanges.svelte';
+  import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
+  import { BTN_PRIMARY } from '#lib/constants/class-constants.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
   import { LogInIcon, PlusIcon } from '@lucide/svelte';
+  import { onDestroy, onMount } from 'svelte';
 
   interface Props {
     /** The line's key (needKey) in Yarn Needed */
     lineKey: string;
-    /** Save (`saved`) or Cancel */
-    onleave: (saved: boolean) => void;
-    /** In the side pane: its buttons stay with it, not pinned to the dialog's bottom */
+    /** After Save */
+    onleave: () => void;
+    /** In the side pane: Yarn Needed draws its buttons */
     pane?: boolean;
+    /** The form's id, for a Save button outside it */
+    formId?: string;
+    /** Whether the form has changes not saved, and whether Save can save */
+    onstate?: (state: { dirty: boolean; canSave: boolean }) => void;
   }
 
-  let { lineKey, onleave, pane = false }: Props = $props();
+  let {
+    lineKey,
+    onleave,
+    pane = false,
+    formId = 'yarn-needed-amount',
+    onstate,
+  }: Props = $props();
+
+  let form = $state({ dirty: false, canSave: false });
+  function changed(state: { dirty: boolean; canSave: boolean }) {
+    form = state;
+    onstate?.(state);
+  }
+
+  // Its own page: Back, Close and Escape ask first while there are changes
+  let asking = $state<(() => void) | null>(null);
+  const ask = (go: () => void) => {
+    if (form.dirty) asking = go;
+    else go();
+  };
+  const backAction = () => ask(() => dialog.back());
+  const beforeClose = () => {
+    if (!form.dirty) return true;
+    asking = () => {
+      dialog.beforeClose = null;
+      dialog.close();
+    };
+    return false;
+  };
+  onMount(() => {
+    if (pane) return;
+    dialog.backAction = backAction;
+    dialog.beforeClose = beforeClose;
+  });
+  onDestroy(() => {
+    if (dialog.backAction === backAction) dialog.backAction = null;
+    if (dialog.beforeClose === beforeClose) dialog.beforeClose = null;
+  });
 
   const line = $derived(
     yarnNeededStash.lines.find((each) => each.key === lineKey),
@@ -105,8 +154,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <StashAmount
           {...stashAmountProps(line.entry, yarnName)}
           embedded
-          {onleave}
-          stickyFooter={!pane}
+          buttons={false}
+          {formId}
+          onleave={() => onleave()}
+          onstate={changed}
         />
       {/key}
     {:else if myStash.known}
@@ -125,3 +176,28 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   {/if}
 </div>
+
+<!-- Its own page: one pinned Save, or asking before leaving with changes -->
+{#if !pane && line?.entry && STASH_ON && myStash.signedIn}
+  {#if asking}
+    <DiscardChanges
+      what="{name}'s amount"
+      onkeep={() => (asking = null)}
+      ondiscard={() => {
+        const go = asking;
+        asking = null;
+        form = { ...form, dirty: false };
+        go?.();
+      }}
+    />
+  {:else}
+    <DialogFooter>
+      <button
+        type="submit"
+        form={formId}
+        class={BTN_PRIMARY}
+        disabled={!form.canSave}>Save</button
+      >
+    </DialogFooter>
+  {/if}
+{/if}
