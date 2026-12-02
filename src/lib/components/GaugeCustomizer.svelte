@@ -879,7 +879,7 @@ Needed on that colorway) -->
   {@const needLine =
     showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined}
   {#if needLine}
-    <YarnLines line={needLine} {filled} class="px-2" />
+    <YarnLines line={needLine} {filled} />
   {/if}
 {/snippet}
 
