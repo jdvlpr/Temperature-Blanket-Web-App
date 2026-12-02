@@ -29,7 +29,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import {
-    formatWeight,
+    formatInStash,
     gramsFrom,
     gramsTo,
     weightUnitFor,
@@ -152,6 +152,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </p>
       <ul class="flex flex-col gap-2" aria-label="Yarn needed by colorway">
         {#each yarnNeededStash.lines as line (line.key)}
+          {@const held = line.entry
+            ? formatInStash(line.entry, line.inStash, units)
+            : null}
           <li class="flex min-w-0 items-center gap-3">
             <ColorSwatch hex={line.hex} small />
             <span class="flex min-w-0 flex-1 flex-col leading-tight">
@@ -163,12 +166,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {line.brandName} · {line.yarnName}
                 </span>
               {/if}
-              {#if line.inStash !== null && line.short === null}
+              {#if held && line.short === null}
                 <span
                   class="text-surface-700-300 mt-0.5 inline-flex items-center gap-1 text-xs"
                 >
                   <PackageIcon class="icon-sm shrink-0" aria-hidden="true" />
-                  {formatWeight(line.inStash, units)} in My Stash
+                  {held} in My Stash
                 </span>
               {/if}
               <YarnDefaultSkeinNote {line} class="mt-0.5" />

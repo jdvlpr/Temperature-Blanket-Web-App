@@ -55,7 +55,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { pickMenuItems } from '#lib/stash/pick-menu.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { stashListHref } from '#lib/stash/yarn-key.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -273,7 +272,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // ---- Amounts: shown on every colorway here (not when picking colors), each
   // the button that opens its editor ----
-  const units = $derived(preferences.value.units ?? 'metric');
   const byKey = $derived(
     new Map(
       (yarn?.colorways ?? []).map((c) => [
@@ -291,7 +289,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           const c = byKey.get(colorwayKey(color));
           return c
             ? {
-                text: formatAmount(c, units),
+                text: formatAmount(c),
                 onedit: () => openStashAmount(c, name),
               }
             : undefined;
@@ -322,7 +320,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     >
     {#if !pick}
       <StashAmountButton
-        text={formatAmount(colorway, units)}
+        text={formatAmount(colorway)}
         label={colorway.name}
         onedit={editable ? () => editAmount(colorway) : undefined}
       />

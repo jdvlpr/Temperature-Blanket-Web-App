@@ -163,22 +163,36 @@ export const gramsTo = (grams: number, unit: 'g' | 'oz'): number =>
   unit === 'oz' ? grams / GRAMS_PER_OUNCE : grams;
 
 /**
- * What the colorway shows on its card: "2 skeins", "1 skein", "150 g" (or "5.3
- * oz" with imperial units; a weight is shown in the units preference, whichever
- * unit it was typed in), "320 m" or "350 yd" (a length as typed). Null when no
- * amount is entered.
+ * What the colorway shows on its card, exactly as typed: "2 skeins", "1 skein",
+ * "8 oz", "150 g", "320 m" or "350 yd". Null when no amount is entered.
  */
-export function formatAmount(
-  entry: StashAmountFields,
-  units: Unit,
-): string | null {
+export function formatAmount(entry: StashAmountFields): string | null {
   const given = entered(entry);
   if (!given) return null;
   if (given.unit === 'skeins')
     return `${plainNumber(given.amount, 2)} ${given.amount === 1 ? 'skein' : 'skeins'}`;
-  if (given.unit === 'm' || given.unit === 'yd')
-    return `${plainNumber(given.amount, 1)} ${given.unit}`;
-  return formatWeight(gramsFrom(given.amount, given.unit), units);
+  return `${plainNumber(given.amount, 1)} ${given.unit}`;
+}
+
+/**
+ * The "in My Stash" figure of Yarn Needed: the amount as typed, then the
+ * weight in the units preference in parentheses when the typed unit isn't that
+ * weight unit ("8 oz (227 g)", "2 skeins (200 g)", "200 g (7.1 oz)", "200 g"
+ * with metric units). `grams` is what gramsInStash worked out; without it
+ * (skeins with no size) the typed amount stands alone.
+ */
+export function formatInStash(
+  entry: StashAmountFields,
+  grams: number | null,
+  units: Unit,
+): string | null {
+  const typed = formatAmount(entry);
+  if (typed === null) return grams === null ? null : formatWeight(grams, units);
+  const unit = weightUnitFor(units);
+  if (grams === null || entry.amountUnit === unit) return typed;
+  // Nearest whole gram, or a tenth of an ounce: a figure of what's held, not a need
+  const converted = `${plainNumber(gramsTo(grams, unit), unit === 'oz' ? 1 : 0)} ${unit}`;
+  return `${typed} (${converted})`;
 }
 
 /**

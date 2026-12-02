@@ -66,7 +66,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/stash-actions.js';
   import { formatAmount } from '#lib/stash/amounts.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
@@ -112,9 +111,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Not inside an open dialog (Change Color, Choose Colorways): the amount
   // dialog would replace it and lose what is in it.
   let entry = $derived(owned ? myStash.entryFor(stashRef(colorway)) : null);
-  let amountText = $derived(
-    entry ? formatAmount(entry, preferences.value.units ?? 'metric') : null,
-  );
+  let amountText = $derived(entry ? formatAmount(entry) : null);
   let amountItem = $derived(!!entry && !dialog.opened);
 
   // Grid places colors side by side (rows of tiles), list stacks them

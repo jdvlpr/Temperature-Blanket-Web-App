@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 import {
   batchAmountSummary,
   formatAmount,
+  formatInStash,
   formatLength,
   formatSkein,
   skeinUnitsFor,
@@ -96,12 +97,8 @@ describe('lengths in stash', () => {
   });
 
   it('says a length as typed', () => {
-    expect(formatAmount({ amount: 320, amountUnit: 'm' }, 'imperial')).toBe(
-      '320 m',
-    );
-    expect(formatAmount({ amount: 350, amountUnit: 'yd' }, 'metric')).toBe(
-      '350 yd',
-    );
+    expect(formatAmount({ amount: 320, amountUnit: 'm' })).toBe('320 m');
+    expect(formatAmount({ amount: 350, amountUnit: 'yd' })).toBe('350 yd');
   });
 });
 
@@ -162,34 +159,42 @@ describe('skeinSizeFor', () => {
 
 describe('formatting', () => {
   it('says skeins as typed, singular for one', () => {
-    expect(formatAmount({ amount: 2, amountUnit: 'skeins' }, 'metric')).toBe(
-      '2 skeins',
+    expect(formatAmount({ amount: 2, amountUnit: 'skeins' })).toBe('2 skeins');
+    expect(formatAmount({ amount: 1, amountUnit: 'skeins' })).toBe('1 skein');
+    expect(formatAmount({ amount: 0.5, amountUnit: 'skeins' })).toBe(
+      '0.5 skeins',
     );
-    expect(formatAmount({ amount: 1, amountUnit: 'skeins' }, 'metric')).toBe(
-      '1 skein',
-    );
-    expect(
-      formatAmount({ amount: 0.5, amountUnit: 'skeins' }, 'imperial'),
-    ).toBe('0.5 skeins');
-    expect(formatAmount({ amount: 2.25, amountUnit: 'skeins' }, 'metric')).toBe(
+    expect(formatAmount({ amount: 2.25, amountUnit: 'skeins' })).toBe(
       '2.25 skeins',
     );
   });
 
-  it('shows a weight in the units preference, whichever unit it was typed in', () => {
-    expect(formatAmount({ amount: 150, amountUnit: 'g' }, 'metric')).toBe(
-      '150 g',
+  it('shows a weight exactly as typed, whatever the units preference', () => {
+    expect(formatAmount({ amount: 150, amountUnit: 'g' })).toBe('150 g');
+    expect(formatAmount({ amount: 8, amountUnit: 'oz' })).toBe('8 oz');
+    expect(formatAmount({ amount: 4.5, amountUnit: 'oz' })).toBe('4.5 oz');
+    expect(formatAmount({})).toBeNull();
+  });
+
+  it('says the in My Stash figure as typed, with the preference weight in parentheses', () => {
+    const oz = { amount: 8, amountUnit: 'oz' as const };
+    const g = { amount: 200, amountUnit: 'g' as const };
+    expect(formatInStash(oz, gramsInStash(oz), 'metric')).toBe('8 oz (227 g)');
+    expect(formatInStash(g, 200, 'metric')).toBe('200 g');
+    expect(formatInStash(g, 200, 'imperial')).toBe('200 g (7.1 oz)');
+    expect(formatInStash(oz, gramsInStash(oz), 'imperial')).toBe('8 oz');
+    const skeins = { amount: 2, amountUnit: 'skeins' as const };
+    expect(formatInStash(skeins, gramsInStash(skeins, yarn), 'metric')).toBe(
+      '2 skeins (200 g)',
     );
-    expect(formatAmount({ amount: 150, amountUnit: 'g' }, 'imperial')).toBe(
-      '5.3 oz',
+    expect(formatInStash(skeins, gramsInStash(skeins, yarn), 'imperial')).toBe(
+      '2 skeins (7.1 oz)',
     );
-    expect(formatAmount({ amount: 4, amountUnit: 'oz' }, 'imperial')).toBe(
-      '4 oz',
+    // No skein size: just what was typed
+    expect(formatInStash(skeins, gramsInStash(skeins), 'metric')).toBe(
+      '2 skeins',
     );
-    expect(formatAmount({ amount: 4, amountUnit: 'oz' }, 'metric')).toBe(
-      '113.4 g',
-    );
-    expect(formatAmount({}, 'metric')).toBeNull();
+    expect(formatInStash({}, null, 'metric')).toBeNull();
   });
 
   it('shows skein sizes and lengths in the units preference', () => {
