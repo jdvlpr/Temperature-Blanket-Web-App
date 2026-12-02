@@ -278,8 +278,8 @@ here. -->
       > lets you weigh them for a closer estimate.
     </li>
     <li>
-      Each color in your gauges also shows what it needs{#if __ACCOUNTS_ENABLED__};
-        press it to open that color in Yarn Needed{/if}. The PDF has a
+      Each color in your gauges also shows what it needs; press it to open Yarn
+      Needed with that color highlighted. The PDF has a
       <span class="font-bold">Yarn</span> column beside the days in each range.
     </li>
   </ol>

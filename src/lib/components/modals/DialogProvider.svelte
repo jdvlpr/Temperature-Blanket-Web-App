@@ -536,6 +536,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 style:min-height={dialog.heldHeight
                   ? `${dialog.heldHeight}px`
                   : undefined}
+                style:min-width={dialog.heldWidth
+                  ? `${dialog.heldWidth}px`
+                  : undefined}
                 class={[
                   'min-h-0 flex-1 space-y-4 overflow-auto outline-none',
                   // Its content can fill it

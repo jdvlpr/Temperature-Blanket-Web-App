@@ -39,8 +39,8 @@ type DialogOptions = {
   returnable?: boolean;
   /** Shown in the dialog's header, beside its Back and Close buttons */
   title?: string;
-  /** Opened in place of a returnable dialog: at least as tall as that one was,
-   * so a short page (a form drilled into from a list) doesn't jump */
+  /** Opened in place of a returnable dialog: at least as tall and wide as
+   * that one was, so a short page (a form drilled into from a list) doesn't jump */
   keepHeight?: boolean;
 };
 
@@ -130,8 +130,9 @@ class DialogClass {
     props?: Record<string, unknown>;
   } | null>(null);
 
-  /** The height a `keepHeight` view holds (its scrolling box's, in px), else null */
+  /** The size a `keepHeight` view holds (its scrolling box's, in px), else null */
   heldHeight = $state<number | null>(null);
+  heldWidth = $state<number | null>(null);
 
   /** Which way the last change of view went, for its slide */
   direction = $state<'forward' | 'back' | 'none'>('none');
@@ -171,10 +172,9 @@ class DialogClass {
       Boolean(this.options.returnable) &&
       size <=
         Math.max(SIZE_RANK.medium, SIZE_RANK[this.options.size ?? 'small']);
-    this.heldHeight =
-      fromReturnable && options?.keepHeight
-        ? (this.scrollElement?.offsetHeight ?? null)
-        : null;
+    const hold = fromReturnable && options?.keepHeight;
+    this.heldHeight = hold ? (this.scrollElement?.offsetHeight ?? null) : null;
+    this.heldWidth = hold ? (this.scrollElement?.offsetWidth ?? null) : null;
     if (fromReturnable) {
       this.stack.push({
         component: this.contentComponent,
@@ -305,6 +305,7 @@ class DialogClass {
     if (!view) return;
     this.help = null;
     this.heldHeight = null;
+    this.heldWidth = null;
     this.direction = 'back';
     this.type = 'component';
     this.contentComponent = view.component;

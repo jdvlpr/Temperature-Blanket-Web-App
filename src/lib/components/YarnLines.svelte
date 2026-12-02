@@ -13,7 +13,6 @@
   import type { NeedLineWithStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
-  import { STASH_ON } from '#lib/utils/stash-actions.js';
   import { formatNeededFigure } from '#lib/utils/yarn-needed.js';
 
   interface Props {
@@ -35,7 +34,8 @@
   const units = $derived(preferences.value.units ?? 'metric');
   const name = $derived(line.name || line.hex || 'this colorway');
   const figure = $derived(formatNeededFigure(line.padded, units));
-  const opens = $derived(STASH_ON && line.inCatalog);
+  // Opens Yarn Needed (for everyone) with this colorway's row highlighted
+  const opens = $derived(line.inCatalog);
 
   // As the days' tiles beside it: in a narrow card, one row
   const layout = $derived(

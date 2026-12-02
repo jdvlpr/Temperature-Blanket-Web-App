@@ -44,7 +44,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
-  import { PencilIcon, PlusIcon, XIcon } from '@lucide/svelte';
+  import { PackageIcon, PencilIcon, PlusIcon, XIcon } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -536,7 +536,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {#if !line.inCatalog}
           <!-- No yarn: nothing to keep in My Stash -->
         {:else if line.entry && held}
-          <span><span class="sr-only">In My Stash: </span>{held}</span>
+          {@render inStash(held)}
           {#if need.stillNeed}
             <span class="text-surface-700-300 text-xs"
               >Still need <ApproxFigure
@@ -553,6 +553,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             Edit Amount<span class="sr-only"> for {line.name || line.hex}</span>
           </button>
         {:else if line.entry}
+          {@render inStash('No amount')}
           <button
             type="button"
             class="btn btn-sm preset-tonal-primary"
@@ -575,6 +576,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </span>
     {/if}
   </li>
+{/snippet}
+
+<!-- In My Stash: its icon, and on phones (no column names) the words -->
+{#snippet inStash(text: string)}
+  <span class="inline-flex items-center gap-1.5">
+    <PackageIcon class="icon-sm shrink-0 opacity-70" aria-hidden="true" />
+    <span
+      ><span class="sr-only hidden sm:inline">In My Stash: </span>{text}<span
+        class="sm:hidden"
+      >
+        in My Stash</span
+      ></span
+    >
+  </span>
 {/snippet}
 
 {#snippet names(line: NeedLineWithStash)}

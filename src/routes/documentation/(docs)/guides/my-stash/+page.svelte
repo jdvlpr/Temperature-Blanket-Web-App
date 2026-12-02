@@ -168,7 +168,9 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       <a href="/documentation/guides/plan-a-blanket#yarn-needed" class="link"
         >Yarn Needed</a
       >, each colorway shows how much of it is in My Stash beside what your
-      project needs. Press a colorway there to change its amount.
+      project needs. Press <span class="font-bold">Edit Amount</span> beside a
+      colorway to change it, or <span class="font-bold">Add Amount</span> or
+      <span class="font-bold">Add to My Stash</span> when it has none.
     </p>
   </section>
 
