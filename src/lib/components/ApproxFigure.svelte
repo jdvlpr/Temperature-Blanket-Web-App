@@ -8,14 +8,16 @@
   interface Props {
     /** e.g. "180 g" (formatNeededFigure) */
     figure: string;
+    /** The ≈ icon's size: small beside small text; em-based beside a big figure */
+    iconClass?: string;
   }
 
-  let { figure }: Props = $props();
+  let { figure, iconClass = 'size-3' }: Props = $props();
 </script>
 
 <span class="whitespace-nowrap"
   ><span class="sr-only">about </span><EqualApproximatelyIcon
-    class="inline size-3 align-middle"
+    class="inline {iconClass} align-middle"
     aria-hidden="true"
   />&nbsp;{figure}</span
 >

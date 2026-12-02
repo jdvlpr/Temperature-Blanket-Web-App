@@ -18,11 +18,10 @@
 // colors and colorways not in My Stash have needs only.
 
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
-import { formatInStash, gramsInStash } from '#lib/stash/amounts.js';
+import { gramsInStash } from '#lib/stash/amounts.js';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
 import { myStash, type StashEntry } from '#lib/storage/stash.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
-import type { Unit } from '#lib/types/weather-types.js';
 import { STASH_ON } from '#lib/utils/stash-actions.js';
 import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
 import {
@@ -79,21 +78,3 @@ class YarnNeededStashState {
 }
 
 export const yarnNeededStash = new YarnNeededStashState();
-
-/**
- * What My Stash holds of a line's colorway, in words: "2 skeins in My Stash",
- * "No amount in My Stash", or "None in My Stash" once My Stash has loaded
- * without it. Null for a guest or a color with no yarn.
- */
-export function inStashText(
-  line: NeedLineWithStash,
-  units: Unit,
-): string | null {
-  if (line.entry) {
-    const held = formatInStash(line.entry, line.inStash, units);
-    return held ? `${held} in My Stash` : 'No amount in My Stash';
-  }
-  return STASH_ON && line.inCatalog && myStash.signedIn && myStash.known
-    ? 'None in My Stash'
-    : null;
-}

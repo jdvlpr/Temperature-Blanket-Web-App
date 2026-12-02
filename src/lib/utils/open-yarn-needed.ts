@@ -13,9 +13,11 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Opens the Yarn Needed dialog (from design Settings, the Project menu, or a
-// gauge color's Yarn Needed tile). It's returnable, so a colorway's page
-// opens in its place with Back to the list.
+// Opens the Yarn Needed dialog, as big as Download PDF's, the same from design
+// Settings, the Project menu, or a gauge color's Yarn Needed tile (that one
+// with its colorway's row highlighted). On narrow screens a colorway's amount
+// in My Stash opens in its place, with Back to the list; on wide ones it's a
+// pane beside the list (YarnNeeded.svelte).
 
 import YarnNeeded from '#lib/components/modals/YarnNeeded.svelte';
 import YarnNeededColorway from '#lib/components/modals/YarnNeededColorway.svelte';
@@ -23,33 +25,46 @@ import { dialog } from '#lib/state/page-state.svelte.js';
 
 export const YARN_NEEDED_TITLE = 'Yarn Needed';
 
-/** The Yarn Needed dialog's options, also for opening it from the Project menu */
-export const yarnNeededOptions = {
+/** The Yarn Needed dialog's options */
+const yarnNeededOptions = {
   title: YARN_NEEDED_TITLE,
+  size: 'xlarge',
   returnable: true,
 } as const;
 
-/** Opens Yarn Needed; with a line's key, straight on that colorway's page, with Back to the list */
-export function openYarnNeeded(lineKey?: string) {
+/** Opens Yarn Needed; with a line's key, that colorway's row highlighted and scrolled to */
+export function openYarnNeeded(highlight?: string) {
   dialog.trigger({
     type: 'component',
-    component: { ref: YarnNeeded },
+    component: { ref: YarnNeeded, props: highlight ? { highlight } : null },
     options: yarnNeededOptions,
   });
-  if (!lineKey) return;
-  openYarnNeededColorway(lineKey);
-  // It opened by itself: no slide in from the list, and Back finds the list
-  // at its top (not where the last dialog was scrolled)
-  dialog.direction = 'none';
-  const list = dialog.stack.at(-1);
-  if (list) list.scrollTop = 0;
 }
 
-/** A colorway's page, in place of the Yarn Needed list (opened from it) */
+/** Narrow screens: a colorway's amount in My Stash in place of the list, as tall, with Back to it */
 export function openYarnNeededColorway(lineKey: string) {
   dialog.trigger({
     type: 'component',
-    component: { ref: YarnNeededColorway, props: { lineKey } },
-    options: { title: YARN_NEEDED_TITLE },
+    component: {
+      ref: YarnNeededColorway,
+      props: {
+        lineKey,
+        // Saved or canceled: back to the list, its row highlighted
+        onleave: () => {
+          const list = dialog.stack.at(-1);
+          if (list?.component.ref === YarnNeeded)
+            list.component = {
+              ...list.component,
+              props: { ...list.component.props, highlight: lineKey },
+            };
+          dialog.dismiss();
+        },
+      },
+    },
+    options: {
+      title: 'Amount in My Stash',
+      size: 'xlarge',
+      keepHeight: true,
+    },
   });
 }

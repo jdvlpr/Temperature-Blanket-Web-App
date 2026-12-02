@@ -113,10 +113,9 @@ open in the panel, with a Back button to it. -->
   import { openProjectScreen } from './open-project.js';
   import { openGaugePalette } from './gauge-palette.js';
   import KeyboardShortcuts from './KeyboardShortcuts.svelte';
-  import YarnNeeded from './YarnNeeded.svelte';
   import { previews } from '#lib/state/preview-state.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
-  import { yarnNeededOptions } from '#lib/utils/open-yarn-needed.js';
+  import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
 
   const ROW = PANEL_ROW;
 
@@ -429,19 +428,14 @@ the same color) says it's waiting here -->
       </PanelGroup>
     {/if}
 
-    <!-- Yarn Needed: its dialog, in place of the menu with Back to it -->
+    <!-- Yarn Needed: its own big dialog, as Download PDF (too wide for the panel, so no Back to the menu) -->
     {#if hasProject && previews.active}
       <PanelGroup label="Yarn Needed">
         <li>
           <button
             type="button"
             class={ROW}
-            onclick={() =>
-              dialog.trigger({
-                type: 'component',
-                component: { ref: YarnNeeded },
-                options: yarnNeededOptions,
-              })}
+            onclick={() => openYarnNeeded()}
             data-testid="menu-yarn-needed"
           >
             <PackageIcon class="shrink-0 opacity-70" />

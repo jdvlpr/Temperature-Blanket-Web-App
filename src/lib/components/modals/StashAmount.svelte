@@ -25,7 +25,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   preference's (empty uses the person's skein size for the yarn, else the
   catalog's default).
   Switching a unit converts the number shown. Save is the only thing that
-  writes (one change, one upload, and an Undo); an empty amount (or Remove Amount) clears it, and
+  writes (one change, one upload, and an Undo); an empty amount clears it, and
   a skein size is kept whatever the amount. A skein field left as it was shown
   keeps its exact stored value, so opening and saving never drifts.
 
@@ -114,8 +114,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       /** Entry ids of the yarn's colorways that have a skein size of their own */
       ownEntryIds: string[];
     };
-    /** In Yarn Needed's colorway page: no colorway header (the page has it), and Save and Cancel go back to the list */
+    /** In Yarn Needed (its side pane or colorway page): no colorway header (the page has it) */
     embedded?: boolean;
+    /** Where Save and Cancel go (`saved` false for Cancel), in place of closing the dialog */
+    onleave?: (saved: boolean) => void;
+    /** Its buttons pinned to the dialog's bottom (off in Yarn Needed's side pane, beside the list) */
+    stickyFooter?: boolean;
     /** The amount and skein size as typed (not yet saved), whenever they change: the colorway page's figures follow them */
     ondraft?: (fields: StashAmountFields) => void;
     /** Several colorways at once: `current` is what they all share */
@@ -142,11 +146,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     forYarn,
     batch,
     embedded = false,
+    onleave,
+    stickyFooter = true,
     ondraft,
   }: Props = $props();
 
-  // Done: back to Yarn Needed's list from its colorway page, else closed
-  const leave = () => (embedded ? dialog.dismiss() : dialog.close());
+  // Saved or canceled: where its opener says, else the dialog closes
+  const leave = (saved = true) => (onleave ? onleave(saved) : dialog.close());
 
   // What was saved when the dialog opened: the form's start, and what an untouched field keeps
   const start = untrack(() => current);
@@ -416,20 +422,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       skeinYards: skeinYardsToSave,
     });
   });
-
-  // Remove Amount: a single colorway's amount, its skein size kept as saved
-  const removable = untrack(() => !batch && !forYarn) && start.amount !== null;
-  async function removeAmount() {
-    if (saving) return;
-    saving = true;
-    const ok = await saveStashAmount(
-      entryId,
-      { ...start, amount: null, amountUnit: null },
-      name,
-    );
-    saving = false;
-    if (ok) leave();
-  }
 </script>
 
 <form
@@ -619,7 +611,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </label>
   {/if}
 
-  <DialogFooter>
+  <DialogFooter sticky={stickyFooter}>
     {#if forYarn && yarnSize}
       <button
         type="button"
@@ -628,15 +620,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
         onclick={() => void saveYarn(null)}>Reset to Default</button
       >
     {/if}
-    {#if removable}
-      <button
-        type="button"
-        class={BTN_SECONDARY}
-        disabled={saving}
-        onclick={() => void removeAmount()}>Remove Amount</button
-      >
-    {/if}
-    <button type="button" class={BTN_SECONDARY} onclick={leave}>Cancel</button>
+    <button type="button" class={BTN_SECONDARY} onclick={() => leave(false)}
+      >Cancel</button
+    >
     <button
       type="submit"
       class={BTN_PRIMARY}

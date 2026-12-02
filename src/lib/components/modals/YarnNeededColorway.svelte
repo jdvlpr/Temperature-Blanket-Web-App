@@ -10,45 +10,36 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  One colorway's page in Yarn Needed (utils/open-yarn-needed.ts), in place of
-  the list with Back to it: opened from a row of the list, or straight from a
-  gauge color's "Yarn Needed ≈ 180 g". The colorway and what it needs, then In My
-  Stash: its need in skeins too, and what's still needed when My Stash holds
-  less (or that there's none in My Stash yet), following the fields as they're
-  typed; the amount and skein size form (StashAmount, embedded: Save and
-  Cancel go back to the list), Add for a colorway that isn't in My Stash
-  (then the form), or, for a guest, a nudge to sign in.
+  A colorway's amount in My Stash, inside Yarn Needed (utils/open-yarn-needed.ts):
+  in the side pane beside the list on wide screens, or on its own page in place
+  of the list (Back to it) on narrow ones. Only My Stash, no figures (the
+  list's row has them): the colorway, then the amount and skein size form
+  (StashAmount, embedded), Add to My Stash for a colorway that isn't in it
+  (then the form), or, for a guest, a nudge to sign in. `onleave` is where
+  Save and Cancel go.
 -->
 <script lang="ts">
   import { page } from '$app/state';
   import { backHereOnClick, signInHref } from '#lib/accounts/redirect.js';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import StashAmount from '#lib/components/modals/StashAmount.svelte';
-  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
   import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
-  import ApproxFigure from '#lib/components/ApproxFigure.svelte';
-  import {
-    colorwayNeed,
-    formatNeededFigure,
-    YARN_MARGIN,
-  } from '#lib/utils/yarn-needed.js';
-  import type { StashAmountFields } from '#lib/stash/amounts.js';
-  import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
-  import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { LogInIcon, PlusIcon } from '@lucide/svelte';
 
   interface Props {
     /** The line's key (needKey) in Yarn Needed */
     lineKey: string;
+    /** Save (`saved`) or Cancel */
+    onleave: (saved: boolean) => void;
+    /** In the side pane: its buttons stay with it, not pinned to the dialog's bottom */
+    pane?: boolean;
   }
 
-  let { lineKey }: Props = $props();
+  let { lineKey, onleave, pane = false }: Props = $props();
 
-  const units = $derived(preferences.value.units ?? 'metric');
   const line = $derived(
     yarnNeededStash.lines.find((each) => each.key === lineKey),
   );
@@ -57,38 +48,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     [line?.brandName, line?.yarnName].filter(Boolean).join(' · '),
   );
 
-  // The amount and skein size as typed in the form below, before Save
-  let draft = $state<StashAmountFields | null>(null);
-  const signedIn = $derived(STASH_ON && myStash.signedIn);
-  const need = $derived(
-    line
-      ? colorwayNeed({
-          padded: line.padded,
-          units,
-          fields: signedIn && line.entry ? (draft ?? line.entry) : null,
-          yarn: catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
-          own: skeinSizeOf(
-            preferences.value.skeinSizes,
-            line.brandId ?? '',
-            line.yarnId ?? '',
-          ),
-        })
-      : null,
-  );
-  // Nothing in My Stash yet: not added, or no amount (signed in, My Stash loaded)
-  const noneYet = $derived(
-    !line || !signedIn || !line.inCatalog || need?.stillNeed
-      ? ''
-      : !line.entry
-        ? myStash.known
-          ? 'None in My Stash yet'
-          : ''
-        : !need?.hasAmount
-          ? 'No amount in My Stash yet'
-          : '',
-  );
-
-  // Straight from a gauge color, the list never loaded My Stash
   $effect(() => loadStash());
 
   let adding = $state(false);
@@ -105,7 +64,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 </script>
 
-<div class="flex flex-col gap-4 px-4 pt-1 pb-4 text-left">
+<div
+  class={[
+    'flex w-full flex-col gap-4 text-left',
+    !pane && 'mx-auto max-w-md px-4 pt-1',
+  ]}
+>
   {#if !line}
     <p class="text-pretty">
       This color isn't in the project's estimate anymore.
@@ -120,75 +84,44 @@ If not, see <https://www.gnu.org/licenses/>. -->
             >{yarnName}</span
           >
         {/if}
-        <span class="mt-1 text-sm tabular-nums">
-          Needs <span class="font-semibold"
-            ><ApproxFigure
-              figure={formatNeededFigure(line.padded, units)}
-            /></span
-          >
-          {#if need?.skeins}
-            <span class="font-semibold">({need.skeins})</span>{/if}
-          {yarnNeededState.soFar ? 'for the days so far' : ''}
-        </span>
-        <span class="text-surface-700-300 text-xs"
-          >Includes {Math.round(YARN_MARGIN * 100)}% extra.</span
-        >
-        <!-- Follows the fields as they're typed -->
-        <span class="text-sm tabular-nums" aria-live="polite">
-          {#if need?.stillNeed}
-            Still need <span class="font-semibold"
-              ><ApproxFigure figure={need.stillNeed} /></span
-            >{#if need.stillNeedSkeins}
-              <span aria-hidden="true">·</span>
-              <span class="font-semibold">{need.stillNeedSkeins}</span>{/if}
-          {:else if noneYet}
-            {noneYet}
-          {/if}
-        </span>
       </p>
     </div>
 
-    {#if STASH_ON && line.inCatalog}
-      <section
-        class="flex flex-col gap-3"
-        aria-labelledby="yarn-colorway-stash"
+    {#if !STASH_ON || !myStash.signedIn}
+      <p class="text-pretty">
+        Sign in to keep track of the yarn you have in My Stash and see it beside
+        what your project needs.
+      </p>
+      <a
+        href={signInHref(page.url)}
+        onclick={backHereOnClick}
+        class="btn preset-tonal-primary self-start"
       >
-        <h3 id="yarn-colorway-stash" class="text-lg font-bold">In My Stash</h3>
-        {#if !myStash.signedIn}
-          <p class="text-pretty">
-            Sign in to keep track of the yarn you have in My Stash and see it
-            beside what your project needs.
-          </p>
-          <a
-            href={signInHref(page.url)}
-            onclick={backHereOnClick}
-            class="btn preset-tonal-primary self-start"
-          >
-            <LogInIcon />
-            Sign In
-          </a>
-        {:else if line.entry}
-          {#key line.entry.entryId}
-            <StashAmount
-              {...stashAmountProps(line.entry, yarnName)}
-              embedded
-              ondraft={(fields) => (draft = fields)}
-            />
-          {/key}
-        {:else if myStash.known}
-          <button
-            type="button"
-            class="btn preset-tonal-primary self-start"
-            disabled={adding}
-            onclick={add}
-          >
-            <PlusIcon />
-            Add to My Stash
-          </button>
-        {:else}
-          <p class="text-surface-700-300" role="status">Loading My Stash…</p>
-        {/if}
-      </section>
+        <LogInIcon />
+        Sign In
+      </a>
+    {:else if line.entry}
+      {#key line.entry.entryId}
+        <StashAmount
+          {...stashAmountProps(line.entry, yarnName)}
+          embedded
+          {onleave}
+          stickyFooter={!pane}
+        />
+      {/key}
+    {:else if myStash.known}
+      <p class="text-pretty">This colorway isn't in My Stash yet.</p>
+      <button
+        type="button"
+        class="btn preset-tonal-primary self-start"
+        disabled={adding}
+        onclick={add}
+      >
+        <PlusIcon />
+        Add to My Stash
+      </button>
+    {:else}
+      <p class="text-surface-700-300" role="status">Loading My Stash…</p>
     {/if}
   {/if}
 </div>

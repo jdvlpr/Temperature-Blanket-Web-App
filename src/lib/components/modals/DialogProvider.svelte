@@ -530,6 +530,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <div
                 bind:this={dialog.scrollElement}
                 tabindex="-1"
+                style:min-height={dialog.heldHeight
+                  ? `${dialog.heldHeight}px`
+                  : undefined}
                 class={[
                   'min-h-0 flex-1 space-y-4 overflow-auto outline-none',
                   // Its content can fill it

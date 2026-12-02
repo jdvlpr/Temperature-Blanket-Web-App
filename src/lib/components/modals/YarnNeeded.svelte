@@ -14,39 +14,64 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  The Yarn Needed dialog (utils/open-yarn-needed.ts: from design Settings, the
-  Project menu, or a gauge color's yarn line): the weight of a test swatch (the first unit of the project, or the
+  The Yarn Needed dialog (utils/open-yarn-needed.ts; as big as Download PDF's,
+  from design Settings, the Project menu, or a gauge color's Yarn Needed tile,
+  which passes `highlight`: that row highlighted and scrolled to). Across the
+  top, the weight of a test swatch (the first unit of the project, or the
   first few when they're small; or the days already made), entered in g or oz,
   kept in grams with how many units it covers in the project's link as `&y=`.
-  From it, what each colorway needs for the days so far, with 10% extra, and
-  what My Stash holds when signed in. A colorway with a yarn opens its own page
-  (YarnNeededColorway: its amount in My Stash), with Back to this list. A
-  small note at the end says how it's worked out (10% extra, no border). Done
-  saves a weight typed but not saved. The sums are in $lib/utils/yarn-needed.ts.
+  Then a note on how it's worked out, and a list in columns: each colorway, what
+  it needs (≈ 180 g, big, with skeins under it), and, signed in, what My
+  Stash holds (and what's still needed when that's less), or Add Amount / Add
+  to My Stash. Picking a colorway with a yarn shows its amount in My Stash
+  (YarnNeededColorway): in a pane beside the list on wide screens, or on a
+  page of its own in place of the list on narrow ones, which comes back here
+  with its row highlighted. Done saves a weight typed but not saved. The sums
+  are in $lib/utils/yarn-needed.ts.
 -->
 <script lang="ts">
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
-  import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import { BTN_PRIMARY, FIELD_GROUP } from '#lib/constants/class-constants.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { openYarnNeededColorway } from '#lib/utils/open-yarn-needed.js';
-  import { ChevronRightIcon } from '@lucide/svelte';
+  import { page } from '$app/state';
+  import { backHereOnClick, signInHref } from '#lib/accounts/redirect.js';
+  import ApproxFigure from '#lib/components/ApproxFigure.svelte';
+  import YarnNeededColorway from '#lib/components/modals/YarnNeededColorway.svelte';
+  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
+  import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
+  import { motion } from '#lib/utils/feedback.svelte.js';
+  import { ChevronRightIcon, PlusIcon, XIcon } from '@lucide/svelte';
+  import { fly } from 'svelte/transition';
+  import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import {
-    inStashText,
     yarnNeededStash,
     type NeedLineWithStash,
   } from '#lib/state/yarn-needed-stash.svelte.js';
-  import { gramsFrom, gramsTo } from '#lib/stash/amounts.js';
+  import { formatInStash, gramsFrom, gramsTo } from '#lib/stash/amounts.js';
   import { pluralize } from '#lib/utils/string-utils.js';
-  import { loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
-  import { MAX_YARN_SWATCH, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
+  import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
+  import {
+    colorwayNeed,
+    formatNeededFigure,
+    MAX_YARN_SWATCH,
+    YARN_MARGIN,
+  } from '#lib/utils/yarn-needed.js';
   import { swatchHint } from '#lib/utils/yarn-swatch.js';
-  import { untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
+
+  interface Props {
+    /** A line's key: its row highlighted and scrolled to (from a gauge color's tile, or back from its page) */
+    highlight?: string;
+  }
+
+  let { highlight }: Props = $props();
 
   type WeightUnit = 'g' | 'oz';
 
@@ -145,6 +170,96 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const units = $derived(preferences.value.units ?? 'metric');
   // A colorway with a yarn has a page of its own (its amount in My Stash)
   const opens = (line: NeedLineWithStash) => STASH_ON && line.inCatalog;
+  const signedIn = $derived(STASH_ON && myStash.signedIn);
+  const stashColumn = $derived(signedIn);
+
+  // Phones: the name on top, then needed and My Stash side by side; wider: three columns
+  const COLUMNS = $derived([
+    'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3',
+    stashColumn
+      ? 'sm:grid-cols-[minmax(0,1fr)_8rem_10rem]'
+      : 'sm:grid-cols-[minmax(0,1fr)_8rem]',
+  ]);
+
+  /** A line's skeins and what's still needed, against what My Stash holds */
+  const needOf = (line: NeedLineWithStash) =>
+    colorwayNeed({
+      padded: line.padded,
+      units,
+      fields: signedIn ? line.entry : null,
+      yarn: catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
+      own: skeinSizeOf(
+        preferences.value.skeinSizes,
+        line.brandId ?? '',
+        line.yarnId ?? '',
+      ),
+    });
+
+  // Wide screens: a colorway's amount in My Stash in a pane beside the list
+  const wide = new MediaQuery('(min-width: 1024px)');
+  let chosen = $state<string | null>(null);
+  const pane = $derived(wide.current && !!chosen);
+  let paneTitle = $state<HTMLElement | null>(null);
+  // The row highlighted: the one in the pane, else the one asked for
+  let marked = $state(untrack(() => highlight ?? null));
+  const markedKey = $derived(pane ? chosen : marked);
+
+  const rowButton = (key: string) =>
+    dialog.scrollElement?.querySelector<HTMLElement>(
+      `[data-line-key="${CSS.escape(key)}"]`,
+    ) ?? null;
+
+  async function choose(key: string) {
+    marked = key;
+    if (!wide.current) {
+      openYarnNeededColorway(key);
+      return;
+    }
+    chosen = key;
+    await tick();
+    paneTitle?.focus({ preventScroll: true });
+  }
+
+  function closePane() {
+    const key = chosen;
+    chosen = null;
+    if (key) tick().then(() => rowButton(key)?.focus({ preventScroll: true }));
+  }
+
+  // Add to My Stash, then its amount (once it's in)
+  let adding = $state<string | null>(null);
+  async function addThenChoose(line: NeedLineWithStash) {
+    if (adding) return;
+    adding = line.key;
+    await addToStash({
+      brandId: line.brandId ?? '',
+      yarnId: line.yarnId ?? '',
+      hex: line.hex ?? '',
+      name: line.name ?? '',
+    });
+    adding = null;
+    if (yarnNeededStash.lines.find((each) => each.key === line.key)?.entry)
+      void choose(line.key);
+  }
+
+  // Opened from a gauge color, or back from a colorway's page: its row in
+  // view with the focus on it, once the dialog has opened (and Back has put
+  // the list back where it was)
+  onMount(() => {
+    const key = untrack(() => highlight);
+    if (!key) return;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const button = rowButton(key);
+        if (!button) return;
+        button.focus({ preventScroll: true });
+        button.closest('li')?.scrollIntoView({
+          block: 'center',
+          behavior: motion.reduced ? 'auto' : 'smooth',
+        });
+      }),
+    );
+  });
 
   function remove() {
     if (previews.active) previews.active.settings.yarnTest = undefined;
@@ -292,38 +407,84 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </p>
 
   {#if result && yarnNeededStash.lines.length}
-    <div class="flex w-full flex-col gap-2">
-      <p class="font-bold">
-        {#if yarnNeededState.soFar}
-          For the {days} {noun} so far
-        {:else}
-          For all {days} {noun}
+    <div
+      class={[
+        'grid w-full items-start gap-4',
+        pane && 'grid-cols-[minmax(0,1fr)_22rem]',
+      ]}
+    >
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="font-bold">
+          {#if yarnNeededState.soFar}
+            For the {days} {noun} so far
+          {:else}
+            For all {days} {noun}
+          {/if}
+        </p>
+        <!-- The columns' names (each cell also says what it is to screen readers) -->
+        <div
+          aria-hidden="true"
+          class={[
+            COLUMNS,
+            'text-surface-700-300 border-surface-200-800 hidden border-b px-2 pb-1 text-xs font-semibold sm:grid',
+          ]}
+        >
+          <span>Yarn</span>
+          <span>Needed</span>
+          {#if stashColumn}<span>In My Stash</span>{/if}
+        </div>
+        <ul class="flex flex-col" aria-label="Yarn needed by colorway">
+          {#each yarnNeededStash.lines as line (line.key)}
+            {@render row(line)}
+          {/each}
+        </ul>
+        {#if STASH_ON && !myStash.signedIn}
+          <p class="text-surface-700-300 text-sm text-pretty">
+            <a
+              class="link"
+              href={signInHref(page.url)}
+              onclick={backHereOnClick}>Sign in</a
+            > to see what's in My Stash beside each yarn.
+          </p>
         {/if}
-      </p>
-      <ul class="-mx-2 flex flex-col" aria-label="Yarn needed by colorway">
-        {#each yarnNeededStash.lines as line (line.key)}
-          {@const stash = inStashText(line, units)}
-          <li>
-            {#if opens(line)}
-              <button
-                type="button"
-                class="hover:bg-surface-200-800 focus-visible:ring-primary-600-400 rounded-container flex w-full min-w-0 items-center gap-3 p-2 text-left focus-visible:ring-2 focus-visible:outline-none"
-                onclick={() => openYarnNeededColorway(line.key)}
-              >
-                {@render row(line, stash)}
-                <ChevronRightIcon
-                  class="icon-sm shrink-0 opacity-50"
-                  aria-hidden="true"
-                />
-              </button>
-            {:else}
-              <div class="flex min-w-0 items-center gap-3 p-2">
-                {@render row(line, stash)}
-              </div>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+      </div>
+
+      {#if pane && chosen}
+        <aside
+          class="card preset-outlined-surface-200-800 sticky top-16 flex flex-col gap-3 p-4"
+          aria-labelledby="yarn-needed-pane-title"
+          in:fly={{ x: 24, duration: motion.reduced ? 0 : 200 }}
+        >
+          <div class="flex items-center gap-2">
+            <h3
+              id="yarn-needed-pane-title"
+              tabindex="-1"
+              bind:this={paneTitle}
+              class="flex-1 text-lg font-bold outline-none"
+            >
+              Amount in My Stash
+            </h3>
+            <button
+              type="button"
+              class="btn-icon hover:preset-tonal-surface"
+              aria-label="Close"
+              title="Close"
+              onclick={closePane}
+            >
+              <XIcon />
+            </button>
+          </div>
+          {#key chosen}
+            <YarnNeededColorway
+              lineKey={chosen}
+              pane
+              onleave={(saved) => {
+                if (!saved) closePane();
+              }}
+            />
+          {/key}
+        </aside>
+      {/if}
     </div>
   {/if}
 </div>
@@ -332,20 +493,105 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <button type="button" class={BTN_PRIMARY} onclick={finish}>Done</button>
 </DialogFooter>
 
-{#snippet row(line: NeedLineWithStash, stash: string | null)}
-  <ColorSwatch hex={line.hex} small />
-  <span class="flex min-w-0 flex-1 flex-col leading-tight">
-    <span class="font-semibold text-pretty break-words">
-      {line.name || line.hex}
+{#snippet row(line: NeedLineWithStash)}
+  {@const need = needOf(line)}
+  {@const held = line.entry
+    ? formatInStash(line.entry, line.inStash, units)
+    : null}
+  {@const marked = line.key === markedKey}
+  <li
+    class={[
+      COLUMNS,
+      'rounded-container relative items-center gap-y-1 p-2',
+      opens(line) && 'hover:bg-surface-200-800',
+      marked && 'bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
+    ]}
+    aria-current={marked ? 'true' : undefined}
+  >
+    <!-- The name is the row's button, its tap area the whole row (the stash
+    cell's own buttons sit above it) -->
+    <span class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+      <ColorSwatch hex={line.hex} small />
+      {#if opens(line)}
+        <button
+          type="button"
+          data-line-key={line.key}
+          class="focus-visible:after:ring-primary-600-400 after:rounded-container flex min-w-0 flex-1 flex-col text-left leading-tight outline-none after:absolute after:inset-0 focus-visible:after:ring-2"
+          onclick={() => choose(line.key)}
+        >
+          {@render names(line)}
+        </button>
+        <ChevronRightIcon
+          class="icon-sm shrink-0 opacity-50 lg:hidden"
+          aria-hidden="true"
+        />
+      {:else}
+        <span class="flex min-w-0 flex-1 flex-col leading-tight">
+          {@render names(line)}
+        </span>
+      {/if}
     </span>
-    {#if line.brandName && line.yarnName}
-      <span class="text-surface-700-300 text-xs text-pretty">
-        {line.brandName} · {line.yarnName}
+
+    <span class="flex flex-col tabular-nums">
+      <span class="sr-only">Needs</span>
+      <span class="text-xl leading-tight font-semibold"
+        ><ApproxFigure
+          figure={formatNeededFigure(line.padded, units)}
+          iconClass="size-[0.7em]"
+        /></span
+      >
+      {#if need.skeins}
+        <span class="text-surface-700-300 text-xs">{need.skeins}</span>
+      {/if}
+    </span>
+
+    {#if stashColumn}
+      <span
+        class="relative z-10 flex flex-col items-end text-right text-sm tabular-nums sm:items-start sm:text-left"
+      >
+        {#if !line.inCatalog}
+          <!-- No yarn: nothing to keep in My Stash -->
+        {:else if line.entry && held}
+          <span><span class="sr-only">In My Stash: </span>{held}</span>
+          {#if need.stillNeed}
+            <span class="text-surface-700-300 text-xs"
+              >Still need <ApproxFigure
+                figure={need.stillNeedSkeins ?? need.stillNeed}
+              /></span
+            >
+          {/if}
+        {:else if line.entry}
+          <button
+            type="button"
+            class="btn btn-sm preset-tonal-primary"
+            onclick={() => choose(line.key)}
+          >
+            <PlusIcon />
+            Add Amount
+          </button>
+        {:else if myStash.known}
+          <button
+            type="button"
+            class="btn btn-sm preset-tonal-primary"
+            disabled={adding === line.key}
+            onclick={() => void addThenChoose(line)}
+          >
+            <PlusIcon />
+            Add to My Stash
+          </button>
+        {/if}
       </span>
     {/if}
-    <YarnNeedStatus {line} compact class="mt-0.5" />
-    {#if stash}
-      <span class="text-surface-700-300 text-xs">{stash}</span>
-    {/if}
+  </li>
+{/snippet}
+
+{#snippet names(line: NeedLineWithStash)}
+  <span class="font-semibold text-pretty break-words">
+    {line.name || line.hex}
   </span>
+  {#if line.brandName && line.yarnName}
+    <span class="text-surface-700-300 text-xs text-pretty">
+      {line.brandName} · {line.yarnName}
+    </span>
+  {/if}
 {/snippet}
