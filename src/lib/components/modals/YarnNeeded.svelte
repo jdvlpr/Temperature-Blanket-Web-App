@@ -171,9 +171,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const signedIn = $derived(STASH_ON && myStash.signedIn);
   const stashColumn = $derived(signedIn);
 
-  // Phones: the name on top, then needed and My Stash side by side; wider: three columns
+  // Phones: the name on top, then needed (its own width) and My Stash (wrapping
+  // in what's left) side by side; wider: three columns
   const COLUMNS = $derived([
-    'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3',
+    'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4',
     stashColumn
       ? 'sm:grid-cols-[minmax(0,1fr)_8rem_10rem]'
       : 'sm:grid-cols-[minmax(0,1fr)_8rem]',
@@ -531,7 +532,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#if stashColumn}
       <!-- Its button opens the colorway's amount in My Stash (the pane, or its page) -->
       <span
-        class="flex flex-col items-end gap-1 text-right text-sm tabular-nums sm:items-start sm:text-left"
+        class="flex min-w-0 flex-col items-end gap-1 text-right text-sm tabular-nums sm:items-start sm:text-left"
       >
         {#if !line.inCatalog}
           <!-- No yarn: nothing to keep in My Stash -->
@@ -580,8 +581,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- In My Stash: its icon, and on phones (no column names) the words -->
 {#snippet inStash(text: string)}
-  <span class="inline-flex items-center gap-1.5">
-    <PackageIcon class="icon-sm shrink-0 opacity-70" aria-hidden="true" />
+  <span class="flex min-w-0 items-start gap-1.5 text-pretty">
+    <PackageIcon
+      class="icon-sm mt-0.5 shrink-0 opacity-70"
+      aria-hidden="true"
+    />
     <span
       ><span class="sr-only hidden sm:inline">In My Stash: </span>{text}<span
         class="sm:hidden"
