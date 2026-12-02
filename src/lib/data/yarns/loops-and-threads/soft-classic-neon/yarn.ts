@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Soft Classic Neon',
   id: 'soft_classic_neon',
   weightId: 'a',
+  skein: { grams: 198, yards: 354 },
 };

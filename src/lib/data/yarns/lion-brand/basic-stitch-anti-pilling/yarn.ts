@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Basic Stitch Anti Pilling',
   id: 'basic_stitch_anti_pilling',
   weightId: 'w',
+  skein: { grams: 100, yards: 185 },
 };

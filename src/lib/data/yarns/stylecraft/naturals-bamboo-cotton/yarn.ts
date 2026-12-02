@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'naturals_bamboo_cotton',
   name: 'Naturals Bamboo + Cotton',
   weightId: 'd',
+  skein: { grams: 100, yards: 273 },
 };

@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Amigurumi Soft',
   id: 'amigurumi_soft',
   weightId: 's',
+  skein: { grams: 65, yards: 164 },
 };

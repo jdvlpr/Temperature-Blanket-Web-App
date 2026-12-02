@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'retro_velvet',
   name: 'Retro Velvet',
   weightId: 'sb',
+  skein: { grams: 280, yards: 306 },
 };

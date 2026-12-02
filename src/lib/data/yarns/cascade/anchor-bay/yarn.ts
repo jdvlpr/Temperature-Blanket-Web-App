@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Anchor Bay',
   id: 'anchor_bay',
   weightId: 'd',
+  skein: { grams: 100, yards: 262 },
 };

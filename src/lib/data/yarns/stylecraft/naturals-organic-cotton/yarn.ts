@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'naturals_organic_cotton',
   name: 'Naturals Organic Cotton',
   weightId: 'd',
+  skein: { grams: 50, yards: 114 },
 };

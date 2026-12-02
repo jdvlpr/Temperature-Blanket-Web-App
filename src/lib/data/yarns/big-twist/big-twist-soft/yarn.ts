@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Big Twist Soft',
   id: 'big_twist_soft',
   weightId: 'a',
+  skein: { grams: 170, yards: 320 },
 };

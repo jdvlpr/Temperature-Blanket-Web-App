@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'basix_chenille_brights',
   name: 'Basix Chenille Brights',
   weightId: 'sb',
+  skein: { grams: 150, yards: 112 },
 };

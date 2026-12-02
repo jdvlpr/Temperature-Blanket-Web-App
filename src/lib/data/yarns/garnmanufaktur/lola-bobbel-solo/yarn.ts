@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'LoLa Bobbel Solo',
   id: 'lola_bobbel_solo',
   weightId: 'a',
+  skein: { grams: 100, yards: 410 },
 };

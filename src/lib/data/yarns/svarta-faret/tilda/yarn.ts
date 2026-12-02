@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'tilda',
   name: 'Tilda',
   weightId: 's',
+  skein: { grams: 50, yards: 164 },
 };

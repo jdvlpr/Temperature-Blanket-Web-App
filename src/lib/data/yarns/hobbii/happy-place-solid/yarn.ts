@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Happy Place Solid',
   id: 'happy_place_solid',
   weightId: 'd',
+  skein: { grams: 100, yards: 273 },
 };

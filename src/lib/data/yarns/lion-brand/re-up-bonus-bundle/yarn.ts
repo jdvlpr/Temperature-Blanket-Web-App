@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Re-Up Bonus Bundle',
   id: 're_up_bonus_bundle',
   weightId: 'w',
+  skein: { grams: 397, yards: 651 },
 };

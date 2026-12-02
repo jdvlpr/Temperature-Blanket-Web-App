@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Winter Glow Solid',
   id: 'winter_glow_solid',
   weightId: 'd',
+  skein: { grams: 100, yards: 383 },
 };

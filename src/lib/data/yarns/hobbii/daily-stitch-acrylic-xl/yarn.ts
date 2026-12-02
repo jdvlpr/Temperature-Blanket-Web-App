@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Daily Stitch Acrylic XL',
   id: 'daily_stitch_acrylic_xl',
   weightId: 'w',
+  skein: { grams: 100, yards: 191 },
 };

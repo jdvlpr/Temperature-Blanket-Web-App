@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Twister Solid',
   id: 'twister_solid',
   weightId: 's',
+  skein: { grams: 100, yards: 437 },
 };

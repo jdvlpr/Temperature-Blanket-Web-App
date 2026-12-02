@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'heyfield_bonus_dk',
   name: 'Heyfield Bonus DK',
   weightId: 'd',
+  skein: { grams: 100, yards: 306 },
 };

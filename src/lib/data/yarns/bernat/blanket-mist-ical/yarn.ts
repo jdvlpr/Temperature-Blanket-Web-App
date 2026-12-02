@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Blanket Mist-ical',
   id: 'blanket_mist_ical',
   weightId: 'sb',
+  skein: { grams: 300, yards: 220 },
 };

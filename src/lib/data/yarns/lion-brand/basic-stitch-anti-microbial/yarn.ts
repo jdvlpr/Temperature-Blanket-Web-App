@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Basic Stitch Anti-Microbial',
   id: 'basic_stitch_anti_microbial',
   weightId: 'w',
+  skein: { grams: 100, yards: 186 },
 };

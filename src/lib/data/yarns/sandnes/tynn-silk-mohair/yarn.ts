@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'tynn_silk_mohair',
   name: 'Tynn Silk Mohair',
   weightId: 'l',
+  skein: { grams: 25, yards: 232 },
 };

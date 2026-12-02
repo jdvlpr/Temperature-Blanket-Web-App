@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'petiteknit_double_sunday',
   name: 'Petiteknit Double Sunday',
   weightId: 'd',
+  skein: { grams: 50, yards: 118 },
 };

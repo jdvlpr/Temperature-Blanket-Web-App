@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Classic Crochet Thread 10',
   id: 'classic_crochet_thread_10',
   weightId: 't',
+  skein: { grams: 60, yards: 350 },
 };

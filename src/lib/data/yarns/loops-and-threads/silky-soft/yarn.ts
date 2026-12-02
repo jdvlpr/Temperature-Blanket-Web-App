@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Silky Soft',
   id: 'silky_soft',
   weightId: 'd',
+  skein: { grams: 170, yards: 342 },
 };

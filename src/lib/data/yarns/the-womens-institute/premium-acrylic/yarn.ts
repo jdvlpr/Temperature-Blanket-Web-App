@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'premium_acrylic',
   name: 'Premium Acrylic',
   weightId: 'd',
+  skein: { grams: 100, yards: 273 },
 };

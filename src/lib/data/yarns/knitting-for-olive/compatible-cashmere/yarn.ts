@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Compatible Cashmere',
   id: 'compatible_cashmere',
   weightId: 'l',
+  skein: { grams: 25, yards: 164 },
 };

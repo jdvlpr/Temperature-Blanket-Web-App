@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Flinders Cotton 8 Ply',
   id: 'flinders_cotton_8_ply',
   weightId: 'd',
+  skein: { grams: 50, yards: 126 },
 };

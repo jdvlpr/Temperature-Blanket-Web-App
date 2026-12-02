@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Color Theory',
   id: 'color_theory',
   weightId: 'w',
+  skein: { grams: 100, yards: 246 },
 };

@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Organic Cotton Worsted',
   id: 'organic_cotton_worsted',
   weightId: 'w',
+  skein: { grams: 100, yards: 150 },
 };

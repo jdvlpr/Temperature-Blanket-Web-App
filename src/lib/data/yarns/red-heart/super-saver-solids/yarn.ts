@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'super_saver_solids',
   name: 'Super Saver Solids',
   weightId: 'w',
+  skein: { grams: 198, yards: 364 },
 };

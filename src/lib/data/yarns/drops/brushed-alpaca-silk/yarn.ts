@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Brushed Alpaca Silk',
   id: 'brushed_alpaca_silk',
   weightId: 'w', // Worsted weight
+  skein: { grams: 25, yards: 153 },
 };

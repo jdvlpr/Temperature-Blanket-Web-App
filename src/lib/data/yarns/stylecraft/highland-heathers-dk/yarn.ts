@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   id: 'highland_heathers_dk',
   name: 'Highland Heathers DK',
   weightId: 'd',
+  skein: { grams: 100, yards: 297 },
 };

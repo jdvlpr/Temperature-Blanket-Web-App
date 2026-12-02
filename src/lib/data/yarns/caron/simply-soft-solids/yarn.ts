@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Simply Soft Solids',
   id: 'simply_soft_solids',
   weightId: 'w',
+  skein: { grams: 170, yards: 315 },
 };

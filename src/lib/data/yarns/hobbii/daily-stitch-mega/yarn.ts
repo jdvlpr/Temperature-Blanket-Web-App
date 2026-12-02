@@ -6,4 +6,5 @@ export const yarn: Yarn = {
   name: 'Daily Stitch Mega',
   id: 'daily_stitch_mega',
   weightId: 'd',
+  skein: { grams: 400, yards: 1531 },
 };
