@@ -135,10 +135,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     return true;
   }
 
-  // Done: a weight typed and not saved is saved first (an error keeps it open)
+  // Done: a weight typed and not saved is saved first (an error keeps it
+  // open); back to the Project menu when opened from it, else closed
   function finish() {
     if (editing && text.trim() && !save()) return;
-    dialog.close();
+    dialog.dismiss();
   }
 
   const units = $derived(preferences.value.units ?? 'metric');

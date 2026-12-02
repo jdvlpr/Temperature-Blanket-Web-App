@@ -38,8 +38,11 @@ export function openYarnNeeded(lineKey?: string) {
   });
   if (!lineKey) return;
   openYarnNeededColorway(lineKey);
-  // It opened by itself: no slide in from the list
+  // It opened by itself: no slide in from the list, and Back finds the list
+  // at its top (not where the last dialog was scrolled)
   dialog.direction = 'none';
+  const list = dialog.stack.at(-1);
+  if (list) list.scrollTop = 0;
 }
 
 /** A colorway's page, in place of the Yarn Needed list (opened from it) */
