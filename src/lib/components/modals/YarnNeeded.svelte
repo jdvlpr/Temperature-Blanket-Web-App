@@ -434,7 +434,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span>Needed</span>
           {#if stashColumn}<span>In My Stash</span>{/if}
         </div>
-        <ul class="flex flex-col" aria-label="Yarn needed by colorway">
+        <ul
+          class="divide-surface-200-800 flex flex-col divide-y"
+          aria-label="Yarn needed by colorway"
+        >
           {#each yarnNeededStash.lines as line (line.key)}
             {@render row(line)}
           {/each}
@@ -503,8 +506,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <li
     class={[
       COLUMNS,
-      'rounded-container items-center gap-y-1 p-2',
-      marked && 'bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
+      'items-center gap-y-1 px-2 py-3',
+      marked &&
+        'rounded-container bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
     ]}
     aria-current={marked ? 'true' : undefined}
     data-line-key={line.key}
