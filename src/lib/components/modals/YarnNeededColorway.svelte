@@ -28,7 +28,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
   import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
-  import { formatNeeded } from '#lib/utils/yarn-needed.js';
+  import { formatNeeded, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
   import { LogInIcon, PlusIcon } from '@lucide/svelte';
 
   interface Props {
@@ -85,6 +85,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >
           {yarnNeededState.soFar ? 'for the days so far' : ''}
         </span>
+        <span class="text-surface-700-300 text-xs"
+          >Includes {Math.round(YARN_MARGIN * 100)}% extra.</span
+        >
       </p>
     </div>
 

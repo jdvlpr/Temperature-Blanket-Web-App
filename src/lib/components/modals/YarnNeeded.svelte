@@ -15,13 +15,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   The Yarn Needed dialog (utils/open-yarn-needed.ts: from design Settings, the
-  Project menu, or a gauge color's "Needs about 180 g"): what it does, always
-  first; then the weight of a test swatch (the first unit of the project, or the
+  Project menu, or a gauge color's yarn line): the weight of a test swatch (the first unit of the project, or the
   first few when they're small; or the days already made), entered in g or oz,
   kept in grams with how many units it covers in the project's link as `&y=`.
   From it, what each colorway needs for the days so far, with 10% extra, and
   what My Stash holds when signed in. A colorway with a yarn opens its own page
-  (YarnNeededColorway: its amount in My Stash), with Back to this list. Done
+  (YarnNeededColorway: its amount in My Stash), with Back to this list. A
+  small note at the end says how it's worked out (10% extra, no border). Done
   saves a weight typed but not saved. The sums are in $lib/utils/yarn-needed.ts.
 -->
 <script lang="ts">
@@ -183,13 +183,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <div class="flex flex-col items-start gap-4 px-4 pt-1 text-left">
-  <p class="text-pretty">
-    Weigh a small test swatch made with your yarn, and this works out about how
-    much of each color your project needs. Each amount includes {Math.round(
-      YARN_MARGIN * 100,
-    )}% extra for tails and tension. Border and joining yarn aren't included.
-  </p>
-
   {#if measure && !editing}
     <div class="flex w-full flex-col gap-1">
       <p class="text-pretty" data-testid="yarn-test-summary">
@@ -327,6 +320,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </ul>
     </div>
   {/if}
+
+  <p class="text-surface-700-300 text-sm text-pretty">
+    Worked out from your test swatch's weight. Includes {Math.round(
+      YARN_MARGIN * 100,
+    )}% extra for tails and tension; border and joining yarn aren't included.
+  </p>
 </div>
 
 <DialogFooter>
