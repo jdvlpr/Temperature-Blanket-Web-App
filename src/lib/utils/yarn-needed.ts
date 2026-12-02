@@ -243,10 +243,6 @@ export function roundUpWeight(grams: number, units: Unit): number {
 export const formatNeededFigure = (padded: number, units: Unit): string =>
   formatWeight(roundUpWeight(padded, units), units);
 
-/** "about 180 g": spelled out, as a "~" can read as a minus sign */
-export const formatNeeded = (padded: number, units: Unit): string =>
-  `about ${formatNeededFigure(padded, units)}`;
-
 /**
  * Against what My Stash holds (null: not in it, or no amount known): how much
  * short, by the figure shown (null when it covers it or the amount isn't known)
@@ -327,7 +323,7 @@ export function colorwayNeed({
   skeins: string | null;
   /** Whether My Stash has an amount for it */
   hasAmount: boolean;
-  /** What's still needed ("about 80 g"), or null when it has enough or no amount */
+  /** What's still needed ("80 g", shown as about that), or null when it has enough or no amount */
   stillNeed: string | null;
   stillNeedSkeins: string | null;
 } {
@@ -339,7 +335,7 @@ export function colorwayNeed({
   return {
     skeins: skeinsOf(roundUpWeight(padded, units)),
     hasAmount: typeof fields?.amount === 'number' && !!fields.amountUnit,
-    stillNeed: short === null ? null : formatNeeded(short, units),
+    stillNeed: short === null ? null : formatNeededFigure(short, units),
     stillNeedSkeins: short === null ? null : skeinsOf(short),
   };
 }

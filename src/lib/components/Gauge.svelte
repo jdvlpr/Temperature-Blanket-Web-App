@@ -40,6 +40,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/state/gauges-state.svelte.js';
   import { dialog, drawerState } from '#lib/state/page-state.svelte.js';
   import { previewHighlight } from '#lib/state/preview-state.svelte.js';
+  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import type { GaugeSettingsType } from '#lib/types/gauge-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -49,6 +50,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     shuffleColors,
   } from '#lib/utils/color-utils.js';
   import { historyChange } from '#lib/utils/feedback.svelte.js';
+  import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { STASH_ON } from '#lib/utils/stash-actions.js';
   import {
     BlendIcon,
@@ -57,6 +59,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CircleCheckIcon,
     ClipboardPasteIcon,
     PackageIcon,
+    ScaleIcon,
     ImageIcon,
     LandmarkIcon,
     LibraryBigIcon,
@@ -73,6 +76,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Pointing at or focusing a color highlights the days in that yarn on the preview
   let highlightIndex: number | null = $state(null);
+  // No test swatch yet (or nothing to weigh it against): no yarn to show
+  let noYarnNeeded = $derived(!yarnNeededState.result?.lines.length);
   // A new palette (an edit, undo, or new scheme) re-creates the swatches, so
   // the one pointed at may be gone; it's highlighted again on the next hover
   $effect.pre(() => {
@@ -381,7 +386,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/if}
       {#if inProject}
         <!-- A project's list also has Days in ranges -->
-        <ListOptions bind:layout={preferences.value.layout} fillOption>
+        <ListOptions
+          bind:layout={preferences.value.layout}
+          fillOption
+          onselect={(value) => {
+            if (value === 'add-test-swatch') openYarnNeeded();
+          }}
+        >
           <!-- Stays open, so the check shows it took -->
           <Menu.OptionItem
             type="checkbox"
@@ -394,28 +405,40 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <CalendarDaysIcon class="shrink-0" aria-hidden="true" />
             <span class="flex min-w-0 flex-1 flex-col">
               <span>Days in ranges</span>
-              <span class="text-surface-700-300 text-xs"
-                >How many fall in each</span
-              >
             </span>
             <MenuCheckbox checked={showDaysInRange.value} />
           </Menu.OptionItem>
+          <!-- With no test swatch there's nothing to show: shown but not
+          chosen (aria-disabled, as in the ⋮ menus, so it's still reached and
+          says why), keeping its saved check, with a way to add one -->
           <Menu.OptionItem
             type="checkbox"
             value="yarn-details"
             checked={preferences.value.yarnDetails !== false}
             closeOnSelect={false}
-            onCheckedChange={(checked) =>
-              (preferences.value.yarnDetails = checked)}
+            onCheckedChange={(checked) => {
+              if (!noYarnNeeded) preferences.value.yarnDetails = checked;
+            }}
             class={menuItemClass}
+            aria-disabled={noYarnNeeded ? 'true' : undefined}
           >
             <PackageIcon class="shrink-0" aria-hidden="true" />
             <span class="flex min-w-0 flex-1 flex-col">
-              <span>Yarn Details</span>
-              <span class="text-surface-700-300 text-xs">Needed</span>
+              <span>Yarn Needed</span>
+              {#if noYarnNeeded}
+                <span class="text-surface-700-300 text-xs"
+                  >Add a test swatch first</span
+                >
+              {/if}
             </span>
             <MenuCheckbox checked={preferences.value.yarnDetails !== false} />
           </Menu.OptionItem>
+          {#if noYarnNeeded}
+            <Menu.Item value="add-test-swatch" class={menuItemClass}>
+              <ScaleIcon class="shrink-0" aria-hidden="true" />
+              <span class="min-w-0 flex-1">Add Test Swatch…</span>
+            </Menu.Item>
+          {/if}
         </ListOptions>
       {:else}
         <ListOptions bind:layout={preferences.value.layout} fillOption />

@@ -59,7 +59,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <Menu.Positioner>
       <Menu.Content class="{menuContentClass} min-w-64">
         <Menu.ItemGroup>
-          <MenuSectionLabel text="Display" />
+          <!-- A menu of one section needs no name for it -->
+          {#if values?.length}
+            <MenuSectionLabel text="Display" />
+          {/if}
           <!-- Each stays open, so the check shows it took -->
           <Menu.OptionItem
             type="checkbox"
@@ -84,6 +87,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {#if values?.length}
           <Menu.ItemGroup>
             <MenuSectionLabel text="Values" />
+            <p class="text-surface-700-300 max-w-56 px-3 pt-1 pb-2 text-xs">
+              Also in the chart and summary
+            </p>
             {#each values as id (id)}
               {@const on = !!weather.table.showParameters[id]}
               <Menu.OptionItem
@@ -108,9 +114,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 <MenuCheckbox checked={on} />
               </Menu.OptionItem>
             {/each}
-            <p class="text-surface-700-300 max-w-56 px-3 pt-1 pb-2 text-xs">
-              Also in the chart and the summary above.
-            </p>
           </Menu.ItemGroup>
         {/if}
       </Menu.Content>

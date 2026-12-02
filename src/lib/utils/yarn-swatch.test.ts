@@ -65,7 +65,7 @@ describe('swatchDetail', () => {
 
   it('makes the hint', () => {
     expect(swatchHint('Jan 1, 2025', '1 row of 300 stitches')).toBe(
-      'Make a test swatch for Jan 1, 2025 (1 row of 300 stitches), weigh it, and enter its weight here.',
+      'Make a test swatch for Jan 1, 2025 (1 row of 300 stitches). Enter its weight here.',
     );
   });
 });

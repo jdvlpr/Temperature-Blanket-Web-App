@@ -12,7 +12,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   One colorway's page in Yarn Needed (utils/open-yarn-needed.ts), in place of
   the list with Back to it: opened from a row of the list, or straight from a
-  gauge color's "Needs about 180 g". The colorway and what it needs, then In My
+  gauge color's "Yarn Needed ≈ 180 g". The colorway and what it needs, then In My
   Stash: its need in skeins too, and what's still needed when My Stash holds
   less (or that there's none in My Stash yet), following the fields as they're
   typed; the amount and skein size form (StashAmount, embedded: Save and
@@ -30,9 +30,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
   import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
+  import ApproxFigure from '#lib/components/ApproxFigure.svelte';
   import {
     colorwayNeed,
-    formatNeeded,
+    formatNeededFigure,
     YARN_MARGIN,
   } from '#lib/utils/yarn-needed.js';
   import type { StashAmountFields } from '#lib/stash/amounts.js';
@@ -121,16 +122,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {/if}
         <span class="mt-1 text-sm tabular-nums">
           Needs <span class="font-semibold"
-            >{formatNeeded(line.padded, units)}</span
-          >{#if need?.skeins}
-            <span aria-hidden="true">·</span>
-            <span class="font-semibold">{need.skeins}</span>{/if}
+            ><ApproxFigure
+              figure={formatNeededFigure(line.padded, units)}
+            /></span
+          >
+          {#if need?.skeins}
+            <span class="font-semibold">({need.skeins})</span>{/if}
           {yarnNeededState.soFar ? 'for the days so far' : ''}
         </span>
+        <span class="text-surface-700-300 text-xs"
+          >Includes {Math.round(YARN_MARGIN * 100)}% extra.</span
+        >
         <!-- Follows the fields as they're typed -->
         <span class="text-sm tabular-nums" aria-live="polite">
           {#if need?.stillNeed}
-            Still need <span class="font-semibold">{need.stillNeed}</span
+            Still need <span class="font-semibold"
+              ><ApproxFigure figure={need.stillNeed} /></span
             >{#if need.stillNeedSkeins}
               <span aria-hidden="true">·</span>
               <span class="font-semibold">{need.stillNeedSkeins}</span>{/if}
@@ -138,9 +145,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {noneYet}
           {/if}
         </span>
-        <span class="text-surface-700-300 text-xs"
-          >Includes {Math.round(YARN_MARGIN * 100)}% extra.</span
-        >
       </p>
     </div>
 

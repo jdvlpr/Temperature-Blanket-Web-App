@@ -14,19 +14,20 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  What a colorway needs for the project ("about 180 g"); nothing about My
+  What a colorway needs for the project ("≈ 180 g"); nothing about My
   Stash, which is YarnLines' to say. Compact (a gauge's color row) says "Needs
-  about 180 g".
+  ≈ 180 g".
 -->
 <script lang="ts">
   import { mutedText } from '#lib/components/yarn-colorways/fill-with-color.js';
   import type { NeedLineWithStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
-  import { formatNeeded } from '#lib/utils/yarn-needed.js';
+  import ApproxFigure from '#lib/components/ApproxFigure.svelte';
+  import { formatNeededFigure } from '#lib/utils/yarn-needed.js';
 
   interface Props {
     line: NeedLineWithStash;
-    /** "Needs about 180 g" on one line, for a row of the gauge */
+    /** "Needs ≈ 180 g" on one line, for a row of the gauge */
     compact?: boolean;
     /** On a yarn's color: no dimmed or tinted text, which could lose contrast */
     filled?: boolean;
@@ -48,6 +49,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 >
   <span class="{mutedText(filled)} whitespace-nowrap">
     {#if compact}Needs
-    {/if} <span class="font-semibold">{formatNeeded(line.padded, units)}</span>
+    {/if}
+    <span class="font-semibold"
+      ><ApproxFigure figure={formatNeededFigure(line.padded, units)} /></span
+    >
   </span>
 </span>

@@ -14,7 +14,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Opens the Yarn Needed dialog (from design Settings, the Project menu, or a
-// gauge color's "Needs about 180 g"). It's returnable, so a colorway's page
+// gauge color's Yarn Needed tile). It's returnable, so a colorway's page
 // opens in its place with Back to the list.
 
 import YarnNeeded from '#lib/components/modals/YarnNeeded.svelte';

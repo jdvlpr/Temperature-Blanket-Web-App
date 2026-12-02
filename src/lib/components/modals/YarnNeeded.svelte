@@ -285,6 +285,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </form>
   {/if}
 
+  <p class="text-surface-700-300 text-sm text-pretty">
+    Yarn needed is an estimation. The calculated amounts include {Math.round(
+      YARN_MARGIN * 100,
+    )}% extra for tails and tension. Border and joining yarn aren't included.
+  </p>
+
   {#if result && yarnNeededStash.lines.length}
     <div class="flex w-full flex-col gap-2">
       <p class="font-bold">
@@ -320,12 +326,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </ul>
     </div>
   {/if}
-
-  <p class="text-surface-700-300 text-sm text-pretty">
-    Worked out from your test swatch's weight. Includes {Math.round(
-      YARN_MARGIN * 100,
-    )}% extra for tails and tension; border and joining yarn aren't included.
-  </p>
 </div>
 
 <DialogFooter>

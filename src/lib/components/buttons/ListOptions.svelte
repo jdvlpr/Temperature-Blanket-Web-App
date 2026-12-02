@@ -95,6 +95,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     count = 0,
     onclear,
     disabled = false,
+    onselect,
     children,
   }: {
     label?: string;
@@ -128,6 +129,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     disabled?: boolean;
     /** The page's own Display rows, after the built-in ones */
     children?: Snippet;
+    /** A page's own row (a `Menu.Item` in `children`) chosen, by its value */
+    onselect?: (value: string) => void;
   } = $props();
 
   const drill = provideMenuDrill();
@@ -138,6 +141,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   let isSpaced = $derived(spaced(layout ?? 'grid'));
   let hasDisplay = $derived(layout !== undefined || fillOption || !!children);
+  // A menu of one section needs no name for it: the button says View
+  let hasSort = $derived(!!(sorts?.length && sort && onsort));
+  let labelSections = $derived(
+    [hasSort, hasDisplay, filters.length > 0].filter(Boolean).length > 1,
+  );
   let submenuLabel = $derived(
     submenu?.choices.find((choice) => choice.value === submenu.current)
       ?.label ?? '',
@@ -156,6 +164,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }}
     onSelect={({ value }) => {
       if (value === 'clear-filters') onclear?.();
+      else onselect?.(value);
     }}
   >
     <Menu.Trigger class={menuTriggerClass} {disabled}>
@@ -173,7 +182,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <Menu.Content class="{menuContentClass} pointer-events-auto min-w-64">
           {#if sorts?.length && sort && onsort}
             <Menu.ItemGroup>
-              {#if drill.showsMenu}
+              {#if drill.showsMenu && labelSections}
                 <MenuSectionLabel text="Sort" />
               {/if}
               <span id="{uid}-reverse" class="sr-only"
@@ -259,7 +268,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
           {#if hasDisplay && drill.showsMenu}
             <Menu.ItemGroup>
-              <MenuSectionLabel text="Display" />
+              {#if labelSections}
+                <MenuSectionLabel text="Display" />
+              {/if}
               <!-- Stay open, so the check shows it took -->
               {#if layout !== undefined}
                 <Menu.OptionItem
@@ -320,7 +331,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
           {#if filters.length}
             <Menu.ItemGroup>
-              {#if drill.showsMenu}
+              {#if drill.showsMenu && labelSections}
                 <MenuSectionLabel text="Filter" />
               {/if}
               {#each filters as filter (filter.label)}

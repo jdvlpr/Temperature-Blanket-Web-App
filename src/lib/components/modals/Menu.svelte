@@ -404,7 +404,7 @@ the same color) says it's waiting here -->
 
     <!-- How far it's made: the Progress dialog, the one place it's set -->
     {#if hasProject}
-      <PanelGroup heading="Progress">
+      <PanelGroup label="Progress">
         <li>
           <button
             type="button"

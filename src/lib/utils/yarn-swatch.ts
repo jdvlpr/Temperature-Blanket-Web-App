@@ -76,6 +76,6 @@ export function swatchDetail({
   return units === 1 ? `1 ${noun}` : `the first ${units} ${noun}s`;
 }
 
-/** "Make a test swatch for Jan 1, 2025 (1 row of 300 stitches), weigh it, and enter its weight here." */
+/** "Make a test swatch for Jan 1, 2025 (1 row of 300 stitches). Enter its weight here." */
 export const swatchHint = (dates: string, detail: string) =>
-  `Make a test swatch for ${dates} (${detail}), weigh it, and enter its weight here.`;
+  `Make a test swatch for ${dates} (${detail}). Enter its weight here.`;

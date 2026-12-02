@@ -54,6 +54,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
+  import MenuSectionLabel from '#lib/components/buttons/MenuSectionLabel.svelte';
   import {
     menuContentClass,
     menuItemClass,
@@ -186,13 +187,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
         class={[menuContentClass, items.some((item) => item.detail) && 'w-72']}
       >
         {#each groups as group, i (group.items[0].value)}
-          {#if i > 0}<Menu.Separator />{/if}
+          <!-- A heading is set into its own line, so no separator above it -->
+          {#if i > 0 && !group.heading}<Menu.Separator />{/if}
           {#if group.heading}
             <Menu.ItemGroup>
-              <Menu.ItemGroupLabel
-                class="text-surface-700-300 px-2 py-1 text-xs"
-                >{group.heading}</Menu.ItemGroupLabel
-              >
+              <MenuSectionLabel text={group.heading} />
               {#each group.items as item (item.value)}
                 {@render row(item)}
               {/each}

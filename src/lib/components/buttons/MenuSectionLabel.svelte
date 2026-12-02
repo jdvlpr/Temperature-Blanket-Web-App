@@ -15,7 +15,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   A menu section's name, very small, set into the line above it (Sort,
-  Display, Filter in a View menu). Goes first inside a `Menu.ItemGroup`.
+  Display, Filter in a View menu; every menu's group headings). Goes first
+  inside a `Menu.ItemGroup`, in place of a separator.
 -->
 <script lang="ts">
   import { Menu } from '@skeletonlabs/skeleton-svelte';

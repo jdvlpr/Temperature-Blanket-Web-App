@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import {
   colorwayNeed,
   formatSkeins,
-  formatNeeded,
+  formatNeededFigure,
   needKey,
   parseYarnHash,
   sameMeasure,
@@ -293,9 +293,9 @@ describe('weights', () => {
     expect(roundUpWeight(176.4, 'metric')).toBe(180);
     expect(roundUpWeight(180, 'metric')).toBe(180);
     expect(roundUpWeight(0, 'metric')).toBe(0);
-    expect(formatNeeded(176.4, 'metric')).toBe('about 180 g');
-    expect(formatNeeded(28.3495 * 2, 'imperial')).toBe('about 2 oz');
-    expect(formatNeeded(28.3495 * 2.01, 'imperial')).toBe('about 2.1 oz');
+    expect(formatNeededFigure(176.4, 'metric')).toBe('180 g');
+    expect(formatNeededFigure(28.3495 * 2, 'imperial')).toBe('2 oz');
+    expect(formatNeededFigure(28.3495 * 2.01, 'imperial')).toBe('2.1 oz');
   });
 
   it('is short by the figure shown less what is in My Stash, or not short', () => {
@@ -369,7 +369,7 @@ describe('colorwayNeed', () => {
     });
     expect(need.skeins).toBe('1.8 skeins');
     expect(need.hasAmount).toBe(true);
-    expect(need.stillNeed).toBe('about 80 g');
+    expect(need.stillNeed).toBe('80 g');
     expect(need.stillNeedSkeins).toBe('0.8 skeins');
   });
   it('says nothing more when My Stash has enough, or no amount', () => {

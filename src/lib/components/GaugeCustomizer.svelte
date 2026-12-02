@@ -213,6 +213,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let showDays = $derived(
     showRanges && showDaysInRange.value && !!weather.data?.length,
   );
+  // Yarn Details: what a color needs, a tile just before its days
+  const needLineFor = (color: Color) =>
+    showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined;
+  // Tiles after the range (the yarn needed, then the days): a row's own
+  // columns where there's room, so every row has the same ones
+  let showTiles = $derived(
+    showDays || gauge.colors.some((color: Color) => !!needLineFor(color)),
+  );
   // View › Fill with color: each color's card or row takes its color
   let filled = $derived(fillWithColor.on);
   // View › Space between: cards or rows apart, or meeting in one block
@@ -873,13 +881,13 @@ and glows on undo or redo. -->
 {/snippet}
 
 <!-- Yarn Details (the palette card's View menu, on by default): what each color
-needs, beside the yarn's button (a button can't hold the button opening Yarn
-Needed on that colorway) -->
-{#snippet yarnLines(color: Color)}
-  {@const needLine =
-    showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined}
+needs, a tile just before its days in each range and wrapping with them (a
+button can't hold the button opening Yarn Needed on that colorway). `card`: a
+grid card's, a row like the days while the card is narrow. -->
+{#snippet yarnLines(color: Color, card: boolean)}
+  {@const needLine = needLineFor(color)}
   {#if needLine}
-    <YarnLines line={needLine} {filled} />
+    <YarnLines line={needLine} {filled} {card} />
   {/if}
 {/snippet}
 
@@ -1329,16 +1337,18 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
         </div>
         <div class="@container flex flex-1 flex-col gap-1 p-2 text-left">
           {@render yarn(index, color, false)}
-          {@render yarnLines(color)}
           <!-- At the bottom, so they line up with the cards beside it -->
           {#if showRanges}
             <div class="mt-auto flex">{@render range(index, false)}</div>
           {/if}
-          {#if showDays}
+          {#if showDays || needLineFor(color)}
             <div
               class="grid grid-cols-[minmax(0,1fr)] gap-1 @[15rem]:auto-cols-fr @[15rem]:grid-flow-col @[15rem]:grid-cols-none"
             >
-              {@render daysCells(index, true)}
+              {@render yarnLines(color, true)}
+              {#if showDays}
+                {@render daysCells(index, true)}
+              {/if}
             </div>
           {/if}
         </div>
@@ -1346,7 +1356,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
         <!-- One line where there's room; on a phone, the range and days go on
         a second line under the yarn. Every row has the same columns, so they line up. -->
         <div
-          class="grid items-center gap-x-2 gap-y-1 p-2 text-left {showDays
+          class="grid items-center gap-x-2 gap-y-1 p-2 text-left {showTiles
             ? 'grid-cols-[3rem_minmax(0,1fr)_auto] @2xl:grid-cols-[3rem_minmax(0,1fr)_auto_auto_auto]'
             : showRanges
               ? 'grid-cols-[3rem_minmax(0,1fr)_auto] @lg:grid-cols-[3rem_minmax(0,1fr)_auto_auto]'
@@ -1362,7 +1372,6 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
           >
             <span class="flex min-w-0 flex-col items-start">
               {@render yarn(index, color, swatchShown)}
-              {@render yarnLines(color)}
             </span>
           </span>
           {#if showRanges}
@@ -1370,26 +1379,31 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
             <span
               class="col-span-3 col-start-1 row-start-2 flex flex-wrap items-center gap-1 pl-1 {filled
                 ? '@sm:pl-[3.5rem]'
-                : '@sm:pl-[7.25rem]'} {showDays
+                : '@sm:pl-[7.25rem]'} {showTiles
                 ? '@2xl:contents'
                 : '@lg:contents'}"
             >
               <span
-                class="flex max-w-full min-w-0 {showDays
+                class="flex max-w-full min-w-0 {showTiles
                   ? '@2xl:col-start-3 @2xl:row-start-1'
                   : '@lg:col-start-3 @lg:row-start-1'}"
               >
                 {@render range(index, true)}
               </span>
-              {#if showDays}
-                <span class="flex gap-1 @2xl:col-start-4 @2xl:row-start-1">
-                  {@render daysCells(index, false)}
+              {#if showTiles}
+                <span
+                  class="flex flex-wrap gap-1 @2xl:col-start-4 @2xl:row-start-1"
+                >
+                  {@render yarnLines(color, false)}
+                  {#if showDays}
+                    {@render daysCells(index, false)}
+                  {/if}
                 </span>
               {/if}
             </span>
           {/if}
           <span
-            class="col-start-3 row-start-1 flex justify-center {showDays
+            class="col-start-3 row-start-1 flex justify-center {showTiles
               ? '@2xl:col-start-5'
               : showRanges
                 ? '@lg:col-start-4'

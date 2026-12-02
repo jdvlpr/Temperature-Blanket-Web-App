@@ -21,6 +21,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 -->
 <script lang="ts">
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
+  import MenuSectionLabel from '#lib/components/buttons/MenuSectionLabel.svelte';
   import {
     menuContentClass,
     menuPositioning,
@@ -306,53 +307,56 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <Menu.Positioner class={drillPositionerClass}>
       <Menu.Content class="{menuContentClass} pointer-events-auto">
         {#if options}
-          <MenuSubmenu
-            label="Auto ranges"
-            icon={WandSparklesIcon}
-            current={generatedAs && generatedAs !== 'manual'
-              ? generatedLabel
-              : 'Not in use'}
-          >
-            {#if options.isCustomRanges}
-              <p class="text-surface-700-300 max-w-64 px-2 py-1 text-xs">
-                Choosing one replaces your edited ranges.
-              </p>
+          <!-- Groups named as in the View menus: Make, Direction, Options -->
+          <Menu.ItemGroup>
+            {#if drill.showsMenu}
+              <MenuSectionLabel text="Make" />
             {/if}
-            <!-- Automatic choices, then (set apart, as in other menus)
+            <MenuSubmenu
+              label="Auto ranges"
+              icon={WandSparklesIcon}
+              current={generatedAs && generatedAs !== 'manual'
+                ? generatedLabel
+                : 'Not in use'}
+            >
+              {#if options.isCustomRanges}
+                <p class="text-surface-700-300 max-w-64 px-2 py-1 text-xs">
+                  Choosing one replaces your edited ranges.
+                </p>
+              {/if}
+              <!-- Automatic choices, then (set apart, as in other menus)
             rounding them -->
-            {#each generations.filter((g) => g.value !== 'manual') as item (item.value)}
-              {@render choice(item)}
-            {/each}
-            {#if canRound}
-              <Menu.Separator />
-              <Menu.OptionItem
-                type="checkbox"
-                value="round"
-                closeOnSelect={false}
-                checked={options.auto.roundIncrement}
-                onCheckedChange={(checked) =>
-                  generate({ roundIncrement: checked })}
-                class={menuItemClass}
-              >
-                <DecimalsArrowLeftIcon class="shrink-0" aria-hidden="true" />
-                <span class="min-w-0 flex-1">Round numbers</span>
-                <MenuCheckbox checked={options.auto.roundIncrement} />
-              </Menu.OptionItem>
-            {/if}
-          </MenuSubmenu>
-          <!-- Not an automatic choice, so it sits beside the Auto ranges
+              {#each generations.filter((g) => g.value !== 'manual') as item (item.value)}
+                {@render choice(item)}
+              {/each}
+              {#if canRound}
+                <Menu.Separator />
+                <Menu.OptionItem
+                  type="checkbox"
+                  value="round"
+                  closeOnSelect={false}
+                  checked={options.auto.roundIncrement}
+                  onCheckedChange={(checked) =>
+                    generate({ roundIncrement: checked })}
+                  class={menuItemClass}
+                >
+                  <DecimalsArrowLeftIcon class="shrink-0" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">Round numbers</span>
+                  <MenuCheckbox checked={options.auto.roundIncrement} />
+                </Menu.OptionItem>
+              {/if}
+            </MenuSubmenu>
+            <!-- Not an automatic choice, so it sits beside the Auto ranges
           submenu, not in it -->
+            {#if drill.showsMenu}
+              {#each generations.filter((g) => g.value === 'manual') as item (item.value)}
+                {@render choice(item)}
+              {/each}
+            {/if}
+          </Menu.ItemGroup>
           {#if drill.showsMenu}
-            {#each generations.filter((g) => g.value === 'manual') as item (item.value)}
-              {@render choice(item)}
-            {/each}
-          {/if}
-          {#if drill.showsMenu}
-            <Menu.Separator />
             <Menu.ItemGroup>
-              <Menu.ItemGroupLabel class="text-surface-700-300 px-2 text-xs"
-                >Direction</Menu.ItemGroupLabel
-              >
+              <MenuSectionLabel text="Direction" />
               {#each directions as direction (direction.value)}
                 {@const checked = options.direction === direction.value}
                 <Menu.OptionItem
@@ -371,84 +375,85 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 </Menu.OptionItem>
               {/each}
             </Menu.ItemGroup>
-            <Menu.Separator />
           {/if}
-          {#if drill.showsMenu}
-            <Menu.OptionItem
-              type="checkbox"
-              value="linked"
-              closeOnSelect={false}
-              checked={options.linked}
-              onCheckedChange={(checked) => change({ linked: checked })}
-              class={menuItemClass}
-            >
-              <Link2Icon class="shrink-0" aria-hidden="true" />
-              <span class="flex min-w-0 flex-1 flex-col">
-                <span>Linked ranges</span>
-                <span class="text-surface-700-300 text-xs"
-                  >Changing a range value automatically updates the next or
-                  previous one</span
-                >
-              </span>
-              <MenuCheckbox checked={options.linked} />
-            </Menu.OptionItem>
-            <Menu.Separator />
-          {/if}
-          <MenuSubmenu
-            label="Each range includes"
-            icon={included?.notation ?? BracketsIcon}
-            current={included?.label ?? ''}
-          >
-            {#each includes as include (include.label)}
-              {@const checked =
-                options.includeFromValue === include.from &&
-                options.includeToValue === include.to}
+          <Menu.ItemGroup>
+            {#if drill.showsMenu}
+              <MenuSectionLabel text="Options" />
               <Menu.OptionItem
-                type="radio"
-                value="{include.from}-{include.to}"
-                {checked}
-                onCheckedChange={() =>
-                  change({
-                    includeFromValue: include.from,
-                    includeToValue: include.to,
-                  })}
+                type="checkbox"
+                value="linked"
+                closeOnSelect={false}
+                checked={options.linked}
+                onCheckedChange={(checked) => change({ linked: checked })}
                 class={menuItemClass}
               >
-                <span
-                  class="w-[18px] shrink-0 text-center font-mono text-sm leading-none whitespace-nowrap"
-                  aria-hidden="true">{include.notation}</span
-                >
-                <span class="min-w-0 flex-1">
-                  {include.label}
-                  {#if 'note' in include}
-                    <span class="text-surface-700-300 text-xs"
-                      >({include.note})</span
-                    >
-                  {/if}
+                <Link2Icon class="shrink-0" aria-hidden="true" />
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span>Linked ranges</span>
+                  <span class="text-surface-700-300 text-xs"
+                    >Changing a range value automatically updates the next or
+                    previous one</span
+                  >
                 </span>
-                <CheckIcon
-                  class="shrink-0 {checked ? '' : 'invisible'}"
-                  aria-hidden="true"
-                />
+                <MenuCheckbox checked={options.linked} />
               </Menu.OptionItem>
-            {/each}
-            <Menu.Item value="how-ranges-work" class={menuItemClass}>
-              {#snippet element(attributes)}
-                <a
-                  {...attributes as HTMLAnchorAttributes}
-                  href="{resolve(
-                    '/documentation/(docs)/gauges-and-ranges',
-                  )}#range-calculation-methods"
-                  target="_blank"
-                  rel="noopener noreferrer"
+            {/if}
+            <MenuSubmenu
+              label="Each range includes"
+              icon={included?.notation ?? BracketsIcon}
+              current={included?.label ?? ''}
+            >
+              {#each includes as include (include.label)}
+                {@const checked =
+                  options.includeFromValue === include.from &&
+                  options.includeToValue === include.to}
+                <Menu.OptionItem
+                  type="radio"
+                  value="{include.from}-{include.to}"
+                  {checked}
+                  onCheckedChange={() =>
+                    change({
+                      includeFromValue: include.from,
+                      includeToValue: include.to,
+                    })}
+                  class={menuItemClass}
                 >
-                  <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
-                  <span class="text-sm">How this changes the days</span>
-                  <span class="sr-only">(opens in a new tab)</span>
-                </a>
-              {/snippet}
-            </Menu.Item>
-          </MenuSubmenu>
+                  <span
+                    class="w-[18px] shrink-0 text-center font-mono text-sm leading-none whitespace-nowrap"
+                    aria-hidden="true">{include.notation}</span
+                  >
+                  <span class="min-w-0 flex-1">
+                    {include.label}
+                    {#if 'note' in include}
+                      <span class="text-surface-700-300 text-xs"
+                        >({include.note})</span
+                      >
+                    {/if}
+                  </span>
+                  <CheckIcon
+                    class="shrink-0 {checked ? '' : 'invisible'}"
+                    aria-hidden="true"
+                  />
+                </Menu.OptionItem>
+              {/each}
+              <Menu.Item value="how-ranges-work" class={menuItemClass}>
+                {#snippet element(attributes)}
+                  <a
+                    {...attributes as HTMLAnchorAttributes}
+                    href="{resolve(
+                      '/documentation/(docs)/gauges-and-ranges',
+                    )}#range-calculation-methods"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLinkIcon class="icon-sm" aria-hidden="true" />
+                    <span class="text-sm">How this changes the days</span>
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                {/snippet}
+              </Menu.Item>
+            </MenuSubmenu>
+          </Menu.ItemGroup>
         {/if}
       </Menu.Content>
     </Menu.Positioner>
