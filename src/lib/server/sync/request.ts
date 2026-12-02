@@ -21,6 +21,8 @@ import {
   MAX_STASH_AMOUNT,
   MAX_STASH_SKEIN,
   STASH_AMOUNT_UNITS,
+  STASH_SKEIN_LENGTH_UNITS,
+  STASH_SKEIN_WEIGHT_UNITS,
   SYNC_HEADERS,
   type PaletteInput,
   type StashInput,
@@ -223,6 +225,28 @@ export function parseStashInput(item: unknown): Parsed<StashInput> {
     if (b[key] !== null && !inRange(b[key], 0, MAX_STASH_SKEIN, false))
       return invalid('Invalid skein size');
     amounts[key] = b[key] as number | null;
+  }
+  if ('skeinWeightUnit' in b) {
+    if (
+      b.skeinWeightUnit !== null &&
+      !(STASH_SKEIN_WEIGHT_UNITS as readonly unknown[]).includes(
+        b.skeinWeightUnit,
+      )
+    )
+      return invalid('Invalid skein weight unit');
+    amounts.skeinWeightUnit =
+      b.skeinWeightUnit as StashInput['skeinWeightUnit'];
+  }
+  if ('skeinLengthUnit' in b) {
+    if (
+      b.skeinLengthUnit !== null &&
+      !(STASH_SKEIN_LENGTH_UNITS as readonly unknown[]).includes(
+        b.skeinLengthUnit,
+      )
+    )
+      return invalid('Invalid skein length unit');
+    amounts.skeinLengthUnit =
+      b.skeinLengthUnit as StashInput['skeinLengthUnit'];
   }
   return {
     ok: true,

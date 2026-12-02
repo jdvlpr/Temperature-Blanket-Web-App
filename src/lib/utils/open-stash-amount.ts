@@ -19,7 +19,11 @@
 
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { dialog } from '#lib/state/page-state.svelte.js';
-import type { StashAmountFields } from '#lib/stash/amounts.js';
+import {
+  batchAmountSummary,
+  type Skein,
+  type StashAmountFields,
+} from '#lib/stash/amounts.js';
 import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
 
 /** A colorway in My Stash: a stash entry or a Stash list's colorway */
@@ -46,10 +50,60 @@ export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
           amountUnit: colorway.amountUnit ?? null,
           skeinGrams: colorway.skeinGrams ?? null,
           skeinYards: colorway.skeinYards ?? null,
+          skeinWeightUnit: colorway.skeinWeightUnit ?? null,
+          skeinLengthUnit: colorway.skeinLengthUnit ?? null,
         },
         defaultSkein: catalogYarnInfo(colorway.brandId, colorway.yarnId)?.skein,
       },
     },
     options: { title: 'Amount in My Stash', size: 'small' },
   });
+}
+
+/**
+ * Opens the same dialog for several colorways of one yarn (Set Amount, Set
+ * Skein Size from Select's Actions). Its fields start empty unless every one
+ * has the same value; only filled fields are applied. `onsaved` runs after a
+ * save, to end Select.
+ */
+export function openStashAmounts({
+  colorways,
+  kind,
+  defaultSkein,
+  onsaved,
+  finalFocus,
+}: {
+  colorways: StashAmountTarget[];
+  kind: 'amount' | 'skein';
+  defaultSkein?: Skein;
+  onsaved?: () => void;
+  finalFocus?: () => HTMLElement | null;
+}) {
+  const { shared, ...summary } = batchAmountSummary(colorways, kind);
+  dialog.trigger({
+    type: 'component',
+    component: {
+      ref: StashAmount,
+      props: {
+        entryId: '',
+        name: '',
+        yarnName: '',
+        hex: '',
+        current: shared,
+        defaultSkein,
+        batch: {
+          kind,
+          entryIds: colorways.map((c) => c.entryId),
+          ...summary,
+          onsaved,
+        },
+      },
+    },
+    options: {
+      title: kind === 'amount' ? 'Set Amount' : 'Set Skein Size',
+      size: 'small',
+    },
+  });
+  // After trigger, which clears it
+  if (finalFocus) dialog.finalFocus = finalFocus;
 }

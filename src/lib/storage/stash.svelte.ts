@@ -36,6 +36,8 @@ import {
   STASH_LIMIT_MESSAGE,
   type StashAmountUnit,
   type StashRecord,
+  type StashSkeinLengthUnit,
+  type StashSkeinWeightUnit,
 } from '#lib/sync/protocol.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import { get, update } from 'idb-keyval';
@@ -76,6 +78,9 @@ export type StashEntry = {
   /** One skein's weight and length for amounts in skeins; null: the catalog's default */
   skeinGrams?: number | null;
   skeinYards?: number | null;
+  /** The units the skein size was typed in; null: the units preference */
+  skeinWeightUnit?: StashSkeinWeightUnit | null;
+  skeinLengthUnit?: StashSkeinLengthUnit | null;
   sync: StashSyncState;
 };
 
@@ -85,7 +90,19 @@ export type StashAmountInput = {
   amountUnit: StashAmountUnit | null;
   skeinGrams: number | null;
   skeinYards: number | null;
+  skeinWeightUnit: StashSkeinWeightUnit | null;
+  skeinLengthUnit: StashSkeinLengthUnit | null;
 };
+
+/** The amount fields a batch sets: only what is present is applied, the rest stays as each entry has it */
+export type StashAmountPatch = Partial<{
+  amount: number;
+  amountUnit: StashAmountUnit;
+  skeinGrams: number;
+  skeinYards: number;
+  skeinWeightUnit: StashSkeinWeightUnit;
+  skeinLengthUnit: StashSkeinLengthUnit;
+}>;
 
 const STASH_KEY = 'stash_colorways';
 
@@ -113,6 +130,12 @@ const fromRecord = (record: StashRecord, userId: string): StashEntry => ({
   ...(record.amountUnit !== undefined && { amountUnit: record.amountUnit }),
   ...(record.skeinGrams !== undefined && { skeinGrams: record.skeinGrams }),
   ...(record.skeinYards !== undefined && { skeinYards: record.skeinYards }),
+  ...(record.skeinWeightUnit !== undefined && {
+    skeinWeightUnit: record.skeinWeightUnit,
+  }),
+  ...(record.skeinLengthUnit !== undefined && {
+    skeinLengthUnit: record.skeinLengthUnit,
+  }),
   sync: { ownerUserId: userId, rev: record.rev, dirty: false },
 });
 
@@ -121,6 +144,8 @@ const AMOUNT_KEYS = [
   'amountUnit',
   'skeinGrams',
   'skeinYards',
+  'skeinWeightUnit',
+  'skeinLengthUnit',
 ] as const;
 
 /** An entry's four amount fields, null where none (what the editor shows and Undo restores) */
@@ -129,22 +154,19 @@ const amountOf = (entry: StashEntry): StashAmountInput => ({
   amountUnit: entry.amountUnit ?? null,
   skeinGrams: entry.skeinGrams ?? null,
   skeinYards: entry.skeinYards ?? null,
+  skeinWeightUnit: entry.skeinWeightUnit ?? null,
+  skeinLengthUnit: entry.skeinLengthUnit ?? null,
 });
 
-/** No amount means no unit or skein size; a skein size only goes with skeins and lengths (m, yd) */
+/**
+ * No amount means no unit. A skein size (and the units it was typed in) is kept
+ * whatever the amount is, in any unit: it is the colorway's own, and Yarn
+ * Needed uses it when the amount is in skeins or a length.
+ */
 function tidyAmount(input: StashAmountInput): StashAmountInput {
-  if (input.amount === null || input.amountUnit === null)
-    return {
-      amount: null,
-      amountUnit: null,
-      skeinGrams: null,
-      skeinYards: null,
-    };
-  return input.amountUnit === 'skeins' ||
-    input.amountUnit === 'm' ||
-    input.amountUnit === 'yd'
-    ? input
-    : { ...input, skeinGrams: null, skeinYards: null };
+  return input.amount === null || input.amountUnit === null
+    ? { ...input, amount: null, amountUnit: null }
+    : input;
 }
 
 /** An entry as a change here: marked changed, with a newer time */
@@ -409,6 +431,15 @@ export type StashDone = {
 
 export type StashAmountResult =
   | { ok: true; undo: () => Promise<void> }
+  | { ok: false; reason: 'signed-out' | 'not-found' };
+
+export type StashAmountsResult =
+  | {
+      ok: true;
+      /** Entries the patch was applied to (those found, changed or not) */
+      applied: number;
+      undo: () => Promise<void>;
+    }
   | { ok: false; reason: 'signed-out' | 'not-found' };
 
 export type StashResult =
@@ -767,8 +798,8 @@ class MyStashState {
 
   /**
    * Sets how much of one colorway there is (the amount editor's Save): one
-   * change however many fields, so one upload. No amount (or no unit) clears all
-   * four fields; a skein size is kept only for amounts in skeins, m or yd. Nothing is
+   * change however many fields, so one upload. No amount (or no unit) clears the
+   * amount and its unit; a skein size and its units are kept whatever the amount. Nothing is
    * written when nothing differs. `undo` puts the previous values back.
    */
   async setAmount(
@@ -803,6 +834,67 @@ class MyStashState {
         // undoing an add or remove
         if (StashStorage.syncOwner() !== owner) return;
         await this.setAmount(entryId, previous);
+      },
+    };
+  }
+
+  /**
+   * Sets amount fields on several entries in one change, so one upload batch
+   * and one Undo. `patch` has only the fields to apply; the others stay as each
+   * entry has them (so a skein size alone leaves the amounts). `undo` puts back
+   * every changed entry's previous values.
+   */
+  async setAmounts(
+    entryIds: string[],
+    patch: StashAmountPatch,
+  ): Promise<StashAmountsResult> {
+    const owner = StashStorage.syncOwner();
+    if (!owner) return { ok: false, reason: 'signed-out' };
+    const ids = new Set(entryIds);
+    const tally = { found: 0 };
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+    const previous = new Map<string, StashAmountInput>();
+    const next = await StashStorage.change((all) => {
+      // Everything below reads `all`, so a retry starts clean
+      tally.found = 0;
+      previous.clear();
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+      const edits = new Map<string, StashEntry>();
+      const now = Date.now();
+      for (const e of all) {
+        if (!ids.has(e.entryId) || e.deleted || e.sync.ownerUserId !== owner)
+          continue;
+        tally.found++;
+        const was = amountOf(e);
+        const wanted = tidyAmount({ ...was, ...patch } as StashAmountInput);
+        if (AMOUNT_KEYS.every((key) => was[key] === wanted[key])) continue;
+        previous.set(e.entryId, was);
+        edits.set(e.entryId, changed(e, now, wanted));
+      }
+      return edits.size ? all.map((e) => edits.get(e.entryId) ?? e) : all;
+    });
+    if (!tally.found) return { ok: false, reason: 'not-found' };
+    this.entries = next.filter(
+      (e) => !e.deleted && e.sync.ownerUserId === owner,
+    );
+    return {
+      ok: true,
+      applied: tally.found,
+      undo: async () => {
+        // Like undoing an add or remove: nothing after signing out or into another account
+        if (StashStorage.syncOwner() !== owner || !previous.size) return;
+        const back = await StashStorage.change((all) => {
+          const now = Date.now();
+          return all.map((e) => {
+            const was = previous.get(e.entryId);
+            return was && !e.deleted && e.sync.ownerUserId === owner
+              ? changed(e, now, was)
+              : e;
+          });
+        });
+        this.entries = back.filter(
+          (e) => !e.deleted && e.sync.ownerUserId === owner,
+        );
       },
     };
   }

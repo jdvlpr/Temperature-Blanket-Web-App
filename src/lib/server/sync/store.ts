@@ -27,6 +27,8 @@ import type {
   PaletteRecord,
   ProjectMeta,
   StashAmountUnit,
+  StashSkeinLengthUnit,
+  StashSkeinWeightUnit,
   StashInput,
   StashRecord,
   StashUploadResult,
@@ -134,6 +136,8 @@ type StashRow = {
   amountUnit: StashAmountUnit | null;
   skeinGrams: number | null;
   skeinYards: number | null;
+  skeinWeightUnit: StashSkeinWeightUnit | null;
+  skeinLengthUnit: StashSkeinLengthUnit | null;
 };
 
 const toStash = (row: StashRow): StashRecord => ({
@@ -150,6 +154,8 @@ const toStash = (row: StashRow): StashRecord => ({
   amountUnit: row.amountUnit,
   skeinGrams: row.skeinGrams,
   skeinYards: row.skeinYards,
+  skeinWeightUnit: row.skeinWeightUnit,
+  skeinLengthUnit: row.skeinLengthUnit,
 });
 
 type PreferencesRow = { rev: number; values: string };
@@ -691,6 +697,14 @@ export async function saveStash(
         input.skeinYards !== undefined
           ? input.skeinYards
           : (mine?.skeinYards ?? null),
+      skeinWeightUnit:
+        input.skeinWeightUnit !== undefined
+          ? input.skeinWeightUnit
+          : (mine?.skeinWeightUnit ?? null),
+      skeinLengthUnit:
+        input.skeinLengthUnit !== undefined
+          ? input.skeinLengthUnit
+          : (mine?.skeinLengthUnit ?? null),
     });
   }
 
@@ -711,7 +725,8 @@ export async function saveStash(
         .prepare(
           `insert into "stashColorway" ("userId", "entryId", "brandId", "yarnId",
              "hex", "name", "rev", "deletedAt", "addedAt", "updatedAt",
-             "amount", "amountUnit", "skeinGrams", "skeinYards")
+             "amount", "amountUnit", "skeinGrams", "skeinYards",
+             "skeinWeightUnit", "skeinLengthUnit")
            select ?, json_extract(value, '$.entryId'), json_extract(value, '$.brandId'),
              json_extract(value, '$.yarnId'), json_extract(value, '$.hex'),
              json_extract(value, '$.name'),
@@ -719,7 +734,9 @@ export async function saveStash(
              case when json_extract(value, '$.deleted') then ? else null end,
              json_extract(value, '$.addedAt'), json_extract(value, '$.updatedAt'),
              json_extract(value, '$.amount'), json_extract(value, '$.amountUnit'),
-             json_extract(value, '$.skeinGrams'), json_extract(value, '$.skeinYards')
+             json_extract(value, '$.skeinGrams'), json_extract(value, '$.skeinYards'),
+             json_extract(value, '$.skeinWeightUnit'),
+             json_extract(value, '$.skeinLengthUnit')
            from json_each(?) where true
            on conflict ("userId", "entryId") do update set
              "brandId" = excluded."brandId", "yarnId" = excluded."yarnId",
@@ -727,7 +744,9 @@ export async function saveStash(
              "rev" = excluded."rev", "deletedAt" = excluded."deletedAt",
              "addedAt" = excluded."addedAt", "updatedAt" = excluded."updatedAt",
              "amount" = excluded."amount", "amountUnit" = excluded."amountUnit",
-             "skeinGrams" = excluded."skeinGrams", "skeinYards" = excluded."skeinYards"
+             "skeinGrams" = excluded."skeinGrams", "skeinYards" = excluded."skeinYards",
+             "skeinWeightUnit" = excluded."skeinWeightUnit",
+             "skeinLengthUnit" = excluded."skeinLengthUnit"
            where "stashColorway"."updatedAt" < excluded."updatedAt"`,
         )
         .bind(userId, userId, apply.length, now, JSON.stringify(apply)),

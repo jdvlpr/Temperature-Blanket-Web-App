@@ -28,6 +28,7 @@ import {
   messageForAddOne,
   messageForAmount,
   messageForApply,
+  messageForBatchAmount,
   messageForRemoveAll,
   messageForRemoveOne,
 } from '#lib/stash/messages.js';
@@ -37,6 +38,7 @@ import {
   STASH_LIMIT_MESSAGE,
   myStash,
   type StashAmountInput,
+  type StashAmountPatch,
   type StashDone,
   type StashResult,
 } from '#lib/storage/stash.svelte.js';
@@ -220,6 +222,50 @@ export async function saveStashAmount(
             () => toast.trigger({ message: 'Undone', timeout: 3000 }),
             (e) => {
               console.warn("Can't undo the My Stash amount", e);
+              errorToast('Couldn’t undo that. Please try again.');
+            },
+          );
+        },
+      },
+    });
+    return true;
+  } catch (e) {
+    console.warn("Can't change My Stash", e);
+    errorToast('Couldn’t update My Stash. Please try again.');
+    return false;
+  }
+}
+
+/**
+ * Saves an amount or a skein size for several colorways (the batch dialog's
+ * Save): one change and one upload, one toast, one Undo. Returns whether it
+ * went through.
+ */
+export async function saveStashAmounts(
+  entryIds: string[],
+  patch: StashAmountPatch,
+  kind: 'amount' | 'skein',
+): Promise<boolean> {
+  if (!myStash.signedIn) {
+    promptStashSignIn();
+    return false;
+  }
+  try {
+    const result = await myStash.setAmounts(entryIds, patch);
+    if (!result.ok) {
+      if (result.reason === 'signed-out') promptStashSignIn();
+      else errorToast('Those colorways aren’t in My Stash anymore.');
+      return false;
+    }
+    toast.trigger({
+      message: messageForBatchAmount(kind, result.applied),
+      action: {
+        label: 'Undo',
+        response: () => {
+          result.undo().then(
+            () => toast.trigger({ message: 'Undone', timeout: 3000 }),
+            (e) => {
+              console.warn("Can't undo the My Stash amounts", e);
               errorToast('Couldn’t undo that. Please try again.');
             },
           );

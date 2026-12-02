@@ -21,6 +21,7 @@ import {
   collapseDuplicates,
   sortStashYarns,
   StashStorage,
+  type StashAmountInput,
   type StashEntry,
 } from './stash.svelte';
 import { buildCatalogIndex } from '#lib/stash/resolve.js';
@@ -61,6 +62,17 @@ const CATALOG = [
   color('a0', 'y9', '#555555', 'Epsilon'),
 ];
 const [ALPHA, BETA, GAMMA, DELTA, EPSILON] = CATALOG;
+
+/** All six amount fields, null where not given */
+const amountInput = (given: Partial<StashAmountInput>): StashAmountInput => ({
+  amount: null,
+  amountUnit: null,
+  skeinGrams: null,
+  skeinYards: null,
+  skeinWeightUnit: null,
+  skeinLengthUnit: null,
+  ...given,
+});
 
 const stored = (): StashEntry[] =>
   (vi_mockStore.data.get('stash_colorways') as StashEntry[]) ?? [];
@@ -240,12 +252,15 @@ describe('My Stash', () => {
     const onChange = vi.fn();
     StashStorage.onChange = onChange;
     vi.setSystemTime(2_000);
-    const set = await myStash.setAmount('e1', {
-      amount: 2.5,
-      amountUnit: 'skeins',
-      skeinGrams: 198,
-      skeinYards: 364,
-    });
+    const set = await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: 2.5,
+        amountUnit: 'skeins',
+        skeinGrams: 198,
+        skeinYards: 364,
+      }),
+    );
     expect(set.ok).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(live()).toMatchObject([
@@ -264,12 +279,15 @@ describe('My Stash', () => {
     });
 
     // The same values again write nothing
-    await myStash.setAmount('e1', {
-      amount: 2.5,
-      amountUnit: 'skeins',
-      skeinGrams: 198,
-      skeinYards: 364,
-    });
+    await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: 2.5,
+        amountUnit: 'skeins',
+        skeinGrams: 198,
+        skeinYards: 364,
+      }),
+    );
     expect(onChange).toHaveBeenCalledTimes(1);
 
     vi.setSystemTime(3_000);
@@ -288,39 +306,59 @@ describe('My Stash', () => {
     ]);
   });
 
-  it('keeps a skein size only for skeins, and no amount clears every field', async () => {
+  it('keeps a skein size and its units for any amount, and no amount clears only the amount', async () => {
     await StashStorage.applyFromAccount('u1', [record()]);
     await myStash.refresh();
-    await myStash.setAmount('e1', {
+    await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: 150,
+        amountUnit: 'g',
+        skeinGrams: 100,
+        skeinYards: 200,
+        skeinWeightUnit: 'oz',
+        skeinLengthUnit: 'm',
+      }),
+    );
+    // A size is kept for an amount in any unit, with the units it was typed in
+    expect(live()[0]).toMatchObject({
       amount: 150,
       amountUnit: 'g',
       skeinGrams: 100,
       skeinYards: 200,
+      skeinWeightUnit: 'oz',
+      skeinLengthUnit: 'm',
     });
+    // No amount clears the amount and its unit, not the size
+    await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: null,
+        amountUnit: 'g',
+        skeinGrams: 100,
+        skeinWeightUnit: 'oz',
+      }),
+    );
     expect(live()[0]).toMatchObject({
-      amount: 150,
-      amountUnit: 'g',
-      skeinGrams: null,
-      skeinYards: null,
-    });
-    await myStash.setAmount('e1', {
       amount: null,
-      amountUnit: 'g',
+      amountUnit: null,
       skeinGrams: 100,
-      skeinYards: null,
+      skeinWeightUnit: 'oz',
     });
-    expect(live()[0]).toMatchObject({ amount: null, amountUnit: null });
   });
 
   it('keeps a skein size for lengths too', async () => {
     await StashStorage.applyFromAccount('u1', [record()]);
     await myStash.refresh();
-    await myStash.setAmount('e1', {
-      amount: 320,
-      amountUnit: 'm',
-      skeinGrams: 100,
-      skeinYards: 200,
-    });
+    await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: 320,
+        amountUnit: 'm',
+        skeinGrams: 100,
+        skeinYards: 200,
+      }),
+    );
     expect(live()[0]).toMatchObject({
       amount: 320,
       amountUnit: 'm',
@@ -329,22 +367,140 @@ describe('My Stash', () => {
     });
   });
 
-  it('says so for a colorway that is gone or when signed out, and Undo does nothing for another account', async () => {
-    expect(
-      await myStash.setAmount('nope', {
+  it('sets amounts for several entries in one change, with one Undo for all', async () => {
+    await StashStorage.applyFromAccount('u1', [
+      record(),
+      record({ entryId: 'e2', hex: '#333333', name: 'Gamma', rev: 6 }),
+      record({
+        entryId: 'e3',
+        hex: '#222222',
+        name: 'Beta',
+        rev: 7,
+        amount: 3,
+        amountUnit: 'g',
+      }),
+    ]);
+    await myStash.refresh();
+    await myStash.setAmount(
+      'e2',
+      amountInput({
         amount: 1,
         amountUnit: 'skeins',
-        skeinGrams: null,
-        skeinYards: null,
+        skeinGrams: 50,
+        skeinYards: 100,
       }),
+    );
+    const onChange = vi.fn();
+    StashStorage.onChange = onChange;
+    vi.setSystemTime(2_000);
+    const set = await myStash.setAmounts(['e1', 'e2', 'e3'], {
+      amount: 2,
+      amountUnit: 'skeins',
+      skeinGrams: 198,
+    });
+    if (!set.ok) throw new Error('not set');
+    expect(set).toMatchObject({ applied: 3 });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const byId = (id: string) => live().find((e) => e.entryId === id);
+    // Fields not in the patch stay as each entry has them
+    expect(byId('e1')).toMatchObject({
+      amount: 2,
+      amountUnit: 'skeins',
+      skeinGrams: 198,
+      updatedAt: 2_000,
+      sync: { dirty: true },
+    });
+    expect(byId('e2')).toMatchObject({ skeinGrams: 198, skeinYards: 100 });
+
+    vi.setSystemTime(3_000);
+    await set.undo();
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(byId('e1')).toMatchObject({
+      amount: null,
+      amountUnit: null,
+      skeinGrams: null,
+      updatedAt: 3_000,
+    });
+    expect(byId('e2')).toMatchObject({
+      amount: 1,
+      amountUnit: 'skeins',
+      skeinGrams: 50,
+      skeinYards: 100,
+    });
+    expect(byId('e3')).toMatchObject({ amount: 3, amountUnit: 'g' });
+  });
+
+  it('a skein size alone leaves the amounts, in any unit, and a batch keeps the units it was typed in', async () => {
+    await StashStorage.applyFromAccount('u1', [
+      record({ amount: 2, amountUnit: 'skeins', skeinYards: 90 }),
+      record({
+        entryId: 'e2',
+        hex: '#333333',
+        name: 'Gamma',
+        rev: 6,
+        amount: 150,
+        amountUnit: 'g',
+      }),
+      record({ entryId: 'e3', hex: '#222222', name: 'Beta', rev: 7 }),
+    ]);
+    await myStash.refresh();
+    const onChange = vi.fn();
+    StashStorage.onChange = onChange;
+    const size = await myStash.setAmounts(['e1', 'e2', 'e3'], {
+      skeinGrams: 100,
+      skeinWeightUnit: 'oz',
+    });
+    if (!size.ok) throw new Error('not set');
+    expect(size).toMatchObject({ applied: 3 });
+    const byId = (id: string) => live().find((e) => e.entryId === id);
+    // Amounts are untouched; the other part of the size is kept
+    expect(byId('e1')).toMatchObject({
+      amount: 2,
+      skeinGrams: 100,
+      skeinYards: 90,
+      skeinWeightUnit: 'oz',
+    });
+    expect(byId('e2')).toMatchObject({
+      amount: 150,
+      amountUnit: 'g',
+      skeinGrams: 100,
+      skeinWeightUnit: 'oz',
+    });
+    expect(byId('e3')).toMatchObject({ skeinGrams: 100 });
+    expect(byId('e3')?.amount ?? null).toBeNull();
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    // An amount in grams keeps the size
+    await myStash.setAmounts(['e1'], { amount: 5, amountUnit: 'g' });
+    expect(byId('e1')).toMatchObject({
+      amount: 5,
+      amountUnit: 'g',
+      skeinGrams: 100,
+      skeinYards: 90,
+    });
+
+    // Undo puts the size and its units back
+    await size.undo();
+    expect(byId('e3')).toMatchObject({
+      skeinGrams: null,
+      skeinWeightUnit: null,
+    });
+
+    // Nothing differs: nothing written
+    onChange.mockClear();
+    await myStash.setAmounts(['e1'], { amount: 2, amountUnit: 'skeins' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('batch amounts say so when signed out or none of the entries is there', async () => {
+    expect(
+      await myStash.setAmounts(['nope'], { amount: 1, amountUnit: 'g' }),
     ).toEqual({ ok: false, reason: 'not-found' });
     await StashStorage.applyFromAccount('u1', [record()]);
     await myStash.refresh();
-    const set = await myStash.setAmount('e1', {
+    const set = await myStash.setAmounts(['e1'], {
       amount: 1,
-      amountUnit: 'skeins',
-      skeinGrams: null,
-      skeinYards: null,
+      amountUnit: 'g',
     });
     if (!set.ok) throw new Error('not set');
     const before = JSON.stringify(stored());
@@ -353,12 +509,49 @@ describe('My Stash', () => {
     expect(JSON.stringify(stored())).toBe(before);
     owner = null;
     expect(
-      await myStash.setAmount('e1', {
-        amount: 3,
+      await myStash.setAmounts(['e1'], { amount: 2, amountUnit: 'g' }),
+    ).toEqual({ ok: false, reason: 'signed-out' });
+  });
+
+  it('says so for a colorway that is gone or when signed out, and Undo does nothing for another account', async () => {
+    expect(
+      await myStash.setAmount(
+        'nope',
+        amountInput({
+          amount: 1,
+          amountUnit: 'skeins',
+          skeinGrams: null,
+          skeinYards: null,
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'not-found' });
+    await StashStorage.applyFromAccount('u1', [record()]);
+    await myStash.refresh();
+    const set = await myStash.setAmount(
+      'e1',
+      amountInput({
+        amount: 1,
         amountUnit: 'skeins',
         skeinGrams: null,
         skeinYards: null,
       }),
+    );
+    if (!set.ok) throw new Error('not set');
+    const before = JSON.stringify(stored());
+    owner = 'u2';
+    await set.undo();
+    expect(JSON.stringify(stored())).toBe(before);
+    owner = null;
+    expect(
+      await myStash.setAmount(
+        'e1',
+        amountInput({
+          amount: 3,
+          amountUnit: 'skeins',
+          skeinGrams: null,
+          skeinYards: null,
+        }),
+      ),
     ).toEqual({ ok: false, reason: 'signed-out' });
   });
 

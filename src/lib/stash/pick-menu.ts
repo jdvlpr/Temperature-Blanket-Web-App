@@ -38,6 +38,8 @@ import {
   PackageMinusIcon,
   PackagePlusIcon,
   PaletteIcon,
+  RulerIcon,
+  ScaleIcon,
   TypeIcon,
 } from '@lucide/svelte';
 
@@ -53,6 +55,10 @@ export type PickMenuOptions = {
     /** Says "2 of 3 picked are in it" under Remove (when some may not be) */
     showCount?: boolean;
     onremove: () => void;
+    /** Set the picks' amounts (a yarn's page in My Stash, where the picks are entries) */
+    onsetamount?: () => void;
+    /** Set the picks' skein size */
+    onsetskein?: () => void;
   };
   /** Leaving for another page: Select ends, with nothing to focus */
   onleave: () => void;
@@ -116,6 +122,32 @@ export function pickMenuItems({
           label: 'Add to My Stash',
           icon: PackagePlusIcon,
           onselect: stash.onadd,
+        },
+        none,
+      ),
+    );
+  }
+  if (stash?.onsetamount) {
+    stashItems.push(
+      pick(
+        {
+          value: 'set-amount',
+          label: 'Set Amount…',
+          icon: ScaleIcon,
+          onselect: stash.onsetamount,
+        },
+        none,
+      ),
+    );
+  }
+  if (stash?.onsetskein) {
+    stashItems.push(
+      pick(
+        {
+          value: 'set-skein-size',
+          label: 'Set Skein Size…',
+          icon: RulerIcon,
+          onselect: stash.onsetskein,
         },
         none,
       ),

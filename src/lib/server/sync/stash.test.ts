@@ -257,6 +257,43 @@ describe('saveStash', () => {
     ).toEqual({ amount: 3 });
   });
 
+  it('keeps the skein units a save leaves out, and clears one sent as null', async () => {
+    const { d1, sqlite } = setup();
+    await saveStash(d1, 'u1', [
+      entry('a', {
+        skeinGrams: 100,
+        skeinYards: 192,
+        skeinWeightUnit: 'g',
+        skeinLengthUnit: 'm',
+      }),
+    ]);
+    // An older app's rename leaves them
+    const renamed = await saveStash(d1, 'u1', [
+      entry('a', { name: 'Renamed', updatedAt: 2000 }),
+    ]);
+    expect(renamed.results[0]).toMatchObject({
+      entry: {
+        skeinGrams: 100,
+        skeinWeightUnit: 'g',
+        skeinLengthUnit: 'm',
+      },
+    });
+    // A new value replaces one, an explicit null clears the other
+    await saveStash(d1, 'u1', [
+      entry('a', {
+        updatedAt: 3000,
+        skeinWeightUnit: 'oz',
+        skeinLengthUnit: null,
+      }),
+    ]);
+    expect(sqlite.prepare(`select * from "stashColorway"`).get()).toMatchObject(
+      { skeinGrams: 100, skeinWeightUnit: 'oz', skeinLengthUnit: null },
+    );
+    expect(await listChanges(d1, 'u1', 0, 100)).toMatchObject({
+      stash: [{ skeinWeightUnit: 'oz', skeinLengthUnit: null }],
+    });
+  });
+
   it('a new entry without amounts has them null, and the feed carries them', async () => {
     const { d1 } = setup();
     await saveStash(d1, 'u1', [
@@ -438,6 +475,29 @@ describe('parseStashInput', () => {
     // Only the fields sent
     const some = ok({ amountUnit: 'g' });
     expect(some.ok && Object.keys(some.value)).not.toContain('amount');
+  });
+
+  it('takes skein units as sent, and refuses ones that make no sense', () => {
+    expect(ok({ skeinWeightUnit: 'oz', skeinLengthUnit: 'yd' })).toMatchObject({
+      ok: true,
+      value: { skeinWeightUnit: 'oz', skeinLengthUnit: 'yd' },
+    });
+    expect(ok({ skeinWeightUnit: null, skeinLengthUnit: null })).toMatchObject({
+      ok: true,
+      value: { skeinWeightUnit: null, skeinLengthUnit: null },
+    });
+    const absent = ok({ skeinGrams: 100 });
+    expect(absent.ok && 'skeinWeightUnit' in absent.value).toBe(false);
+    for (const bad of [
+      { skeinWeightUnit: 'm' },
+      { skeinWeightUnit: 'skeins' },
+      { skeinLengthUnit: 'g' },
+      { skeinLengthUnit: 5 },
+    ])
+      expect(ok(bad), JSON.stringify(bad)).toMatchObject({
+        ok: false,
+        status: 400,
+      });
   });
 
   it('accepts every amount unit, lengths included', () => {

@@ -59,7 +59,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
-  import { openStashAmount } from '#lib/utils/open-stash-amount.js';
+  import {
+    openStashAmount,
+    openStashAmounts,
+  } from '#lib/utils/open-stash-amount.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { loadStash, runStash } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
@@ -222,6 +225,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ),
   );
 
+  // Set Amount… and Set Skein Size… for the picks, in the amount dialog; a save ends Select
+  function setPicks(kind: 'amount' | 'skein') {
+    const picked = new Set(
+      picks.colors
+        .map((color) => entryIds.get(colorwayKey(color)))
+        .filter((id): id is string => !!id),
+    );
+    const colorways = (yarn?.colorways ?? []).filter((c) =>
+      picked.has(c.entryId),
+    );
+    if (!colorways.length) return;
+    openStashAmounts({
+      colorways,
+      kind,
+      defaultSkein: catalogYarnInfo(brandId, yarnId)?.skein,
+      onsaved: () => void endSelecting(),
+      finalFocus: () => selectButton ?? heading ?? null,
+    });
+  }
+
   async function removePicks() {
     const ids = picks.colors
       .map((color) => entryIds.get(colorwayKey(color)))
@@ -237,7 +260,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     pickMenuItems({
       colors: picks.colors,
       // Everything here is in My Stash: Remove, and no Add
-      stash: { inStash: picks.size, onremove: () => void removePicks() },
+      stash: {
+        inStash: picks.size,
+        onremove: () => void removePicks(),
+        onsetamount: () => setPicks('amount'),
+        onsetskein: () => setPicks('skein'),
+      },
       onleave: leaveSelecting,
       oncopied: () => void endSelecting(),
     }),

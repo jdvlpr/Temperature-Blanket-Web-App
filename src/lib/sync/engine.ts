@@ -654,6 +654,8 @@ export async function syncAccount(
             amountUnit: e.amountUnit,
             skeinGrams: e.skeinGrams,
             skeinYards: e.skeinYards,
+            skeinWeightUnit: e.skeinWeightUnit,
+            skeinLengthUnit: e.skeinLengthUnit,
           })),
         );
       } catch (e) {

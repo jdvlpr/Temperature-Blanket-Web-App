@@ -61,6 +61,14 @@ export function messageForAmount(label: string, cleared: boolean): string {
   return `${cleared ? 'Cleared' : 'Saved'} amount for ${escapeHtml(label)}`;
 }
 
+/** An amount or a skein size set for several colorways: "Set amount for 5 colorways" */
+export function messageForBatchAmount(
+  kind: 'amount' | 'skein',
+  count: number,
+): string {
+  return `Set ${kind === 'amount' ? 'amount' : 'skein size'} for ${count.toLocaleString()} ${count === 1 ? 'colorway' : 'colorways'}`;
+}
+
 /**
  * Add All to My Stash: "Added 8 · 2 aren't catalog yarn". Parts that are zero
  * are left out. Nothing to say (everything refused for the limit, which has its

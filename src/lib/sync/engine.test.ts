@@ -778,7 +778,13 @@ describe('syncAccount: My Stash', () => {
     const { local, sync } = setup();
     local.push(
       entry('none'),
-      { ...entry('set'), amount: 2, amountUnit: 'skeins', skeinGrams: null },
+      {
+        ...entry('set'),
+        amount: 2,
+        amountUnit: 'skeins',
+        skeinGrams: null,
+        skeinWeightUnit: 'oz',
+      },
       { ...entry('cleared'), amount: null, amountUnit: null },
     );
     const sent: Record<string, unknown>[] = [];
@@ -792,12 +798,15 @@ describe('syncAccount: My Stash', () => {
     const by = (id: string) => sent.find((e) => e.entryId === id)!;
     expect('amount' in by('none')).toBe(false);
     expect('skeinGrams' in by('none')).toBe(false);
+    expect('skeinWeightUnit' in by('none')).toBe(false);
     expect(by('set')).toMatchObject({
       amount: 2,
       amountUnit: 'skeins',
       skeinGrams: null,
+      skeinWeightUnit: 'oz',
     });
     expect('skeinYards' in by('set')).toBe(false);
+    expect('skeinLengthUnit' in by('set')).toBe(false);
     expect(by('cleared')).toMatchObject({ amount: null, amountUnit: null });
   });
 

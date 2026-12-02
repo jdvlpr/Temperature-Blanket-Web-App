@@ -125,7 +125,15 @@ export type StashRecord = {
   /** One skein's weight and length, for amounts in skeins; null: the catalog's default */
   skeinGrams?: number | null;
   skeinYards?: number | null;
+  /** The units the skein size was typed in, to show it back (migration 0021); same absent/null rule */
+  skeinWeightUnit?: StashSkeinWeightUnit | null;
+  skeinLengthUnit?: StashSkeinLengthUnit | null;
 };
+
+export const STASH_SKEIN_WEIGHT_UNITS = ['g', 'oz'] as const;
+export type StashSkeinWeightUnit = (typeof STASH_SKEIN_WEIGHT_UNITS)[number];
+export const STASH_SKEIN_LENGTH_UNITS = ['m', 'yd'] as const;
+export type StashSkeinLengthUnit = (typeof STASH_SKEIN_LENGTH_UNITS)[number];
 
 export const STASH_AMOUNT_UNITS = ['skeins', 'g', 'oz', 'm', 'yd'] as const;
 export type StashAmountUnit = (typeof STASH_AMOUNT_UNITS)[number];

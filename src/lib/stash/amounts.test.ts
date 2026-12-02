@@ -15,9 +15,11 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  batchAmountSummary,
   formatAmount,
   formatLength,
   formatSkein,
+  skeinUnitsFor,
   formatWeight,
   gramsInStash,
   skeinSizeFor,
@@ -200,5 +202,79 @@ describe('formatting', () => {
     expect(formatSkein({ grams: 198.447, yards: 364 }, 'imperial')).toBe(
       '7 oz · 364 yd',
     );
+  });
+});
+
+describe('batchAmountSummary', () => {
+  it('counts what is there and prefills only what every colorway shares', () => {
+    const s = batchAmountSummary(
+      [
+        { amount: 2, amountUnit: 'skeins', skeinGrams: 100, skeinYards: 200 },
+        { amount: 2, amountUnit: 'skeins', skeinGrams: 100, skeinYards: 210 },
+        { amount: 150, amountUnit: 'g' },
+        {},
+      ],
+      'amount',
+    );
+    expect(s).toMatchObject({ count: 4, have: 3 });
+    expect(s.shared).toEqual({
+      amount: null,
+      amountUnit: null,
+      skeinGrams: null,
+      skeinYards: null,
+      skeinWeightUnit: null,
+      skeinLengthUnit: null,
+    });
+    const same = batchAmountSummary(
+      [
+        { amount: 2, amountUnit: 'skeins', skeinGrams: 100 },
+        { amount: 2, amountUnit: 'skeins', skeinGrams: 100, skeinYards: null },
+      ],
+      'skein',
+    );
+    expect(same).toMatchObject({ count: 2, have: 2 });
+    expect(same.shared).toEqual({
+      amount: 2,
+      amountUnit: 'skeins',
+      skeinGrams: 100,
+      skeinYards: null,
+      skeinWeightUnit: null,
+      skeinLengthUnit: null,
+    });
+  });
+
+  it('shares remembered units only when every colorway has the same', () => {
+    const same = batchAmountSummary(
+      [
+        { skeinGrams: 100, skeinWeightUnit: 'oz', skeinLengthUnit: 'm' },
+        { skeinGrams: 90, skeinWeightUnit: 'oz', skeinLengthUnit: 'yd' },
+      ],
+      'skein',
+    );
+    expect(same.shared).toMatchObject({
+      skeinWeightUnit: 'oz',
+      skeinLengthUnit: null,
+    });
+  });
+});
+
+describe('skein size in remembered units', () => {
+  it('says it in the units it was typed in, else the preference', () => {
+    const skein = { grams: 100, yards: 210 };
+    expect(formatSkein(skein, 'imperial')).toBe('3.5 oz · 210 yd');
+    expect(formatSkein(skein, 'metric', { weight: 'g', length: 'm' })).toBe(
+      '100 g · 192 m',
+    );
+    expect(
+      formatSkein(
+        skein,
+        'metric',
+        skeinUnitsFor({ skeinLengthUnit: 'yd' }, 'metric'),
+      ),
+    ).toBe('100 g · 210 yd');
+    expect(skeinUnitsFor({}, 'imperial')).toEqual({
+      weight: 'oz',
+      length: 'yd',
+    });
   });
 });

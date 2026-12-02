@@ -20,6 +20,7 @@ import {
   messageForApply,
   messageForRemoveAll,
   messageForAmount,
+  messageForBatchAmount,
   messageForRemoveOne,
   selectSummary,
   type StashCounts,
@@ -112,5 +113,16 @@ describe('messageForAmount', () => {
     expect(messageForAmount('Teal', false)).toBe('Saved amount for Teal');
     expect(messageForAmount('Teal', true)).toBe('Cleared amount for Teal');
     expect(messageForAmount('<b>', false)).toBe('Saved amount for &lt;b&gt;');
+  });
+});
+
+describe('messageForBatchAmount', () => {
+  it('says what was set for how many colorways', () => {
+    expect(messageForBatchAmount('amount', 5)).toBe(
+      'Set amount for 5 colorways',
+    );
+    expect(messageForBatchAmount('skein', 1)).toBe(
+      'Set skein size for 1 colorway',
+    );
   });
 });

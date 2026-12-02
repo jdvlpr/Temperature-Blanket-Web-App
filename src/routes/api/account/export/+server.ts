@@ -148,7 +148,8 @@ async function savedStash(db: D1Database | undefined, userId: string) {
     const { results } = await db
       .prepare(
         `select "brandId", "yarnId", "name", "hex", "addedAt", "amount",
-           "amountUnit", "skeinGrams", "skeinYards" from "stashColorway"
+           "amountUnit", "skeinGrams", "skeinYards", "skeinWeightUnit",
+           "skeinLengthUnit" from "stashColorway"
          where "userId" = ? and "deletedAt" is null
          order by "brandId", "yarnId", "name"`,
       )
@@ -163,6 +164,8 @@ async function savedStash(db: D1Database | undefined, userId: string) {
         amountUnit: string | null;
         skeinGrams: number | null;
         skeinYards: number | null;
+        skeinWeightUnit: string | null;
+        skeinLengthUnit: string | null;
       }>();
     return results.map((c) => ({
       brandId: c.brandId,
@@ -173,9 +176,15 @@ async function savedStash(db: D1Database | undefined, userId: string) {
       ...(c.amount !== null && { amount: c.amount, amountUnit: c.amountUnit }),
       ...(c.skeinGrams !== null && { skeinGrams: c.skeinGrams }),
       ...(c.skeinYards !== null && { skeinYards: c.skeinYards }),
+      ...(c.skeinWeightUnit !== null && {
+        skeinWeightUnit: c.skeinWeightUnit,
+      }),
+      ...(c.skeinLengthUnit !== null && {
+        skeinLengthUnit: c.skeinLengthUnit,
+      }),
     }));
   } catch {
-    // Not set up yet (migrations 0019, 0020)
+    // Not set up yet (migrations 0019 to 0021)
     return null;
   }
 }

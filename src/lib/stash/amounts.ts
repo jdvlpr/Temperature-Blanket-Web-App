@@ -19,7 +19,11 @@
 // functions for the totals and the words; the dialog is in
 // $lib/components/modals/StashAmount.svelte.
 
-import type { StashAmountUnit } from '#lib/sync/protocol.js';
+import type {
+  StashAmountUnit,
+  StashSkeinLengthUnit,
+  StashSkeinWeightUnit,
+} from '#lib/sync/protocol.js';
 import type { Unit } from '#lib/types/weather-types.js';
 
 export const GRAMS_PER_OUNCE = 28.3495;
@@ -34,6 +38,9 @@ export type StashAmountFields = {
   amountUnit?: StashAmountUnit | null;
   skeinGrams?: number | null;
   skeinYards?: number | null;
+  /** The units the skein size was typed in; null: the units preference */
+  skeinWeightUnit?: StashSkeinWeightUnit | null;
+  skeinLengthUnit?: StashSkeinLengthUnit | null;
 };
 
 /** The amount with its unit, or null when either is missing */
@@ -126,6 +133,27 @@ export function formatLength(yards: number, units: Unit): string {
 export const weightUnitFor = (units: Unit): 'g' | 'oz' =>
   units === 'imperial' ? 'oz' : 'g';
 
+/** The length unit the units preference uses */
+export const lengthUnitFor = (units: Unit): StashSkeinLengthUnit =>
+  units === 'imperial' ? 'yd' : 'm';
+
+/** A length in a length unit, in yards */
+export const yardsFrom = (value: number, unit: StashSkeinLengthUnit): number =>
+  unit === 'm' ? value / METERS_PER_YARD : value;
+
+/** Yards in a length unit */
+export const yardsTo = (yards: number, unit: StashSkeinLengthUnit): number =>
+  unit === 'm' ? yards * METERS_PER_YARD : yards;
+
+/**
+ * The units a colorway's skein size is shown in: the ones it was typed in,
+ * else the units preference's.
+ */
+export const skeinUnitsFor = (entry: StashAmountFields, units: Unit) => ({
+  weight: entry.skeinWeightUnit ?? weightUnitFor(units),
+  length: entry.skeinLengthUnit ?? lengthUnitFor(units),
+});
+
 /** An amount in a weight unit, in grams */
 export const gramsFrom = (value: number, unit: 'g' | 'oz'): number =>
   unit === 'oz' ? value * GRAMS_PER_OUNCE : value;
@@ -153,7 +181,58 @@ export function formatAmount(
   return formatWeight(gramsFrom(given.amount, given.unit), units);
 }
 
-/** A skein's size as the units say: "198 g · 333 m" or "7 oz · 364 yd" */
-export function formatSkein(skein: Skein, units: Unit): string {
-  return `${formatWeight(skein.grams, units)} · ${formatLength(skein.yards, units)}`;
+/**
+ * A skein's size as the units say: "198 g · 333 m" or "7 oz · 364 yd". `shown`
+ * says it in a colorway's remembered units instead ("100 g · 192 m" for a size
+ * typed in grams and meters, whatever the units preference).
+ */
+export function formatSkein(
+  skein: Skein,
+  units: Unit,
+  shown?: { weight: StashSkeinWeightUnit; length: StashSkeinLengthUnit },
+): string {
+  if (!shown)
+    return `${formatWeight(skein.grams, units)} · ${formatLength(skein.yards, units)}`;
+  return `${plainNumber(gramsTo(skein.grams, shown.weight))} ${shown.weight} · ${plainNumber(yardsTo(skein.yards, shown.length), 0)} ${shown.length}`;
+}
+
+/**
+ * What a batch dialog (Set Amount, Set Skein Size) says about the colorways
+ * picked: how many have a value already (an amount, or a skein size of their
+ * own), and the values they all share, to start the fields with. A field starts empty
+ * unless every one has the same value.
+ */
+export function batchAmountSummary(
+  entries: StashAmountFields[],
+  kind: 'amount' | 'skein',
+) {
+  const value = (entry: StashAmountFields) => ({
+    amount: entry.amount ?? null,
+    amountUnit: entry.amountUnit ?? null,
+    skeinGrams: entry.skeinGrams ?? null,
+    skeinYards: entry.skeinYards ?? null,
+    skeinWeightUnit: entry.skeinWeightUnit ?? null,
+    skeinLengthUnit: entry.skeinLengthUnit ?? null,
+  });
+  const all = entries.map(value);
+  const first = all[0];
+  const same = <K extends keyof typeof first>(...keys: K[]) =>
+    !!first && all.every((e) => keys.every((k) => e[k] === first[k]));
+  const sameAmount = same('amount', 'amountUnit');
+  return {
+    count: entries.length,
+    have: all.filter((e) =>
+      kind === 'amount'
+        ? entered(e) !== null
+        : e.skeinGrams !== null || e.skeinYards !== null,
+    ).length,
+    shared: {
+      amount: sameAmount ? first.amount : null,
+      amountUnit: sameAmount ? first.amountUnit : null,
+      skeinGrams: same('skeinGrams') ? first.skeinGrams : null,
+      skeinYards: same('skeinYards') ? first.skeinYards : null,
+      skeinWeightUnit: same('skeinWeightUnit') ? first.skeinWeightUnit : null,
+      skeinLengthUnit: same('skeinLengthUnit') ? first.skeinLengthUnit : null,
+    },
+  };
 }

@@ -16,7 +16,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   A yarn colorway's "more" menu (⋮), in the iOS app's order and words. For a
   colorway being browsed: Add to / Remove from My Stash (accounts; a guest is
-  asked to sign in), Find Similar Colors (`onfindsimilar`, in a list with a
+  asked to sign in) and, under Remove, Add Amount… or Edit Amount… (with the
+  amount) for one in My Stash, outside an open dialog, Find Similar Colors (`onfindsimilar`, in a list with a
   color search) and Start a Palette with It (`onstartpalette`), View at its site (or, when that page is gone, Link
   Unavailable: where its colors came from), then Copy Name and Copy Color
   Code, each showing what it copies. For a color in a palette (`oninsert` or
@@ -41,6 +42,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     PackageMinusIcon,
     PackagePlusIcon,
     PaletteIcon,
+    ScaleIcon,
     Trash2Icon,
   } from '@lucide/svelte';
   import InsertColorIcon from '#lib/components/buttons/InsertColorIcon.svelte';
@@ -62,7 +64,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     removeFromStash,
     stashRef,
   } from '#lib/utils/stash-actions.js';
+  import { formatAmount } from '#lib/stash/amounts.js';
+  import { dialog } from '#lib/state/page-state.svelte.js';
+  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
+  import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayLink,
@@ -102,6 +108,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }: Props = $props();
   let stashItem = $derived(STASH_ON && stash && isStashable(colorway));
   let owned = $derived(stashItem && myStash.has(stashRef(colorway)));
+  // Its amount, under Remove: Add Amount… or Edit Amount… with what's there.
+  // Not inside an open dialog (Change Color, Choose Colorways): the amount
+  // dialog would replace it and lose what is in it.
+  let entry = $derived(owned ? myStash.entryFor(stashRef(colorway)) : null);
+  let amountText = $derived(
+    entry ? formatAmount(entry, preferences.value.units ?? 'metric') : null,
+  );
+  let amountItem = $derived(!!entry && !dialog.opened);
 
   // Grid places colors side by side (rows of tiles), list stacks them
   let insertLayout = $derived<'grid' | 'list'>(
@@ -163,7 +177,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (copy) copyColorwayText(copy.text);
     else if (details.value === 'stash')
       void (owned ? removeFromStash(colorway) : addToStash(colorway));
-    else if (details.value === 'find-similar') onfindsimilar?.();
+    else if (details.value === 'stash-amount') {
+      if (entry)
+        openStashAmount(
+          entry,
+          [colorway.brandName, colorway.yarnName].filter(Boolean).join(' · '),
+        );
+    } else if (details.value === 'find-similar') onfindsimilar?.();
     else if (details.value === 'start-palette') onstartpalette?.();
     else if (details.value === 'insert-before') oninsert?.('before');
     else if (details.value === 'insert-after') oninsert?.('after');
@@ -201,6 +221,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 <span>Add to My Stash</span>
               {/if}
             </Menu.Item>
+            {#if amountItem}
+              <Menu.Item value="stash-amount" class={menuItemClass}>
+                <ScaleIcon aria-hidden="true" />
+                <span>{amountText ? 'Edit Amount…' : 'Add Amount…'}</span>
+                {#if amountText}
+                  <span
+                    class="text-surface-700-300 ml-auto truncate pl-4 text-xs"
+                    >{amountText}</span
+                  >
+                {/if}
+              </Menu.Item>
+            {/if}
           {/snippet}
           {#if i > 0}<Menu.Separator />{/if}
           {#if group === 'stash'}
