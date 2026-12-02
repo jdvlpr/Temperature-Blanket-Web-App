@@ -570,7 +570,7 @@ else Done -->
       COLUMNS,
       'items-center gap-y-1 px-2 py-3 transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none',
       marked &&
-        'rounded-container bg-primary-500/10 ring-primary-600-400 ring-2 ring-inset',
+        'bg-primary-500/10 shadow-[inset_3px_0_0_var(--color-primary-500)]',
     ]}
     aria-current={marked ? 'true' : undefined}
     data-line-key={line.key}
