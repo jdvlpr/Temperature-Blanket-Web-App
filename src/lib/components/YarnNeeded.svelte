@@ -29,8 +29,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { weather } from '#lib/state/weather-state.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
-  import { gramsFrom, gramsTo, weightUnitFor } from '#lib/stash/amounts.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
+  import { gramsFrom, gramsTo } from '#lib/stash/amounts.js';
   import { pluralize } from '#lib/utils/string-utils.js';
   import { loadStash } from '#lib/utils/stash-actions.js';
   import { MAX_YARN_SWATCH, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
@@ -45,10 +44,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const madeUnits = $derived(yarnNeededState.madeUnits);
   const unitNoun = (count: number) => pluralize(weather.grouping, count);
 
-  // The unit the weight is entered and shown in; starts as the units preference
-  let weightUnit = $state<WeightUnit>(
-    untrack(() => weightUnitFor(preferences.value.units ?? 'metric')),
-  );
+  // The unit the weight is entered and shown in; starts as grams (owner's choice)
+  let weightUnit = $state<WeightUnit>('g');
   let text = $state('');
   let error = $state('');
   // How many units the swatch being entered covers, and whether the field is open
