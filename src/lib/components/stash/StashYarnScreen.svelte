@@ -17,7 +17,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   One yarn in My Stash: its heading, then only its colorways in My Stash, as
   the finder shows them (cards or rows, each with its ⋮ menu, which has Remove
   from My Stash and its Undo). Colorways the catalog no longer lists sit apart,
-  with a "No longer listed" pill and a Remove button. Edit Colorways opens a
+  with a "No longer listed" pill and a Remove button. Choose Colorways opens a
   dialog with this yarn's colorways to check off, and the focus comes back to
   the heading when it closes. Under the heading, the skein size this yarn
   uses (the catalog's default, or the person's own) with Change or Set, which
@@ -26,7 +26,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   Actions (the finder's menu, less Add to My Stash) or Cancel.
   With `pick` it picks colors (Get Colors › My Library › Stash): Back is a
   button (`onback`), every colorway is a checkbox, ones no longer listed too,
-  and there's no Edit Colorways, Select or Remove.
+  and there's no Choose Colorways, Select or Remove.
 -->
 <script lang="ts">
   import ListOptions from '#lib/components/buttons/ListOptions.svelte';
@@ -471,7 +471,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
     <!-- While selecting, under the top bar as the page scrolls, so Actions
     and Cancel stay in reach. Negative margins cancel its padding and border,
-    and each pair that swaps (Edit Colorways / Actions, Select / Cancel)
+    and each pair that swaps (Choose Colorways / Actions, Select / Cancel)
     shares one slot as wide as the wider of the two, so starting or ending
     Select never moves or resizes the row. -->
     <div
@@ -484,7 +484,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {#if !pick && yarn}
         <span class="grid *:col-start-1 *:row-start-1">
           <span class={[selecting && 'invisible']} inert={selecting}>
-            {@render editButton('Edit Colorways')}
+            {@render editButton('Choose Colorways')}
           </span>
           <span
             bind:this={actionsHolder}

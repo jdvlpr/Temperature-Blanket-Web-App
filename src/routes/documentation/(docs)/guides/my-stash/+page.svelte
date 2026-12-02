@@ -137,10 +137,11 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       lists your yarns, each with swatches of their colorways in My Stash. Sort them
       by name or by <span class="font-bold">Recently Added</span>. Press a yarn
       to see only its colorways in My Stash. There, press
-      <span class="font-bold">Edit Colorways</span> to check off more or uncheck
-      some, or press <span class="font-bold">Select</span> to pick colorways,
-      then choose <span class="font-bold">Actions</span>: remove them, make a
-      palette or a project from them, or copy their names or hex codes.
+      <span class="font-bold">Choose Colorways</span> to check off more or
+      uncheck some, or press <span class="font-bold">Select</span> to pick
+      colorways, then choose <span class="font-bold">Actions</span>: remove
+      them, make a palette or a project from them, or copy their names or hex
+      codes.
     </p>
   </section>
 

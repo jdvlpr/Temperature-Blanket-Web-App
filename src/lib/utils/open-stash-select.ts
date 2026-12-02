@@ -30,7 +30,7 @@ export function openStashSelect({
 }: {
   /** Open at this yarn's colorways instead of the search */
   yarn?: YarnRef;
-  /** The dialog's header; "Add Yarn" with the search, "Edit Colorways" at a yarn */
+  /** The dialog's header; "Add Yarn" with the search, "Choose Colorways" at a yarn */
   title?: string;
   /** Done has closed the dialog: the yarn it was for */
   onfinish?: (yarn: YarnRef) => void;
@@ -41,7 +41,7 @@ export function openStashSelect({
     type: 'component',
     component: { ref: AddStashYarn, props: { yarn, onfinish } },
     options: {
-      title: title ?? (yarn ? 'Edit Colorways' : 'Add Yarn'),
+      title: title ?? (yarn ? 'Choose Colorways' : 'Add Yarn'),
       size: yarn ? 'large' : 'small',
     },
   });

@@ -18,7 +18,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 one) and its colorways follow, as checkboxes with the ones in My Stash already
 checked, the count of changes under them, and Cancel / Done in the footer. Done
 saves every add and remove as one change with one Undo. A yarn's own screen
-(Edit Colorways) opens straight at its colorways, with no search to go back to.
+(Choose Colorways) opens straight at its colorways, with no search to go back to.
 Back (the header's) returns to the search and drops the picks. -->
 
 <script lang="ts">
