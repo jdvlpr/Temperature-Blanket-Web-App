@@ -22,6 +22,7 @@ import {
   messageForAmount,
   messageForBatchAmount,
   messageForRemoveOne,
+  messageForYarnSkein,
   selectSummary,
   type StashCounts,
 } from './messages';
@@ -123,6 +124,17 @@ describe('messageForBatchAmount', () => {
     );
     expect(messageForBatchAmount('skein', 1)).toBe(
       'Set skein size for 1 colorway',
+    );
+  });
+});
+
+describe('messageForYarnSkein', () => {
+  it('says set or reset, with the yarn’s name escaped', () => {
+    expect(messageForYarnSkein('Cascade · 220', false)).toBe(
+      'Skein size set for Cascade · 220',
+    );
+    expect(messageForYarnSkein('A <b>', true)).toBe(
+      'Skein size reset for A &lt;b&gt;',
     );
   });
 });

@@ -56,6 +56,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ChevronDownIcon,
     CircleCheckIcon,
     ClipboardPasteIcon,
+    PackageIcon,
     ImageIcon,
     LandmarkIcon,
     LibraryBigIcon,
@@ -398,6 +399,24 @@ If not, see <https://www.gnu.org/licenses/>. -->
               >
             </span>
             <MenuCheckbox checked={showDaysInRange.value} />
+          </Menu.OptionItem>
+          <Menu.OptionItem
+            type="checkbox"
+            value="yarn-details"
+            checked={preferences.value.yarnDetails !== false}
+            closeOnSelect={false}
+            onCheckedChange={(checked) =>
+              (preferences.value.yarnDetails = checked)}
+            class={menuItemClass}
+          >
+            <PackageIcon class="shrink-0" aria-hidden="true" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span>Yarn Details</span>
+              <span class="text-surface-700-300 text-xs"
+                >Needed, in My Stash, skein size</span
+              >
+            </span>
+            <MenuCheckbox checked={preferences.value.yarnDetails !== false} />
           </Menu.OptionItem>
         </ListOptions>
       {:else}

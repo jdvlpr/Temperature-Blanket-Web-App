@@ -19,8 +19,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   from My Stash and its Undo). Colorways the catalog no longer lists sit apart,
   with a "No longer listed" pill and a Remove button. Edit Colorways opens a
   dialog with this yarn's colorways to check off, and the focus comes back to
-  the heading when it closes. Select picks colorways here, ones no longer
-  listed too, then Actions (the finder's menu, less Add to My Stash) or Cancel.
+  the heading when it closes. Under the heading, the skein size this yarn
+  uses (the catalog's default, or the person's own) with Change or Set, which
+  opens Skein Size for This Yarn. Select picks colorways here, ones no longer
+  listed too (Select All / Deselect All picks or clears every one), then
+  Actions (the finder's menu, less Add to My Stash) or Cancel.
   With `pick` it picks colors (Get Colors › My Library › Stash): Back is a
   button (`onback`), every colorway is a checkbox, ones no longer listed too,
   and there's no Edit Colorways, Select or Remove.
@@ -44,7 +47,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     CARD_HOVER,
     ROW_FOCUS,
   } from '#lib/constants/class-constants.js';
-  import { formatAmount } from '#lib/stash/amounts.js';
+  import { formatAmount, formatSkein } from '#lib/stash/amounts.js';
   import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
   import {
     colorwayLabel,
@@ -54,23 +57,28 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { selectedCount } from '#lib/stash/pick-actions.js';
   import { pickMenuItems } from '#lib/stash/pick-menu.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
+  import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
   import { stashListHref } from '#lib/stash/yarn-key.js';
+  import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
   import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     openStashAmount,
     openStashAmounts,
+    openYarnSkeinSize,
   } from '#lib/utils/open-stash-amount.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { loadStash, runStash } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
   import {
     ArrowLeftIcon,
+    CheckCheckIcon,
     ChevronDownIcon,
     ListChecksIcon,
     PackageMinusIcon,
     PackagePlusIcon,
+    SquareXIcon,
     XIcon,
   } from '@lucide/svelte';
   import { tick } from 'svelte';
@@ -157,6 +165,41 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
   });
 
+  // ---- The skein size every colorway of this yarn uses, unless it has its own ----
+  const units = $derived(preferences.value.units ?? 'metric');
+  const mySize = $derived(
+    skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId),
+  );
+  const catalogSkein = $derived(catalogYarnInfo(brandId, yarnId)?.skein);
+  // Each part from the person's size, else the catalog's default
+  const skeinLine = $derived.by(() => {
+    if (mySize) {
+      const size = {
+        grams: mySize.grams ?? catalogSkein?.grams ?? null,
+        yards: mySize.yards ?? catalogSkein?.yards ?? null,
+      };
+      return {
+        text: formatSkein(size, units, {
+          weight: mySize.weightUnit,
+          length: mySize.lengthUnit,
+        }),
+        isDefault: false,
+      };
+    }
+    return catalogSkein
+      ? { text: formatSkein(catalogSkein, units), isDefault: true }
+      : null;
+  });
+  let skeinButton = $state<HTMLButtonElement>();
+  const changeSkein = () =>
+    openYarnSkeinSize({
+      brandId,
+      yarnId,
+      yarnName: name,
+      colorways: yarn?.colorways ?? [],
+      finalFocus: () => skeinButton ?? heading ?? null,
+    });
+
   // The colorways to check off, in a dialog: whichever way it closes, the
   // focus returns to the heading
   const editColorways = () =>
@@ -192,6 +235,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
     // Select is gone when nothing's left in this yarn
     (selectButton ?? heading)?.focus();
   }
+
+  // Select All: every colorway here, ones no longer listed too
+  const allColors = $derived([...listed, ...notListed.map(asColor)]);
+  const allPicked = $derived(
+    allColors.length > 0 && allColors.every((color) => picks.has(color)),
+  );
+  const toggleAll = () => {
+    if (allPicked) picks.clear();
+    else picks.addAll(allColors);
+  };
 
   /** Leaving for another page: nothing to focus, and the picks aren't kept */
   function leaveSelecting() {
@@ -394,6 +447,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
           Stash
         {/if}
       </p>
+      {#if !pick}
+        <p
+          class="text-surface-700-300 flex flex-wrap items-center gap-x-1 text-sm"
+          data-testid="stash-skein-size"
+        >
+          <span
+            >Skein size: {skeinLine?.text ?? 'not set'}{skeinLine?.isDefault
+              ? ' (default)'
+              : ''} ·</span
+          >
+          <button
+            bind:this={skeinButton}
+            type="button"
+            class="btn btn-sm hover:preset-tonal-surface"
+            aria-label="{skeinLine ? 'Change' : 'Set'} skein size for {name}"
+            onclick={changeSkein}>{skeinLine ? 'Change' : 'Set'}</button
+          >
+        </p>
+      {/if}
     </header>
 
     <!-- While selecting, under the top bar as the page scrolls, so Actions
@@ -459,6 +531,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
             ><XIcon aria-hidden="true" /><span>Cancel</span></button
           >
         </span>
+        <!-- Always the width of its wider label, so Select never resizes the row -->
+        <button
+          type="button"
+          class={[menuTriggerClass, !selecting && 'invisible']}
+          inert={!selecting}
+          onclick={toggleAll}
+        >
+          <span class="grid *:col-start-1 *:row-start-1">
+            <span class={['flex items-center gap-2', allPicked && 'invisible']}
+              ><CheckCheckIcon aria-hidden="true" />Select All</span
+            >
+            <span class={['flex items-center gap-2', !allPicked && 'invisible']}
+              ><SquareXIcon aria-hidden="true" />Deselect All</span
+            >
+          </span>
+        </button>
       {/if}
     </div>
 

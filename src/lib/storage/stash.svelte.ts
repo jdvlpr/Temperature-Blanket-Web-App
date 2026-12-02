@@ -94,15 +94,23 @@ export type StashAmountInput = {
   skeinLengthUnit: StashSkeinLengthUnit | null;
 };
 
-/** The amount fields a batch sets: only what is present is applied, the rest stays as each entry has it */
+/** The amount fields a batch sets: only what is present is applied, the rest stays as each entry has it; a skein field set to null clears it */
 export type StashAmountPatch = Partial<{
   amount: number;
   amountUnit: StashAmountUnit;
-  skeinGrams: number;
-  skeinYards: number;
-  skeinWeightUnit: StashSkeinWeightUnit;
-  skeinLengthUnit: StashSkeinLengthUnit;
+  skeinGrams: number | null;
+  skeinYards: number | null;
+  skeinWeightUnit: StashSkeinWeightUnit | null;
+  skeinLengthUnit: StashSkeinLengthUnit | null;
 }>;
+
+/** A patch that clears the colorways' own skein size (the yarn's size is used instead) */
+export const CLEAR_OWN_SKEIN: StashAmountPatch = {
+  skeinGrams: null,
+  skeinYards: null,
+  skeinWeightUnit: null,
+  skeinLengthUnit: null,
+};
 
 const STASH_KEY = 'stash_colorways';
 

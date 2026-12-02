@@ -1,6 +1,7 @@
 import type { PaletteImageSettings } from '#lib/features/palette-image/layout.js';
 import type { SavedPdfSettings } from '#lib/features/pdf/options.js';
 import type { PageLayout } from '#lib/types/page-types.js';
+import type { SkeinSizes } from '#lib/stash/skein-sizes.js';
 import type { Unit } from '#lib/types/weather-types.js';
 import { DEFAULT_SEASONS } from '#lib/constants/seasons-constants.js';
 
@@ -51,6 +52,10 @@ type LocalStatePreferencesType = {
   pdf?: SavedPdfSettings;
   /** My Projects' View menu: projects and palettes as cards in a grid, or one per row; missing until first changed (grid) */
   myProjectsLayout?: PageLayout;
+  /** The person's skein size for each yarn, by `${brandId}/${yarnId}`; only yarns that differ from the catalog's default, missing until first set. Synced; the exact shape is in $lib/stash/skein-sizes */
+  skeinSizes?: SkeinSizes;
+  /** View › Yarn Details in the palette card's ranges (a project's gauge): the yarn lines (needed, in My Stash, short by, skein size) under each color; `false` hides them, missing until first changed (on). The Yarn Needed panel always shows them */
+  yarnDetails?: boolean;
   /** Show Colors in every weather table (the Weather step's, Edit Weather Data, View All Changes, a range's days, the Daytime Rows stitches): a swatch and "Color 3" beside each value; missing until first changed (off) */
   weatherShowColors?: boolean;
 };

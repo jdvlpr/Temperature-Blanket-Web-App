@@ -30,6 +30,7 @@ import {
   type PreferencesUpload,
   type SyncedPreferenceKey,
 } from '#lib/sync/preferences.js';
+import type { SkeinSizes } from '#lib/stash/skein-sizes.js';
 import { untrack } from 'svelte';
 import { preferences } from './preferences.svelte';
 
@@ -40,6 +41,7 @@ const UNKNOWN_TIME = 1;
 
 const DEFAULTS: Record<SyncedPreferenceKey, unknown> = {
   defaultYarn: '',
+  skeinSizes: {},
   'theme.id': 'classic',
   'theme.mode': 'system',
   'theme.roundness': 'pill',
@@ -85,6 +87,7 @@ const groupOf = (key: SyncedPreferenceKey) => {
 
 function getValue(key: SyncedPreferenceKey): unknown {
   if (key === 'defaultYarn') return preferences.value.defaultYarn ?? '';
+  if (key === 'skeinSizes') return preferences.value.skeinSizes ?? {};
   const { group, field } = groupOf(key);
   const values = preferences.value[group] as
     Record<string, unknown> | undefined;
@@ -93,6 +96,8 @@ function getValue(key: SyncedPreferenceKey): unknown {
 
 function setValue(key: SyncedPreferenceKey, value: unknown) {
   if (key === 'defaultYarn') preferences.value.defaultYarn = value as string;
+  else if (key === 'skeinSizes')
+    preferences.value.skeinSizes = value as SkeinSizes;
   else {
     const { group, field } = groupOf(key);
     const values = preferences.value[group] as

@@ -18,7 +18,9 @@
 // default skein size. Nothing leaves the page.
 
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
+import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
 import { dialog } from '#lib/state/page-state.svelte.js';
+import { preferences } from '#lib/storage/preferences.svelte.js';
 import {
   batchAmountSummary,
   type Skein,
@@ -54,6 +56,11 @@ export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
           skeinLengthUnit: colorway.skeinLengthUnit ?? null,
         },
         defaultSkein: catalogYarnInfo(colorway.brandId, colorway.yarnId)?.skein,
+        yarnSize: skeinSizeOf(
+          preferences.value.skeinSizes,
+          colorway.brandId,
+          colorway.yarnId,
+        ),
       },
     },
     options: { title: 'Amount in My Stash', size: 'small' },
@@ -91,6 +98,13 @@ export function openStashAmounts({
         hex: '',
         current: shared,
         defaultSkein,
+        yarnSize: colorways[0]
+          ? skeinSizeOf(
+              preferences.value.skeinSizes,
+              colorways[0].brandId,
+              colorways[0].yarnId,
+            )
+          : null,
         batch: {
           kind,
           entryIds: colorways.map((c) => c.entryId),
@@ -103,6 +117,60 @@ export function openStashAmounts({
       title: kind === 'amount' ? 'Set Amount' : 'Set Skein Size',
       size: 'small',
     },
+  });
+  // After trigger, which clears it
+  if (finalFocus) dialog.finalFocus = finalFocus;
+}
+
+/**
+ * Opens "Skein Size for This Yarn": the person's skein size for every
+ * colorway of the yarn that has none of its own (a synced preference). If some
+ * of `colorways` have a size of their own, the dialog offers to clear it.
+ */
+export function openYarnSkeinSize({
+  brandId,
+  yarnId,
+  yarnName,
+  colorways,
+  finalFocus,
+}: {
+  brandId: string;
+  yarnId: string;
+  /** "Brand · Yarn" */
+  yarnName: string;
+  colorways: (StashAmountFields & { entryId: string })[];
+  finalFocus?: () => HTMLElement | null;
+}) {
+  const size = skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId);
+  dialog.trigger({
+    type: 'component',
+    component: {
+      ref: StashAmount,
+      props: {
+        entryId: '',
+        name: '',
+        yarnName,
+        hex: '',
+        current: {
+          amount: null,
+          amountUnit: null,
+          skeinGrams: size?.grams ?? null,
+          skeinYards: size?.yards ?? null,
+          skeinWeightUnit: size?.weightUnit ?? null,
+          skeinLengthUnit: size?.lengthUnit ?? null,
+        },
+        defaultSkein: catalogYarnInfo(brandId, yarnId)?.skein,
+        yarnSize: size,
+        forYarn: {
+          brandId,
+          yarnId,
+          ownEntryIds: colorways
+            .filter((c) => c.skeinGrams != null || c.skeinYards != null)
+            .map((c) => c.entryId),
+        },
+      },
+    },
+    options: { title: 'Skein Size for This Yarn', size: 'small' },
   });
   // After trigger, which clears it
   if (finalFocus) dialog.finalFocus = finalFocus;

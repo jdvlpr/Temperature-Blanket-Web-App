@@ -21,7 +21,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   existing one keeps its unit), and the size of one skein for any amount: its
   weight (g or oz) and length (m or yd), each a number joined to its own unit,
   which starts as the unit remembered with the size, else the units
-  preference's (empty uses the catalog's default skein size for the yarn).
+  preference's (empty uses the person's skein size for the yarn, else the
+  catalog's default).
   Switching a unit converts the number shown. Save is the only thing that
   writes (one change, one upload, and an Undo); an empty amount clears it, and
   a skein size is kept whatever the amount. A skein field left as it was shown
@@ -31,6 +32,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   Set Skein Size): the fields start empty unless every colorway has the same
   value, only filled fields are applied (an amount is required to set amounts,
   a weight or length to set skein sizes), and one Save is one change and one Undo.
+
+  With `forYarn` it sets the person's skein size for the whole yarn ("Skein
+  Size for This Yarn", a synced preference, opened from the yarn's screen):
+  only the weight and length, starting from `yarnSize`, a Reset to Default
+  when one is set, and, when some colorways have a size of their own, a
+  checkbox to clear theirs so they use this one. One Save, one toast, one Undo.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -51,6 +58,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     yardsTo,
     type Skein,
   } from '#lib/stash/amounts.js';
+  import type { YarnSkeinSize } from '#lib/stash/skein-sizes.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import {
@@ -67,6 +75,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     saveStashAmount,
     saveStashAmounts,
+    saveYarnSkeinSize,
   } from '#lib/utils/stash-actions.js';
 
   interface Props {
@@ -80,6 +89,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
     current: StashAmountInput;
     /** The catalog's default skein size for the yarn, when it has one */
     defaultSkein?: Skein;
+    /** The person's skein size for the yarn (preferences.skeinSizes), used by colorways with no size of their own */
+    yarnSize?: YarnSkeinSize | null;
+    /** The yarn's own skein size, not a colorway's: `current` is `yarnSize` as fields */
+    forYarn?: {
+      brandId: string;
+      yarnId: string;
+      /** Entry ids of the yarn's colorways that have a skein size of their own */
+      ownEntryIds: string[];
+    };
     /** Several colorways at once: `current` is what they all share */
     batch?: {
       kind: 'amount' | 'skein';
@@ -92,8 +110,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     };
   }
 
-  let { entryId, name, yarnName, hex, current, defaultSkein, batch }: Props =
-    $props();
+  let {
+    entryId,
+    name,
+    yarnName,
+    hex,
+    current,
+    defaultSkein,
+    yarnSize,
+    forYarn,
+    batch,
+  }: Props = $props();
 
   // What was saved when the dialog opened: the form's start, and what an untouched field keeps
   const start = untrack(() => current);
@@ -101,10 +128,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Weight and length each have their own unit: the one remembered with the
   // size, else the units preference's
   const units = untrack(() => preferences.value.units ?? 'metric');
+  const startYarnSize = untrack(() => yarnSize);
   const startWeightUnit: StashSkeinWeightUnit =
-    start.skeinWeightUnit ?? weightUnitFor(units);
+    start.skeinWeightUnit ?? startYarnSize?.weightUnit ?? weightUnitFor(units);
   const startLengthUnit: StashSkeinLengthUnit =
-    start.skeinLengthUnit ?? lengthUnitFor(units);
+    start.skeinLengthUnit ?? startYarnSize?.lengthUnit ?? lengthUnitFor(units);
   let weightUnit = $state(startWeightUnit);
   let lengthUnit = $state(startLengthUnit);
 
@@ -157,11 +185,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     value !== null && Number.isFinite(value);
   const hasAmount = $derived(finite(amount));
   const hasSkein = $derived(finite(skeinWeight) || finite(skeinLength));
-  // A batch needs what it sets: an amount, or a weight or length
+  // A batch needs what it sets: an amount, or a weight or length; so does a yarn's size (Reset to Default removes it)
   const missing = $derived(
     batch?.kind === 'amount'
       ? !hasAmount
-      : batch?.kind === 'skein'
+      : batch?.kind === 'skein' || forYarn
         ? !hasSkein
         : false,
   );
@@ -215,14 +243,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // The skein fields are always there, so with an amount in a weight (where
   // the size isn't needed) they are called optional
   const weightAmount = $derived(unit === 'g' || unit === 'oz');
+  // What an empty field falls back on, each part on its own: the person's size
+  // for the yarn (not in its own dialog), else the catalog's default
+  const fallback = $derived({
+    grams: (forYarn ? null : yarnSize?.grams) ?? defaultSkein?.grams ?? null,
+    yards: (forYarn ? null : yarnSize?.yards) ?? defaultSkein?.yards ?? null,
+  });
+  const fallbackText = $derived(
+    formatSkein(fallback, units, { weight: weightUnit, length: lengthUnit }),
+  );
   const defaultText = $derived(
     batch
-      ? 'Leave empty and each colorway keeps its own skein size, or the default.'
-      : `${weightAmount ? 'Optional. ' : ''}${
-          defaultSkein
-            ? `Leave empty to use the default skein size: ${formatSkein(defaultSkein, units, { weight: weightUnit, length: lengthUnit })}.`
-            : 'This yarn has no default skein size in the catalog.'
-        }`,
+      ? 'Leave empty and each colorway keeps its own skein size, or the one for this yarn.'
+      : forYarn
+        ? defaultSkein
+          ? `A field left empty uses the default: ${fallbackText}.`
+          : 'This yarn has no default skein size in the catalog.'
+        : `${weightAmount ? 'Optional. ' : ''}${
+            yarnSize && (yarnSize.grams !== null || yarnSize.yards !== null)
+              ? `Leave empty to use the skein size for this yarn: ${fallbackText}.`
+              : defaultSkein
+                ? `Leave empty to use the default skein size: ${fallbackText}.`
+                : 'This yarn has no default skein size in the catalog.'
+          }`,
   );
 
   // What a filled skein field saves: its size with the unit it was typed in
@@ -233,10 +276,37 @@ If not, see <https://www.gnu.org/licenses/>. -->
     skeinLengthUnit: skeinYardsToSave === null ? null : lengthUnit,
   });
 
+  // Colorways with a size of their own: set this size for them too (off)
+  let includeOwn = $state(false);
+  const ownCount = $derived(forYarn?.ownEntryIds.length ?? 0);
+
   let saving = $state(false);
+  async function saveYarn(size: YarnSkeinSize | null) {
+    if (!forYarn || saving) return;
+    saving = true;
+    const ok = await saveYarnSkeinSize({
+      brandId: forYarn.brandId,
+      yarnId: forYarn.yarnId,
+      yarnName,
+      size,
+      clearOwn: size && includeOwn ? forYarn.ownEntryIds : [],
+    });
+    saving = false;
+    if (ok) dialog.close();
+  }
+
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (invalid || missing || saving) return;
+    if (forYarn) {
+      await saveYarn({
+        grams: skeinGramsToSave,
+        yards: skeinYardsToSave,
+        weightUnit,
+        lengthUnit,
+      });
+      return;
+    }
     saving = true;
     if (batch) {
       // Only what is filled in is applied
@@ -276,7 +346,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <form class="flex flex-col gap-4 px-4 pt-1 text-left" onsubmit={save}>
-  {#if batch}
+  {#if forYarn}
+    <p class="font-semibold text-pretty">{yarnName}</p>
+  {:else if batch}
     <p class="font-semibold">
       {batch.count.toLocaleString()}
       {batch.count === 1 ? 'colorway' : 'colorways'}
@@ -311,7 +383,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </p>
   {/if}
 
-  {#if batch?.kind !== 'skein'}
+  {#if batch?.kind !== 'skein' && !forYarn}
     <div class="flex flex-col gap-1">
       <label class="label-text font-bold" for="stash-amount">Amount</label>
       <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
@@ -363,9 +435,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           inputmode="decimal"
           min="0"
           step="any"
-          placeholder={defaultSkein
-            ? String(weightShown(defaultSkein.grams, weightUnit))
-            : ''}
+          placeholder={fallback.grams === null
+            ? ''
+            : String(weightShown(fallback.grams, weightUnit))}
           bind:value={skeinWeight}
           aria-describedby="stash-skein-hint{sizeError
             ? ' stash-skein-error'
@@ -394,9 +466,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           inputmode="decimal"
           min="0"
           step="any"
-          placeholder={defaultSkein
-            ? String(lengthShown(defaultSkein.yards, lengthUnit))
-            : ''}
+          placeholder={fallback.yards === null
+            ? ''
+            : String(lengthShown(fallback.yards, lengthUnit))}
           bind:value={skeinLength}
           aria-describedby="stash-skein-hint{sizeError
             ? ' stash-skein-error'
@@ -425,7 +497,31 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   </fieldset>
 
+  {#if forYarn && ownCount > 0}
+    <label class="flex items-start gap-3">
+      <input
+        type="checkbox"
+        class="checkbox mt-0.5 shrink-0"
+        bind:checked={includeOwn}
+      />
+      <span class="text-pretty"
+        >{ownCount.toLocaleString()}
+        {ownCount === 1
+          ? 'colorway has its own size. Use this size for it too'
+          : 'colorways have their own size. Use this size for them too'}</span
+      >
+    </label>
+  {/if}
+
   <DialogFooter>
+    {#if forYarn && yarnSize}
+      <button
+        type="button"
+        class={BTN_SECONDARY}
+        disabled={saving}
+        onclick={() => void saveYarn(null)}>Reset to Default</button
+      >
+    {/if}
     <button type="button" class={BTN_SECONDARY} onclick={() => dialog.close()}
       >Cancel</button
     >

@@ -38,8 +38,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '@floating-ui/dom';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import RangeArrow from '#lib/components/RangeArrow.svelte';
-  import YarnDefaultSkeinNote from '#lib/components/YarnDefaultSkeinNote.svelte';
-  import YarnNeedStatus from '#lib/components/YarnNeedStatus.svelte';
+  import YarnLines from '#lib/components/YarnLines.svelte';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import RangeUnit from '#lib/components/RangeUnit.svelte';
   import { spaced } from '#lib/components/item-spacing.js';
@@ -205,6 +204,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Ranges and days in them show on the project page, where there's weather
   let showRanges = $derived(isProjectPlannerPage && !!gauge.ranges);
+  // View › Yarn Details: the yarn lines under each color's name, on unless turned off
+  let showYarnDetails = $derived(preferences.value.yarnDetails !== false);
   let isCategory = $derived(gauge.unit?.type === 'category');
   let unitLabel = $derived(
     gauge.unit?.label?.[preferences.value.units ?? 'metric'] ?? '',
@@ -839,7 +840,6 @@ and glows on undo or redo. -->
 
 <!-- The yarn: its name and "Brand · Yarn", or its hex code; opens Change Color -->
 {#snippet yarn(index: number, color: Color, swatch: boolean)}
-  {@const needLine = showRanges ? yarnNeededStash.lineFor(color) : undefined}
   <button
     type="button"
     class="yarn-button btn rounded-tile {hoverTint} h-auto w-fit max-w-full min-w-0 justify-start gap-3 px-2 py-1 text-left"
@@ -868,20 +868,18 @@ and glows on undo or redo. -->
           <SearchIcon class="inline size-3" aria-hidden="true" /> Find matching yarn
         {/if}
       </span>
-      <!-- Yarn Needed, once an estimate is entered: what the project needs of this colorway -->
-      {#if needLine}
-        <YarnNeedStatus line={needLine} compact {filled} class="mt-0.5" />
-      {/if}
     </span>
   </button>
 {/snippet}
 
-<!-- When the colorway's My Stash grams use the default skein size: a note and
-a Change button, beside the yarn's button (a button can't hold one) -->
-{#snippet skeinNote(color: Color)}
-  {@const needLine = showRanges ? yarnNeededStash.lineFor(color) : undefined}
+<!-- Yarn Details (the palette card's View menu, on by default): the same yarn
+lines as the Yarn Needed panel, beside the yarn's button (a button can't hold
+the Change button) -->
+{#snippet yarnLines(color: Color)}
+  {@const needLine =
+    showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined}
   {#if needLine}
-    <YarnDefaultSkeinNote line={needLine} {filled} class="px-2" />
+    <YarnLines line={needLine} {filled} class="px-2" />
   {/if}
 {/snippet}
 
@@ -1331,7 +1329,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
         </div>
         <div class="@container flex flex-1 flex-col gap-1 p-2 text-left">
           {@render yarn(index, color, false)}
-          {@render skeinNote(color)}
+          {@render yarnLines(color)}
           <!-- At the bottom, so they line up with the cards beside it -->
           {#if showRanges}
             <div class="mt-auto flex">{@render range(index, false)}</div>
@@ -1364,7 +1362,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
           >
             <span class="flex min-w-0 flex-col items-start">
               {@render yarn(index, color, swatchShown)}
-              {@render skeinNote(color)}
+              {@render yarnLines(color)}
             </span>
           </span>
           {#if showRanges}

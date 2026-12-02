@@ -32,6 +32,40 @@ describe('parsePreferencesUpload', () => {
   });
 });
 
+describe('skeinSizes', () => {
+  const size = { grams: 50, yards: 105, weightUnit: 'g', lengthUnit: 'yd' };
+
+  it('is kept when every yarn’s size is valid', () => {
+    const value = {
+      'cascade/220': size,
+      'malabrigo/rios': { ...size, yards: null, weightUnit: 'oz' },
+    };
+    expect(
+      parsePreferencesUpload({ skeinSizes: { value, updatedAt: 5 } }, 100),
+    ).toEqual({ skeinSizes: { value, updatedAt: 5 } });
+    expect(
+      parsePreferencesUpload({ skeinSizes: { value: {}, updatedAt: 5 } }, 100),
+    ).toEqual({ skeinSizes: { value: {}, updatedAt: 5 } });
+  });
+
+  it('is refused for a bad key, size or unit', () => {
+    const bad = (value: unknown) =>
+      parsePreferencesUpload({ skeinSizes: { value, updatedAt: 5 } }, 100);
+    expect(bad({ 'no-slash': size })).toBeNull();
+    expect(bad({ 'A/B': size })).toBeNull();
+    expect(bad({ 'a/b': { ...size, grams: 0 } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, grams: -5 } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, yards: 'x' } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, grams: null, yards: null } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, weightUnit: 'lb' } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, lengthUnit: 'ft' } })).toBeNull();
+    expect(bad({ 'a/b': { ...size, grams: 1e9 } })).toBeNull();
+    expect(bad([size])).toBeNull();
+    expect(bad('a/b')).toBeNull();
+    expect(bad(null)).toBeNull();
+  });
+});
+
 describe('mergePreferences', () => {
   it('takes the newer change to each preference', () => {
     const { values, changed } = mergePreferences(

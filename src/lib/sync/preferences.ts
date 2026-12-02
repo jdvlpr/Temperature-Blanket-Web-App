@@ -21,9 +21,13 @@
 // size, spacing, motion, list or grid) stay on it, as do units
 // and seasons: every project link carries its own, and opening one sets them.
 
+import { isValidSkeinSizes } from '#lib/stash/skein-sizes.js';
+
 /** The synced preferences, by their path in the `preferences` object */
 export const SYNCED_PREFERENCE_KEYS = [
   'defaultYarn',
+  // The person's skein size for each yarn, one value: its shape is in $lib/stash/skein-sizes
+  'skeinSizes',
   'theme.id',
   'theme.mode',
   'theme.roundness',
@@ -71,6 +75,7 @@ export const isSyncedPreferenceKey = (
 export function isValidPreference(key: SyncedPreferenceKey, value: unknown) {
   if (key === 'defaultYarn')
     return typeof value === 'string' && value.length <= MAX_TEXT_LENGTH;
+  if (key === 'skeinSizes') return isValidSkeinSizes(value);
   return ALLOWED[key]!.includes(value);
 }
 

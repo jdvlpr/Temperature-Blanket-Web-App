@@ -25,6 +25,7 @@ import type {
   StashSkeinWeightUnit,
 } from '#lib/sync/protocol.js';
 import type { Unit } from '#lib/types/weather-types.js';
+import type { YarnSkeinSize } from './skein-sizes.js';
 
 export const GRAMS_PER_OUNCE = 28.3495;
 export const METERS_PER_YARD = 0.9144;
@@ -50,23 +51,25 @@ const entered = (entry: StashAmountFields) =>
     : null;
 
 /**
- * The skein size an amount in skeins uses: the colorway's own, else the
- * catalog's default for the yarn, else null. Each part falls back on its own,
- * so a colorway that only sets the weight still takes the yarn's length.
+ * The skein size an amount in skeins uses, each part on its own: the
+ * colorway's own, else the person's size for the yarn (`own`, from
+ * preferences.skeinSizes), else the catalog's default for the yarn, else null.
+ * A colorway that only sets the weight still takes the length from the next one.
  */
 export function skeinSizeFor(
   entry: StashAmountFields,
   yarn?: { skein?: Skein } | null,
+  own?: YarnSkeinSize | null,
 ): { grams: number | null; yards: number | null } {
   return {
-    grams: entry.skeinGrams ?? yarn?.skein?.grams ?? null,
-    yards: entry.skeinYards ?? yarn?.skein?.yards ?? null,
+    grams: entry.skeinGrams ?? own?.grams ?? yarn?.skein?.grams ?? null,
+    yards: entry.skeinYards ?? own?.yards ?? yarn?.skein?.yards ?? null,
   };
 }
 
 /**
  * Grams of the colorway in My Stash: skeins times the skein's weight (its own,
- * else the yarn's default), a weight in grams as it is, ounces converted, a
+ * else the person's size for the yarn, else the catalog's default), a weight in grams as it is, ounces converted, a
  * length (m, yd) taken to yards and scaled by the skein's grams per yard. Null
  * when there's no amount, or skeins with no known skein weight, or a length
  * with no known skein weight and length.
@@ -74,12 +77,13 @@ export function skeinSizeFor(
 export function gramsInStash(
   entry: StashAmountFields,
   yarn?: { skein?: Skein } | null,
+  own?: YarnSkeinSize | null,
 ): number | null {
   const given = entered(entry);
   if (!given) return null;
   if (given.unit === 'g') return given.amount;
   if (given.unit === 'oz') return given.amount * GRAMS_PER_OUNCE;
-  const size = skeinSizeFor(entry, yarn);
+  const size = skeinSizeFor(entry, yarn, own);
   if (given.unit === 'skeins')
     return size.grams === null ? null : given.amount * size.grams;
   // A length: yards, then the skein's grams per yard
@@ -92,21 +96,22 @@ export function gramsInStash(
 
 /**
  * Whether the grams in My Stash rest on the catalog's default skein size: the
- * amount is in skeins, m or yd, and a part of the colorway's own skein size
- * that the total uses (weight for skeins, weight and length for m and yd) is
- * empty and filled in by the yarn's default. False when the total is unknown.
+ * amount is in skeins, m or yd, and a part of the skein size that the total
+ * uses (weight for skeins, weight and length for m and yd) comes from the
+ * yarn's catalog default, having neither the colorway's own size nor the
+ * person's size for the yarn (`own`). False when the total is unknown.
  */
 export function usesDefaultSkein(
   entry: StashAmountFields,
   yarn?: { skein?: Skein } | null,
+  own?: YarnSkeinSize | null,
 ): boolean {
   const unit = entered(entry)?.unit;
   if (!unit || unit === 'g' || unit === 'oz') return false;
-  if (gramsInStash(entry, yarn) === null) return false;
-  const skein = yarn?.skein;
-  if (!skein) return false;
-  const weight = (entry.skeinGrams ?? null) === null;
-  const length = (entry.skeinYards ?? null) === null;
+  if (gramsInStash(entry, yarn, own) === null) return false;
+  if (!yarn?.skein) return false;
+  const weight = (entry.skeinGrams ?? own?.grams ?? null) === null;
+  const length = (entry.skeinYards ?? own?.yards ?? null) === null;
   return unit === 'skeins' ? weight : weight || length;
 }
 
@@ -147,11 +152,16 @@ export const yardsTo = (yards: number, unit: StashSkeinLengthUnit): number =>
 
 /**
  * The units a colorway's skein size is shown in: the ones it was typed in,
- * else the units preference's.
+ * else the ones the person's size for the yarn was typed in (`own`), else the
+ * units preference's.
  */
-export const skeinUnitsFor = (entry: StashAmountFields, units: Unit) => ({
-  weight: entry.skeinWeightUnit ?? weightUnitFor(units),
-  length: entry.skeinLengthUnit ?? lengthUnitFor(units),
+export const skeinUnitsFor = (
+  entry: StashAmountFields,
+  units: Unit,
+  own?: YarnSkeinSize | null,
+) => ({
+  weight: entry.skeinWeightUnit ?? own?.weightUnit ?? weightUnitFor(units),
+  length: entry.skeinLengthUnit ?? own?.lengthUnit ?? lengthUnitFor(units),
 });
 
 /** An amount in a weight unit, in grams */
@@ -198,16 +208,89 @@ export function formatInStash(
 /**
  * A skein's size as the units say: "198 g · 333 m" or "7 oz · 364 yd". `shown`
  * says it in a colorway's remembered units instead ("100 g · 192 m" for a size
- * typed in grams and meters, whatever the units preference).
+ * typed in grams and meters, whatever the units preference). A part that isn't
+ * known (null) is left out ("100 g").
  */
 export function formatSkein(
-  skein: Skein,
+  skein: { grams: number | null; yards: number | null },
   units: Unit,
   shown?: { weight: StashSkeinWeightUnit; length: StashSkeinLengthUnit },
 ): string {
-  if (!shown)
-    return `${formatWeight(skein.grams, units)} · ${formatLength(skein.yards, units)}`;
-  return `${plainNumber(gramsTo(skein.grams, shown.weight))} ${shown.weight} · ${plainNumber(yardsTo(skein.yards, shown.length), 0)} ${shown.length}`;
+  const weight =
+    skein.grams === null
+      ? null
+      : shown
+        ? `${plainNumber(gramsTo(skein.grams, shown.weight))} ${shown.weight}`
+        : formatWeight(skein.grams, units);
+  const length =
+    skein.yards === null
+      ? null
+      : shown
+        ? `${plainNumber(yardsTo(skein.yards, shown.length), 0)} ${shown.length}`
+        : formatLength(skein.yards, units);
+  return [weight, length].filter(Boolean).join(' · ');
+}
+
+/**
+ * The skein size line under a colorway whose amount is in skeins, m or yd
+ * ("Skein size: 100 g · 210 yd (default)"): the size the grams rest on, each
+ * part in the units it came with (the colorway's own remembered units, the
+ * person's size for the yarn's, the units preference for the catalog's), and
+ * where it came from: 'default' when the catalog fills any part, else 'yarn'
+ * when the person's size for the yarn does, else 'own'. Null for no amount, a
+ * weight (g, oz) or when no part is known.
+ */
+export function skeinLineFor(
+  entry: StashAmountFields,
+  yarn: { skein?: Skein } | null | undefined,
+  own: YarnSkeinSize | null | undefined,
+  units: Unit,
+): { text: string; source: 'own' | 'yarn' | 'default' } | null {
+  const unit = entered(entry)?.unit;
+  if (!unit || unit === 'g' || unit === 'oz') return null;
+  const catalog = yarn?.skein;
+  const part = <T extends 'g' | 'oz' | 'm' | 'yd'>(
+    mine: number | null | undefined,
+    mineUnit: T | null | undefined,
+    person: number | null | undefined,
+    personUnit: T | undefined,
+    base: number | undefined,
+    baseUnit: T,
+  ) =>
+    mine != null
+      ? { value: mine, unit: mineUnit ?? personUnit ?? baseUnit, from: 0 }
+      : person != null
+        ? { value: person, unit: personUnit ?? baseUnit, from: 1 }
+        : base != null
+          ? { value: base, unit: baseUnit, from: 2 }
+          : null;
+  const weight = part(
+    entry.skeinGrams,
+    entry.skeinWeightUnit,
+    own?.grams,
+    own?.weightUnit,
+    catalog?.grams,
+    weightUnitFor(units),
+  );
+  const length = part(
+    entry.skeinYards,
+    entry.skeinLengthUnit,
+    own?.yards,
+    own?.lengthUnit,
+    catalog?.yards,
+    lengthUnitFor(units),
+  );
+  if (!weight && !length) return null;
+  const text = formatSkein(
+    { grams: weight?.value ?? null, yards: length?.value ?? null },
+    units,
+    {
+      weight: (weight?.unit ?? weightUnitFor(units)) as StashSkeinWeightUnit,
+      length: (length?.unit ?? lengthUnitFor(units)) as StashSkeinLengthUnit,
+    },
+  );
+  const from = Math.max(weight?.from ?? 0, length?.from ?? 0);
+  return { text, source: from === 2 ? 'default' : from === 1 ? 'yarn' : 'own' };
 }
 
 /**

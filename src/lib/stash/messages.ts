@@ -61,6 +61,11 @@ export function messageForAmount(label: string, cleared: boolean): string {
   return `${cleared ? 'Cleared' : 'Saved'} amount for ${escapeHtml(label)}`;
 }
 
+/** A person's skein size for a yarn saved: "Skein size set for Brand · Yarn"; "Skein size reset for …" when it goes back to the default */
+export function messageForYarnSkein(yarnName: string, reset: boolean): string {
+  return `Skein size ${reset ? 'reset' : 'set'} for ${escapeHtml(yarnName)}`;
+}
+
 /** An amount or a skein size set for several colorways: "Set amount for 5 colorways" */
 export function messageForBatchAmount(
   kind: 'amount' | 'skein',

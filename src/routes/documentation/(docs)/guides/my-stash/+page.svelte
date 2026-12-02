@@ -155,7 +155,12 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       <span class="font-bold">Save</span>. For skeins, meters and yards, the
       default skein size comes from the catalog when it has one, and you can
       enter your own, since the same yarn can come in different sizes. It's used
-      to work out how much yarn you have in grams.
+      to work out how much yarn you have in grams. If you always buy a yarn in a
+      different size, press <span class="font-bold">Change</span> beside
+      <span class="font-bold">Skein size</span> at the top of the yarn's page
+      and set it once for the yarn; its colorways use it unless they have a size
+      of their own. In <span class="font-bold">Select</span>,
+      <span class="font-bold">Select All</span> picks every colorway of the yarn.
     </p>
     <p>
       When you've entered how much yarn your project takes in

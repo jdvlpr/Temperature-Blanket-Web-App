@@ -23,9 +23,11 @@ import {
   skeinUnitsFor,
   formatWeight,
   gramsInStash,
+  skeinLineFor,
   skeinSizeFor,
   usesDefaultSkein,
 } from './amounts';
+import type { YarnSkeinSize } from './skein-sizes';
 
 const yarn = { skein: { grams: 100, yards: 200 } };
 
@@ -281,5 +283,182 @@ describe('skein size in remembered units', () => {
       weight: 'oz',
       length: 'yd',
     });
+  });
+});
+
+describe('the person’s skein size for a yarn', () => {
+  const mine: YarnSkeinSize = {
+    grams: 50,
+    yards: 105,
+    weightUnit: 'g',
+    lengthUnit: 'yd',
+  };
+
+  it('is looked up per part: colorway’s own, then the person’s, then the default', () => {
+    expect(skeinSizeFor({}, yarn, mine)).toEqual({ grams: 50, yards: 105 });
+    expect(skeinSizeFor({ skeinGrams: 90 }, yarn, mine)).toEqual({
+      grams: 90,
+      yards: 105,
+    });
+    expect(skeinSizeFor({}, yarn, { ...mine, yards: null })).toEqual({
+      grams: 50,
+      yards: 200,
+    });
+    expect(skeinSizeFor({}, yarn, null)).toEqual({ grams: 100, yards: 200 });
+    expect(skeinSizeFor({}, null, mine)).toEqual({ grams: 50, yards: 105 });
+    expect(skeinSizeFor({}, {}, null)).toEqual({ grams: null, yards: null });
+  });
+
+  it('works out grams from it, even for a yarn with no default', () => {
+    expect(gramsInStash({ amount: 3, amountUnit: 'skeins' }, yarn, mine)).toBe(
+      150,
+    );
+    expect(gramsInStash({ amount: 3, amountUnit: 'skeins' }, {}, mine)).toBe(
+      150,
+    );
+    // 210 yd at 50 g per 105 yd
+    expect(
+      gramsInStash({ amount: 210, amountUnit: 'yd' }, {}, mine),
+    ).toBeCloseTo(100);
+    expect(
+      gramsInStash(
+        { amount: 3, amountUnit: 'skeins', skeinGrams: 80 },
+        yarn,
+        mine,
+      ),
+    ).toBe(240);
+  });
+
+  it('is not the default skein, so no note, unless the catalog fills a part', () => {
+    expect(
+      usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, yarn, mine),
+    ).toBe(false);
+    expect(usesDefaultSkein({ amount: 300, amountUnit: 'm' }, yarn, mine)).toBe(
+      false,
+    );
+    // The person set only a weight: the length still comes from the catalog
+    expect(
+      usesDefaultSkein({ amount: 300, amountUnit: 'm' }, yarn, {
+        ...mine,
+        yards: null,
+      }),
+    ).toBe(true);
+    expect(
+      usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, yarn, {
+        ...mine,
+        grams: null,
+      }),
+    ).toBe(true);
+    // No catalog default: nothing is filled by it
+    expect(
+      usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, {}, mine),
+    ).toBe(false);
+    expect(
+      usesDefaultSkein({ amount: 2, amountUnit: 'skeins' }, yarn, null),
+    ).toBe(true);
+  });
+
+  it('shows units own, then the person’s, then the units preference', () => {
+    const own = { ...mine, weightUnit: 'oz', lengthUnit: 'm' } as const;
+    expect(skeinUnitsFor({}, 'metric', own)).toEqual({
+      weight: 'oz',
+      length: 'm',
+    });
+    expect(skeinUnitsFor({ skeinWeightUnit: 'g' }, 'imperial', own)).toEqual({
+      weight: 'g',
+      length: 'm',
+    });
+    expect(skeinUnitsFor({}, 'imperial', null)).toEqual({
+      weight: 'oz',
+      length: 'yd',
+    });
+  });
+
+  it('formats a size with a part missing', () => {
+    expect(formatSkein({ grams: 50, yards: null }, 'metric')).toBe('50 g');
+    expect(formatSkein({ grams: null, yards: 105 }, 'imperial')).toBe('105 yd');
+    expect(formatSkein({ grams: null, yards: null }, 'metric')).toBe('');
+    expect(
+      formatSkein({ grams: 50, yards: 105 }, 'metric', {
+        weight: 'oz',
+        length: 'yd',
+      }),
+    ).toBe('1.8 oz · 105 yd');
+  });
+});
+
+describe('skeinLineFor', () => {
+  const mine: YarnSkeinSize = {
+    grams: 50,
+    yards: 105,
+    weightUnit: 'oz',
+    lengthUnit: 'm',
+  };
+  const skeins = { amount: 2, amountUnit: 'skeins' } as const;
+
+  it('says the catalog default in the units preference, marked default', () => {
+    expect(skeinLineFor(skeins, yarn, null, 'metric')).toEqual({
+      text: '100 g · 183 m',
+      source: 'default',
+    });
+    expect(skeinLineFor(skeins, yarn, null, 'imperial')).toEqual({
+      text: '3.5 oz · 200 yd',
+      source: 'default',
+    });
+  });
+
+  it('says the person’s size in the units it was typed in, marked this yarn', () => {
+    expect(skeinLineFor(skeins, yarn, mine, 'metric')).toEqual({
+      text: '1.8 oz · 96 m',
+      source: 'yarn',
+    });
+  });
+
+  it('says the colorway’s own size in its own units, with nothing marked', () => {
+    expect(
+      skeinLineFor(
+        {
+          ...skeins,
+          skeinGrams: 100,
+          skeinYards: 200,
+          skeinWeightUnit: 'g',
+          skeinLengthUnit: 'yd',
+        },
+        yarn,
+        mine,
+        'metric',
+      ),
+    ).toEqual({ text: '100 g · 200 yd', source: 'own' });
+  });
+
+  it('is marked by the least specific part used', () => {
+    expect(
+      skeinLineFor(
+        { ...skeins, skeinGrams: 90, skeinWeightUnit: 'g' },
+        yarn,
+        null,
+        'imperial',
+      ),
+    ).toEqual({ text: '90 g · 200 yd', source: 'default' });
+    expect(
+      skeinLineFor(
+        { ...skeins, skeinGrams: 90, skeinWeightUnit: 'g' },
+        yarn,
+        mine,
+        'imperial',
+      ),
+    ).toEqual({ text: '90 g · 96 m', source: 'yarn' });
+  });
+
+  it('is null for weights, no amount or no known size; lengths work too', () => {
+    expect(
+      skeinLineFor({ amount: 100, amountUnit: 'g' }, yarn, mine, 'metric'),
+    ).toBeNull();
+    expect(skeinLineFor({}, yarn, mine, 'metric')).toBeNull();
+    expect(skeinLineFor(skeins, {}, null, 'metric')).toBeNull();
+    expect(
+      skeinLineFor({ amount: 300, amountUnit: 'yd' }, yarn, null, 'metric')
+        ?.source,
+    ).toBe('default');
   });
 });

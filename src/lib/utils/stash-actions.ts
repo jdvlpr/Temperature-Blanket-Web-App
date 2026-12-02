@@ -31,10 +31,18 @@ import {
   messageForBatchAmount,
   messageForRemoveAll,
   messageForRemoveOne,
+  messageForYarnSkein,
 } from '#lib/stash/messages.js';
 import type { ColorwayRef } from '#lib/stash/resolve.js';
-import { dialog, toast } from '#lib/state/page-state.svelte.js';
 import {
+  skeinSizeOf,
+  withSkeinSize,
+  type YarnSkeinSize,
+} from '#lib/stash/skein-sizes.js';
+import { dialog, toast } from '#lib/state/page-state.svelte.js';
+import { preferences } from '#lib/storage/preferences.svelte.js';
+import {
+  CLEAR_OWN_SKEIN,
   STASH_LIMIT_MESSAGE,
   myStash,
   type StashAmountInput,
@@ -278,4 +286,77 @@ export async function saveStashAmounts(
     errorToast('Couldn’t update My Stash. Please try again.');
     return false;
   }
+}
+
+/**
+ * Saves the person's skein size for a yarn (the Skein Size for This Yarn
+ * dialog), or goes back to the catalog's default with `size` null. It is a
+ * synced preference, not My Stash. With `clearOwn` (entry ids of this yarn's
+ * colorways that have a size of their own) their own size is cleared in the
+ * same change, so one toast has one Undo that puts back both. Returns whether
+ * it went through.
+ */
+export async function saveYarnSkeinSize({
+  brandId,
+  yarnId,
+  yarnName,
+  size,
+  clearOwn = [],
+}: {
+  brandId: string;
+  yarnId: string;
+  yarnName: string;
+  size: YarnSkeinSize | null;
+  clearOwn?: string[];
+}): Promise<boolean> {
+  if (!myStash.signedIn) {
+    promptStashSignIn();
+    return false;
+  }
+  const previous = skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId);
+  let colorways: Awaited<ReturnType<typeof myStash.setAmounts>> | null = null;
+  try {
+    if (clearOwn.length) {
+      colorways = await myStash.setAmounts(clearOwn, CLEAR_OWN_SKEIN);
+      if (!colorways.ok && colorways.reason === 'signed-out') {
+        promptStashSignIn();
+        return false;
+      }
+    }
+    // A new object each time, so the change is seen (and synced)
+    preferences.value.skeinSizes = withSkeinSize(
+      preferences.value.skeinSizes,
+      brandId,
+      yarnId,
+      size,
+    );
+  } catch (e) {
+    console.warn("Can't change the skein size", e);
+    errorToast('Couldn’t update the skein size. Please try again.');
+    return false;
+  }
+  const cleared = colorways?.ok ? colorways : null;
+  toast.trigger({
+    message: messageForYarnSkein(yarnName, size === null),
+    action: {
+      label: 'Undo',
+      response: () => {
+        // Only this yarn goes back, so another device's change to a different one stays
+        preferences.value.skeinSizes = withSkeinSize(
+          preferences.value.skeinSizes,
+          brandId,
+          yarnId,
+          previous,
+        );
+        (cleared ? cleared.undo() : Promise.resolve()).then(
+          () => toast.trigger({ message: 'Undone', timeout: 3000 }),
+          (e) => {
+            console.warn("Can't undo the skein size", e);
+            errorToast('Couldn’t undo that. Please try again.');
+          },
+        );
+      },
+    },
+  });
+  return true;
 }
