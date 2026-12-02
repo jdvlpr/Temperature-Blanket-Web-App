@@ -413,24 +413,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ]}
     >
       <div class="flex min-w-0 flex-col gap-2">
-        <p class="font-bold">
-          {#if yarnNeededState.soFar}
-            For the {days} {noun} so far
-          {:else}
-            For all {days} {noun}
-          {/if}
-        </p>
-        <!-- The columns' names (each cell also says what it is to screen readers) -->
+        <!-- Sticks under the dialog's header as the list scrolls -->
         <div
-          aria-hidden="true"
-          class={[
-            COLUMNS,
-            'text-surface-700-300 border-surface-200-800 hidden border-b px-2 pb-1 text-xs font-semibold sm:grid',
-          ]}
+          class="bg-surface-50 dark:bg-surface-950 sticky top-(--dialog-top-bar) z-10 flex flex-col gap-2 pb-1"
         >
-          <span>Yarn</span>
-          <span>Needed</span>
-          {#if stashColumn}<span>In My Stash</span>{/if}
+          <p class="font-bold">
+            {#if yarnNeededState.soFar}
+              For the {days} {noun} so far
+            {:else}
+              For all {days} {noun}
+            {/if}
+          </p>
+          <!-- The columns' names (each cell also says what it is to screen readers) -->
+          <div
+            aria-hidden="true"
+            class={[
+              COLUMNS,
+              'text-surface-700-300 border-surface-200-800 hidden border-b px-2 pb-1 text-xs font-semibold sm:grid',
+            ]}
+          >
+            <span>Yarn</span>
+            <span>Needed</span>
+            {#if stashColumn}<span>In My Stash</span>{/if}
+          </div>
         </div>
         <ul class="flex flex-col" aria-label="Yarn needed by colorway">
           {#each yarnNeededStash.lines as line (line.key)}
@@ -450,7 +455,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
       {#if pane && chosen}
         <aside
-          class="card preset-outlined-surface-200-800 sticky top-16 flex flex-col gap-3 p-4"
+          class="card preset-outlined-surface-200-800 sticky top-[calc(var(--dialog-top-bar)+0.5rem)] flex flex-col gap-3 p-4"
           aria-labelledby="yarn-needed-pane-title"
           in:fly={{ x: 24, duration: motion.reduced ? 0 : 200 }}
         >

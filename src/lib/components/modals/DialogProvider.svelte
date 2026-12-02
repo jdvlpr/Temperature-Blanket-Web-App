@@ -231,6 +231,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const CLOSE_VELOCITY = 0.5;
 
   let topBar: HTMLElement | undefined = $state();
+  // Its height, as --dialog-top-bar, for content that sticks under it
+  let topBarHeight = $state(0);
   let dragOffset = $state(0);
   let dragging = $state(false);
   let sheetHeight = $state(0);
@@ -530,6 +532,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <div
                 bind:this={dialog.scrollElement}
                 tabindex="-1"
+                style:--dialog-top-bar="{topBarHeight}px"
                 style:min-height={dialog.heldHeight
                   ? `${dialog.heldHeight}px`
                   : undefined}
@@ -550,6 +553,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <div
                     bind:this={topBar}
+                    bind:clientHeight={topBarHeight}
                     data-sticky-bar
                     class={[
                       'bg-surface-50 dark:bg-surface-950 sticky top-0 z-20 mb-0',
