@@ -590,13 +590,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       class="icon-sm mt-0.5 shrink-0 opacity-70"
       aria-hidden="true"
     />
-    <span
-      ><span class="sr-only hidden sm:inline">In My Stash: </span>{text}<span
-        class="sm:hidden"
-      >
-        in My Stash</span
-      ></span
-    >
+    <span>
+      <span class="sr-only hidden sm:inline">In My Stash:&nbsp;</span
+      >{text}<span class="sm:hidden">&nbsp;in My Stash</span>
+    </span>
   </span>
 {/snippet}
 
