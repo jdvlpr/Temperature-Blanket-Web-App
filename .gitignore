@@ -15,3 +15,5 @@ dist
 .claude/worktrees/
 # Local secrets for wrangler (Cloudflare)
 .dev.vars*
+# One-time script output (scripts/fill-skein-sizes.mjs)
+scripts/output/

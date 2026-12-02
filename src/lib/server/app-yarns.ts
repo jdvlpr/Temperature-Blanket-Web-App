@@ -16,7 +16,7 @@
 // The yarn catalog the iPhone app downloads (GET /api/app/yarns-v1), so new
 // yarns reach it without an App Store update. The same shape the app carries
 // in TBCore/Resources/yarns.json:
-//   { version, brands: [{ id, name, yarns: [{ id, name, w?, sources: [{
+//   { version, brands: [{ id, name, yarns: [{ id, name, w?, skein?, sources: [{
 //     site, href, accessed, gone?, colors: [[name, hex, href?], …] }] }] }] }
 // "v1" in the route is this shape: a new shape gets a new route, so old apps
 // keep working.
@@ -39,6 +39,7 @@ export interface AppYarnCatalog {
       id: string;
       name: string;
       w?: string;
+      skein?: { grams: number; yards: number };
       sources: {
         site: string;
         href: string;
@@ -63,6 +64,7 @@ export function buildAppYarnCatalog(
         id: yarn.id,
         name: yarn.name,
         ...(yarn.weightId && { w: yarn.weightId }),
+        ...(yarn.skein && { skein: yarn.skein }),
         sources: yarn.colorways.map((colorway) => ({
           site: colorway.source.name,
           href: colorway.source.href,

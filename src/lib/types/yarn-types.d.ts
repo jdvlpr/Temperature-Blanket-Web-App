@@ -79,6 +79,11 @@ export interface Yarn {
   
   */
   weightId?: YarnWeight['id'];
+  /** One skein or ball of the yarn as sold: its weight in grams and its length
+   * in yards (convert meters to yards). Filled from Ravelry by
+   * `scripts/fill-skein-sizes.mjs`; left out when unknown or when the yarn is
+   * sold in several sizes. */
+  skein?: { grams: number; yards: number };
 }
 
 export interface Colorway {
