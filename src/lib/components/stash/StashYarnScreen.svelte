@@ -331,49 +331,68 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </header>
 
     <!-- While selecting, under the top bar as the page scrolls, so Actions
-    and Cancel stay in reach -->
+    and Cancel stay in reach. Negative margins cancel its padding and border,
+    and each pair that swaps (Edit Colorways / Actions, Select / Cancel)
+    shares one slot as wide as the wider of the two, so starting or ending
+    Select never moves or resizes the row. -->
     <div
       class={[
         'flex flex-wrap items-center gap-2',
         selecting &&
-          'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 border-b py-2',
+          'bg-surface-50 dark:bg-surface-950 border-surface-200-800 sticky top-(--top-bar-height,0px) z-10 -mt-2 -mb-[calc(0.5rem+1px)] border-b py-2',
       ]}
     >
-      {#if selecting}
-        <span bind:this={actionsHolder} class="contents">
-          <MoreMenu
-            items={actionItems}
-            label="Actions"
-            title="Actions"
-            triggerClass="btn preset-tonal-primary"
+      {#if !pick && yarn}
+        <span class="grid *:col-start-1 *:row-start-1">
+          <span class={[selecting && 'invisible']} inert={selecting}>
+            {@render editButton('Edit Colorways')}
+          </span>
+          <span
+            bind:this={actionsHolder}
+            class={[!selecting && 'invisible']}
+            inert={!selecting}
           >
-            <span
-              >Actions <span class="tabular-nums"
-                >({picks.size.toLocaleString()})</span
-              ></span
+            <MoreMenu
+              items={actionItems}
+              label="Actions"
+              title="Actions"
+              triggerClass="btn preset-tonal-primary w-full"
             >
-            <ChevronDownIcon class="icon-sm" aria-hidden="true" />
-          </MoreMenu>
+              <span
+                >Actions <span class="tabular-nums"
+                  >({picks.size.toLocaleString()})</span
+                ></span
+              >
+              <ChevronDownIcon class="icon-sm" aria-hidden="true" />
+            </MoreMenu>
+          </span>
         </span>
-        <button type="button" class={menuTriggerClass} onclick={endSelecting}
-          ><XIcon aria-hidden="true" /><span>Cancel</span></button
-        >
       {:else if !pick}
-        {@render editButton(yarn ? 'Edit Colorways' : 'Add Colorways')}
+        {@render editButton('Add Colorways')}
       {/if}
       {#if listed.length}
         <ListOptions bind:layout fillOption />
       {/if}
-      {#if !pick && !selecting && yarn}
-        <button
-          bind:this={selectButton}
-          type="button"
-          class={menuTriggerClass}
-          onclick={() => void startSelecting()}
-        >
-          <ListChecksIcon aria-hidden="true" />
-          <span>Select</span>
-        </button>
+      {#if !pick && yarn}
+        <span class="grid *:col-start-1 *:row-start-1">
+          <button
+            bind:this={selectButton}
+            type="button"
+            class={[menuTriggerClass, selecting && 'invisible']}
+            inert={selecting}
+            onclick={() => void startSelecting()}
+          >
+            <ListChecksIcon aria-hidden="true" />
+            <span>Select</span>
+          </button>
+          <button
+            type="button"
+            class={[menuTriggerClass, !selecting && 'invisible']}
+            inert={!selecting}
+            onclick={endSelecting}
+            ><XIcon aria-hidden="true" /><span>Cancel</span></button
+          >
+        </span>
       {/if}
     </div>
 
