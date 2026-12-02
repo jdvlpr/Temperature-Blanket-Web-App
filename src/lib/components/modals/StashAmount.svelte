@@ -47,7 +47,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   checkbox to clear theirs so they use this one. One Save, one toast, one Undo.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import {
     BTN_PRIMARY,
@@ -317,6 +317,50 @@ If not, see <https://www.gnu.org/licenses/>. -->
     skeinLengthUnit: skeinYardsToSave === null ? null : lengthUnit,
   });
 
+  // The skein size as one line ("Skein size: 100 g · 210 yd (default)  Change"),
+  // its fields shown in place by Change; always open where it's all the form
+  // is about (Set Skein Size, a yarn's size), and by themselves when there's a
+  // problem with them, or the amount needs a size and none is known
+  const collapsible = untrack(() => !forYarn && batch?.kind !== 'skein');
+  let editingSize = $state(false);
+  const sizeUsed = $derived({
+    grams: skeinGramsToSave ?? fallback.grams,
+    yards: skeinYardsToSave ?? fallback.yards,
+  });
+  const needsSize = $derived(
+    hasAmount &&
+      !weightAmount &&
+      (sizeUsed.grams === null ||
+        (unit !== 'skeins' && sizeUsed.yards === null)),
+  );
+  const sizeOpen = $derived(
+    !collapsible || editingSize || !!sizeError || (!batch && needsSize),
+  );
+  const sizeSource = $derived(
+    skeinGramsToSave !== null || skeinYardsToSave !== null
+      ? 'this colorway'
+      : yarnSize?.grams != null || yarnSize?.yards != null
+        ? 'this yarn'
+        : 'default',
+  );
+  const sizeSummary = $derived(
+    batch
+      ? "Each colorway's own"
+      : sizeUsed.grams === null && sizeUsed.yards === null
+        ? 'not known'
+        : `${formatSkein(sizeUsed, units, { weight: weightUnit, length: lengthUnit })} (${sizeSource})`,
+  );
+  // Once open, it stays open (typing a size mustn't fold it away)
+  $effect(() => {
+    if (sizeOpen) untrack(() => (editingSize = true));
+  });
+  let weightField = $state<HTMLInputElement | null>(null);
+  async function editSize() {
+    editingSize = true;
+    await tick();
+    weightField?.focus();
+  }
+
   // The skein size for all colorways of the yarn (off, and only with a size typed)
   let useForYarn = $state(false);
   const forAll = $derived(!!yarn && !forYarn && useForYarn && hasSkein);
@@ -534,108 +578,121 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </div>
   {/if}
 
-  <fieldset class="flex flex-col gap-3">
-    <legend class="label-text mb-1 font-bold">Skein size</legend>
-    <div class="flex flex-col gap-1">
-      <label class="text-sm" for="stash-skein-weight">Weight</label>
-      <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
-        <input
-          id="stash-skein-weight"
-          type="number"
-          class="input min-w-0"
-          inputmode="decimal"
-          min="0"
-          step="any"
-          placeholder={fallback.grams === null
-            ? ''
-            : String(weightShown(fallback.grams, weightUnit))}
-          bind:value={skeinWeight}
-          aria-describedby="stash-skein-hint{sizeError
-            ? ' stash-skein-error'
-            : ''}"
-          aria-invalid={sizeError ? 'true' : undefined}
-        />
-        <select
-          class="select w-auto"
-          aria-label="Weight unit"
-          value={weightUnit}
-          onchange={(e) =>
-            changeWeightUnit(e.currentTarget.value as StashSkeinWeightUnit)}
-        >
-          <option value="g">g</option>
-          <option value="oz">oz</option>
-        </select>
-      </div>
-    </div>
-    <div class="flex flex-col gap-1">
-      <label class="text-sm" for="stash-skein-length">Length</label>
-      <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
-        <input
-          id="stash-skein-length"
-          type="number"
-          class="input min-w-0"
-          inputmode="decimal"
-          min="0"
-          step="any"
-          placeholder={fallback.yards === null
-            ? ''
-            : String(lengthShown(fallback.yards, lengthUnit))}
-          bind:value={skeinLength}
-          aria-describedby="stash-skein-hint{sizeError
-            ? ' stash-skein-error'
-            : ''}"
-          aria-invalid={sizeError ? 'true' : undefined}
-        />
-        <select
-          class="select w-auto"
-          aria-label="Length unit"
-          value={lengthUnit}
-          onchange={(e) =>
-            changeLengthUnit(e.currentTarget.value as StashSkeinLengthUnit)}
-        >
-          <option value="m">m</option>
-          <option value="yd">yd</option>
-        </select>
-      </div>
-    </div>
-    <p id="stash-skein-hint" class="text-surface-700-300 text-sm">
-      {defaultText}
+  {#if !sizeOpen}
+    <p class="text-pretty">
+      <span class="font-bold">Skein size:</span>
+      {sizeSummary}
+      <button type="button" class="link ml-1" onclick={() => void editSize()}
+        >{sizeSummary === 'not known' ? 'Add' : 'Change'}<span class="sr-only">
+          skein size</span
+        ></button
+      >
     </p>
-    {#if sizeError}
-      <p id="stash-skein-error" class="text-error-700-300 text-sm">
-        {sizeError}
+  {:else}
+    <fieldset class="flex flex-col gap-3">
+      <legend class="label-text mb-1 font-bold">Skein size</legend>
+      <div class="flex flex-col gap-1">
+        <label class="text-sm" for="stash-skein-weight">Weight</label>
+        <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
+          <input
+            id="stash-skein-weight"
+            bind:this={weightField}
+            type="number"
+            class="input min-w-0"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder={fallback.grams === null
+              ? ''
+              : String(weightShown(fallback.grams, weightUnit))}
+            bind:value={skeinWeight}
+            aria-describedby="stash-skein-hint{sizeError
+              ? ' stash-skein-error'
+              : ''}"
+            aria-invalid={sizeError ? 'true' : undefined}
+          />
+          <select
+            class="select w-auto"
+            aria-label="Weight unit"
+            value={weightUnit}
+            onchange={(e) =>
+              changeWeightUnit(e.currentTarget.value as StashSkeinWeightUnit)}
+          >
+            <option value="g">g</option>
+            <option value="oz">oz</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-sm" for="stash-skein-length">Length</label>
+        <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
+          <input
+            id="stash-skein-length"
+            type="number"
+            class="input min-w-0"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder={fallback.yards === null
+              ? ''
+              : String(lengthShown(fallback.yards, lengthUnit))}
+            bind:value={skeinLength}
+            aria-describedby="stash-skein-hint{sizeError
+              ? ' stash-skein-error'
+              : ''}"
+            aria-invalid={sizeError ? 'true' : undefined}
+          />
+          <select
+            class="select w-auto"
+            aria-label="Length unit"
+            value={lengthUnit}
+            onchange={(e) =>
+              changeLengthUnit(e.currentTarget.value as StashSkeinLengthUnit)}
+          >
+            <option value="m">m</option>
+            <option value="yd">yd</option>
+          </select>
+        </div>
+      </div>
+      <p id="stash-skein-hint" class="text-surface-700-300 text-sm">
+        {defaultText}
       </p>
+      {#if sizeError}
+        <p id="stash-skein-error" class="text-error-700-300 text-sm">
+          {sizeError}
+        </p>
+      {/if}
+    </fieldset>
+
+    {#if yarn && !forYarn}
+      <label class="flex items-start gap-3">
+        <input
+          type="checkbox"
+          class="checkbox mt-0.5 shrink-0"
+          bind:checked={useForYarn}
+          disabled={!hasSkein}
+        />
+        <span class="text-pretty"
+          >Use this skein size for all colorways of this yarn</span
+        >
+      </label>
     {/if}
-  </fieldset>
 
-  {#if yarn && !forYarn}
-    <label class="flex items-start gap-3">
-      <input
-        type="checkbox"
-        class="checkbox mt-0.5 shrink-0"
-        bind:checked={useForYarn}
-        disabled={!hasSkein}
-      />
-      <span class="text-pretty"
-        >Use this skein size for all colorways of this yarn</span
-      >
-    </label>
-  {/if}
-
-  {#if ownCount > 0}
-    <label class="flex items-start gap-3">
-      <input
-        type="checkbox"
-        class="checkbox mt-0.5 shrink-0"
-        bind:checked={includeOwn}
-      />
-      <span class="text-pretty"
-        >{ownCount.toLocaleString()}
-        {ownCount === 1
-          ? 'colorway has its own size. Use this size for it too'
-          : 'colorways have their own size. Use this size for them too'}</span
-      >
-    </label>
+    {#if ownCount > 0}
+      <label class="flex items-start gap-3">
+        <input
+          type="checkbox"
+          class="checkbox mt-0.5 shrink-0"
+          bind:checked={includeOwn}
+        />
+        <span class="text-pretty"
+          >{ownCount.toLocaleString()}
+          {ownCount === 1
+            ? 'colorway has its own size. Use this size for it too'
+            : 'colorways have their own size. Use this size for them too'}</span
+        >
+      </label>
+    {/if}
   {/if}
 
   {#if buttons}
