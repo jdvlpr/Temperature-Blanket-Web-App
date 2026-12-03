@@ -34,6 +34,8 @@ Starred; each with the toolbar its page has), or Gradients -->
   import { libraryFilters } from '#lib/state/library-filters.svelte.js';
   import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
+  import { newFeatures } from '#lib/storage/new-features.svelte.js';
+  import NewMark from '#lib/components/NewMark.svelte';
   import { STASH_ON, loadStash } from '#lib/utils/stash-actions.js';
   import { yarnBall } from '@lucide/lab';
   import { Icon, PackageIcon } from '@lucide/svelte';
@@ -72,6 +74,9 @@ Starred; each with the toolbar its page has), or Gradients -->
 
   /** My Library's side: saved palettes, or My Stash */
   let side = $state<'palettes' | 'stash'>('palettes');
+  $effect(() => {
+    if (side === 'stash') newFeatures.markSeen('stash');
+  });
   const hasStash = $derived(source === 'saved' && STASH_ON);
   const stashCount = $derived(
     myStash.signedIn && myStash.ready ? myStash.count : null,
@@ -133,6 +138,7 @@ Starred; each with the toolbar its page has), or Gradients -->
           <PackageIcon class="shrink-0" aria-hidden="true" />
           <span>Stash</span>
           {@render count(stashCount)}
+          {#if side !== 'stash'}<NewMark feature="stash" />{/if}
         </SegmentedControl.ItemText>
         <SegmentedControl.ItemHiddenInput />
       </SegmentedControl.Item>

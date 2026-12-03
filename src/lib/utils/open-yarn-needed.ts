@@ -22,6 +22,7 @@
 import YarnNeeded from '#lib/components/modals/YarnNeeded.svelte';
 import YarnNeededColorway from '#lib/components/modals/YarnNeededColorway.svelte';
 import { dialog } from '#lib/state/page-state.svelte.js';
+import { newFeatures } from '#lib/storage/new-features.svelte.js';
 
 export const YARN_NEEDED_TITLE = 'Yarn Needed';
 
@@ -34,6 +35,7 @@ const yarnNeededOptions = {
 
 /** Opens Yarn Needed; with a line's key, that colorway's row highlighted and scrolled to */
 export function openYarnNeeded(highlight?: string) {
+  newFeatures.markSeen('yarn-needed');
   dialog.trigger({
     type: 'component',
     component: { ref: YarnNeeded, props: highlight ? { highlight } : null },

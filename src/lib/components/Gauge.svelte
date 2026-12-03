@@ -52,6 +52,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { historyChange } from '#lib/utils/feedback.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { STASH_ON } from '#lib/utils/stash-actions.js';
+  import NewMark from '#lib/components/NewMark.svelte';
   import {
     BlendIcon,
     CalendarDaysIcon,
@@ -332,7 +333,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   >
                     <source.icon class="shrink-0" />
                     <div class="flex min-w-0 flex-col text-left">
-                      <p>{source.label}</p>
+                      <p class="flex items-center gap-1.5">
+                        {source.label}
+                        {#if source.value === 'saved' && STASH_ON}<NewMark
+                            feature="stash"
+                            badge
+                          />{/if}
+                      </p>
                       <p class="text-surface-700-300 text-xs">
                         {source.details}
                       </p>

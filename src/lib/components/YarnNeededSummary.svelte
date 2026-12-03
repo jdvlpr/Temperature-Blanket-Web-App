@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { PackageIcon, ScaleIcon } from '@lucide/svelte';
+  import NewMark from '#lib/components/NewMark.svelte';
 
   const measure = $derived(yarnNeededState.measure);
   const grams = $derived(
@@ -30,7 +31,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <div
   class="preset-outlined-surface-300-700 card flex max-w-md flex-col items-start gap-4 p-4"
 >
-  <p class="text-2xl font-bold">Yarn Needed</p>
+  <p class="flex items-center gap-2 text-2xl font-bold">
+    Yarn Needed <NewMark feature="yarn-needed" badge />
+  </p>
   <p class="text-pretty" data-testid="yarn-needed-summary">
     {#if measure}
       <span class="font-semibold">Test swatch:</span>

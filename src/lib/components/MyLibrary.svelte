@@ -48,6 +48,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { librarySection } from '#lib/storage/library-section.svelte.js';
   import { savedPalettes } from '#lib/storage/palettes.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
+  import { newFeatures } from '#lib/storage/new-features.svelte.js';
   import {
     ProjectStorage,
     savedProjects,
@@ -106,6 +107,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 
   // Links from when Starred was here: the Gallery has it now
+  // My Stash has been seen: its "New" marks go
+  $effect(() => {
+    if (current === 'stash') newFeatures.markSeen('stash');
+  });
+
   onMount(() => {
     if (!showsStarred(page.url)) return;
     const gallery =

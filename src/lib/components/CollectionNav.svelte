@@ -31,6 +31,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { yarnBall } from '@lucide/lab';
   import { Icon, PackageIcon, ThermometerSunIcon } from '@lucide/svelte';
+  import NewMark from '#lib/components/NewMark.svelte';
 
   let {
     current,
@@ -129,6 +130,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 >
                 Palettes{:else}{text}{/if}
             </span>
+            {#if key === 'stash' && !isCurrent}<NewMark feature="stash" />{/if}
             {#if typeof count === 'number'}
               {#if three}
                 <!-- Short ("15K", "8.3K") at every width, so a count never

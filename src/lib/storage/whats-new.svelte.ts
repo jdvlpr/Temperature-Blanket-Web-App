@@ -13,17 +13,20 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Pointing out what's new in a major version, once, to people who used the
-// site before it: a dot by What's New in the navigation, until What's New or
-// the release post is opened. Someone new to the site has nothing to catch up
-// on, so it starts as seen for them.
+// Pointing out what's new in a feature release (7.3, not 7.3.1), once: a dot
+// by What's New in the navigation, until What's New or a release post is
+// opened. Shown to everyone, new visitors included.
 
 import { version } from '$app/env';
-import { hadPreferences } from './preferences.svelte';
 
 const KEY = 'whats_new_seen';
 
-const major = (v: string | null) => (v ? parseInt(v, 10) || 0 : 0);
+/** "7.3.1" → 7003: a feature release's number, comparable; patches don't count */
+export function featureRelease(v: string | null): number {
+  if (!v) return 0;
+  const [major = 0, minor = 0] = v.split('.').map((n) => parseInt(n, 10) || 0);
+  return major * 1000 + minor;
+}
 
 function readSeen(): string | null {
   try {
@@ -48,17 +51,12 @@ class WhatsNew {
   constructor() {
     // On the server, nothing to show
     if (typeof localStorage === 'undefined') return;
-    let seen = readSeen();
-    if (seen === null && !hadPreferences) {
-      seen = version;
-      writeSeen(seen);
-    }
-    this.seen = seen;
+    this.seen = readSeen();
   }
 
-  /** Whether this major version's news is still to be seen */
+  /** Whether this feature release's news is still to be seen */
   get show() {
-    return major(this.seen) < major(version);
+    return featureRelease(this.seen) < featureRelease(version);
   }
 
   markSeen() {
