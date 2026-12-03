@@ -67,8 +67,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   const LINK = 'btn hover:preset-tonal-surface w-fit';
   const CURRENT = 'preset-tonal-secondary';
-  const HEADING =
-    'text-surface-700-300 mt-4 px-3 text-xs font-semibold tracking-wide uppercase';
   // Create asks which kind to make
   const MENUS = {
     create: {
@@ -183,8 +181,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <LibraryBigIcon />
     My Library
   </a>
-
-  <h2 class={HEADING}>Explore</h2>
 
   <a
     href={mounted && gallerySection.value === 'palettes'

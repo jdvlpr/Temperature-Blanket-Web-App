@@ -49,7 +49,7 @@ export const entries: ChangelogItemGroup[] = [
               {
                 IconComponent: CloudOffIcon,
                 tag: 'feature',
-                text: `The Weather Forecast page is no longer in the site menu or the guides, since a temperature blanket uses past weather, not the forecast. <a href="/weather" class="link">The page</a> still opens for now, but it will be removed in a future update.`,
+                text: `The Weather Forecast page is no longer featured in the site menu. <a href="/weather" class="link">The page</a> still opens for now, but it may be removed in a future update.`,
                 title: 'Weather Forecast No Longer Featured',
               },
             ],
