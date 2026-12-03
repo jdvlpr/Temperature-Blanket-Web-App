@@ -176,12 +176,17 @@ Back (the header's) returns to the search and drops the picks. -->
       return;
     }
     let addedIds: string[] = [];
+    // Its toast waits for the dialog to close, and for the amount dialog after it
+    let showToast = () => {};
     if (!picks.isEmpty) {
       busy = true;
-      const done = await applyToStash({
-        add: picks.adding,
-        remove: picks.removing,
-      });
+      const done = await applyToStash(
+        {
+          add: picks.adding,
+          remove: picks.removing,
+        },
+        (show) => (showToast = show),
+      );
       busy = false;
       // An error (it said so) keeps the dialog and the picks to try again; a
       // guest is handled by leaveForSignIn
@@ -193,7 +198,10 @@ Back (the header's) returns to the search and drops the picks. -->
     // which then comes back there)
     dialog.closeThen(() => {
       onfinish?.(chosen);
-      void tick().then(() => askAddedAmount(addedIds));
+      void tick().then(() => {
+        if (askAddedAmount(addedIds)) dialog.afterClose = showToast;
+        else showToast();
+      });
     });
   }
 </script>

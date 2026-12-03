@@ -128,6 +128,8 @@ export async function runStash(
   describe: (done: StashDone) => string | null,
   /** Then asks the amount of what was added; the toast waits for that dialog to close */
   ask?: AskAmount,
+  /** Takes the toast to show later, instead of showing it now */
+  hold?: (show: () => void) => void,
 ): Promise<StashDone | null> {
   if (!myStash.signedIn) {
     promptStashSignIn();
@@ -172,7 +174,8 @@ export async function runStash(
     });
   };
   // Behind the amount dialog its Undo would be out of reach, so it waits
-  if (ask && askAddedAmount(done.addedIds, ask)) dialog.afterClose = show;
+  if (hold) hold(show);
+  else if (ask && askAddedAmount(done.addedIds, ask)) dialog.afterClose = show;
   else show();
   return done;
 }
@@ -209,8 +212,11 @@ export function addAllToStash(colors: Color[], ask?: AskAmount) {
 export const removeAllFromStash = (colors: Color[]) =>
   runStash(() => myStash.remove(colors.map(stashRef)), messageForRemoveAll);
 
-/** Add Yarn's Done: every add and remove at once, one undo */
-export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
+/** Add Yarn's Done: every add and remove at once, one undo. `hold` takes the toast to show once the dialog has closed */
+export const applyToStash = (
+  change: { add: Color[]; remove: Color[] },
+  hold?: (show: () => void) => void,
+) =>
   runStash(
     () =>
       myStash.apply({
@@ -218,6 +224,8 @@ export const applyToStash = (change: { add: Color[]; remove: Color[] }) =>
         remove: change.remove.map(stashRef),
       }),
     messageForApply,
+    undefined,
+    hold,
   );
 
 /**
