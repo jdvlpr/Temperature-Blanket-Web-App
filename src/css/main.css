@@ -105,6 +105,16 @@ image can't use currentColor) */
   }
 }
 
+/* Skeleton gives a select a line exactly as tall as its text, and iOS Safari
+clips a select's text to that line, cutting off the bottoms of g, y and p.
+The field's height is set above, so no padding and a normal line: browsers
+center a select's text in its height. Outside a layer, so Skeleton's .select
+(a utility) doesn't win. */
+select.select:not([multiple]):not([size]) {
+  padding-block: 0;
+  line-height: normal;
+}
+
 /* iOS draws an empty date field with no text in it, so one sized to its
 content (w-auto) shrinks to almost nothing, and its picker opens against
 that sliver, partly off screen. Keep room for a date, and keep the date at
