@@ -367,6 +367,14 @@ export class ProjectStorage {
     return saved ?? { since: 0, pendingDeletes: [] };
   }
 
+  /** Whether this browser has synced the account (a pass got its first page) */
+  static async hasAccountSyncState(userId: string): Promise<boolean> {
+    const saved = await get<AccountSyncState>(
+      `${SYNC_ACCOUNT_PREFIX}${userId}`,
+    ).catch(() => undefined);
+    return saved !== undefined;
+  }
+
   static async setAccountSyncState(userId: string, state: AccountSyncState) {
     await set(`${SYNC_ACCOUNT_PREFIX}${userId}`, state);
   }

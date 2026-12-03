@@ -138,6 +138,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
         : 'yarn stash',
   );
 
+  // For screen readers, in a live region that's always there: each step of
+  // the wait, then that the list is here
+  let loadingNews = $state('');
+  let wasLoading = false;
+  $effect(() => {
+    if (loading === 'downloading')
+      loadingNews = `Getting your ${loadingWhat} from your account…`;
+    else if (loading === 'pictures')
+      loadingNews = 'Making pictures of your projects…';
+    else if (wasLoading)
+      loadingNews =
+        current === 'stash'
+          ? 'Your yarn stash is ready.'
+          : `Your ${loadingWhat} are ready.`;
+    wasLoading = Boolean(loading);
+  });
+
   // Signed in with sync on: projects are kept in the account
   const synced = $derived(signedIn && sync.active);
   const showGallery = $derived(signedIn && galleryPages.shown);
@@ -284,8 +301,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class="spinner text-primary-500 size-10 animate-spin"
           aria-hidden="true"
         />
-        <!-- Says each step once; the count below isn't read out as it climbs -->
-        <p role="status" class="font-bold">
+        <!-- Read out by the live region below, without the count as it climbs -->
+        <p class="font-bold">
           {#if loading === 'downloading'}
             Getting your {loadingWhat} from your account…
           {:else}
@@ -301,6 +318,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {:else}
       {@render children()}
     {/if}
+    <p role="status" class="sr-only">{loadingNews}</p>
   </section>
 
   <!-- Out of the way, below the list, as rows like the Project menu's: whose

@@ -116,15 +116,19 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
         return false;
       });
       if (!waiting) {
-        // Never synced in this browser: My Library waits until all is here.
+        // Never synced in this browser (an empty account's feed position
+        // stays 0, so not by that): My Library waits until all is here.
         // Before sync loads, so it doesn't show an empty list meanwhile.
-        const state = await ProjectStorage.accountSyncState(userId);
-        if (state.since === 0 && account.summary?.id === userId)
-          beginFirstLoad(userId);
+        const synced = await ProjectStorage.hasAccountSyncState(userId);
+        if (!synced && account.summary?.id === userId) beginFirstLoad(userId);
       }
       syncModule ??= await import('#lib/sync/sync.svelte.js');
       syncModule.startSync();
-    })();
+    })().catch((e) => {
+      // Sync couldn't load (offline, say): no one waits for it
+      console.error('Sync failed to start', e);
+      endFirstLoad(userId);
+    });
   });
 
   // After the first load's downloads, every project gets its picture here,
