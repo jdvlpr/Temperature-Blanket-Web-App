@@ -497,8 +497,9 @@ export const docsHref = (page: Pick<DocsPage, 'kind' | 'slug'>) =>
     ? `/documentation/${page.slug}`
     : `/documentation/${page.kind === 'guide' ? 'guides' : 'basics'}/${page.slug}`;
 
-/** A card picture's size: made by scripts/docs-screenshots.ts (CARDS) at the
- * size share pictures are best at */
+/** A card picture's size: drawn by scripts/docs-card-art.ts (guides) or
+ * made by scripts/docs-screenshots.ts (CARDS, reference pages), at the size
+ * share pictures are best at */
 export const DOCS_CARD_SIZE = { width: 1200, height: 630 };
 
 /** A page's card picture, light and dark: its own `image` (Basics, the
