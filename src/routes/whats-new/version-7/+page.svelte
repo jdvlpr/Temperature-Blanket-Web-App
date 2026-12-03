@@ -28,9 +28,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { ArrowLeftIcon, ArrowRightIcon } from '@lucide/svelte';
 
   const title = VERSION_7_POST.title;
-  const description = __ACCOUNTS_ENABLED__
-    ? 'Version 7 of temperature-blanket.com: optional accounts to keep your projects on every device, a new My Library, posting projects to Ravelry, gallery pages you can update, weather you can check for updates, colors from a photo, palette images and a new PDF.'
-    : 'Version 7 of temperature-blanket.com: a new My Library, weather you can check for updates, colors from a photo, palette images, a new PDF, and simpler navigation and range editing.';
+  const description =
+    'Version 7 of temperature-blanket.com: optional accounts to keep your projects on every device, a new My Library, posting projects to Ravelry, gallery pages you can update, weather you can check for updates, colors from a photo, palette images and a new PDF.';
   // At noon, so the date is the same day in every time zone
   const date = new Date(`${VERSION_7_POST.date}T12:00:00`).toLocaleDateString(
     'en-US',
@@ -91,11 +90,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <ul class="ml-6 list-disc space-y-1">
               <li>
                 <span class="font-bold">Added:</span>
-                {#if __ACCOUNTS_ENABLED__}optional accounts, so your projects
-                  and palettes are on every device; My Library; posting projects
-                  to Ravelry; gallery pages you can update; stars;{:else}My
-                  Library;{/if} weather you can check for updates; colors from a photo;
-                palette images; and a new PDF.
+                optional accounts, so your projects and palettes are on every device;
+                My Library; posting projects to Ravelry; gallery pages you can update;
+                stars; weather you can check for updates; colors from a photo; palette
+                images; and a new PDF.
               </li>
               <li>
                 <span class="font-bold">Changed:</span> a simpler site menu, new ways
@@ -104,9 +102,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
               </li>
               <li>
                 <span class="font-bold">Removed or fixed:</span>
-                {#if __ACCOUNTS_ENABLED__}publishing to the gallery now needs an
-                  account, and{/if} a bug with overlapping ranges is fixed, which
-                may change some previews.
+                publishing to the gallery now needs an account, and a bug with overlapping
+                ranges is fixed, which may change some previews.
               </li>
             </ul>
 
@@ -114,70 +111,65 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
             <h2 id="whats-new" class="text-2xl font-bold">What's New</h2>
 
-            {#if __ACCOUNTS_ENABLED__}
-              <h3 id="accounts" class="font-bold">Accounts</h3>
-              <p>
-                Sign in with Google from the person icon in the top right. Your
-                projects, palettes and preferences are then on any device you
-                sign in on. The first time, you choose which projects and
-                palettes already in your browser to add. Your account starts
-                with a made-up display name, so your real name is never shown
-                unless you choose it. Accounts are optional (see
-                <a href="#saving" class="link">Saving</a> below for the difference).
-              </p>
-            {/if}
+            <h3 id="accounts" class="font-bold">Accounts</h3>
+            <p>
+              Sign in with Google from the person icon in the top right. Your
+              projects, palettes and preferences are then on any device you sign
+              in on. The first time, you choose which projects and palettes
+              already in your browser to add. Your account starts with a made-up
+              display name, so your real name is never shown unless you choose
+              it. Accounts are optional (see
+              <a href="#saving" class="link">Saving</a> below for the difference).
+            </p>
 
             <h3 id="my-library" class="font-bold">My Library</h3>
             <p>
               Everything you've saved, projects and palettes, in one place near
-              the top of the site menu{#if __ACCOUNTS_ENABLED__}, with or
-                without an account{/if}. Name your projects, see them as cards
-              or a list, and filter them. Deleted projects and palettes go to a
-              Trash for 30 days, so you can put them back. Find it at
+              the top of the site menu, with or without an account. Name your
+              projects, see them as cards or a list, and filter them. Deleted
+              projects and palettes go to a Trash for 30 days, so you can put
+              them back. Find it at
               <a href="/my-projects" class="link">My Library</a>.
             </p>
 
-            {#if __ACCOUNTS_ENABLED__}
-              <h3 id="gallery-pages-you-can-update" class="font-bold">
-                Gallery pages you can update
-              </h3>
-              <p>
-                If you choose to publish a project or palette, it gets one
-                gallery page, showing your display name or anonymous. When you
-                make changes, choose
-                <span class="italic">Edit Gallery Page</span> to update it, with the
-                same link and the same views. Pages that show your name are collected
-                on Your Gallery, and a page follows its project into the Trash and
-                back.
-              </p>
+            <h3 id="gallery-pages-you-can-update" class="font-bold">
+              Gallery pages you can update
+            </h3>
+            <p>
+              If you choose to publish a project or palette, it gets one gallery
+              page, showing your display name or anonymous. When you make
+              changes, choose
+              <span class="italic">Edit Gallery Page</span> to update it, with the
+              same link and the same views. Pages that show your name are collected
+              on Your Gallery, and a page follows its project into the Trash and back.
+            </p>
 
-              <h3 id="post-to-ravelry" class="font-bold">Post to Ravelry</h3>
-              <p>
-                Connect your Ravelry account on your
-                <a href="/account" class="link">Account</a> page, then choose
-                <span class="italic">Also post to Ravelry</span> when you publish
-                a project or edit its gallery page. Your project is added to your
-                Ravelry projects with its preview, its yarns and a link back to its
-                gallery page. You can add photos of your project, in progress or finished,
-                here or on Ravelry, and they show on its gallery page too. Palettes
-                can't be posted to Ravelry (yet).
-              </p>
-              <!-- Shot needed (owner's real data): a gallery page of a project
-              posted to Ravelry, showing its Ravelry photos (two or three) under
-              the preview, at desktop width, light and dark, captured as
-              static/images/docs/version-7/ravelry-photos-{light,dark}.png with
-              its size in docs-shots.json; then
-              <DocsShot src="version-7/ravelry-photos" alt="A gallery page:
-              the project's name, By <name> · views, its preview, and its
-              Ravelry photos in a row, with On Ravelry beside them." /> -->
+            <h3 id="post-to-ravelry" class="font-bold">Post to Ravelry</h3>
+            <p>
+              Connect your Ravelry account on your
+              <a href="/account" class="link">Account</a> page, then choose
+              <span class="italic">Also post to Ravelry</span> when you publish a
+              project or edit its gallery page. Your project is added to your Ravelry
+              projects with its preview, its yarns and a link back to its gallery
+              page. You can add photos of your project, in progress or finished, here
+              or on Ravelry, and they show on its gallery page too. Palettes can't
+              be posted to Ravelry (yet).
+            </p>
+            <!-- Shot needed (owner's real data): a gallery page of a project
+            posted to Ravelry, showing its Ravelry photos (two or three) under
+            the preview, at desktop width, light and dark, captured as
+            static/images/docs/version-7/ravelry-photos-{light,dark}.png with
+            its size in docs-shots.json; then
+            <DocsShot src="version-7/ravelry-photos" alt="A gallery page:
+            the project's name, By <name> · views, its preview, and its
+            Ravelry photos in a row, with On Ravelry beside them." /> -->
 
-              <h3 id="stars" class="font-bold">Stars</h3>
-              <p>
-                Star other people's projects and palettes to find them again
-                under <span class="italic">Starred</span> in My Library. Only you
-                see your stars.
-              </p>
-            {/if}
+            <h3 id="stars" class="font-bold">Stars</h3>
+            <p>
+              Star other people's projects and palettes to find them again under <span
+                class="italic">Starred</span
+              > in My Library. Only you see your stars.
+            </p>
 
             <h3 id="weather-you-can-keep-up-to-date" class="font-bold">
               Weather you can keep up to date
@@ -282,27 +274,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
               Save a project once with <span class="italic">Save</span> in the top
               bar, and after that your changes save by themselves.
             </p>
-            {#if __ACCOUNTS_ENABLED__}
-              <ul class="ml-6 list-disc space-y-1">
-                <li>
-                  <span class="font-bold">Without an account</span>, projects
-                  and palettes are saved in this browser only, as before. Copy a
-                  project's link to keep a backup or to open it somewhere else.
-                </li>
-                <li>
-                  <span class="font-bold">With an account</span>, they're also
-                  saved to your account, so they're on every device you sign in
-                  on. You can also publish to the gallery, star pages and post
-                  to Ravelry.
-                </li>
-              </ul>
-            {:else}
-              <p>
-                Projects and palettes are saved in this browser only, as before.
-                Copy a project's link to keep a backup or to open it somewhere
-                else.
-              </p>
-            {/if}
+            <ul class="ml-6 list-disc space-y-1">
+              <li>
+                <span class="font-bold">Without an account</span>, projects and
+                palettes are saved in this browser only, as before. Copy a
+                project's link to keep a backup or to open it somewhere else.
+              </li>
+              <li>
+                <span class="font-bold">With an account</span>, they're also
+                saved to your account, so they're on every device you sign in
+                on. You can also publish to the gallery, star pages and post to
+                Ravelry.
+              </li>
+            </ul>
 
             <h3 id="gallery-projects-keep-their-weather" class="font-bold">
               Gallery projects keep their weather
@@ -315,10 +299,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
               This works for pages published or updated since January 2026. If
               the project was still in progress, the days since are there to add
               with
-              <span class="italic">Check for Updates</span>. {#if __ACCOUNTS_ENABLED__}
-                If it's your page,
-                <span class="italic">Edit Gallery Page</span> saves your project's
-                latest weather to it.{/if}
+              <span class="italic">Check for Updates</span>. If it's your page,
+              <span class="italic">Edit Gallery Page</span> saves your project's latest
+              weather to it.
             </p>
 
             <h3 id="and-many-smaller-changes" class="font-bold">
@@ -358,20 +341,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
               What's Removed or Fixed
             </h2>
 
-            {#if __ACCOUNTS_ENABLED__}
-              <h3
-                id="publishing-to-the-gallery-needs-an-account"
-                class="font-bold"
-              >
-                Publishing to the gallery needs an account
-              </h3>
-              <p>
-                Before, anyone could send a project to the gallery. Now you'll
-                need to sign in, so each page has an owner who can update it,
-                hide it or take it down. Pages already in the gallery stay
-                there.
-              </p>
-            {/if}
+            <h3
+              id="publishing-to-the-gallery-needs-an-account"
+              class="font-bold"
+            >
+              Publishing to the gallery needs an account
+            </h3>
+            <p>
+              Before, anyone could send a project to the gallery. Now you'll
+              need to sign in, so each page has an owner who can update it, hide
+              it or take it down. Pages already in the gallery stay there.
+            </p>
 
             <h3 id="overlapping-ranges-fixed" class="font-bold">
               Overlapping ranges, fixed
@@ -408,11 +388,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
             <h2 id="your-privacy" class="text-2xl font-bold">Your Privacy</h2>
             <p>
-              Your data is never sold or used for ads.{#if __ACCOUNTS_ENABLED__}
-                You can download everything or delete your account at any time
-                from your
-                <a href="/account" class="link">Account</a> page. Gallery pages are
-                public.{/if} The
+              Your data is never sold or used for ads. You can download
+              everything or delete your account at any time from your
+              <a href="/account" class="link">Account</a> page. Gallery pages
+              are public. The
               <a href="/privacy" class="link">Privacy Policy</a> has been rewritten
               to be clearer, and has the details.
             </p>

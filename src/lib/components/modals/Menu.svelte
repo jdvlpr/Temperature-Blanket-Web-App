@@ -132,9 +132,7 @@ open in the panel, with a Back button to it. -->
 
   const hasWeather = $derived(weather.data.length > 0);
   const hasProject = $derived(hasWeather && locations.allValid);
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   const problem = $derived(
     autosave.on &&
       (autosave.state === 'conflict' || autosave.state === 'error'),
@@ -328,7 +326,7 @@ the same color) says it's waiting here -->
         Choose a location and get its weather data to start a project.
       </p>
       <!-- Signed out: their account's projects are a sign-in away -->
-      {#if __ACCOUNTS_ENABLED__ && !account.summary?.id}
+      {#if !account.summary?.id}
         <p class="mt-2 text-sm opacity-70">
           Sign in to open your saved projects and yarn palettes from any device.
         </p>

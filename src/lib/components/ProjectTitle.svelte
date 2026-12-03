@@ -40,9 +40,7 @@ button says it isn't saved; then the button shows the save state. -->
   let savedName = $state('');
   let name = $state('');
   let focused = $state(false);
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   $effect(() => {
     void project.url.href;

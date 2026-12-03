@@ -108,12 +108,10 @@ them, asking before changing saved ones
       for its yarn), or touch them in the preview.
     </li>
   </ol>
-  {#if __ACCOUNTS_ENABLED__}
-    <p>
-      When you're signed in, your project is on all your devices, so you can
-      plan on your computer and check today's color on your phone.
-    </p>
-  {/if}
+  <p>
+    When you're signed in, your project is on all your devices, so you can plan
+    on your computer and check today's color on your phone.
+  </p>
 </section>
 
 <section class="flex flex-col gap-3">

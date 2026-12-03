@@ -107,7 +107,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   onMount(async () => {
-    if (!__ACCOUNTS_ENABLED__) return;
     if (!hasSignedInHint()) {
       forgetAccountSummary();
       status = 'signed-out';
@@ -191,12 +190,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <AppShell pageName="Account">
   {#snippet main()}
     <main class={[PAGE, PAGE_TEXT, 'flex flex-col pb-8']}>
-      {#if !__ACCOUNTS_ENABLED__}
-        <div class="flex flex-col gap-2 py-4">
-          <h2 class="h1 text-gradient mb-0">Account</h2>
-          <p>Accounts aren’t available yet.</p>
-        </div>
-      {:else if status === 'loading'}
+      {#if status === 'loading'}
         <div class="flex justify-center py-16" aria-label="Loading">
           <LoaderCircleIcon class="size-8 animate-spin opacity-70" />
         </div>

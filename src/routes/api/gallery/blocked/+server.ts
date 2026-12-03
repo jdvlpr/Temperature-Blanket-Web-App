@@ -36,8 +36,7 @@ export const POST: RequestHandler = async (event) => {
           typeof id === 'number' && Number.isSafeInteger(id) && id > 0,
       )
     : [];
-  if (!env?.DB || env.ACCOUNTS_ENABLED !== 'true')
-    return Response.json({ postIds: [] }, { headers: PRIVATE });
+  if (!env?.DB) return Response.json({ postIds: [] }, { headers: PRIVATE });
 
   const { optionalAccount } = await import('#lib/server/auth/index.js');
   const user = await optionalAccount(event);

@@ -345,8 +345,7 @@ export class ProjectStorage {
   // *****************
 
   /** The signed-in account's ID, which new saves belong to */
-  static syncOwner = (): string | null =>
-    __ACCOUNTS_ENABLED__ ? (account.summary?.id ?? null) : null;
+  static syncOwner = (): string | null => account.summary?.id ?? null;
 
   /** The saved project this page opened, when it was last changed, and
   whether it was the account's then */

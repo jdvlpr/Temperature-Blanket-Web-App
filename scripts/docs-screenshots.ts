@@ -15,7 +15,7 @@
 
 // The screenshots in Guides & Help, light and dark. Run it again after the UI
 // changes to refresh every shot:
-//   PUBLIC_ACCOUNTS_ENABLED=true pnpm build && pnpm preview   # in another terminal (as launched)
+//   pnpm build && pnpm preview   # in another terminal
 //   node scripts/docs-screenshots.ts [--base https://localhost:4173] [--only <name>]
 //   (--only cards takes every card's picture and nothing else)
 // Each shot is static/images/docs/<name>-light.png and -dark.png (DocsShot's
@@ -1490,19 +1490,6 @@ export async function record(
     : viewport;
 }
 
-/** Shots and clips show the site as launched: without the beta's banner or
- * the sidebar's About the Beta */
-export function hideBetaBanner() {
-  // Nor its warning on the first page (beta-warning.ts)
-  localStorage.setItem('beta_warning_dismissed', 'true');
-  const style = document.createElement('style');
-  style.textContent =
-    'aside[aria-label="Beta"], a[href="/beta"] { display: none !important; }';
-  document.addEventListener('DOMContentLoaded', () =>
-    document.head.append(style),
-  );
-}
-
 async function main() {
   const browser = await chromium.launch();
   const sizes: Record<string, { width: number; height: number }> = JSON.parse(
@@ -1528,7 +1515,6 @@ async function main() {
         // Sharp on high-density screens; the sizes kept are CSS pixels
         deviceScaleFactor: 2,
       });
-      await context.addInitScript(hideBetaBanner);
       const page = await context.newPage();
       const target = await shot.open(page).catch(async (error) => {
         // Where it stopped, to see why
@@ -1578,7 +1564,6 @@ async function main() {
         reducedMotion: 'reduce',
         deviceScaleFactor: 2,
       });
-      await context.addInitScript(hideBetaBanner);
       await card(context, entry, theme);
       console.log(`cards/${entry.slug}-${theme}.jpg`);
       await context.close();
@@ -1604,7 +1589,6 @@ async function main() {
         colorScheme: theme,
         deviceScaleFactor: 2,
       });
-      await context.addInitScript(hideBetaBanner);
       sizes[clip.name] = await record(context, clip, theme);
       console.log(`${clip.name}-${theme}.mp4`);
       await saveSizes();

@@ -13,12 +13,6 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-import { error } from '@sveltejs/kit';
-
-// My Stash belongs to accounts: without them the page isn't there. Not
-// prerendered: the yarn it shows is in the address's query.
+// My Stash belongs to accounts. Not prerendered: the yarn it shows is in the
+// address's query.
 export const prerender = false;
-
-export const load = () => {
-  if (!__ACCOUNTS_ENABLED__) error(404, 'Not found');
-};

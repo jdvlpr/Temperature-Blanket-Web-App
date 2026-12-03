@@ -200,14 +200,12 @@ replaces it. So keeping weather fixed means importing it (Custom). -->
     A link doesn't include the weather, though. Whoever opens it gets the
     weather looked up again.
   </p>
-  {#if __ACCOUNTS_ENABLED__}
-    <p>
-      The easiest way to share your weather is through your project's gallery
-      page.
-      <span class="font-bold">Open a Copy</span> there opens the project with the
-      weather it was published with.
-    </p>
-  {/if}
+  <p>
+    The easiest way to share your weather is through your project's gallery
+    page.
+    <span class="font-bold">Open a Copy</span> there opens the project with the weather
+    it was published with.
+  </p>
   <p>To send someone your weather exactly as it is, without a gallery page:</p>
   <ol class="ml-6 list-decimal space-y-1">
     <li>

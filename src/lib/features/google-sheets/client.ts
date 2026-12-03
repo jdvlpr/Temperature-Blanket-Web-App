@@ -17,12 +17,10 @@ import {
   PUBLIC_GOOGLE_CLIENT_ID,
 } from '$app/env/public';
 
-import { lastingOrigin } from '#lib/constants/site.js';
 import { locations } from '#lib/state/location-state.svelte.js';
 import { project } from '#lib/state/project-state.svelte.js';
 import { storedItem } from '#lib/storage/autosave.svelte.js';
 import { withProjectName } from '#lib/utils/project-name-link.js';
-import { withOrigin } from '#lib/utils/site-origin.js';
 import { buildSpreadsheetData } from './formatter';
 import type { ExportOptions } from './types';
 
@@ -215,11 +213,7 @@ async function projectLink(): Promise<string> {
   if (!href.includes('?project=')) return '';
   const item = await storedItem().catch(() => undefined);
   const name = item ? (item.meta.name ?? '') : project.linkName;
-  return withProjectName(
-    withOrigin(href, lastingOrigin()),
-    name,
-    locations.projectTitle,
-  );
+  return withProjectName(href, name, locations.projectTitle);
 }
 
 /**

@@ -24,7 +24,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { countGalleryView } from '#lib/accounts/gallery-views.js';
   import { resolve } from '$app/paths';
-  import { lastingOrigin } from '#lib/constants/site.js';
   import { galleryStars } from '#lib/accounts/gallery-stars.svelte.js';
   import { account } from '#lib/accounts/summary.svelte.js';
   import GalleryStarButton from '#lib/components/GalleryStarButton.svelte';
@@ -78,9 +77,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         : null,
   );
 
-  let own = $derived(
-    __ACCOUNTS_ENABLED__ && !!account.summary?.id && galleryStars.isOwn(postId),
-  );
+  let own = $derived(!!account.summary?.id && galleryStars.isOwn(postId));
   let author = $derived(galleryOwners.nameOf(postId));
   let authorId = $derived(galleryOwners.publicIdOf(postId));
 
@@ -97,7 +94,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     icon: LinkIcon,
     onselect: () =>
       copyToClipboard(
-        `${lastingOrigin()}${pagePath}`,
+        `${window.location.origin}${pagePath}`,
         'Link copied',
         'Unable to copy to your clipboard',
       ),

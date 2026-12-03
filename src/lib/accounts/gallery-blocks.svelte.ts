@@ -119,7 +119,7 @@ class GalleryBlocksState {
    * visit (signed in, with the stars; a guest only when they blocked someone).
    */
   ensure(): Promise<void> {
-    if (!__ACCOUNTS_ENABLED__ || !browser) return Promise.resolve();
+    if (!browser) return Promise.resolve();
     if (this.#signedIn)
       return this.#mergeGuest().then(() =>
         galleryStars.loaded ? undefined : galleryStars.load(),

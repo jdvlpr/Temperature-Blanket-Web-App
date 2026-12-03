@@ -31,7 +31,7 @@ export const GET: RequestHandler = async ({ url }) => {
     .slice(0, 100);
   const env = getPlatform()?.env;
   let owners = {};
-  if (ids.length && env?.ACCOUNTS_ENABLED === 'true' && env.DB) {
+  if (ids.length && env?.DB) {
     try {
       const { ownersForPosts } = await import('#lib/server/gallery/store.js');
       owners = await ownersForPosts(env.DB, ids);

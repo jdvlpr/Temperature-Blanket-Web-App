@@ -54,7 +54,7 @@ stays unless they blocked too. -->
   let problem = $state<string | null>(null);
 
   const MESSAGE_MAX = 1000;
-  const signedIn = $derived(__ACCOUNTS_ENABLED__ && !!account.summary);
+  const signedIn = $derived(!!account.summary);
   const contact = `hello@${PUBLIC_BASE_DOMAIN_NAME}`;
   const emailOk = $derived(
     signedIn ||

@@ -45,7 +45,7 @@ export const GET: RequestHandler = async ({ params }) => {
     blockable: boolean;
   } = { owner: null, made: null, ravelry: null, blockable: false };
 
-  if (env?.ACCOUNTS_ENABLED === 'true' && env.DB) {
+  if (env?.DB) {
     const { ownerForPost, madeForPost, postHasPublisher } =
       await import('#lib/server/gallery/store.js');
     answer.blockable = await postHasPublisher(env.DB, id).catch(() => false);

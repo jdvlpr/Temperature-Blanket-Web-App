@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Gallery Reports: the site owner's list of reported gallery pages (GET
-/api/gallery/reports; only accounts in BETA_FEEDBACK_OWNERS), those with new
+/api/gallery/reports; only accounts in SITE_ADMINS), those with new
 reports first. Each shows the page (its picture for a project), why it was
 reported and what was said, then Hide Page (WordPress's trash; a page
 published without an account is hidden in WordPress's admin instead),
@@ -210,13 +210,14 @@ counts pages with new reports. -->
           Loading reports…
         </p>
       {:else if problem === 'signed-out'}
-        <p>Sign in with the site owner’s account to read reports.</p>
+        <p>Sign in with a site admin’s account to read reports.</p>
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- signInHref is a path here -->
         <a href={signInHref(page.url)} class="{BTN_PRIMARY} w-fit">Sign In</a>
       {:else if problem === 'not-owner'}
         <p>
-          Only the site owner can read reports. Owners are the accounts listed
-          in <code class="code">BETA_FEEDBACK_OWNERS</code>.
+          Only site admins can read reports. Admins are the accounts listed in <code
+            class="code">SITE_ADMINS</code
+          >.
         </p>
       {:else if problem === 'failed'}
         <p>Reports couldn’t be loaded.</p>

@@ -46,9 +46,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let showScrollToTopButton = $state();
   let scrollContainer: HTMLDivElement | undefined = $state();
   let projectsList = $state();
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   // Starred (signed in): the pages starred, read by ID, in place of the
   // gallery's; the gallery isn't asked again until Starred is off
   const starredOn = $derived(signedIn && galleryFilters.starred);

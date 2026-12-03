@@ -13,20 +13,32 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// The site's owner, for reading the beta's feedback and gallery reports
-// (/gallery/reports): signed in with an
-// account whose verified email is in BETA_FEEDBACK_OWNERS.
+// The site's admins, who triage gallery reports (/gallery/reports): signed in
+// with an account whose verified email is in the SITE_ADMINS secret
+// (comma-separated).
 
 import type { RequestEvent } from '@sveltejs/kit';
 import type { D1Database } from '@cloudflare/workers-types';
 import { optionalAccount } from '#lib/server/auth/index.js';
-import { isFeedbackOwner } from '#lib/server/beta-feedback.js';
 import { getPlatform } from '#lib/server/cloudflare.js';
 
 const PRIVATE = { 'Cache-Control': 'private, no-store' };
 
-/** The database, for the owner; else a 401 (signed out) or 403 Response */
-export async function requireFeedbackOwner(
+/** Whether this account is an admin: its verified email is listed */
+export function isSiteAdmin(
+  user: { email: string; emailVerified?: boolean } | null | undefined,
+  admins: string | undefined,
+): boolean {
+  if (!user?.email || user.emailVerified === false || !admins) return false;
+  const email = user.email.trim().toLowerCase();
+  return admins
+    .split(',')
+    .map((admin) => admin.trim().toLowerCase())
+    .some((admin) => admin && admin === email);
+}
+
+/** The database, for an admin; else a 401 (signed out) or 403 Response */
+export async function requireSiteAdmin(
   event: RequestEvent,
 ): Promise<{ db: D1Database } | Response> {
   const env = getPlatform()?.env;
@@ -36,9 +48,9 @@ export async function requireFeedbackOwner(
       { code: 'NOT_SIGNED_IN', message: 'Not signed in' },
       { status: 401, headers: PRIVATE },
     );
-  if (!env?.DB || !isFeedbackOwner(user, env.BETA_FEEDBACK_OWNERS))
+  if (!env?.DB || !isSiteAdmin(user, env.SITE_ADMINS))
     return Response.json(
-      { code: 'NOT_OWNER', message: 'Only the site’s owner can do this' },
+      { code: 'NOT_ADMIN', message: 'Only the site’s admins can do this' },
       { status: 403, headers: PRIVATE },
     );
   return { db: env.DB };

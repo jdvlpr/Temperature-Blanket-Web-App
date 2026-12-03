@@ -54,9 +54,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let loading = $state(true);
   let scrollContainer: HTMLDivElement | undefined = $state();
   let showScrollToTopButton = $state(false);
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   const canStar = $derived(signedIn);
   // Starred (signed in): the palettes starred, read by ID,
   // in place of the gallery's; the gallery isn't asked again until it's off

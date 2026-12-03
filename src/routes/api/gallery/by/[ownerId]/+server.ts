@@ -30,11 +30,7 @@ export const GET: RequestHandler = async ({ params }) => {
   const env = getPlatform()?.env;
   const { ownerPage, PUBLIC_ID_PATTERN } =
     await import('#lib/server/gallery/store.js');
-  if (
-    env?.ACCOUNTS_ENABLED !== 'true' ||
-    !env.DB ||
-    !PUBLIC_ID_PATTERN.test(params.ownerId)
-  )
+  if (!env?.DB || !PUBLIC_ID_PATTERN.test(params.ownerId))
     return Response.json({ message: 'Not found' }, { status: 404 });
 
   const owner = await ownerPage(env.DB, params.ownerId);

@@ -54,8 +54,8 @@ here. -->
       them to yarn later.
     </li>
     <li>
-      That's it! You don't need an account{#if __ACCOUNTS_ENABLED__}, though
-        signing in keeps your project on all your devices{/if}.
+      That's it! You don't need an account, though signing in keeps your project
+      on all your devices.
     </li>
   </ul>
 </section>
@@ -223,8 +223,8 @@ here. -->
   </ol>
   <p>
     After that, your changes save automatically. Your project is in
-    <span class="font-bold">My Library</span>, in this browser{#if __ACCOUNTS_ENABLED__},
-      and in your account when you're signed in{/if}.
+    <span class="font-bold">My Library</span>, in this browser, and in your
+    account when you're signed in.
     <a href="/documentation/guides/move-or-back-up" class="link"
       >Keeping your projects safe</a
     >.

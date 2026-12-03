@@ -31,34 +31,32 @@ can't be imported back. Account parts show only in builds with accounts. -->
   move a project to another device.
 </p>
 
-{#if __ACCOUNTS_ENABLED__}
-  <section class="flex flex-col gap-3">
-    <h2 id="sign-in" class="text-2xl font-bold">The Easy Way: Sign In</h2>
-    <p>
-      An account is free. Signed in, everything you save is also kept in your
-      account, and on every device where you sign in.
-    </p>
-    <ol class="ml-6 list-decimal space-y-1">
-      <li>
-        Press <span class="font-bold">Sign In</span> at the top of the page, and continue
-        with Google or Apple.
-      </li>
-      <li>
-        Projects saved before you signed in stay in this browser. Open each one,
-        press <span class="font-bold">Project</span>, then
-        <span class="font-bold">Add to Account</span>.
-      </li>
-      <li>
-        On your other device, open the site and sign in. Your projects are in My
-        Library.
-      </li>
-    </ol>
-    <p>
-      The icon on <span class="font-bold">Project</span> shows a cloud when a project
-      is saved to your account, and a screen when it's only in this browser.
-    </p>
-  </section>
-{/if}
+<section class="flex flex-col gap-3">
+  <h2 id="sign-in" class="text-2xl font-bold">The Easy Way: Sign In</h2>
+  <p>
+    An account is free. Signed in, everything you save is also kept in your
+    account, and on every device where you sign in.
+  </p>
+  <ol class="ml-6 list-decimal space-y-1">
+    <li>
+      Press <span class="font-bold">Sign In</span> at the top of the page, and continue
+      with Google or Apple.
+    </li>
+    <li>
+      Projects saved before you signed in stay in this browser. Open each one,
+      press <span class="font-bold">Project</span>, then
+      <span class="font-bold">Add to Account</span>.
+    </li>
+    <li>
+      On your other device, open the site and sign in. Your projects are in My
+      Library.
+    </li>
+  </ol>
+  <p>
+    The icon on <span class="font-bold">Project</span> shows a cloud when a project
+    is saved to your account, and a screen when it's only in this browser.
+  </p>
+</section>
 
 <section class="flex flex-col gap-3">
   <h2 id="links-as-backups" class="text-2xl font-bold">
@@ -122,23 +120,21 @@ can't be imported back. Account parts show only in builds with accounts. -->
   </ol>
   <p>
     The project on each device is now separate: changes on one don't show on the
-    other{#if __ACCOUNTS_ENABLED__}, unless you're signed in on both{/if}.
+    other, unless you're signed in on both.
   </p>
 </section>
 
-{#if __ACCOUNTS_ENABLED__}
-  <section class="flex flex-col gap-3">
-    <h2 id="download-my-data" class="text-2xl font-bold">
-      A Copy of Your Account
-    </h2>
-    <p>
-      On the Account page, <span class="font-bold">Download my data</span> saves your
-      account, synced projects and gallery pages as a file. It's a record of what's
-      kept about you, not a backup, and the site can't open it again. Your account
-      already keeps your synced projects safe.
-    </p>
-  </section>
-{/if}
+<section class="flex flex-col gap-3">
+  <h2 id="download-my-data" class="text-2xl font-bold">
+    A Copy of Your Account
+  </h2>
+  <p>
+    On the Account page, <span class="font-bold">Download my data</span> saves your
+    account, synced projects and gallery pages as a file. It's a record of what's
+    kept about you, not a backup, and the site can't open it again. Your account already
+    keeps your synced projects safe.
+  </p>
+</section>
 
 <section class="flex flex-col gap-3">
   <h2 id="trash" class="text-2xl font-bold">Get Back a Deleted Project</h2>
@@ -166,24 +162,19 @@ can't be imported back. Account parts show only in builds with accounts. -->
       Clearing your browser's history or site data clears saved projects too.
     </li>
     <li>Check the Trash.</li>
-    {#if __ACCOUNTS_ENABLED__}
-      <li>
-        If you were signed in, sign in again and what you'd synced will come
-        back.
-      </li>
-    {/if}
+    <li>
+      If you were signed in, sign in again and what you'd synced will come back.
+    </li>
   </ul>
   <p>Open the links you've kept, and save them again.</p>
-  {#if __ACCOUNTS_ENABLED__}
-    <h3 class="text-lg font-bold">
-      There's a project called "(copy from this device…)"
-    </h3>
-    <p>
-      The same project was changed on two devices at once. Don't worry, nothing
-      is lost. The changes that couldn't be saved were kept as a copy. Keep the
-      one you want, and move the other to the Trash.
-    </p>
-  {/if}
+  <h3 class="text-lg font-bold">
+    There's a project called "(copy from this device…)"
+  </h3>
+  <p>
+    The same project was changed on two devices at once. Don't worry, nothing is
+    lost. The changes that couldn't be saved were kept as a copy. Keep the one
+    you want, and move the other to the Trash.
+  </p>
 </section>
 
 <RelatedReference slugs={['library-and-account', 'download', 'weather']} />

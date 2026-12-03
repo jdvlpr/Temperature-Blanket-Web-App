@@ -142,7 +142,7 @@ async function getOwner(
   id: number,
 ): Promise<GalleryOwner | null> {
   const env = getPlatform()?.env;
-  if (env?.ACCOUNTS_ENABLED !== 'true' || !env.DB) return null;
+  if (!env?.DB) return null;
   try {
     const { ownerForPost } = await import('#lib/server/gallery/store.js');
     return await ownerForPost(env.DB, id);

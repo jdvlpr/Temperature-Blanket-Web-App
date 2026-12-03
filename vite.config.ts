@@ -83,14 +83,6 @@ export default defineConfig(({ mode }) => {
         'top-level-await': true,
       },
     },
-    define: {
-      // Off unless set at build time, so builds never fail for a missing variable
-      __ACCOUNTS_ENABLED__: JSON.stringify(
-        env.PUBLIC_ACCOUNTS_ENABLED === 'true',
-      ),
-      // The beta at next.temperature-blanket.com: PUBLIC_SITE_CHANNEL=beta
-      __SITE_BETA__: JSON.stringify(env.PUBLIC_SITE_CHANNEL === 'beta'),
-    },
     plugins: [
       previewCloudflareWorkers(),
       tailwindcss(),

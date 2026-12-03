@@ -30,9 +30,8 @@ const failure = (status: number, code: string, message: string) =>
   Response.json({ code, message }, { status, headers: PRIVATE });
 
 export const POST: RequestHandler = async (event) => {
-  const { requireFeedbackOwner } =
-    await import('#lib/server/beta-feedback-owner.js');
-  const owner = await requireFeedbackOwner(event);
+  const { requireSiteAdmin } = await import('#lib/server/site-admins.js');
+  const owner = await requireSiteAdmin(event);
   if (owner instanceof Response) return owner;
 
   const postId = Number(event.params.postId);

@@ -66,16 +66,14 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
   <h2 id="yarn-you-have" class="text-2xl font-bold">
     Match Yarn You Already Have
   </h2>
-  {#if __ACCOUNTS_ENABLED__}
-    <p>
-      With an account, the easiest way to start from a stash is
-      <a href="/documentation/guides/my-stash" class="link">My Stash</a>. Add
-      your colorways to it once, then show only those in the finder, in
-      <span class="font-bold">Change Color</span> and in
-      <span class="font-bold">Choose Colorways</span>, or match a photo or pick
-      random colors from them.
-    </p>
-  {/if}
+  <p>
+    With an account, the easiest way to start from a stash is
+    <a href="/documentation/guides/my-stash" class="link">My Stash</a>. Add your
+    colorways to it once, then show only those in the finder, in
+    <span class="font-bold">Change Color</span> and in
+    <span class="font-bold">Choose Colorways</span>, or match a photo or pick
+    random colors from them.
+  </p>
   <p>
     If you don't know a skein's colorway name, you can match it with a photo:
   </p>
@@ -121,14 +119,11 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
       <span class="font-bold">Yarn</span>, turn on
       <span class="font-bold">Match to Yarn Colors</span>, and choose a yarn (or
       any yarn of a weight). Each color shows its closest colorway, with other
-      close yarns to swap in.
-      {#if __ACCOUNTS_ENABLED__}
-        To use only yarn in My Stash, turn on
-        <span class="font-bold">My Stash Only</span>
-        (<a href="/documentation/guides/my-stash#use-in-palettes" class="link"
-          >about My Stash</a
-        >).
-      {/if}
+      close yarns to swap in. To use only yarn in My Stash, turn on
+      <span class="font-bold">My Stash Only</span>
+      (<a href="/documentation/guides/my-stash#use-in-palettes" class="link"
+        >about My Stash</a
+      >).
     </li>
     <li>Press <span class="font-bold">Save</span>.</li>
   </ol>

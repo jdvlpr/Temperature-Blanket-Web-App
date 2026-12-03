@@ -32,9 +32,7 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
 
   // The account's summary comes a moment after this device knows who's signed in
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && (Boolean(account.summary?.id) || myStash.signedIn),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id) || myStash.signedIn);
 
   // One yarn's screen when the address names a yarn
   const yarnParam = $derived(page.url.searchParams.get('yarn'));

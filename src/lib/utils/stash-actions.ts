@@ -61,8 +61,8 @@ import {
 } from '#lib/storage/stash.svelte.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
-/** My Stash belongs to accounts, so it is only offered where they are on */
-export const STASH_ON = __ACCOUNTS_ENABLED__;
+/** My Stash belongs to accounts */
+export const STASH_ON = true;
 
 /** A color that could be a catalog colorway (it has a yarn); custom colors and
  * a preview's bare hex can't be in My Stash */

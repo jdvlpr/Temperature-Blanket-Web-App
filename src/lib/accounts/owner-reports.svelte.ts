@@ -50,7 +50,7 @@ class OwnerReportsState {
 
   /** Asks how many, on the owner's devices only */
   async check() {
-    if (!__ACCOUNTS_ENABLED__ || !browser) return;
+    if (!browser) return;
     let owner: string | null;
     try {
       owner = localStorage.getItem(OWNER_KEY);

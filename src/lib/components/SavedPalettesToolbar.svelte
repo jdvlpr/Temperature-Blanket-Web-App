@@ -44,9 +44,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     actions?: Snippet;
   } = $props();
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   const showGallery = $derived(signedIn && galleryPages.shown);
 
   const showFilters = $derived(

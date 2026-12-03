@@ -108,11 +108,9 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
 
   // Its gallery page, if published, to update with the new values
   onMount(() => {
-    if (__ACCOUNTS_ENABLED__) loadShareState('project');
+    loadShareState('project');
   });
-  const published = $derived(
-    __ACCOUNTS_ENABLED__ && !!galleryPageOf('project', project.id),
-  );
+  const published = $derived(!!galleryPageOf('project', project.id));
   let updatePage = $state(true);
 
   const savedByKey = $derived(new Map(result.saved.map((d) => [dayKey(d), d])));

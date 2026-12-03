@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// The site owner's reported gallery pages (BETA_FEEDBACK_OWNERS), for
+// The site owner's reported gallery pages (SITE_ADMINS), for
 // /gallery/reports: GET ?status=new|hidden|dismissed lists them with their
 // reports; GET ?count=new answers just { newCount }, for the account menu's
 // badge.
@@ -25,9 +25,8 @@ export const prerender = false;
 const PRIVATE = { 'Cache-Control': 'private, no-store' };
 
 export const GET: RequestHandler = async (event) => {
-  const { requireFeedbackOwner } =
-    await import('#lib/server/beta-feedback-owner.js');
-  const owner = await requireFeedbackOwner(event);
+  const { requireSiteAdmin } = await import('#lib/server/site-admins.js');
+  const owner = await requireSiteAdmin(event);
   if (owner instanceof Response) return owner;
 
   const { countNewReportedPages, listReportedPages } =

@@ -26,8 +26,8 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
 
 <p>
   Weigh a small test swatch, and Yarn Needed works out about how much of each
-  colorway your whole project takes{#if __ACCOUNTS_ENABLED__}, and how that
-    compares with the yarn in My Stash{/if}.
+  colorway your whole project takes, and how that compares with the yarn in My
+  Stash.
 </p>
 
 <section class="flex flex-col gap-3">
@@ -113,52 +113,49 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
   </p>
 </section>
 
-{#if __ACCOUNTS_ENABLED__}
-  <section class="flex flex-col gap-3">
-    <h2 id="my-stash" class="text-2xl font-bold">3. Compare With My Stash</h2>
-    <p>
-      When you're signed in, each colorway also shows how much of it is in
-      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, and
-      <span class="font-bold">Still need</span> when you don't have enough.
-    </p>
-    <ul class="ml-6 list-disc space-y-1">
-      <li>
-        <span class="font-bold">Edit Amount</span>: change how much you have.
-      </li>
-      <li>
-        <span class="font-bold">Add Amount</span>: the colorway is in My Stash,
-        but without an amount yet.
-      </li>
-      <li>
-        <span class="font-bold">Add to My Stash</span>: the colorway isn't in My
-        Stash yet. It's added, and you can enter how much you have.
-      </li>
-    </ul>
-    <p>
-      On a wide screen the amount opens beside the list; otherwise it opens on
-      its own page. Enter the amount, choose its unit (skeins, grams, ounces,
-      meters or yards) and press <span class="font-bold">Save</span>. Leave it
-      empty to remove the amount. If you leave with changes you haven't saved,
-      you're asked whether to keep editing or discard them.
-    </p>
-    <p>
-      For skeins, meters and yards, the <span class="font-bold">Skein size</span
-      >
-      line shows the size used to work out grams: the default skein size from the
-      catalog, or one you set for this yarn or this colorway. Press
-      <span class="font-bold">Change</span> (or
-      <span class="font-bold">Add</span>, when it isn't known) to set your own.
-      Turn on
-      <span class="font-bold"
-        >Use this skein size for all colorways of this yarn</span
-      > to set it once for the whole yarn.
-    </p>
-    <p>
-      Colors that aren't matched to a yarn are listed with what they need, but
-      can't be kept in My Stash.
-    </p>
-  </section>
-{/if}
+<section class="flex flex-col gap-3">
+  <h2 id="my-stash" class="text-2xl font-bold">3. Compare With My Stash</h2>
+  <p>
+    When you're signed in, each colorway also shows how much of it is in
+    <a href="/documentation/guides/my-stash" class="link">My Stash</a>, and
+    <span class="font-bold">Still need</span> when you don't have enough.
+  </p>
+  <ul class="ml-6 list-disc space-y-1">
+    <li>
+      <span class="font-bold">Edit Amount</span>: change how much you have.
+    </li>
+    <li>
+      <span class="font-bold">Add Amount</span>: the colorway is in My Stash,
+      but without an amount yet.
+    </li>
+    <li>
+      <span class="font-bold">Add to My Stash</span>: the colorway isn't in My
+      Stash yet. It's added, and you can enter how much you have.
+    </li>
+  </ul>
+  <p>
+    On a wide screen the amount opens beside the list; otherwise it opens on its
+    own page. Enter the amount, choose its unit (skeins, grams, ounces, meters
+    or yards) and press <span class="font-bold">Save</span>. Leave it empty to
+    remove the amount. If you leave with changes you haven't saved, you're asked
+    whether to keep editing or discard them.
+  </p>
+  <p>
+    For skeins, meters and yards, the <span class="font-bold">Skein size</span>
+    line shows the size used to work out grams: the default skein size from the catalog,
+    or one you set for this yarn or this colorway. Press
+    <span class="font-bold">Change</span> (or
+    <span class="font-bold">Add</span>, when it isn't known) to set your own.
+    Turn on
+    <span class="font-bold"
+      >Use this skein size for all colorways of this yarn</span
+    > to set it once for the whole yarn.
+  </p>
+  <p>
+    Colors that aren't matched to a yarn are listed with what they need, but
+    can't be kept in My Stash.
+  </p>
+</section>
 
 <section class="flex flex-col gap-3">
   <h2 id="in-your-gauges-and-downloads" class="text-2xl font-bold">
@@ -227,13 +224,11 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
       >Add Test Swatch…</span
     > in the same menu.
   </p>
-  {#if __ACCOUNTS_ENABLED__}
-    <h3 class="text-lg font-bold">There's nothing about My Stash</h3>
-    <p>
-      Sign in. My Stash is kept with your account, so it shows only when you're
-      signed in.
-    </p>
-  {/if}
+  <h3 class="text-lg font-bold">There's nothing about My Stash</h3>
+  <p>
+    Sign in. My Stash is kept with your account, so it shows only when you're
+    signed in.
+  </p>
 </section>
 
 <RelatedReference slugs={['gauges-and-ranges', 'preview', 'download']} />

@@ -25,7 +25,6 @@ import type { AuthConfig } from './options';
 /** Where the app's own settings for accounts come from (platform.env on Cloudflare). */
 export type AuthEnv = EmailEnv &
   AppleRevokeEnv & {
-    ACCOUNTS_ENABLED?: string;
     BETTER_AUTH_SECRET?: string;
     AUTH_ALLOWED_HOSTS?: string;
     AUTH_PROTOCOL?: string;
@@ -77,13 +76,13 @@ export const emailSignInOn = (env: AuthEnv | undefined) =>
   env?.EMAIL_SIGN_IN === 'true';
 
 /**
- * Reads and checks the account settings. Fails closed: accounts are off unless
- * ACCOUNTS_ENABLED is "true", and refuse to run without a real secret and an
+ * Reads and checks the account settings. Fails closed: accounts are off without
+ * the platform's bindings (building, prerendering), and refuse to run without a real secret and an
  * explicit list of hosts (Better Auth would otherwise fall back to a default
  * secret, or to the request's Host header).
  */
 export function readAuthSettings(env: AuthEnv | undefined): AuthSettings {
-  if (env?.ACCOUNTS_ENABLED !== 'true') return { status: 'disabled' };
+  if (!env) return { status: 'disabled' };
 
   const secret = env.BETTER_AUTH_SECRET ?? '';
   if (secret.length < MIN_SECRET_LENGTH)

@@ -40,17 +40,14 @@
     "EMAIL_SIGN_IN": "true",
     // Accounts, with local-only values. Production sets these in
     // wrangler.production.jsonc, with BETTER_AUTH_SECRET as a Worker secret.
-    "ACCOUNTS_ENABLED": "true",
     "BETTER_AUTH_SECRET": "local-development-secret-do-not-use-in-production",
     // The iPhone app's key for /api/app/yarns-v1. Production's is a Worker secret.
     "APP_YARNS_KEY": "local-development-app-key",
     "AUTH_ALLOWED_HOSTS": "localhost:5173,localhost:4173,localhost:8788,*.ts.net:5173,*.ts.net",
     "AUTH_PROTOCOL": "auto",
     // ACCOUNTS_SIGNUP_LIMIT (a number, 0 = closed) would cap how many accounts there may be.
-    // Project sync, for every account.
-    "SYNC_ENABLED": "true",
-    // Cloudflare's always-pass Turnstile test secret, for guests' gallery
-    // submissions (/api/project). Pair it with the test site key
+    // Cloudflare's always-pass Turnstile test secret, for signed-out sign-in
+    // codes. Pair it with the test site key
     // PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA in .env. Production
     // sets its real secret as a Worker secret.
     "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",

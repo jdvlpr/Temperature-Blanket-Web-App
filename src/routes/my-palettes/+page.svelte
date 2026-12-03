@@ -50,9 +50,7 @@ filters and sort once there are a few. -->
   let total = $state<number | null>(null);
   let matching = $state(0);
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   // Signed in with sync on: palettes are kept in the account
   const synced = $derived(signedIn && sync.active);
   const showGallery = $derived(signedIn && galleryPages.shown);

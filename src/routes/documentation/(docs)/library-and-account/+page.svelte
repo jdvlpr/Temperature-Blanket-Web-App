@@ -28,9 +28,8 @@ show only in builds with accounts. -->
 
 <p>
   Everything you make is kept in My Library. Without an account, it's saved in
-  this browser on this device. {#if __ACCOUNTS_ENABLED__}
-    Signed in, it's also saved to your account, and on every device where you
-    sign in.{/if}
+  this browser on this device. Signed in, it's also saved to your account, and
+  on every device where you sign in.
 </p>
 
 <section class="flex flex-col gap-3">
@@ -50,12 +49,10 @@ show only in builds with accounts. -->
       a screen: <span class="font-bold">Saved in this browser</span>, on this
       device only.
     </li>
-    {#if __ACCOUNTS_ENABLED__}
-      <li>
-        a cloud: <span class="font-bold">Saved to your account</span>, and
-        synced to your devices.
-      </li>
-    {/if}
+    <li>
+      a cloud: <span class="font-bold">Saved to your account</span>, and synced
+      to your devices.
+    </li>
   </ul>
   <p>
     To name it, press its name at the top of the Project Planner, type a new
@@ -64,8 +61,7 @@ show only in builds with accounts. -->
   </p>
   <p>
     Browsers can clear what sites have saved, especially on phones and in
-    private windows.{#if __ACCOUNTS_ENABLED__}
-      Signing in keeps a copy in your account.{/if}
+    private windows. Signing in keeps a copy in your account.
     <a href="/documentation/guides/move-or-back-up" class="link"
       >Keeping your projects safe</a
     >.
@@ -95,8 +91,7 @@ show only in builds with accounts. -->
     </li>
     <li>
       <span class="font-bold">Share:</span>
-      <span class="font-bold">Copy Link</span>{#if __ACCOUNTS_ENABLED__}, and
-        the project's gallery page{/if}.
+      <span class="font-bold">Copy Link</span>, and the project's gallery page.
       <a href="/documentation/gallery-and-ravelry" class="link"
         >Gallery & Ravelry</a
       >.
@@ -142,8 +137,8 @@ show only in builds with accounts. -->
     </li>
     <li>
       Search, sort (<span class="font-bold">Recent</span> or
-      <span class="font-bold">Name</span>), switch the view, and filter by yarn{#if __ACCOUNTS_ENABLED__},
-        whether it's published,{/if} or (for projects) pattern.
+      <span class="font-bold">Name</span>), switch the view, and filter by yarn,
+      whether it's published, or (for projects) pattern.
     </li>
   </ul>
   <p>
@@ -161,20 +156,17 @@ show only in builds with accounts. -->
       class="link">edited weather</a
     > isn't included).
   </p>
-  {#if __ACCOUNTS_ENABLED__}
-    <h3 id="starred" class="text-lg font-bold">Starred</h3>
-    <p>
-      My Library has only what you made. Gallery pages you've starred are in the <a
-        href="/gallery"
-        class="link">Gallery</a
-      >: press
-      <span class="font-bold">Starred</span> beside View.
-      <a
-        href="/documentation/gallery-and-ravelry#star-gallery-pages"
-        class="link">About stars</a
-      >.
-    </p>
-  {/if}
+  <h3 id="starred" class="text-lg font-bold">Starred</h3>
+  <p>
+    My Library has only what you made. Gallery pages you've starred are in the <a
+      href="/gallery"
+      class="link">Gallery</a
+    >: press
+    <span class="font-bold">Starred</span> beside View.
+    <a href="/documentation/gallery-and-ravelry#star-gallery-pages" class="link"
+      >About stars</a
+    >.
+  </p>
   <DocsShot
     src="library-and-account/card-menu"
     alt="A project card's ⋮ menu in My Library: Edit in Project Planner, Duplicate Project, Sign In to Publish under Gallery Page, and Move to Trash."
@@ -222,11 +214,9 @@ show only in builds with accounts. -->
 <section class="flex flex-col gap-3">
   <h2 id="preferences" class="text-2xl font-bold">Preferences</h2>
   <p>
-    Open Preferences from the sidebar{#if __ACCOUNTS_ENABLED__}, or from the
-      Account button at the top of the page when you're signed in{:else}, or
-      from the button at the top right of the page{/if}. They apply to the whole
-    site{#if __ACCOUNTS_ENABLED__}, and follow you to your other devices when
-      you're signed in{/if}.
+    Open Preferences from the sidebar, or from the Account button at the top of
+    the page when you're signed in. They apply to the whole site, and follow you
+    to your other devices when you're signed in.
   </p>
   <ul class="ml-6 list-disc space-y-1">
     <li>
@@ -258,69 +248,64 @@ show only in builds with accounts. -->
   </p>
 </section>
 
-{#if __ACCOUNTS_ENABLED__}
-  <section class="flex flex-col gap-3">
-    <h2 id="account" class="text-2xl font-bold">Your Account</h2>
-    <p>
-      An account is free and optional. Press <span class="font-bold"
-        >Sign In</span
-      >
-      at the top of the page and continue with Google or Apple. There's no password.
-    </p>
-    <h3 id="sync" class="text-lg font-bold">Syncing</h3>
-    <ul class="ml-6 list-disc space-y-1">
-      <li>
-        Projects, palettes and preferences saved while you're signed in sync to
-        your other devices. Open the site there and sign in.
-      </li>
-      <li>
-        Projects saved in this browser before you signed in stay here. To add
-        one to your account, open it, press <span class="font-bold"
-          >Project</span
-        >, then
-        <span class="font-bold">Add to Account</span>.
-      </li>
-      <li>
-        If two devices change the same project, nothing is lost. The changes
-        that couldn't be saved become a copy, "(copy from this device…)". If a
-        project changed in another tab or on another device, the Project menu
-        says so and offers <span class="font-bold">Duplicate</span> or
-        <span class="font-bold">Reload the Latest</span>.
-      </li>
-    </ul>
-    <h3 id="account-page" class="text-lg font-bold">The Account page</h3>
-    <p>Open it from the Account button at the top of the page. It has:</p>
-    <ul class="ml-6 list-disc space-y-1">
-      <li>
-        <span class="font-bold">Profile:</span> your display name, shown only on gallery
-        pages where you choose to show it.
-      </li>
-      <li>
-        <span class="font-bold">Sign-in methods</span> and
-        <span class="font-bold">Connected accounts</span> (<a
-          href="/documentation/gallery-and-ravelry#ravelry"
-          class="link">Ravelry</a
-        >).
-      </li>
-      <li>
-        <span class="font-bold">Devices and data:</span> sign out here or
-        everywhere, and <span class="font-bold">Download my data</span> (your account,
-        synced projects and gallery pages, as a file).
-      </li>
-    </ul>
-    <h3 id="delete-account" class="text-lg font-bold">Deleting your account</h3>
-    <p>
-      <span class="font-bold">Delete account</span>, at the bottom of the
-      Account page, deletes it for good and signs you out everywhere. Choose
-      whether your gallery pages stay (without your name) or are removed.
-      Projects saved in this browser stay in this browser.
-    </p>
-    <p>
-      What's kept and why: the <a href="/privacy" class="link">Privacy Policy</a
-      >.
-    </p>
-  </section>
-{/if}
+<section class="flex flex-col gap-3">
+  <h2 id="account" class="text-2xl font-bold">Your Account</h2>
+  <p>
+    An account is free and optional. Press <span class="font-bold">Sign In</span
+    >
+    at the top of the page and continue with Google or Apple. There's no password.
+  </p>
+  <h3 id="sync" class="text-lg font-bold">Syncing</h3>
+  <ul class="ml-6 list-disc space-y-1">
+    <li>
+      Projects, palettes and preferences saved while you're signed in sync to
+      your other devices. Open the site there and sign in.
+    </li>
+    <li>
+      Projects saved in this browser before you signed in stay here. To add one
+      to your account, open it, press <span class="font-bold">Project</span>,
+      then
+      <span class="font-bold">Add to Account</span>.
+    </li>
+    <li>
+      If two devices change the same project, nothing is lost. The changes that
+      couldn't be saved become a copy, "(copy from this device…)". If a project
+      changed in another tab or on another device, the Project menu says so and
+      offers <span class="font-bold">Duplicate</span> or
+      <span class="font-bold">Reload the Latest</span>.
+    </li>
+  </ul>
+  <h3 id="account-page" class="text-lg font-bold">The Account page</h3>
+  <p>Open it from the Account button at the top of the page. It has:</p>
+  <ul class="ml-6 list-disc space-y-1">
+    <li>
+      <span class="font-bold">Profile:</span> your display name, shown only on gallery
+      pages where you choose to show it.
+    </li>
+    <li>
+      <span class="font-bold">Sign-in methods</span> and
+      <span class="font-bold">Connected accounts</span> (<a
+        href="/documentation/gallery-and-ravelry#ravelry"
+        class="link">Ravelry</a
+      >).
+    </li>
+    <li>
+      <span class="font-bold">Devices and data:</span> sign out here or
+      everywhere, and <span class="font-bold">Download my data</span> (your account,
+      synced projects and gallery pages, as a file).
+    </li>
+  </ul>
+  <h3 id="delete-account" class="text-lg font-bold">Deleting your account</h3>
+  <p>
+    <span class="font-bold">Delete account</span>, at the bottom of the Account
+    page, deletes it for good and signs you out everywhere. Choose whether your
+    gallery pages stay (without your name) or are removed. Projects saved in
+    this browser stay in this browser.
+  </p>
+  <p>
+    What's kept and why: the <a href="/privacy" class="link">Privacy Policy</a>.
+  </p>
+</section>
 
 <RelatedGuides
   slugs={['move-or-back-up', 'knit-along-all-year', 'publish-and-share']}

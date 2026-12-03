@@ -80,8 +80,7 @@ async function getOwner(
 ): Promise<GalleryOwner | null> {
   const env = getPlatform()?.env;
   const id = Number(event.params.id);
-  if (env?.ACCOUNTS_ENABLED !== 'true' || !env.DB || !Number.isSafeInteger(id))
-    return null;
+  if (!env?.DB || !Number.isSafeInteger(id)) return null;
   try {
     const { ownerForPost } = await import('#lib/server/gallery/store.js');
     return await ownerForPost(env.DB, id);
@@ -98,8 +97,7 @@ async function getMade(
 ): Promise<number | null> {
   const env = getPlatform()?.env;
   const id = Number(event.params.id);
-  if (env?.ACCOUNTS_ENABLED !== 'true' || !env.DB || !Number.isSafeInteger(id))
-    return null;
+  if (!env?.DB || !Number.isSafeInteger(id)) return null;
   try {
     const { madeForPost } = await import('#lib/server/gallery/store.js');
     return await madeForPost(env.DB, id);

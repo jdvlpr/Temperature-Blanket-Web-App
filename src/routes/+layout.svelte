@@ -42,7 +42,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import '@fontsource/be-vietnam-pro/700-italic.css';
   import '@fontsource-variable/fraunces/full.css';
   import '../css/main.css';
-  import { IS_BETA } from '#lib/constants/site.js';
 
   interface Props {
     children?: Snippet;
@@ -145,10 +144,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
 />
 
 <svelte:head>
-  {#if IS_BETA}
-    <!-- The beta closes after launch: search engines list only the main site -->
-    <meta name="robots" content="noindex" />
-  {/if}
   <link rel="manifest" href="/manifest.json" />
   <link
     rel="apple-touch-icon"
@@ -205,9 +200,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <DialogProvider />
 
-{#if __ACCOUNTS_ENABLED__}
-  <AccountSync />
-{/if}
+<AccountSync />
 
 <style>
   @keyframes fade-in {

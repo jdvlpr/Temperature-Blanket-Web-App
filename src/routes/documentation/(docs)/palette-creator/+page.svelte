@@ -77,9 +77,8 @@ PaletteStatusButton, PaletteTitle, autosave). -->
   <p>
     The <span class="font-bold">Palette</span> button at the top shows where
     it's saved:
-    <span class="font-bold">Saved in this browser</span
-    >{#if __ACCOUNTS_ENABLED__}
-      or <span class="font-bold">Saved to your account</span>{/if}. If it says
+    <span class="font-bold">Saved in this browser</span>
+    or <span class="font-bold">Saved to your account</span>. If it says
     <span class="font-bold">Not saved</span>, press it, then
     <span class="font-bold">Try Again</span>.
   </p>
@@ -99,8 +98,8 @@ PaletteStatusButton, PaletteTitle, autosave). -->
     </li>
     <li>
       <span class="font-bold">Share:</span>
-      <span class="font-bold">Copy Link</span>{#if __ACCOUNTS_ENABLED__}, and
-        publish it to the gallery or edit its gallery page{/if}.
+      <span class="font-bold">Copy Link</span>, and publish it to the gallery or
+      edit its gallery page.
       <a href="/documentation/gallery-and-ravelry" class="link"
         >Gallery & Ravelry</a
       >.

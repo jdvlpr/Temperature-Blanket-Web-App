@@ -93,9 +93,7 @@ open in the panel, with a Back button to it. -->
   const LINK_ICON = 'icon-sm inline opacity-60';
 
   const saved = $derived(Boolean(paletteAutosave.id));
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   const colorsNow = () => $state.snapshot(yarnPageState.gauge.colors);
 
   /** Its Yarn Palette Creator link, with its name for whoever opens it */
@@ -252,7 +250,7 @@ open in the panel, with a Back button to it. -->
     const colors = colorsNow();
     try {
       // Its gallery page comes down with it, so it asks first
-      if (__ACCOUNTS_ENABLED__ && account.summary?.id) {
+      if (account.summary?.id) {
         await galleryPages.load();
         if (galleryPages.grouped.byPalette.has(id) && !(await confirmTrash()))
           return;

@@ -103,9 +103,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onshowall,
   }: Props = $props();
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   let projects = $state<GalleryProjectNode[] | null>(null);
   let palettes = $state<GalleryPalette[] | null>(null);

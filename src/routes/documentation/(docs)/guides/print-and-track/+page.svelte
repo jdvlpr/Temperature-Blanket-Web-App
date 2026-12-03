@@ -112,15 +112,13 @@ spreadsheet. -->
       It makes a spreadsheet in your Google Drive with the weather and your colors
       and ranges.
     </li>
-    {#if __ACCOUNTS_ENABLED__}
-      <li>
-        <span class="font-bold">On Ravelry:</span> post your project, and update
-        its <span class="font-bold">Progress</span> from Edit Gallery Page.
-        <a href="/documentation/guides/ravelry-sync" class="link"
-          >Keeping Ravelry in sync</a
-        >.
-      </li>
-    {/if}
+    <li>
+      <span class="font-bold">On Ravelry:</span> post your project, and update
+      its <span class="font-bold">Progress</span> from Edit Gallery Page.
+      <a href="/documentation/guides/ravelry-sync" class="link"
+        >Keeping Ravelry in sync</a
+      >.
+    </li>
   </ul>
   <p>
     If you're making it as the year goes, download a new PDF each month to get

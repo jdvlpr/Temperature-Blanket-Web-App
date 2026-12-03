@@ -41,7 +41,7 @@ export const confirmTrash = ({ ravelry = false } = {}) =>
  * has a gallery page, and answers whether to go ahead.
  */
 export async function confirmTrashProject(id: string) {
-  if (!__ACCOUNTS_ENABLED__ || !account.summary?.id) return true;
+  if (!account.summary?.id) return true;
   await galleryPages.load();
   if (
     !galleryPages.pages.some((p) => p.kind !== 'palette' && p.projectId === id)

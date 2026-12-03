@@ -26,8 +26,7 @@ const STARRED = 'starred';
 /** Whether this address asks for Starred */
 export const showsStarred = (url: {
   searchParams: { get(name: string): string | null };
-}) =>
-  __ACCOUNTS_ENABLED__ && browser && url.searchParams.get(PARAM) === STARRED;
+}) => browser && url.searchParams.get(PARAM) === STARRED;
 
 /** A Gallery page's address with Starred on */
 export const withStarred = (path: string) => `${path}?${PARAM}=${STARRED}`;

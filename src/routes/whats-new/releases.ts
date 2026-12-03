@@ -35,9 +35,8 @@ export const RELEASES: Release[] = [
     slug: VERSION_7_POST.slug,
     title: VERSION_7_POST.title,
     date: VERSION_7_POST.date as TISO8601DateString,
-    summary: __ACCOUNTS_ENABLED__
-      ? 'Optional accounts that keep your projects on every device, a new My Library, posting projects to Ravelry, gallery pages you can update, weather you can check for updates, and new ways to get and share colors.'
-      : 'A new My Library, simpler navigation and range editing, weather you can check for updates, a new PDF, and new ways to get and share colors.',
+    summary:
+      'Optional accounts that keep your projects on every device, a new My Library, posting projects to Ravelry, gallery pages you can update, weather you can check for updates, and new ways to get and share colors.',
   },
   {
     major: 6,

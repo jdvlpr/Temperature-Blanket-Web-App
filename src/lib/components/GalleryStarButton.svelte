@@ -39,7 +39,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let { postId, kind, name = '', labelled = false }: Props = $props();
 
-  let userId = $derived(__ACCOUNTS_ENABLED__ ? account.summary?.id : undefined);
+  let userId = $derived(account.summary?.id);
   // Loaded with the stars (the server refuses a star on one's own page anyway)
   let own = $derived(!!userId && galleryStars.isOwn(postId));
   let starred = $derived(galleryStars.has(postId));
@@ -80,7 +80,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- On the page itself, wait for the stars rather than show the owner a star
 that then goes -->
-{#if __ACCOUNTS_ENABLED__ && !own && !(labelled && userId && busy && !galleryStars.loaded)}
+{#if !own && !(labelled && userId && busy && !galleryStars.loaded)}
   {#if userId}
     <!-- With a label that changes, the label says the state; an icon alone says
     it with aria-pressed and keeps one name -->

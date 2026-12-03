@@ -396,9 +396,7 @@ site does -->
         </div>
       </section>
 
-      {#if __ACCOUNTS_ENABLED__}
-        <BlockedPeople />
-      {/if}
+      <BlockedPeople />
 
       <div class="flex justify-center">
         <button class="btn hover:preset-tonal-surface" onclick={resetAll}>

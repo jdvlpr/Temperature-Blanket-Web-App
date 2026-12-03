@@ -44,7 +44,6 @@ import {
   base,
   clickOn,
   dialog,
-  hideBetaBanner,
   keepAt,
   moveTo,
   moveToPoint,
@@ -92,7 +91,6 @@ async function newContext(browser: Browser, viewport = PLAN) {
     deviceScaleFactor: 2,
     timezoneId: hero.location.timezone,
   });
-  await context.addInitScript(hideBetaBanner);
   return context;
 }
 

@@ -55,9 +55,7 @@ Library (Mine) or the Gallery with Starred on (Starred). -->
   const noun = $derived(kind === 'project' ? 'projects' : 'palettes');
 
   // Mine | Starred, for the signed in (only they have stars)
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   let starredChosen = $state(false);
   const starred = $derived(signedIn && starredChosen);
   $effect(() => {

@@ -37,7 +37,7 @@ export const syncError = (status: number, code: string, message: string) =>
 
 /**
  * The signed-in user's sync storage, or a Response: 404 with accounts off, 401 when
- * signed out, 503 with code SYNC_PAUSED when sync is switched off or not set up
+ * signed out, 503 with code SYNC_PAUSED when storage is not set up
  * (everything local keeps working). Every account may sync.
  */
 export async function requireSync(
@@ -47,7 +47,7 @@ export async function requireSync(
   if (account instanceof Response) return account;
 
   const env = getPlatform()?.env;
-  if (env?.SYNC_ENABLED !== 'true' || !env.DB || !env.PROJECTS)
+  if (!env?.DB || !env.PROJECTS)
     return syncError(503, 'SYNC_PAUSED', 'Sync is paused');
 
   const ctx = getPlatform()?.ctx;

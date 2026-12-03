@@ -32,9 +32,7 @@ Project menu, and in the Yarn page's Palette popover. -->
     MonitorCheckIcon,
   } from '@lucide/svelte';
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
   let {
     saveState,
     account: toAccount,
@@ -87,13 +85,13 @@ Project menu, and in the Yarn page's Palette popover. -->
   <p class="opacity-70">
     {#if toAccount}
       Changes save automatically and sync to your devices.
-    {:else if __ACCOUNTS_ENABLED__ && !signedIn}
+    {:else if !signedIn}
       Changes save automatically, on this device only. Sign in to sync them.
     {:else}
       Changes save automatically, on this device only.
     {/if}
   </p>
-  {#if !toAccount && __ACCOUNTS_ENABLED__}
+  {#if !toAccount}
     {#if signedIn}
       <button
         type="button"

@@ -104,9 +104,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         : 0,
   );
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   // Links from when Starred was here: the Gallery has it now
   // My Stash has been seen: its "New" marks go
@@ -126,7 +124,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // here, Projects' until every project's picture is drawn too (see
   // first-load.svelte.ts)
   const loading = $derived.by(() => {
-    if (!__ACCOUNTS_ENABLED__ || !browser) return null;
+    if (!browser) return null;
     const phase = firstLoadFor(account.summary?.id);
     return phase === 'pictures' && current !== 'projects' ? null : phase;
   });
@@ -186,12 +184,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   // My Stash's colorways (signed in; read from this device, no catalog needed)
   const stashCount = $derived(
-    __ACCOUNTS_ENABLED__ && myStash.signedIn && myStash.ready
-      ? myStash.count
-      : null,
+    myStash.signedIn && myStash.ready ? myStash.count : null,
   );
   $effect(() => {
-    if (__ACCOUNTS_ENABLED__ && browser && myStash.signedIn && !myStash.ready)
+    if (browser && myStash.signedIn && !myStash.ready)
       void myStash.refresh().catch(() => {
         // No count until the next try
       });
@@ -242,7 +238,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </div>
 
   <!-- Signed out: an account keeps them safe, and on every device -->
-  {#if browser && __ACCOUNTS_ENABLED__ && !signedIn}
+  {#if browser && !signedIn}
     <div
       class={[
         PAGE_TEXT,
@@ -268,7 +264,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {current}
       projectsHref={resolve('my-projects')}
       palettesHref={resolve('my-palettes')}
-      stashHref={__ACCOUNTS_ENABLED__ ? resolve('my-stash') : undefined}
+      stashHref={resolve('my-stash')}
       projectsCount={loading === 'downloading'
         ? null
         : current === 'projects'

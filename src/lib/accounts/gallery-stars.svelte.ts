@@ -75,7 +75,7 @@ class GalleryStarsState {
     (this.#loading ??= (async () => {
       const userId = account.summary?.id;
       try {
-        if (!__ACCOUNTS_ENABLED__ || !userId) return;
+        if (!userId) return;
         this.#lastLoad = Date.now();
         const response = await fetch(ENDPOINT);
         if (!response.ok) throw new Error(`${response.status}`);

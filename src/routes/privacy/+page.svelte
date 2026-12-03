@@ -115,15 +115,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
               details="<p>Your settings for the site theme are stored as cookies. Other settings, and projects you save, are stored in your browser's own storage and aren't sent to this site unless you add them to an account (signed in, some preferences are saved to it too), share a link or send a project to the Project Gallery.</p>"
               checked={true}
             />
-            {#if __ACCOUNTS_ENABLED__}
-              <ToggleSwitch
-                label="Sign-in Cookies (Required when signed in)"
-                disabled
-                detailsTextSize="text-normal"
-                details="<p>When you sign in, a secure cookie keeps you signed in, and a second cookie tells the site you may be signed in so it only checks when needed. Both are removed when you sign out. See Accounts, below.</p>"
-                checked={true}
-              />
-            {/if}
+            <ToggleSwitch
+              label="Sign-in Cookies (Required when signed in)"
+              disabled
+              detailsTextSize="text-normal"
+              details="<p>When you sign in, a secure cookie keeps you signed in, and a second cookie tells the site you may be signed in so it only checks when needed. Both are removed when you sign out. See Accounts, below.</p>"
+              checked={true}
+            />
           </div>
 
           {#if preferences.value.disableToastAnalytics}
@@ -150,141 +148,118 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </div>
       </div>
 
-      {#if __ACCOUNTS_ENABLED__}
-        <div class="flex flex-col gap-2">
-          <p class="text-xl font-bold">Accounts</p>
-          <p>
-            You don’t need an account to use temperature-blanket.com. Without
-            one, projects you save stay only in your web browser and are never
-            sent to this site. If you create an
-            <a href="/account" class="link">account</a>, the data below is
-            stored so you can sign in and use your projects on every device
-            where you’re signed in.
-          </p>
+      <div class="flex flex-col gap-2">
+        <p class="text-xl font-bold">Accounts</p>
+        <p>
+          You don’t need an account to use temperature-blanket.com. Without one,
+          projects you save stay only in your web browser and are never sent to
+          this site. If you create an
+          <a href="/account" class="link">account</a>, the data below is stored
+          so you can sign in and use your projects on every device where you’re
+          signed in.
+        </p>
 
-          <p class="font-bold">What is stored</p>
-          <ul class="list-disc space-y-1 pl-6">
-            <li>
-              <span class="font-bold">Your email address</span>, from the Google
-              or Apple account you sign in with, to identify your account. With
-              Apple’s Hide My Email, it’s a private relay address from Apple
-              instead of your own. This site doesn’t send you email, and it is
-              not used for newsletters or marketing.
-            </li>
-            <li>
-              <span class="font-bold">A display name and profile picture</span>.
-              You sign in with Google, which shares your name, email address and
-              profile picture link, or with Apple, which shares an ID for your
-              account, your email address and, the first time only, your name.
-              Your account starts with a made-up name, which you can change. A
-              Google picture is loaded from Google’s servers. The sign-in tokens
-              Google and Apple provide are stored encrypted and aren’t used to
-              access your Google or Apple account; Apple’s is used only to
-              remove this site from your Apple ID when you delete your account.
-            </li>
-            <li>
-              <span class="font-bold">Sign-in sessions</span>: for each device
-              where you’re signed in, the IP address and browser details it
-              signed in from, to keep your account secure. A session ends when
-              you sign out, or after 60 days without use.
-            </li>
-            <li>
-              <span class="font-bold">Your saved projects</span>, if you add
-              them to your account: everything in a project, including its
-              locations, dates, weather data and colors. Projects sync to the
-              devices where you’re signed in and are not public unless you send
-              one to the
-              <a href="/gallery" class="link">Project Gallery</a>.
-            </li>
-            <li>
-              <span class="font-bold">Your preferences</span>, while you’re
-              signed in: the site’s colors, light or dark mode, button and
-              heading styles, and your default yarn, so they follow you to your
-              other devices.
-            </li>
-            <li>
-              <span class="font-bold">Your stars</span>: the gallery pages you
-              starred to find again. Only you see them; they aren’t counted as
-              views, and they’re removed when you delete your account.
-            </li>
-            <li>
-              <span class="font-bold">Security records</span>: to prevent abuse,
-              counts of recent sign-in requests from each IP address, kept for
-              about a day. Before you send a project to the gallery while signed
-              out, Cloudflare Turnstile checks that you’re not a robot.
-            </li>
-          </ul>
+        <p class="font-bold">What is stored</p>
+        <ul class="list-disc space-y-1 pl-6">
+          <li>
+            <span class="font-bold">Your email address</span>, from the Google
+            or Apple account you sign in with, to identify your account. With
+            Apple’s Hide My Email, it’s a private relay address from Apple
+            instead of your own. This site doesn’t send you email, and it is not
+            used for newsletters or marketing.
+          </li>
+          <li>
+            <span class="font-bold">A display name and profile picture</span>.
+            You sign in with Google, which shares your name, email address and
+            profile picture link, or with Apple, which shares an ID for your
+            account, your email address and, the first time only, your name.
+            Your account starts with a made-up name, which you can change. A
+            Google picture is loaded from Google’s servers. The sign-in tokens
+            Google and Apple provide are stored encrypted and aren’t used to
+            access your Google or Apple account; Apple’s is used only to remove
+            this site from your Apple ID when you delete your account.
+          </li>
+          <li>
+            <span class="font-bold">Sign-in sessions</span>: for each device
+            where you’re signed in, the IP address and browser details it signed
+            in from, to keep your account secure. A session ends when you sign
+            out, or after 60 days without use.
+          </li>
+          <li>
+            <span class="font-bold">Your saved projects</span>, if you add them
+            to your account: everything in a project, including its locations,
+            dates, weather data and colors. Projects sync to the devices where
+            you’re signed in and are not public unless you send one to the
+            <a href="/gallery" class="link">Project Gallery</a>.
+          </li>
+          <li>
+            <span class="font-bold">Your preferences</span>, while you’re signed
+            in: the site’s colors, light or dark mode, button and heading
+            styles, and your default yarn, so they follow you to your other
+            devices.
+          </li>
+          <li>
+            <span class="font-bold">Your stars</span>: the gallery pages you
+            starred to find again. Only you see them; they aren’t counted as
+            views, and they’re removed when you delete your account.
+          </li>
+          <li>
+            <span class="font-bold">Security records</span>: to prevent abuse,
+            counts of recent sign-in requests from each IP address, kept for
+            about a day. Before you send a project to the gallery while signed
+            out, Cloudflare Turnstile checks that you’re not a robot.
+          </li>
+        </ul>
 
-          <p class="font-bold">How long it is kept</p>
-          <p>
-            Your account data is kept until you delete your account. When you
-            change a synced project, the previous version is kept for about a
-            day before it is deleted. When you remove a synced project, a small
-            record of its removal, including its title, is kept for up to 180
-            days so your other devices remove it too.
-          </p>
+        <p class="font-bold">How long it is kept</p>
+        <p>
+          Your account data is kept until you delete your account. When you
+          change a synced project, the previous version is kept for about a day
+          before it is deleted. When you remove a synced project, a small record
+          of its removal, including its title, is kept for up to 180 days so
+          your other devices remove it too.
+        </p>
 
-          <p class="font-bold">Who processes it</p>
-          <p>
-            Account data and synced projects are stored with
-            <a
-              href="https://www.cloudflare.com/privacypolicy/"
-              class="link"
-              rel="noreferrer noopener"
-              target="_blank">Cloudflare</a
-            >, which hosts this site. Google’s
-            <a
-              href="https://policies.google.com/privacy"
-              class="link"
-              rel="noreferrer noopener"
-              target="_blank">privacy policy</a
-            >
-            applies to signing in with Google, and Apple’s
-            <a
-              href="https://www.apple.com/legal/privacy/"
-              class="link"
-              rel="noreferrer noopener"
-              target="_blank">privacy policy</a
-            > to signing in with Apple. Your data is not sold or shared with anyone
-            else.
-          </p>
+        <p class="font-bold">Who processes it</p>
+        <p>
+          Account data and synced projects are stored with
+          <a
+            href="https://www.cloudflare.com/privacypolicy/"
+            class="link"
+            rel="noreferrer noopener"
+            target="_blank">Cloudflare</a
+          >, which hosts this site. Google’s
+          <a
+            href="https://policies.google.com/privacy"
+            class="link"
+            rel="noreferrer noopener"
+            target="_blank">privacy policy</a
+          >
+          applies to signing in with Google, and Apple’s
+          <a
+            href="https://www.apple.com/legal/privacy/"
+            class="link"
+            rel="noreferrer noopener"
+            target="_blank">privacy policy</a
+          > to signing in with Apple. Your data is not sold or shared with anyone
+          else.
+        </p>
 
-          <p class="font-bold">Your choices</p>
-          <p>
-            On your <a href="/account" class="link">account page</a> you can change
-            your name, sign out of every device, download your account data and synced
-            projects, and delete your account. Deleting your account removes your
-            account data and synced projects from this site straight away; projects
-            saved in your browser stay there. For anything else, contact info@temperature-blanket.com.
-          </p>
+        <p class="font-bold">Your choices</p>
+        <p>
+          On your <a href="/account" class="link">account page</a> you can change
+          your name, sign out of every device, download your account data and synced
+          projects, and delete your account. Deleting your account removes your account
+          data and synced projects from this site straight away; projects saved in
+          your browser stay there. For anything else, contact info@temperature-blanket.com.
+        </p>
 
-          <p>
-            This site also stores your name, email address and picture link in
-            your browser, so the site can show who is signed in without asking
-            the server. It is removed when you sign out.
-          </p>
-        </div>
-      {/if}
-
-      {#if __SITE_BETA__}
-        <div class="flex flex-col gap-2">
-          <p class="text-xl font-bold">Beta Feedback</p>
-          <p>
-            When you use Send Feedback on this beta site, what you write is
-            stored with Cloudflare so it can be read by this site’s owner, with
-            what you chose (what it’s about, whether this version is ready), the
-            email address you give, if any, or your account if you’re signed in,
-            and what the form lists before you send it: the page’s path (not its
-            link, which can hold your project), the site’s version, your
-            browser, screen size and language, whether analytics is on, and
-            errors from that visit. Errors are kept only in your browser until
-            you send feedback. Your IP address is not stored with it; a count of
-            recent feedback from each IP address is kept for about a day to
-            prevent abuse. Signed out, Cloudflare Turnstile checks that you’re
-            not a robot first.
-          </p>
-        </div>
-      {/if}
+        <p>
+          This site also stores your name, email address and picture link in
+          your browser, so the site can show who is signed in without asking the
+          server. It is removed when you sign out.
+        </p>
+      </div>
 
       <div class="flex flex-col gap-2">
         <p class="text-xl font-bold">Project Gallery</p>

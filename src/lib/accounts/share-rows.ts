@@ -77,7 +77,7 @@ export function galleryPageOf(
  */
 function withGalleryWeather({ kind, id, changed }: ShareTarget, link: string) {
   const page =
-    kind === 'project' && __ACCOUNTS_ENABLED__ && galleryPages.loaded
+    kind === 'project' && galleryPages.loaded
       ? galleryPageOf(kind, id)
       : undefined;
   if (!page || !changed) return { link, copied: 'Link copied' };
@@ -119,8 +119,6 @@ export function shareRows(target: ShareTarget): MoreMenuItem[] {
         );
       },
     });
-
-  if (!__ACCOUNTS_ENABLED__) return rows;
 
   const publish = (detail?: string, disabled = false): MoreMenuItem => ({
     value: 'publish',
@@ -207,7 +205,7 @@ export function shareRows(target: ShareTarget): MoreMenuItem[] {
  * project its Ravelry link (once while the app is open)
  */
 export function loadShareState(kind: 'project' | 'palette') {
-  if (!__ACCOUNTS_ENABLED__ || !account.summary?.id) return;
+  if (!account.summary?.id) return;
   void galleryPages.load();
   if (kind === 'project') void ravelryLinks.load();
 }

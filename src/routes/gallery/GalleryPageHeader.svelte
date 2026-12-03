@@ -100,10 +100,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let sharedOn = $derived(dayOf(date));
 
   onMount(() => void galleryBlocks.ensure());
-  let own = $derived(
-    __ACCOUNTS_ENABLED__ && !!account.summary?.id && galleryStars.isOwn(postId),
-  );
-  let blocked = $derived(__ACCOUNTS_ENABLED__ && galleryBlocks.hides(postId));
+  let own = $derived(!!account.summary?.id && galleryStars.isOwn(postId));
+  let blocked = $derived(galleryBlocks.hides(postId));
   let menu = $state<HTMLElement>();
   const menuButton = () => menu?.querySelector('button') ?? null;
   let moreItems = $derived<MoreMenuItem[]>([
@@ -185,15 +183,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </a>
     {/if}
     <!-- Starring a page that's there; not one's own -->
-    {#if __ACCOUNTS_ENABLED__ && sharedOn}
+    {#if sharedOn}
       <GalleryStarButton {postId} {kind} labelled />
     {/if}
     <!-- Even when the page can't be found, so its owner can unpublish it -->
-    {#if __ACCOUNTS_ENABLED__}
-      <GalleryPageEdit {postId} {kind} />
-    {/if}
+    <GalleryPageEdit {postId} {kind} />
     <!-- Report and Block: only a page that's there, and not one's own -->
-    {#if __ACCOUNTS_ENABLED__ && sharedOn && !own}
+    {#if sharedOn && !own}
       <div bind:this={menu} class="ml-auto">
         <MoreMenu items={moreItems} label="More for this page" />
       </div>

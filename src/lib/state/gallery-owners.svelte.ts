@@ -37,7 +37,7 @@ class GalleryOwnersState {
 
   /** Looks up the owners of these pages' cards, once each */
   load(postIds: (number | string)[]) {
-    if (!__ACCOUNTS_ENABLED__ || !browser) return;
+    if (!browser) return;
     const ids = [...new Set(postIds.map(Number))].filter(
       (id) => Number.isSafeInteger(id) && id > 0 && !this.#asked.has(id),
     );

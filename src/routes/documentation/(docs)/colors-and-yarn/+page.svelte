@@ -36,16 +36,17 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
   <p>The <span class="font-bold">Get Colors</span> menu has:</p>
   <ul class="ml-6 list-disc space-y-1">
     <li>
-      <span class="font-bold">My Library:</span> palettes you've saved{#if __ACCOUNTS_ENABLED__}.
-        Press <span class="font-bold">Stash</span> at the top to pick colorways
-        from <a href="/documentation/guides/my-stash" class="link">My Stash</a>,
-        yarn by yarn{/if}.
+      <span class="font-bold">My Library:</span> palettes you've saved. Press
+      <span class="font-bold">Stash</span>
+      at the top to pick colorways from
+      <a href="/documentation/guides/my-stash" class="link">My Stash</a>, yarn
+      by yarn.
     </li>
     <li>
       <span class="font-bold">Palette Gallery:</span> palettes shared by
-      everyone, with the gallery's search, filters and sorting{#if __ACCOUNTS_ENABLED__}.
-        Press <span class="font-bold">Starred</span> beside View to see only the ones
-        you've starred{/if}.
+      everyone, with the gallery's search, filters and sorting. Press
+      <span class="font-bold">Starred</span> beside View to see only the ones you've
+      starred.
     </li>
     <li>
       <span class="font-bold">Preset Gradients:</span> smooth color combinations in
@@ -180,8 +181,8 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
   </p>
   <p>
     Saved palettes are in My Library, under
-    <span class="font-bold">Yarn Palettes</span>{#if __ACCOUNTS_ENABLED__}, and
-      on every device where you're signed in{/if}. Open one in the
+    <span class="font-bold">Yarn Palettes</span>, and on every device where
+    you're signed in. Open one in the
     <a href="/documentation/palette-creator" class="link"
       >Yarn Palette Creator</a
     >

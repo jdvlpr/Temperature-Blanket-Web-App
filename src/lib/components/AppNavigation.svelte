@@ -172,7 +172,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ? resolve('/my-projects')
       : librarySection.value === 'palettes'
         ? resolve('/my-palettes')
-        : __ACCOUNTS_ENABLED__ && librarySection.value === 'stash'
+        : librarySection.value === 'stash'
           ? resolve('/my-stash')
           : resolve('/my-projects')}
     class={[LINK, library && CURRENT]}
@@ -216,14 +216,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   sidebar's width rather than setting it -->
   <div class="mt-auto flex flex-col gap-1 self-stretch">
     <div class={SMALL_LIST}>
-      {#if __SITE_BETA__}
-        <a
-          href="/beta"
-          class={['py-1', SMALL_LINK, pathname === '/beta' && SMALL_CURRENT]}
-          aria-current={pathname === '/beta' ? 'page' : undefined}
-          >About the Beta</a
-        >
-      {/if}
       <a
         href="/documentation"
         class={['py-1', SMALL_LINK, docs && SMALL_CURRENT]}

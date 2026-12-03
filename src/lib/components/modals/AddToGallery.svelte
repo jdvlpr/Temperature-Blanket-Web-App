@@ -245,7 +245,7 @@ its weather, when that isn't kept with it). -->
 
   // Whether it can be sent, and its page in the account if it has one
   async function checkAccount() {
-    if (!__ACCOUNTS_ENABLED__ || !account.summary) {
+    if (!account.summary) {
       blocked = 'signed-out';
       return;
     }
@@ -1044,7 +1044,7 @@ in the Project menu's side panel, its width, so nothing scrolls sideways -->
         class="btn hover:preset-tonal-surface"
         onclick={() => dialog.close()}>Close</button
       >
-      {#if blocked === 'signed-out' && __ACCOUNTS_ENABLED__}
+      {#if blocked === 'signed-out'}
         <!-- Back to this project after signing in -->
         <a
           class="btn preset-filled-primary-500"

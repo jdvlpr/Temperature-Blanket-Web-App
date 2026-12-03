@@ -73,7 +73,7 @@ AppShell can measure it (data-account-label) -->
   });
 
   onMount(() => {
-    if (__ACCOUNTS_ENABLED__) loadAccountSummary();
+    loadAccountSummary();
   });
   // The site owner's new gallery reports (only ever asked on their devices)
   $effect(() => {
@@ -111,18 +111,7 @@ AppShell can measure it (data-account-label) -->
   >
 {/snippet}
 
-{#if !__ACCOUNTS_ENABLED__}
-  <a
-    href={resolve('preferences')}
-    class={[BUTTON, onPreferencesPage && 'preset-tonal-secondary']}
-    aria-label="Preferences"
-    aria-current={onPreferencesPage ? 'page' : undefined}
-    title="Preferences"
-  >
-    <SlidersHorizontalIcon aria-hidden="true" />
-    {@render label('Preferences')}
-  </a>
-{:else if account.summary}
+{#if account.summary}
   {@const summary = account.summary}
   <Popover
     {open}

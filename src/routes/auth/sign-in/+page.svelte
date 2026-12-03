@@ -41,11 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <h2 class="h1 text-gradient mb-0">Sign In</h2>
         <p>Save your projects and yarn palettes on all your devices.</p>
       </div>
-      {#if __ACCOUNTS_ENABLED__}
-        <SignInCard {redirectTo} />
-      {:else}
-        <p>Accounts aren’t available yet.</p>
-      {/if}
+      <SignInCard {redirectTo} />
     </main>
   {/snippet}
 </AppShell>

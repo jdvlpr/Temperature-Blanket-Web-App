@@ -42,9 +42,7 @@ and sort once there are a few. -->
   let total = $state<number | null>(null);
   let matching = $state(0);
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   // Links from before palettes had their own page
   onMount(() => {

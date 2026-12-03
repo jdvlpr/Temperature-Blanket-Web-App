@@ -27,11 +27,7 @@ export const load: LayoutServerLoad = async (event) => {
   const env = getPlatform()?.env;
   const { ownerPage, PUBLIC_ID_PATTERN } =
     await import('#lib/server/gallery/store.js');
-  if (
-    env?.ACCOUNTS_ENABLED !== 'true' ||
-    !env.DB ||
-    !PUBLIC_ID_PATTERN.test(event.params.ownerId)
-  )
+  if (!env?.DB || !PUBLIC_ID_PATTERN.test(event.params.ownerId))
     error(404, 'Not found');
 
   const owner = await ownerPage(env.DB, event.params.ownerId);

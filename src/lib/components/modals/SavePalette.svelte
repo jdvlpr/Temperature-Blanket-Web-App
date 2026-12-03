@@ -94,7 +94,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </label>
 
   <p class="text-sm opacity-68">
-    {#if __ACCOUNTS_ENABLED__ && account.summary && sync.active}
+    {#if account.summary && sync.active}
       Saved palettes are kept in your account, so they show up on every device
       where you’re signed in.
     {:else}

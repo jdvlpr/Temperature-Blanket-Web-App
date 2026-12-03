@@ -141,9 +141,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   // Signed in: show where each project is kept
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   async function loadProjects() {
     if (browser) {
@@ -316,9 +314,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     picturesVersion={pictures.version}
     pictureSettled={pictures.isSettled(project.id, project.meta.href)}
     layout={layout === 'grid' ? 'grid' : 'list'}
-    syncLabel={__ACCOUNTS_ENABLED__
-      ? syncLabelFor(project, signedIn)
-      : undefined}
+    syncLabel={syncLabelFor(project, signedIn)}
     onremove={() => remove(project)}
     oncopy={() => copy(project)}
     publishedAt={page?.publishedAt ?? null}

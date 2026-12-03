@@ -61,7 +61,7 @@ export async function countGalleryView(id: string | number) {
   if (dev || !browser) return;
   const postId = Number(id);
   if (!Number.isInteger(postId) || postId <= 0) return;
-  if (__ACCOUNTS_ENABLED__ && account.summary?.id) {
+  if (account.summary?.id) {
     // Unknown (the stars didn't load): counted
     if (!galleryStars.loaded) await galleryStars.load();
     if (galleryStars.isOwn(postId)) return;

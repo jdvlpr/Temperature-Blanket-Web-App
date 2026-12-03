@@ -18,8 +18,7 @@ import { getPlatform } from '#lib/server/cloudflare.js';
 /** Whether the page was published from an account, so its publisher can be blocked. */
 export async function getBlockable(id: number): Promise<boolean> {
   const env = getPlatform()?.env;
-  if (env?.ACCOUNTS_ENABLED !== 'true' || !env.DB || !Number.isSafeInteger(id))
-    return false;
+  if (!env?.DB || !Number.isSafeInteger(id)) return false;
   try {
     const { postHasPublisher } = await import('#lib/server/gallery/store.js');
     return await postHasPublisher(env.DB, id);

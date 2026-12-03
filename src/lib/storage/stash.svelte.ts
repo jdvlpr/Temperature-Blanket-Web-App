@@ -234,8 +234,7 @@ export function collapseDuplicates(
 
 export class StashStorage {
   /** The signed-in account's ID, which new entries belong to */
-  static syncOwner = (): string | null =>
-    __ACCOUNTS_ENABLED__ ? (account.summary?.id ?? null) : null;
+  static syncOwner = (): string | null => account.summary?.id ?? null;
 
   /** Called after a change, to schedule a sync. Set by $lib/sync. */
   static onChange: (() => void) | undefined;

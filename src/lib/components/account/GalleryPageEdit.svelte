@@ -40,9 +40,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     kind: 'project' | 'palette';
   } = $props();
 
-  const signedIn = $derived(
-    __ACCOUNTS_ENABLED__ && Boolean(account.summary?.id),
-  );
+  const signedIn = $derived(Boolean(account.summary?.id));
 
   $effect(() => {
     if (signedIn) void galleryPages.load();

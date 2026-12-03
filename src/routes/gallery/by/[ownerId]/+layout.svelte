@@ -82,7 +82,7 @@ name); once blocked, their pages aren't shown, with Unblock. -->
         <h1 class="h2 text-gradient">
           {data.name}’s Gallery
         </h1>
-        {#if __ACCOUNTS_ENABLED__ && firstPage && !own && !blocked}
+        {#if firstPage && !own && !blocked}
           <div bind:this={menu}>
             <MoreMenu
               label="More for {data.name}’s Gallery"

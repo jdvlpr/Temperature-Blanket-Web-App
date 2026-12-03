@@ -5,7 +5,6 @@ import { readAuthSettings } from './settings';
 
 const SECRET = 'x'.repeat(32);
 const ready = {
-  ACCOUNTS_ENABLED: 'true',
   BETTER_AUTH_SECRET: SECRET,
   AUTH_ALLOWED_HOSTS: 'temperature-blanket.com',
   EMAIL_SENDER: 'resend',
@@ -15,12 +14,8 @@ const ready = {
 };
 
 describe('readAuthSettings', () => {
-  it('is off unless ACCOUNTS_ENABLED is exactly "true", as in production today', () => {
+  it('is off without the platform’s bindings (building, prerendering)', () => {
     expect(readAuthSettings(undefined).status).toBe('disabled');
-    expect(readAuthSettings({}).status).toBe('disabled');
-    expect(
-      readAuthSettings({ ...ready, ACCOUNTS_ENABLED: 'TRUE' }).status,
-    ).toBe('disabled');
   });
 
   it('refuses a missing or short secret instead of using a default', () => {
