@@ -40,6 +40,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { DISPLAY_NAME_HREF } from '#lib/accounts/display-name-link.js';
   import { account } from '#lib/accounts/summary.svelte.js';
   import { galleryPages } from '#lib/accounts/gallery-pages.svelte.js';
+  import { firstLoad, firstLoadFor } from '#lib/sync/first-load.svelte.js';
   import { sync } from '#lib/sync/status.svelte.js';
   import CollectionNav from '#lib/components/CollectionNav.svelte';
   import Trash from '#lib/components/Trash.svelte';
@@ -71,6 +72,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ChevronRightIcon,
     ExternalLinkIcon,
     GlobeIcon,
+    LoaderCircleIcon,
     LogInIcon,
     PencilIcon,
     Trash2Icon,
@@ -120,6 +122,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
         : resolve('/gallery');
     goto(withStarred(gallery), { replaceState: true });
   });
+  // The account's first sync in this browser: its list waits until all is
+  // here, Projects' until every project's picture is drawn too (see
+  // first-load.svelte.ts)
+  const loading = $derived.by(() => {
+    if (!__ACCOUNTS_ENABLED__ || !browser) return null;
+    const phase = firstLoadFor(account.summary?.id);
+    return phase === 'pictures' && current !== 'projects' ? null : phase;
+  });
+  const loadingWhat = $derived(
+    current === 'projects'
+      ? 'projects'
+      : current === 'palettes'
+        ? 'yarn palettes'
+        : 'yarn stash',
+  );
+
   // Signed in with sync on: projects are kept in the account
   const synced = $derived(signedIn && sync.active);
   const showGallery = $derived(signedIn && galleryPages.shown);
@@ -234,15 +252,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
       projectsHref={resolve('my-projects')}
       palettesHref={resolve('my-palettes')}
       stashHref={__ACCOUNTS_ENABLED__ ? resolve('my-stash') : undefined}
-      projectsCount={current === 'projects'
-        ? (currentTotal ?? projectsCount)
-        : projectsCount}
-      palettesCount={current === 'palettes'
-        ? (currentTotal ?? palettesCount)
-        : palettesCount}
-      stashCount={current === 'stash'
-        ? (currentTotal ?? stashCount)
-        : stashCount}
+      projectsCount={loading === 'downloading'
+        ? null
+        : current === 'projects'
+          ? (currentTotal ?? projectsCount)
+          : projectsCount}
+      palettesCount={loading === 'downloading'
+        ? null
+        : current === 'palettes'
+          ? (currentTotal ?? palettesCount)
+          : palettesCount}
+      stashCount={loading === 'downloading'
+        ? null
+        : current === 'stash'
+          ? (currentTotal ?? stashCount)
+          : stashCount}
     />
   </div>
 
@@ -254,7 +278,32 @@ If not, see <https://www.gnu.org/licenses/>. -->
           ? 'Yarn Palettes'
           : 'Stash'}
     </h2>
-    {@render children()}
+    {#if loading}
+      <div class="flex flex-col items-center gap-3 py-16 text-center">
+        <LoaderCircleIcon
+          class="spinner text-primary-500 size-10 animate-spin"
+          aria-hidden="true"
+        />
+        <!-- Says each step once; the count below isn't read out as it climbs -->
+        <p role="status" class="font-bold">
+          {#if loading === 'downloading'}
+            Getting your {loadingWhat} from your account…
+          {:else}
+            Making pictures of your projects…
+          {/if}
+        </p>
+        {#if loading === 'pictures' && firstLoad.total}
+          <p class="text-surface-700-300 text-sm">
+            {firstLoad.done} of {firstLoad.total}
+          </p>
+        {/if}
+        <p class="text-surface-700-300 max-w-sm text-sm">
+          This happens once on this device. You can go to other pages meanwhile.
+        </p>
+      </div>
+    {:else}
+      {@render children()}
+    {/if}
   </section>
 
   <!-- Out of the way, below the list, as rows like the Project menu's: whose

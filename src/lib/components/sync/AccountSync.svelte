@@ -28,9 +28,16 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
     rememberAccountSummary,
   } from '#lib/accounts/summary.svelte.js';
   import { dialog, toast } from '#lib/state/page-state.svelte.js';
+  import { ProjectPictures } from '#lib/storage/project-pictures.svelte.js';
   import { ProjectStorage } from '#lib/storage/projects.svelte.js';
+  import {
+    beginFirstLoad,
+    endFirstLoad,
+    firstLoadFor,
+    firstLoadProgress,
+  } from '#lib/sync/first-load.svelte.js';
   import { isThumbnailFrame } from '#lib/storage/thumbnails.js';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   // My Projects' hidden frame only draws a project's picture: no syncing there
   const frame = isThumbnailFrame();
@@ -99,10 +106,54 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
       syncModule?.stopSync();
       return;
     }
+    // Only when the account changes: a first load that ended (offline, say)
+    // doesn't begin again
     void (async () => {
+      const waiting = untrack(() => {
+        if (firstLoadFor(userId)) return true;
+        // Another account's first load, left from before, isn't this one's
+        endFirstLoad();
+        return false;
+      });
+      if (!waiting) {
+        // Never synced in this browser: My Library waits until all is here.
+        // Before sync loads, so it doesn't show an empty list meanwhile.
+        const state = await ProjectStorage.accountSyncState(userId);
+        if (state.since === 0 && account.summary?.id === userId)
+          beginFirstLoad(userId);
+      }
       syncModule ??= await import('#lib/sync/sync.svelte.js');
       syncModule.startSync();
     })();
+  });
+
+  // After the first load's downloads, every project gets its picture here,
+  // wherever someone is, so My Library is ready when they come back to it.
+  // Not on the planner, so it doesn't slow down working on a project.
+  const pictures = new ProjectPictures();
+  const onPlanner = $derived(page.route.id === '/');
+  $effect(() => {
+    if (frame || onPlanner) return;
+    const userId = account.summary?.id;
+    if (firstLoadFor(userId) !== 'pictures' || !userId) return;
+    let stop: (() => void) | undefined;
+    let stopped = false;
+    ProjectStorage.getProjectsForDisplay()
+      .then((projects) => {
+        if (stopped) return;
+        stop = pictures.draw(
+          projects.map(({ id, meta }) => ({ id, href: meta.href })),
+          (done, total) => {
+            firstLoadProgress(done, total);
+            if (done === total) endFirstLoad(userId);
+          },
+        );
+      })
+      .catch(() => endFirstLoad(userId));
+    return () => {
+      stopped = true;
+      stop?.();
+    };
   });
 
   // Once per account and page load, and not on the sign-in page, which is

@@ -44,16 +44,29 @@ export class ProjectPictures {
     this.#settled.delete(this.#key(id, href));
   }
 
-  /** Draws those without a picture; returns what stops it (for an effect) */
-  draw(items: { id: string; href: string }[]): () => void {
+  /**
+   * Draws those without a picture; returns what stops it (for an effect).
+   * `onprogress` hears how many are done (drawn, already drawn, or given up
+   * on) at the start and after each one: all are done once `done === total`.
+   */
+  draw(
+    items: { id: string; href: string }[],
+    onprogress?: (done: number, total: number) => void,
+  ): () => void {
     let stopped = false;
     let cancel: (() => void) | null = null;
+    let done = 0;
+    const progress = () => {
+      if (!stopped) onprogress?.(done, items.length);
+    };
     void (async () => {
+      progress();
       for (const { id, href } of items) {
         if (stopped) return;
-        if (!href) continue;
-        if (await hasThumbnail(id, href)) {
-          this.#settled.add(this.#key(id, href));
+        if (!href || (await hasThumbnail(id, href))) {
+          if (href) this.#settled.add(this.#key(id, href));
+          done++;
+          progress();
           continue;
         }
         const turn = queue;
@@ -77,6 +90,8 @@ export class ProjectPictures {
         } finally {
           release();
         }
+        done++;
+        progress();
       }
     })();
     return () => {

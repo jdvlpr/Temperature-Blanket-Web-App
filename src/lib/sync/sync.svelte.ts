@@ -61,6 +61,11 @@ import {
   type PreferencesLocal,
   type StashLocal,
 } from './engine';
+import {
+  endFirstLoad,
+  firstLoadFor,
+  firstLoadPictures,
+} from './first-load.svelte';
 import { createHttpSyncServer, sha256 } from './http';
 import { sync } from './status.svelte';
 
@@ -159,6 +164,8 @@ function scheduleSend(wait = false) {
 async function runPass(userId: string) {
   if (!navigator.onLine) {
     sync.state = 'offline';
+    // My Library shows what's here rather than wait
+    endFirstLoad(userId);
     return;
   }
   sync.state = 'syncing';
@@ -202,6 +209,12 @@ async function runPass(userId: string) {
     // Palettes and My Stash from other devices show up in open lists
     await savedPalettes.refresh().catch(() => {});
     await myStash.refresh().catch(() => {});
+  }
+  // The account's first sync here: on to the pictures once all came down, else
+  // My Library shows what's here rather than wait
+  if (firstLoadFor(userId) === 'downloading') {
+    if (sync.state === 'idle') firstLoadPictures(userId);
+    else endFirstLoad(userId);
   }
   if (signedOut && (await sessionEnded(userId))) return;
   await toastNewProblem(userId).catch(() => {});
@@ -390,6 +403,7 @@ export function stopSync() {
   sync.state = 'idle';
   sync.lastSyncedAt = null;
   shownProblem = null;
+  endFirstLoad();
   sync.version++;
 }
 

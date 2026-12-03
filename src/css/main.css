@@ -424,6 +424,16 @@ input[type='date'].input::-webkit-date-and-time-value {
   animation: none;
 }
 
+/* A large loading spinner holds still with motion reduced; the text beside it says it's loading */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+[data-motion='reduce'] .spinner {
+  animation: none;
+}
+
 /* Preview cells ease to a new yarn color instead of snapping (only cells whose color changes animate),
 and fade back while another gauge color is highlighted */
 #preview-svg-image :is(rect, path, polygon, polyline, circle, line) {
@@ -663,8 +673,12 @@ th div {
 }
 
 .text-gradient {
-  --gradient-start: color-mix(in oklch, var(--color-secondary-300), var(--color-secondary-400));
-  @apply from-(--gradient-start) to-secondary-900 dark:from-secondary-50 dark:to-secondary-200 bg-linear-to-br box-decoration-clone bg-clip-text text-transparent dark:text-transparent;
+  --gradient-start: color-mix(
+    in oklch,
+    var(--color-secondary-300),
+    var(--color-secondary-400)
+  );
+  @apply to-secondary-900 dark:from-secondary-50 dark:to-secondary-200 bg-linear-to-br from-(--gradient-start) box-decoration-clone bg-clip-text text-transparent dark:text-transparent;
   /* Light mode starts halfway between 300 and 400 (3.8:1 on the page in the
   classic theme), not the pale 200 (2.2:1): big headings pass 3:1, as the
   iOS app's titles.
