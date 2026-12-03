@@ -337,6 +337,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <svelte:head>
   <title>Weather Forecast</title>
+  <meta name="robots" content="noindex" />
   <meta
     name="description"
     content="Hourly and daily temperature and precipitation data from Open-Meteo."
@@ -386,6 +387,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <div class="py-4 text-left">
         <div class="flex flex-col gap-2">
           <h2 class="h1 text-gradient mb-0">Weather Forecast</h2>
+          <p>
+            This page is no longer featured and will be removed in a future
+            update. A temperature blanket uses past weather, which you get in
+            the <a href="/" class="link">Project Planner</a>.
+          </p>
         </div>
       </div>
       <div>

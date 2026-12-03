@@ -17,6 +17,7 @@ import { ICONS } from '#lib/constants/icon-constants.js';
 import type { ChangelogItemGroup } from '#lib/types/page-types.js';
 import {
   CloudCogIcon,
+  CloudOffIcon,
   CogIcon,
   EarthIcon,
   ImageIcon,
@@ -44,6 +45,12 @@ export const entries: ChangelogItemGroup[] = [
                 tag: 'feature',
                 text: `<a href="/my-stash" class="link">My Stash</a> is a list of yarn colorways you keep track of, saved to your account, with how much of each you have. Add colorways from any colorway's ⋮ menu or the <a href="/yarn-colorway-finder" class="link">Yarn Colorway Finder</a>, then use only those when you choose colors. Yarn Needed estimates about how much of each colorway a project needs, after you weigh a small test swatch, and shows it beside what's in My Stash, so you can see what you still need to buy. Open it from your preview's settings, the Project menu or any range in your gauge.`,
                 title: 'My Stash & Yarn Needed',
+              },
+              {
+                IconComponent: CloudOffIcon,
+                tag: 'feature',
+                text: `The Weather Forecast page is no longer in the site menu or the guides, since a temperature blanket uses past weather, not the forecast. <a href="/weather" class="link">The page</a> still opens for now, but it will be removed in a future update.`,
+                title: 'Weather Forecast No Longer Featured',
               },
             ],
             version: '7.3.0',

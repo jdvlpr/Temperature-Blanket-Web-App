@@ -22,8 +22,8 @@ Gallery, which has its own page, and the Globe (opened from the Gallery). -->
 </script>
 
 <p>
-  Besides the Project Planner, the site has tools for finding yarn, checking the
-  forecast, and seeing blankets from around the world. They're under
+  Besides the Project Planner, the site has tools for finding yarn and seeing
+  blankets from around the world. They're under
   <span class="font-bold">Explore</span> in the site menu, with the
   <a href="/documentation/gallery-and-ravelry" class="link">Gallery</a>.
 </p>
@@ -59,21 +59,6 @@ Gallery, which has its own page, and the Globe (opened from the Gallery). -->
     The colors are close, not exact: see <a
       href="/documentation/colors-and-yarn#yarn"
       class="link">About the Yarn Colors</a
-    >.
-  </p>
-</section>
-
-<section class="flex flex-col gap-3">
-  <h2 id="weather-forecast" class="text-2xl font-bold">Weather Forecast</h2>
-  <p>
-    <a href="/weather" class="link">Weather Forecast</a> shows the coming days
-    for any place: an hourly and a daily forecast. The gear at the top opens
-    <span class="font-bold">Locations & Settings</span>: add places to switch
-    between them, and change the units.
-  </p>
-  <p>
-    It's for looking ahead. A temperature blanket uses past weather, which you
-    get in the <a href="/documentation/weather" class="link">Project Planner</a
     >.
   </p>
 </section>

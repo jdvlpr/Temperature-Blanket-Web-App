@@ -36,7 +36,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { yarnBall } from '@lucide/lab';
   import {
     ChevronDownIcon,
-    CloudyIcon,
     ExternalLinkIcon,
     HeartIcon,
     Icon,
@@ -205,15 +204,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   >
     <Icon iconNode={yarnBall} />
     Yarn Colorways
-  </a>
-
-  <a
-    href="/weather"
-    class={[LINK, pathname === '/weather' && CURRENT]}
-    aria-current={pathname === '/weather' ? 'page' : undefined}
-  >
-    <CloudyIcon />
-    Weather Forecast
   </a>
 
   <a

@@ -450,8 +450,8 @@ export const REFERENCE: DocsPage[] = [
     kind: 'reference',
     slug: 'explore',
     title: 'Explore',
-    summary: 'The Yarn Colorway Finder, the Weather Forecast and the Globe.',
-    keywords: ['finder', 'globe', 'map', 'forecast', 'weather page', 'search'],
+    summary: 'The Yarn Colorway Finder and the Globe.',
+    keywords: ['finder', 'globe', 'map', 'search'],
   },
   {
     kind: 'reference',
