@@ -14,7 +14,6 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import NumberInputButton from '#lib/components/buttons/NumberInputButton.svelte';
   import ToggleSwitchGroup from '#lib/components/buttons/ToggleSwitchGroup.svelte';
   import PreviewInfo from '#lib/components/PreviewInfo.svelte';
@@ -72,5 +71,3 @@ If not, see <https://www.gnu.org/licenses/>. -->
     title="Chevron Side Length"
   />
 </div>
-
-<YarnNeededSummary />

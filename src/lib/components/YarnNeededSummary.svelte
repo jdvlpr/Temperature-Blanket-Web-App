@@ -10,14 +10,16 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Yarn Needed in each design's settings: the saved test swatch in one line (or
-  that there's none yet), and a button opening the Yarn Needed dialog, where
-  it's entered and the yarn for each color is listed.
+  Yarn Needed under each design's settings (rendered once by Previews.svelte),
+  a card like theirs: the saved test swatch in one line and a button opening
+  the Yarn Needed dialog; with no test swatch yet, a line saying what one is
+  for and Add Test Swatch… (the gauge View menu's words), which opens the same
+  dialog, where it's entered.
 -->
 <script lang="ts">
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
-  import { PackageIcon } from '@lucide/svelte';
+  import { PackageIcon, ScaleIcon } from '@lucide/svelte';
 
   const measure = $derived(yarnNeededState.measure);
   const grams = $derived(
@@ -25,13 +27,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 </script>
 
-<div class="flex w-full max-w-2xl flex-col items-start gap-2">
+<div
+  class="preset-outlined-surface-300-700 card flex max-w-md flex-col items-start gap-4 p-4"
+>
+  <p class="text-2xl font-bold">Yarn Needed</p>
   <p class="text-pretty" data-testid="yarn-needed-summary">
     {#if measure}
       <span class="font-semibold">Test swatch:</span>
       {grams} g for {yarnNeededState.savedFor}
     {:else}
-      No test swatch yet. Weigh one to see about how much yarn each color needs.
+      Weigh a test swatch to see about how much yarn each color needs.
     {/if}
   </p>
   <button
@@ -39,7 +44,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     class="btn preset-tonal-primary"
     onclick={() => openYarnNeeded()}
   >
-    <PackageIcon aria-hidden="true" />
-    Yarn Needed…
+    {#if measure}
+      <PackageIcon aria-hidden="true" />
+      Yarn Needed…
+    {:else}
+      <ScaleIcon aria-hidden="true" />
+      Add Test Swatch…
+    {/if}
   </button>
 </div>

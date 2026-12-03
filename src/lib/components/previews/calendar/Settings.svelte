@@ -14,7 +14,6 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import { withExtraColorDetails } from '#lib/utils/extra-colors-utils.js';
   import ToggleSwitch from '#lib/components/buttons/ToggleSwitch.svelte';
   import ChangeColor from '#lib/components/modals/ChangeColor.svelte';
@@ -228,5 +227,3 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </button>
   {/if}
 </div>
-
-<YarnNeededSummary />

@@ -52,9 +52,10 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
   </h2>
   <ol class="ml-6 list-decimal space-y-1">
     <li>
-      Under your preview's settings, press <span class="font-bold"
-        >Yarn Needed…</span
-      >. It's in the <span class="font-bold">Project</span> menu too.
+      In the <span class="font-bold">Yarn Needed</span> card under your
+      preview's settings, press <span class="font-bold">Add Test Swatch…</span>
+      (<span class="font-bold">Yarn Needed…</span> once there's one). It's in
+      the <span class="font-bold">Project</span> menu too.
     </li>
     <li>
       It names the test swatch to make for your design: usually the project's

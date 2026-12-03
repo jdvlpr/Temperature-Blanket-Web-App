@@ -32,6 +32,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { historyChange } from '#lib/utils/feedback.svelte.js';
   import { onMount } from 'svelte';
   import SendToGalleryButton from './buttons/SendToGalleryButton.svelte';
+  import YarnNeededSummary from './YarnNeededSummary.svelte';
 
   function initDefaultPreview() {
     if (previews.activeId) return;
@@ -121,6 +122,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#key previews.active}
       <div class="flex w-full flex-wrap items-start justify-center gap-4">
         <previews.active.settingsComponent />
+        <!-- The same for every design, after its own settings cards -->
+        <YarnNeededSummary />
       </div>
     {/key}
   {/if}

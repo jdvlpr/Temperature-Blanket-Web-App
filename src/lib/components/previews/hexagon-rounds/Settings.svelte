@@ -14,7 +14,6 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import { withExtraColorDetails } from '#lib/utils/extra-colors-utils.js';
   import ChangeColor from '#lib/components/modals/ChangeColor.svelte';
   import PreviewInfo from '#lib/components/PreviewInfo.svelte';
@@ -253,5 +252,3 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </select>
   </label>
 </div>
-
-<YarnNeededSummary />

@@ -14,7 +14,6 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
-  import YarnNeededSummary from '#lib/components/YarnNeededSummary.svelte';
   import { withExtraColorDetails } from '#lib/utils/extra-colors-utils.js';
   import NumberInputButton from '#lib/components/buttons/NumberInputButton.svelte';
   import ToggleSwitchGroup from '#lib/components/buttons/ToggleSwitchGroup.svelte';
@@ -194,5 +193,3 @@ If not, see <https://www.gnu.org/licenses/>. -->
     Color of Extra Rows</button
   >
 </div>
-
-<YarnNeededSummary />
