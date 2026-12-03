@@ -15,12 +15,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Guides & Help: the index and every guide and reference page. A page here
 is only its content; its title, description, breadcrumb, Previous/Next
-and a guide's video all come from docs-index. On a guide or reference page, On this page (its
+and a guide's video (or, without one, its card picture) all come from docs-index. On a guide or reference page, On this page (its
 h2/h3 sections, the one being read marked) sits beside the page on wide
 screens, with All Guides & Help; on smaller ones a bar under the top bar
 names the section being read, and opens the Contents sheet, which holds
 the same. A page with only a section or two has no On this page and no bar.
-The index lists every page as cards, with nothing beside it and no bar.
+The index lists every page, with nothing beside it and no bar.
 Only the page's content (data-pagefind-body) goes into the search index. -->
 
 <script lang="ts">
@@ -34,6 +34,7 @@ Only the page's content (data-pagefind-body) goes into the search index. -->
     DOCS_PAGES,
     DOCS_TITLE,
     KIND_HEADINGS,
+    docsCardImage,
     docsHref,
     docsShareImage,
     docsPageAt,
@@ -100,7 +101,26 @@ Only the page's content (data-pagefind-body) goes into the search index. -->
           </h1>
           <p class="text-lg opacity-80">{current.summary}</p>
         </header>
-        {#if current.video}
+        {#if current.kind === 'guide' && !current.video}
+          <!-- Its index card's picture, unless a video opens the page: light
+          and dark, only the shown one loads. Decorative, like the card. -->
+          {@const hero = docsCardImage(current)}
+          <div data-on-this-page-ignore>
+            {#each [{ src: hero.light, show: 'dark:hidden' }, { src: hero.dark, show: 'hidden dark:block' }] as { src, show } (show)}
+              <img
+                {src}
+                alt=""
+                width={hero.width}
+                height={hero.height}
+                fetchpriority="high"
+                class={[
+                  'rounded-container border-surface-200-800 aspect-[40/21] h-auto w-full border object-cover object-top',
+                  show,
+                ]}
+              />
+            {/each}
+          </div>
+        {:else if current.video}
           <div class="flex flex-col gap-2" data-on-this-page-ignore>
             <YouTubeVideo
               id={current.video.id}

@@ -32,7 +32,23 @@ export type DocsPage = {
   video?: { id: string; start?: number };
   /** The picture shown when the page is shared (og:image) */
   image?: { src: string; width: number; height: number };
+  /** A guide's part of a project: its group on the index */
+  stage?: GuideStage;
 };
+
+export type GuideStage = 'plan' | 'yarn' | 'make' | 'share';
+
+/** The guides' groups on the index, in project order (GUIDES is in this
+ * order too, so Previous/Next follow the groups) */
+export const GUIDE_STAGES: { stage: GuideStage; heading: string }[] = [
+  { stage: 'plan', heading: 'Plan' },
+  { stage: 'yarn', heading: 'Yarn' },
+  { stage: 'make', heading: 'Make' },
+  { stage: 'share', heading: 'Share & Save' },
+];
+
+/** The guide the index puts first, for anyone new */
+export const START_HERE = 'plan-a-blanket';
 
 export const DOCS_TITLE = 'Guides & Help';
 
@@ -98,6 +114,7 @@ export const GUIDES: DocsPage[] = [
   {
     kind: 'guide',
     slug: 'plan-a-blanket',
+    stage: 'plan',
     title: 'Plan a Blanket, Start to Finish',
     summary:
       'Every step of a temperature blanket project, from choosing a place to printing the project.',
@@ -114,7 +131,45 @@ export const GUIDES: DocsPage[] = [
   },
   {
     kind: 'guide',
+    slug: 'choose-ranges',
+    stage: 'plan',
+    title: 'Choose Ranges for Your Yarn',
+    summary:
+      'How ranges work, why the numbers repeat, and how to make them fit the colors you have.',
+    keywords: [
+      'ranges',
+      'overlap',
+      'repeat',
+      'numbers',
+      'degrees',
+      'how many colors',
+      'gauge',
+      'decimals',
+      'equal',
+    ],
+  },
+  {
+    kind: 'guide',
+    slug: 'rain-snow-sunshine',
+    stage: 'plan',
+    title: 'Rain, Snow and Sunshine Projects',
+    summary:
+      'Projects for rain, snow or daylight instead of temperature, and how their ranges work.',
+    keywords: [
+      'rain',
+      'snow',
+      'sunshine',
+      'daylight',
+      'precipitation',
+      'zero',
+      'moon',
+      'not temperature',
+    ],
+  },
+  {
+    kind: 'guide',
     slug: 'weather-doesnt-match',
+    stage: 'plan',
     title: "Weather Doesn't Match My Thermometer",
     summary:
       'Why the weather can look wrong or change later, and how to use readings you trust.',
@@ -134,25 +189,8 @@ export const GUIDES: DocsPage[] = [
   },
   {
     kind: 'guide',
-    slug: 'choose-ranges',
-    title: 'Choose Ranges for Your Yarn',
-    summary:
-      'How ranges work, why the numbers repeat, and how to make them fit the colors you have.',
-    keywords: [
-      'ranges',
-      'overlap',
-      'repeat',
-      'numbers',
-      'degrees',
-      'how many colors',
-      'gauge',
-      'decimals',
-      'equal',
-    ],
-  },
-  {
-    kind: 'guide',
     slug: 'match-your-yarn',
+    stage: 'yarn',
     title: 'Match Your Own Yarn, or a Photo',
     summary:
       'Use yarn you already have or can buy, or take the colors from a picture.',
@@ -172,6 +210,7 @@ export const GUIDES: DocsPage[] = [
   {
     kind: 'guide',
     slug: 'my-stash',
+    stage: 'yarn',
     title: 'Keep Track of Your Yarn in My Stash',
     summary:
       'Keep track of yarn colorways, then show only those, match a photo to them, or pick random colors from them.',
@@ -195,6 +234,7 @@ export const GUIDES: DocsPage[] = [
   {
     kind: 'guide',
     slug: 'yarn-needed',
+    stage: 'yarn',
     title: 'Estimate the Yarn You Need',
     summary:
       'Weigh a test swatch to see about how much of each colorway your project needs, and compare it with My Stash.',
@@ -214,78 +254,8 @@ export const GUIDES: DocsPage[] = [
   },
   {
     kind: 'guide',
-    slug: 'knit-along-all-year',
-    title: 'Crochet or Knit Along All Year',
-    summary:
-      'Making a blanket for this year, one row a day, and keeping the same project going as the weather comes in.',
-    keywords: [
-      'this year',
-      'daily',
-      'row a day',
-      'ongoing',
-      'in progress',
-      'update',
-      'new days',
-      'crochet along',
-      'knit along',
-    ],
-  },
-  {
-    kind: 'guide',
-    slug: 'move-or-back-up',
-    title: 'Move or Back Up Your Projects',
-    summary:
-      'Keep your projects safe and open them on another phone, tablet or computer.',
-    keywords: [
-      'backup',
-      'lost',
-      'disappeared',
-      'another device',
-      'phone',
-      'computer',
-      'transfer',
-      'restore',
-      'deleted',
-      'trash',
-    ],
-  },
-  {
-    kind: 'guide',
-    slug: 'publish-and-share',
-    title: 'Publish and Share a Gallery Page',
-    summary:
-      'Share a project or palette with a link, or publish it to the gallery and keep it up to date.',
-    keywords: [
-      'share',
-      'gallery',
-      'publish',
-      'link',
-      'friends',
-      'anonymous',
-      'unpublish',
-      'update',
-      'stars',
-    ],
-  },
-  {
-    kind: 'guide',
-    slug: 'ravelry-sync',
-    title: 'Keep Your Ravelry Project in Sync',
-    summary: 'Posting a project to Ravelry, and how changes sync both ways.',
-    keywords: [
-      'ravelry',
-      'notes',
-      'photos',
-      'progress',
-      'yarn',
-      'sync',
-      'not updating',
-      'post',
-    ],
-  },
-  {
-    kind: 'guide',
     slug: 'print-and-track',
+    stage: 'make',
     title: 'Print Your Project and Track Your Progress',
     summary:
       "Download your colors, ranges and every day's weather as a PDF or spreadsheet, and keep your place as you work.",
@@ -307,19 +277,77 @@ export const GUIDES: DocsPage[] = [
   },
   {
     kind: 'guide',
-    slug: 'rain-snow-sunshine',
-    title: 'Rain, Snow and Sunshine Projects',
+    slug: 'knit-along-all-year',
+    stage: 'make',
+    title: 'Crochet or Knit Along All Year',
     summary:
-      'Projects for rain, snow or daylight instead of temperature, and how their ranges work.',
+      'Making a blanket for this year, one row a day, and keeping the same project going as the weather comes in.',
     keywords: [
-      'rain',
-      'snow',
-      'sunshine',
-      'daylight',
-      'precipitation',
-      'zero',
-      'moon',
-      'not temperature',
+      'this year',
+      'daily',
+      'row a day',
+      'ongoing',
+      'in progress',
+      'update',
+      'new days',
+      'crochet along',
+      'knit along',
+    ],
+  },
+  {
+    kind: 'guide',
+    slug: 'publish-and-share',
+    stage: 'share',
+    title: 'Publish and Share a Gallery Page',
+    summary:
+      'Share a project or palette with a link, or publish it to the gallery and keep it up to date.',
+    keywords: [
+      'share',
+      'gallery',
+      'publish',
+      'link',
+      'friends',
+      'anonymous',
+      'unpublish',
+      'update',
+      'stars',
+    ],
+  },
+  {
+    kind: 'guide',
+    slug: 'ravelry-sync',
+    stage: 'share',
+    title: 'Keep Your Ravelry Project in Sync',
+    summary: 'Posting a project to Ravelry, and how changes sync both ways.',
+    keywords: [
+      'ravelry',
+      'notes',
+      'photos',
+      'progress',
+      'yarn',
+      'sync',
+      'not updating',
+      'post',
+    ],
+  },
+  {
+    kind: 'guide',
+    slug: 'move-or-back-up',
+    stage: 'share',
+    title: 'Move or Back Up Your Projects',
+    summary:
+      'Keep your projects safe and open them on another phone, tablet or computer.',
+    keywords: [
+      'backup',
+      'lost',
+      'disappeared',
+      'another device',
+      'phone',
+      'computer',
+      'transfer',
+      'restore',
+      'deleted',
+      'trash',
     ],
   },
 ];
