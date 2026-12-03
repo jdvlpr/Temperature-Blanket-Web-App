@@ -297,9 +297,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {firstLoad.done} of {firstLoad.total}
           </p>
         {/if}
-        <p class="text-surface-700-300 max-w-sm text-sm">
-          This happens once on this device. You can go to other pages meanwhile.
-        </p>
       </div>
     {:else}
       {@render children()}
