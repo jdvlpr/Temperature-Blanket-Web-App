@@ -439,6 +439,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!e.open && dialog.beforeClose && !dialog.beforeClose()) return;
     dialog.opened = e.open;
   }}
+  onInteractOutside={(e) => {
+    // A toast (e.g. Undo after a change made in the dialog) sits outside
+    // it: pressing or focusing one leaves the dialog open
+    const target = e.detail.target;
+    if (target instanceof Element && target.closest('.snackbar-wrapper'))
+      e.preventDefault();
+  }}
   onEscapeKeyDown={(e) => {
     if (dialog.help) {
       e.preventDefault();
