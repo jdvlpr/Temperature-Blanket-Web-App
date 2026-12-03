@@ -61,7 +61,8 @@ export const downloadPDF = () => {
   dialog.trigger({
     type: 'component',
     component: { ref: PdfOptions },
-    options: { size: 'xlarge', title: 'Download PDF' },
+    // Returnable: Add Test Swatch opens Yarn Needed in its place, with Back
+    options: { size: 'xlarge', title: 'Download PDF', returnable: true },
   });
 };
 

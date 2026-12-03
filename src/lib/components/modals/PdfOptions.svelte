@@ -48,7 +48,9 @@ rest is remembered. -->
     LayoutListIcon,
     DownloadIcon,
     LoaderCircleIcon,
+    ScaleIcon,
   } from '@lucide/svelte';
+  import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { onMount, type Component } from 'svelte';
   import SaveAndCloseButtons from './SaveAndCloseButtons.svelte';
 
@@ -74,6 +76,8 @@ rest is remembered. -->
   });
 
   let hasExtras = $derived(previews.extraColors.length > 0);
+  // No test swatch yet (or nothing to weigh it against): no yarn to show
+  let noYarnNeeded = $derived(!yarnNeededState.result?.lines.length);
   let isEmpty = $derived(
     !settings.summary &&
       !gaugeIds.length &&
@@ -419,7 +423,35 @@ choice's icon beside it, and what it's for below -->
             (checked) => (settings.showDaysInRange = checked),
           )}
         {/if}
-        {#if yarnNeededState.result}
+        <!-- As the View menu: with no test swatch there's nothing to show, so
+        it's shown but can't be chosen, says why, and has a way to add one
+        (Yarn Needed opens in this dialog's place, with Back to it) -->
+        {#if noYarnNeeded}
+          <div class="flex flex-col items-start gap-1">
+            <label class="flex items-start gap-2">
+              <input
+                type="checkbox"
+                class="checkbox mt-0.5"
+                checked={false}
+                disabled
+              />
+              <span class="flex flex-col">
+                <span>Yarn needed</span>
+                <span class="text-surface-700-300 text-xs"
+                  >Add a test swatch first</span
+                >
+              </span>
+            </label>
+            <button
+              type="button"
+              class="btn btn-sm hover:preset-tonal-surface"
+              onclick={() => openYarnNeeded()}
+            >
+              <ScaleIcon class="icon-sm" aria-hidden="true" />
+              Add Test Swatch…
+            </button>
+          </div>
+        {:else}
           {@render check(
             'Yarn needed',
             'How much of each colorway the project needs',

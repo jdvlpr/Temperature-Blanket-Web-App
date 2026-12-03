@@ -23,7 +23,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     BTN_PRIMARY,
     BTN_SECONDARY,
   } from '#lib/constants/class-constants.js';
-  import { LoaderCircleIcon } from '@lucide/svelte';
+  import { LoaderCircleIcon, ScaleIcon } from '@lucide/svelte';
+  import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { exportToGoogleSheet, prepareGoogleExport } from './client';
   import type { ExportOptions } from './types';
 
@@ -54,8 +55,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Additional options
   let includeDayCounts = $state(true);
   let includeYarnNeeded = $state(true);
-  // Only with a Yarn Needed estimate
-  let hasYarnNeeded = $derived(!!yarnNeededState.result);
+  // Only with a test swatch (and something to weigh it against)
+  let hasYarnNeeded = $derived(!!yarnNeededState.result?.lines.length);
 
   // Check which gauges are available
   let hasTempGauge = $derived(gauges.allCreated.some((g) => g.id === 'temp'));
@@ -239,6 +240,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         />
         <span>Show number of days in ranges</span>
       </label>
+      <!-- As the View menu: with no test swatch there's nothing to show, so
+      it's shown but can't be chosen, says why, and has a way to add one -->
       {#if hasYarnNeeded}
         <label class="flex items-center gap-2">
           <input
@@ -248,6 +251,29 @@ If not, see <https://www.gnu.org/licenses/>. -->
           />
           <span>Show yarn needed</span>
         </label>
+      {:else}
+        <label class="flex items-start gap-2">
+          <input
+            type="checkbox"
+            class="checkbox mt-0.5"
+            checked={false}
+            disabled
+          />
+          <span class="flex flex-col">
+            <span>Show yarn needed</span>
+            <span class="text-surface-700-300 text-xs"
+              >Add a test swatch first</span
+            >
+          </span>
+        </label>
+        <button
+          type="button"
+          class="btn btn-sm hover:preset-tonal-surface self-start"
+          onclick={() => openYarnNeeded()}
+        >
+          <ScaleIcon class="icon-sm" aria-hidden="true" />
+          Add Test Swatch…
+        </button>
       {/if}
     </div>
   {/if}
