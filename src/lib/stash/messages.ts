@@ -75,6 +75,35 @@ export function messageWithYarnSkein(
   return first ? `${first} · ${yarn}` : yarn;
 }
 
+/**
+ * Colorways just added, saved with their amount in the dialog that followed,
+ * as one: "Added Teal to My Stash · 2 skeins", "Added 3 to My Stash · 2
+ * skeins each", then ". Skein size set for Brand · Yarn" when the yarn's size
+ * was set too. No amount: just the add.
+ */
+export function messageForAddedWithAmount({
+  count,
+  label,
+  amount,
+  yarnName,
+}: {
+  count: number;
+  /** The colorway's name, when one */
+  label?: string;
+  /** As formatAmount says it ("2 skeins") */
+  amount: string | null;
+  /** The yarn whose skein size was set with it */
+  yarnName?: string;
+}): string {
+  const added =
+    count === 1 && label
+      ? `Added ${escapeHtml(label)} to My Stash`
+      : `Added ${count.toLocaleString()} to My Stash`;
+  const each = amount ? ` · ${amount}${count === 1 ? '' : ' each'}` : '';
+  const yarn = yarnName ? `. ${messageForYarnSkein(yarnName, false)}` : '';
+  return `${added}${each}${yarn}`;
+}
+
 /** An amount or a skein size set for several colorways: "Set amount for 5 colorways" */
 export function messageForBatchAmount(
   kind: 'amount' | 'skein',

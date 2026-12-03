@@ -39,7 +39,12 @@ Back (the header's) returns to the search and drops the picks. -->
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import type { Color } from '#lib/types/yarn-types.js';
-  import { applyToStash, promptStashSignIn } from '#lib/utils/stash-actions.js';
+  import {
+    afterAddAsked,
+    applyToStash,
+    promptStashSignIn,
+    type StashChange,
+  } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { LoaderCircleIcon } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
@@ -175,7 +180,7 @@ Back (the header's) returns to the search and drops the picks. -->
       leaveForSignIn();
       return;
     }
-    let addedIds: string[] = [];
+    let change: StashChange | null = null;
     // Its toast waits for the dialog to close, and for the amount dialog after it
     let showToast = () => {};
     if (!picks.isEmpty) {
@@ -191,7 +196,7 @@ Back (the header's) returns to the search and drops the picks. -->
       // An error (it said so) keeps the dialog and the picks to try again; a
       // guest is handled by leaveForSignIn
       if (!done) return;
-      addedIds = done.addedIds;
+      change = done;
     }
     // The page says where it landed once the dialog has closed, then the
     // amount of what was added is asked (after the page has moved the focus,
@@ -199,7 +204,8 @@ Back (the header's) returns to the search and drops the picks. -->
     dialog.closeThen(() => {
       onfinish?.(chosen);
       void tick().then(() => {
-        if (askAddedAmount(addedIds)) dialog.afterClose = showToast;
+        if (change && askAddedAmount(change.addedIds))
+          dialog.afterClose = afterAddAsked(change, showToast);
         else showToast();
       });
     });

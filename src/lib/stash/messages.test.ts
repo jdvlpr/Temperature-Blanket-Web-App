@@ -25,6 +25,7 @@ import {
   messageForYarnSkein,
   messageWithYarnSkein,
   selectSummary,
+  messageForAddedWithAmount,
   type StashCounts,
 } from './messages';
 
@@ -35,6 +36,29 @@ const counts = (c: Partial<StashCounts> = {}): StashCounts => ({
   notCatalog: 0,
   refusedForLimit: 0,
   ...c,
+});
+
+describe('messageForAddedWithAmount', () => {
+  it('says the add with its amount, and the yarn size when set', () => {
+    expect(
+      messageForAddedWithAmount({
+        count: 1,
+        label: 'Teal',
+        amount: '2 skeins',
+      }),
+    ).toBe('Added Teal to My Stash · 2 skeins');
+    expect(messageForAddedWithAmount({ count: 3, amount: '200 g' })).toBe(
+      'Added 3 to My Stash · 200 g each',
+    );
+    expect(
+      messageForAddedWithAmount({
+        count: 1,
+        label: 'Teal',
+        amount: null,
+        yarnName: 'Malabrigo · Rios',
+      }),
+    ).toBe('Added Teal to My Stash. Skein size set for Malabrigo · Rios');
+  });
 });
 
 describe('messageForApply', () => {

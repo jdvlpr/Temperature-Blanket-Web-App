@@ -30,6 +30,7 @@ import {
   colorwayLabel,
   messageForAddAll,
   messageForAddOne,
+  messageForAddedWithAmount,
   messageForAmount,
   messageForApply,
   messageForBatchAmount,
@@ -44,6 +45,7 @@ import {
   withSkeinSize,
   type YarnSkeinSize,
 } from '#lib/stash/skein-sizes.js';
+import { formatAmount } from '#lib/stash/amounts.js';
 import { dialog, toast } from '#lib/state/page-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import {
@@ -115,6 +117,62 @@ export function promptStashSignIn() {
   });
 }
 
+/** A change to My Stash that went through, with its Undo */
+export type StashChange = StashDone & { undo: () => Promise<StashDone> };
+
+/**
+ * The add whose amount dialog is open. Its Save says both in one toast
+ * ("Added Teal to My Stash · 2 skeins") with one Undo that takes back both,
+ * and the add's own toast is then left out.
+ */
+let justAdded: { ids: string[]; undo: () => Promise<unknown> } | null = null;
+
+/**
+ * Remembers `change` while the amount dialog it opened is up, and returns what
+ * runs when that dialog closes: the add's own toast, unless Save said it.
+ * A change that also removed colorways keeps its own toast (one Undo would
+ * bring them back unsaid).
+ */
+export function afterAddAsked(change: StashChange, show: () => void) {
+  if (change.removed) return show;
+  const mine = { ids: change.addedIds, undo: change.undo };
+  justAdded = mine;
+  return () => {
+    if (justAdded !== mine) return;
+    justAdded = null;
+    show();
+  };
+}
+
+/** The add a Save of `entryIds` goes with (the very colorways it added), taken so its own toast is left out */
+function takeJustAdded(entryIds: string[]) {
+  const add = justAdded;
+  if (
+    !add ||
+    add.ids.length !== entryIds.length ||
+    !entryIds.every((id) => add.ids.includes(id))
+  )
+    return null;
+  justAdded = null;
+  return add;
+}
+
+/** The Undo of a save: back to how it was, "Undone", or an error */
+function undoToast(undo: () => Promise<unknown>, what: string) {
+  return {
+    label: 'Undo',
+    response: () => {
+      undo().then(
+        () => toast.trigger({ message: 'Undone', timeout: 3000 }),
+        (e) => {
+          console.warn(`Can't undo ${what}`, e);
+          errorToast('Couldn’t undo that. Please try again.');
+        },
+      );
+    },
+  };
+}
+
 const errorToast = (message: string) =>
   toast.trigger({ message, category: 'error' });
 
@@ -130,7 +188,7 @@ export async function runStash(
   ask?: AskAmount,
   /** Takes the toast to show later, instead of showing it now */
   hold?: (show: () => void) => void,
-): Promise<StashDone | null> {
+): Promise<StashChange | null> {
   if (!myStash.signedIn) {
     promptStashSignIn();
     return null;
@@ -175,7 +233,8 @@ export async function runStash(
   };
   // Behind the amount dialog its Undo would be out of reach, so it waits
   if (hold) hold(show);
-  else if (ask && askAddedAmount(done.addedIds, ask)) dialog.afterClose = show;
+  else if (ask && askAddedAmount(done.addedIds, ask))
+    dialog.afterClose = afterAddAsked(done, show);
   else show();
   return done;
 }
@@ -259,6 +318,7 @@ async function saveWithYarnSize({
   primary,
   primaryMissing = '',
   message,
+  added,
 }: {
   brandId: string;
   yarnId: string;
@@ -269,6 +329,8 @@ async function saveWithYarnSize({
   primaryMissing?: string;
   /** Said once everything is saved */
   message: () => string;
+  /** The colorways' add, said and undone with it: what to say instead */
+  added?: { undo: () => Promise<unknown>; message: () => string };
 }): Promise<boolean> {
   if (!myStash.signedIn) {
     promptStashSignIn();
@@ -306,8 +368,10 @@ async function saveWithYarnSize({
     errorToast('Couldn’t update the skein size. Please try again.');
     return false;
   }
+  // The add goes last, after its amount
+  if (added) undos.push(async () => void (await added.undo()));
   toast.trigger({
-    message: message(),
+    message: added ? added.message() : message(),
     action: {
       label: 'Undo',
       response: () => {
@@ -346,11 +410,22 @@ export async function saveStashAmount(
   label: string,
   yarn?: YarnSizeChange,
 ): Promise<boolean> {
+  const add = takeJustAdded([entryId]);
+  const addedMessage = (yarnName?: string) =>
+    messageForAddedWithAmount({
+      count: 1,
+      label,
+      amount: formatAmount(input),
+      yarnName,
+    });
   if (yarn) {
     const had = myStash
       .yarn(yarn.brandId, yarn.yarnId)
       ?.colorways.find((c) => c.entryId === entryId)?.amount;
     return saveWithYarnSize({
+      added: add
+        ? { undo: add.undo, message: () => addedMessage(yarn.yarnName) }
+        : undefined,
       ...yarn,
       primary: () =>
         myStash.setAmount(entryId, { ...input, ...CLEAR_OWN_SKEIN }),
@@ -375,21 +450,21 @@ export async function saveStashAmount(
       else errorToast('That colorway isn’t in My Stash anymore.');
       return false;
     }
-    toast.trigger({
-      message: messageForAmount(label, input.amount === null),
-      action: {
-        label: 'Undo',
-        response: () => {
-          result.undo().then(
-            () => toast.trigger({ message: 'Undone', timeout: 3000 }),
-            (e) => {
-              console.warn("Can't undo the My Stash amount", e);
-              errorToast('Couldn’t undo that. Please try again.');
-            },
-          );
-        },
-      },
-    });
+    toast.trigger(
+      add
+        ? {
+            message: addedMessage(),
+            // The amount, then the add
+            action: undoToast(
+              () => result.undo().then(add.undo),
+              'the added colorway',
+            ),
+          }
+        : {
+            message: messageForAmount(label, input.amount === null),
+            action: undoToast(result.undo, 'the My Stash amount'),
+          },
+    );
     return true;
   } catch (e) {
     console.warn("Can't change My Stash", e);
@@ -410,9 +485,22 @@ export async function saveStashAmounts(
   kind: 'amount' | 'skein',
   yarn?: YarnSizeChange,
 ): Promise<boolean> {
+  const add = kind === 'amount' ? takeJustAdded(entryIds) : null;
+  const addedMessage = (yarnName?: string) =>
+    messageForAddedWithAmount({
+      count: entryIds.length,
+      amount: formatAmount({
+        amount: patch.amount,
+        amountUnit: patch.amountUnit,
+      }),
+      yarnName,
+    });
   if (yarn) {
     let applied = 0;
     return saveWithYarnSize({
+      added: add
+        ? { undo: add.undo, message: () => addedMessage(yarn.yarnName) }
+        : undefined,
       ...yarn,
       primary: async () => {
         const result = await myStash.setAmounts(entryIds, {
@@ -442,21 +530,21 @@ export async function saveStashAmounts(
       else errorToast('Those colorways aren’t in My Stash anymore.');
       return false;
     }
-    toast.trigger({
-      message: messageForBatchAmount(kind, result.applied),
-      action: {
-        label: 'Undo',
-        response: () => {
-          result.undo().then(
-            () => toast.trigger({ message: 'Undone', timeout: 3000 }),
-            (e) => {
-              console.warn("Can't undo the My Stash amounts", e);
-              errorToast('Couldn’t undo that. Please try again.');
-            },
-          );
-        },
-      },
-    });
+    toast.trigger(
+      add
+        ? {
+            message: addedMessage(),
+            // The amounts, then the add
+            action: undoToast(
+              () => result.undo().then(add.undo),
+              'the added colorways',
+            ),
+          }
+        : {
+            message: messageForBatchAmount(kind, result.applied),
+            action: undoToast(result.undo, 'the My Stash amounts'),
+          },
+    );
     return true;
   } catch (e) {
     console.warn("Can't change My Stash", e);
