@@ -17,6 +17,7 @@
 // changes to refresh every shot:
 //   PUBLIC_ACCOUNTS_ENABLED=true pnpm build && pnpm preview   # in another terminal (as launched)
 //   node scripts/docs-screenshots.ts [--base https://localhost:4173] [--only <name>]
+//   (--only cards takes every card's picture and nothing else)
 // Each shot is static/images/docs/<name>-light.png and -dark.png (DocsShot's
 // `src` is <name>), and its size goes into src/lib/docs/docs-shots.json, which
 // DocsShot reads, so pages never need sizes by hand. The project is a year of
@@ -1358,20 +1359,23 @@ async function card(context: BrowserContext, entry: Card, theme: string) {
   await settle(page);
   const box = await target.boundingBox();
   if (!box) throw new Error(`cards/${entry.slug}: nothing to frame`);
-  // From its top, centered on it, as wide as it is (within limits)
+  // As wide as it is (within limits). On each side where it fits, centered,
+  // with the same gap either way; where it doesn't, from its own edge with
+  // no gap, running off the far side, so a margin never shows on one side only
   const width = Math.min(Math.max(box.width + 32, CARD.width), CARD_MAX_WIDTH);
   const height = (width * CARD.height) / CARD.width;
   const viewport = page.viewportSize()!;
-  // Wider than the frame: from its left edge, where its content starts
   const x = Math.min(
     Math.max(
-      box.width + 32 > width ? box.x - 16 : box.x + box.width / 2 - width / 2,
+      box.width + 32 <= width ? box.x + box.width / 2 - width / 2 : box.x,
       0,
     ),
     viewport.width - width,
   );
   const y = Math.max(
-    entry.middle ? box.y + box.height / 2 - height / 2 : box.y - 16,
+    entry.middle || box.height + 32 <= height
+      ? box.y + box.height / 2 - height / 2
+      : box.y,
     0,
   );
   const png = join(root, `.svelte-kit/docs-card-${theme}.png`);
@@ -1643,7 +1647,7 @@ async function main() {
     }
   }
   for (const entry of CARDS) {
-    if (only && `cards/${entry.slug}` !== only) continue;
+    if (only && only !== 'cards' && `cards/${entry.slug}` !== only) continue;
     for (const theme of ['light', 'dark'] as const) {
       const context = await browser.newContext({
         baseURL: base,
