@@ -286,22 +286,38 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Opened from a gauge color, or back from a colorway's page: its row in
   // view with the focus on it, once the dialog has opened (and Back has put
-  // the list back where it was), highlighted for a moment
+  // the list back where it was), highlighted for a moment. The first time,
+  // My Stash is still loading, and its lines make the rows above taller as
+  // it comes in, so the scroll waits for it (but not for long)
   onMount(() => {
     const key = untrack(() => highlight);
     if (!key) return;
     let fade: ReturnType<typeof setTimeout> | undefined;
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        rowButton(key)?.focus({ preventScroll: true });
-        rowOf(key)?.scrollIntoView({
-          block: 'center',
-          behavior: motion.reduced ? 'auto' : 'smooth',
-        });
-        fade = setTimeout(() => (marked = null), 2500);
-      }),
+    let gone = false;
+    const stashIn =
+      STASH_ON && myStash.signedIn && !myStash.known
+        ? Promise.race([
+            myStash.load().catch(() => {}),
+            new Promise((done) => setTimeout(done, 1500)),
+          ]).then(() => tick())
+        : Promise.resolve();
+    void stashIn.then(() =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (gone) return;
+          rowButton(key)?.focus({ preventScroll: true });
+          rowOf(key)?.scrollIntoView({
+            block: 'center',
+            behavior: motion.reduced ? 'auto' : 'smooth',
+          });
+          fade = setTimeout(() => (marked = null), 2500);
+        }),
+      ),
     );
-    return () => clearTimeout(fade);
+    return () => {
+      gone = true;
+      clearTimeout(fade);
+    };
   });
 
   function remove() {
