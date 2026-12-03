@@ -118,6 +118,17 @@ class DialogClass {
   /** Where the focus goes when the dialog closes, instead of back to what
    * opened it, as to a color the dialog just added. Null for the default. */
   finalFocus: (() => HTMLElement | null) | null = null;
+  /** Runs once when the dialog has closed (not when another replaces it), as
+   * a toast that would be out of reach behind it. Cleared whenever another
+   * dialog opens. */
+  afterClose: (() => void) | null = null;
+
+  /** Runs `afterClose`, once; the dialog calls it when it has closed */
+  runAfterClose = () => {
+    const run = this.afterClose;
+    this.afterClose = null;
+    run?.();
+  };
 
   /** Help laid over the open dialog (from a HelpIcon in it), in its place
    * with Back. The dialog's own content stays as it was underneath, hidden,
@@ -189,6 +200,7 @@ class DialogClass {
     this.escapeAction = null;
     this.beforeClose = null;
     this.finalFocus = null;
+    this.afterClose = null;
     this.direction = fromReturnable ? 'forward' : 'none';
 
     // Every dialog starts from the defaults, so nothing carries over from

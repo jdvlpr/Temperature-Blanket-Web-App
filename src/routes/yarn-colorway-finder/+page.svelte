@@ -216,7 +216,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     selecting = false;
     picks.clear();
     await tick();
-    selectButton?.focus();
+    // Not out from under the amount dialog an add opens
+    if (!dialog.opened) selectButton?.focus();
   }
 
   // Escape ends Select, unless it was closing a menu or dialog, or leaving a field
@@ -258,7 +259,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   async function addPicksToStash() {
-    const done = await addAllToStash(picks.colors);
+    const done = await addAllToStash(picks.colors, {
+      // Select's Actions is gone by the time it closes
+      finalFocus: () => selectButton ?? null,
+    });
     // A guest gets the sign-in prompt, and a full My Stash an error: the picks stay to try again
     if (done && !(done.refusedForLimit && !changedAny(done)))
       await endSelecting();

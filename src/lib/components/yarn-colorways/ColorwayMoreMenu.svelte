@@ -173,7 +173,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const copy = copies.find((c) => c.value === details.value);
     if (copy) copyColorwayText(copy.text);
     else if (details.value === 'stash')
-      void (owned ? removeFromStash(colorway) : addToStash(colorway));
+      void (owned ? removeFromStash(colorway) : addToStash(colorway, {}));
     else if (details.value === 'stash-amount') {
       if (entry)
         openStashAmount(

@@ -43,6 +43,7 @@ Back (the header's) returns to the search and drops the picks. -->
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { LoaderCircleIcon } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
+  import { askAddedAmount } from '#lib/utils/open-stash-amount.js';
 
   type YarnRef = { brandId: string; yarnId: string };
 
@@ -174,6 +175,7 @@ Back (the header's) returns to the search and drops the picks. -->
       leaveForSignIn();
       return;
     }
+    let addedIds: string[] = [];
     if (!picks.isEmpty) {
       busy = true;
       const done = await applyToStash({
@@ -184,9 +186,15 @@ Back (the header's) returns to the search and drops the picks. -->
       // An error (it said so) keeps the dialog and the picks to try again; a
       // guest is handled by leaveForSignIn
       if (!done) return;
+      addedIds = done.addedIds;
     }
-    // The page says where it landed once the dialog has closed
-    dialog.closeThen(() => onfinish?.(chosen));
+    // The page says where it landed once the dialog has closed, then the
+    // amount of what was added is asked (after the page has moved the focus,
+    // which then comes back there)
+    dialog.closeThen(() => {
+      onfinish?.(chosen);
+      void tick().then(() => askAddedAmount(addedIds));
+    });
   }
 </script>
 

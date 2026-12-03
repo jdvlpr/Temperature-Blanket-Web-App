@@ -19,6 +19,10 @@
 // on). The wording is in $lib/stash/messages.
 
 import { signInHref } from '#lib/accounts/redirect.js';
+import {
+  askAddedAmount,
+  type AskAmount,
+} from '#lib/utils/open-stash-amount.js';
 import StashSignIn from '#lib/components/modals/StashSignIn.svelte';
 import {
   STASH_SIGN_IN_MESSAGE,
@@ -122,6 +126,8 @@ const errorToast = (message: string) =>
 export async function runStash(
   change: () => Promise<StashResult>,
   describe: (done: StashDone) => string | null,
+  /** Then asks the amount of what was added; the toast waits for that dialog to close */
+  ask?: AskAmount,
 ): Promise<StashDone | null> {
   if (!myStash.signedIn) {
     promptStashSignIn();
@@ -142,7 +148,8 @@ export async function runStash(
   const done = result;
   if (done.refusedForLimit) errorToast(STASH_LIMIT_MESSAGE);
   const message = describe(done);
-  if (message) {
+  const show = () => {
+    if (!message) return;
     toast.trigger({
       message,
       action: changedAny(done)
@@ -163,16 +170,21 @@ export async function runStash(
           }
         : undefined,
     });
-  }
+  };
+  // Behind the amount dialog its Undo would be out of reach, so it waits
+  if (ask && askAddedAmount(done.addedIds, ask)) dialog.afterClose = show;
+  else show();
   return done;
 }
 
 export const addToStash = (
   color: Partial<Pick<Color, 'brandId' | 'yarnId' | 'hex' | 'name'>>,
+  ask?: AskAmount,
 ) =>
   runStash(
     () => myStash.add([stashRef(color)]),
     (done) => messageForAddOne(done, colorwayLabel(color)),
+    ask,
   );
 
 export const removeFromStash = (color: Color) =>
@@ -182,13 +194,14 @@ export const removeFromStash = (color: Color) =>
   );
 
 /** Add All to My Stash: the catalog colorways among a palette's colors; the rest are counted, not added */
-export function addAllToStash(colors: Color[]) {
+export function addAllToStash(colors: Color[], ask?: AskAmount) {
   const catalog = colors.filter(isStashable);
   const others = colors.length - catalog.length;
   return runStash(
     () => myStash.add(catalog.map(stashRef)),
     (done) =>
       messageForAddAll({ ...done, notCatalog: done.notCatalog + others }),
+    ask,
   );
 }
 

@@ -62,7 +62,11 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       <span class="font-bold">Change Color</span> and
       <span class="font-bold">Choose Colorways</span>, or on a color in a
       palette, press its <span class="font-bold">⋮</span> menu and choose
-      <span class="font-bold">Add to My Stash</span>. Colorways in My Stash show
+      <span class="font-bold">Add to My Stash</span>.
+      <span class="font-bold">Amount in My Stash</span> opens next, so you can
+      say how much you have, or press <span class="font-bold">Cancel</span> to
+      leave it for later (not in Change Color or Choose Colorways, which stay
+      open). Colorways in My Stash show
       <span class="font-bold">In My Stash</span>. To take one out, choose
       <span class="font-bold">Remove from My Stash</span>.
     </p>
@@ -82,8 +86,10 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
       <li>
         Press <span class="font-bold">Actions</span> in the toolbar (where
         <span class="font-bold">Select</span> was), then
-        <span class="font-bold">Add to My Stash</span>. To take colorways out,
-        pick them and choose
+        <span class="font-bold">Add to My Stash</span>.
+        <span class="font-bold">Set Amount</span> opens next for the colorways
+        just added (when they're all one yarn), to give them all one amount. To
+        take colorways out, pick them and choose
         <span class="font-bold">Remove from My Stash</span>, which shows when
         some of your picks are in it.
       </li>

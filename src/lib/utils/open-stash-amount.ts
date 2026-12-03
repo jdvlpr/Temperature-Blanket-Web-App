@@ -19,6 +19,7 @@
 
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
+import { addedAmountPrompt } from '#lib/stash/added-amount.js';
 import { dialog } from '#lib/state/page-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { myStash } from '#lib/storage/stash.svelte.js';
@@ -75,7 +76,11 @@ export function stashAmountProps(
   };
 }
 
-export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
+export function openStashAmount(
+  colorway: StashAmountTarget,
+  yarnName: string,
+  finalFocus?: () => HTMLElement | null,
+) {
   dialog.trigger({
     type: 'component',
     component: {
@@ -84,6 +89,40 @@ export function openStashAmount(colorway: StashAmountTarget, yarnName: string) {
     },
     options: { title: 'Amount in My Stash', size: 'small' },
   });
+  // After trigger, which clears it
+  if (finalFocus) dialog.finalFocus = finalFocus;
+}
+
+/** How to ask the amount after an add: where the focus goes once it's done */
+export type AskAmount = { finalFocus?: () => HTMLElement | null };
+
+/**
+ * Right after colorways go into My Stash, asks how much there is: Amount in My
+ * Stash for one, Set Amount for several of one yarn, nothing for several
+ * yarns. Never over an open dialog, which it would replace and lose what is
+ * in it. True when it opened.
+ */
+export function askAddedAmount(
+  addedIds: readonly string[],
+  { finalFocus }: AskAmount = {},
+): boolean {
+  if (dialog.opened) return false;
+  const prompt = addedAmountPrompt(myStash.entriesById(addedIds), addedIds);
+  if (!prompt) return false;
+  const first = prompt.kind === 'one' ? prompt.entry : prompt.entries[0];
+  const info = catalogYarnInfo(first.brandId, first.yarnId);
+  const yarnName = info ? `${info.brandName} · ${info.yarnName}` : '';
+  if (prompt.kind === 'one')
+    openStashAmount(prompt.entry, yarnName, finalFocus);
+  else
+    openStashAmounts({
+      colorways: prompt.entries,
+      kind: 'amount',
+      yarnName,
+      defaultSkein: info?.skein,
+      finalFocus,
+    });
+  return true;
 }
 
 /**

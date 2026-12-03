@@ -435,6 +435,8 @@ export type StashDone = {
   notCatalog: number;
   /** Not added because My Stash holds STASH_LIMIT */
   refusedForLimit: number;
+  /** The entries this change made (none for an undo) */
+  addedIds: string[];
 };
 
 export type StashAmountResult =
@@ -560,6 +562,12 @@ class MyStashState {
     }
     return map;
   });
+
+  /** The live entries with these ids, in My Stash's order (those just added, say) */
+  entriesById(ids: readonly string[]): StashEntry[] {
+    const want = new Set(ids);
+    return this.entries.filter((e) => want.has(e.entryId));
+  }
 
   /**
    * The entry for a colorway (a catalog colorway, or a palette color from an
@@ -768,6 +776,7 @@ class MyStashState {
       alreadyThere: 0,
       notCatalog,
       refusedForLimit: 0,
+      addedIds: [],
     };
     const removedEntries: StashEntry[] = [];
     const addedIds: string[] = [];
@@ -822,7 +831,7 @@ class MyStashState {
     );
 
     const undo = () => this.undoChange(owner, addedIds, removedEntries);
-    return { ...done, undo };
+    return { ...done, addedIds: [...addedIds], undo };
   }
 
   /**
@@ -943,6 +952,7 @@ class MyStashState {
       alreadyThere: 0,
       notCatalog: 0,
       refusedForLimit: 0,
+      addedIds: [],
     };
     // An Undo tapped after signing out (or into another account) would write
     // the old account's entries back and show them, so it does nothing then

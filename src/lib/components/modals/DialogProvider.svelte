@@ -256,6 +256,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (dialog.opened) untrack(resetDrag);
   });
 
+  // Once closed (not replaced by another dialog), what waited for it
+  $effect(() => {
+    if (!dialog.opened) untrack(dialog.runAfterClose);
+  });
+
   /** A press on a control in the top bar (Back, Close) isn't a drag */
   function onControl(target: EventTarget | null) {
     return Boolean(

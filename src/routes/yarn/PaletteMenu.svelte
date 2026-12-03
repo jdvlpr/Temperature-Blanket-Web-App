@@ -177,8 +177,8 @@ open in the panel, with a Back button to it. -->
   // The panel closes first: its toast, with Undo, can't be reached behind it
   function addAllToMyStash() {
     const colors = colorsNow();
-    dialog.close();
-    void addAllToStash(colors);
+    // Once closed, so the amount dialog can open in its place
+    dialog.closeThen(() => void addAllToStash(colors, {}));
   }
 
   // A new project in the planner, with these colors on its Temperature gauge

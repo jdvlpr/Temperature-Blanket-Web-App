@@ -387,7 +387,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                             value: 'add-all-to-stash',
                             label: 'Add All to My Stash',
                             icon: PackagePlusIcon,
-                            onselect: () => void addAllToStash(colors),
+                            onselect: () => void addAllToStash(colors, {}),
                           },
                         ]
                       : []),

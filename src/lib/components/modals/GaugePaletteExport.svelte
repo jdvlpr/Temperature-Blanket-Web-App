@@ -53,8 +53,8 @@ them. -->
   function addAllToMyStash() {
     if (!gauge) return;
     const colors = $state.snapshot(gauge.colors);
-    dialog.close();
-    void addAllToStash(colors);
+    // Once closed, so the amount dialog can open in its place
+    dialog.closeThen(() => void addAllToStash(colors, {}));
   }
 
   let saving = $state(false);
