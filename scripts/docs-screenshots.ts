@@ -1249,6 +1249,38 @@ const CARDS: Card[] = [
     },
   },
   {
+    slug: 'yarn-needed',
+    // The Yarn Needed dialog with a test swatch weighed: each colorway's
+    // amount (signed out, so without My Stash's column)
+    open: async (page) => {
+      // Narrower, so the whole dialog (amounts on its right) fits the frame
+      await page.setViewportSize({ width: 860, height: 1400 });
+      // Real colorways, so the list names yarn, not hex codes
+      await shot('match-your-yarn/choose-colorways')(page);
+      await dialog(page).getByRole('button', { name: 'Save' }).click();
+      await settle(page);
+      await page
+        .locator('#page-section-gauges')
+        .getByRole('button', { name: 'Preview' })
+        .click();
+      await settle(page);
+      const section = page.locator('#page-section-preview');
+      await section
+        .getByRole('button', { name: /^Add Test Swatch/ })
+        .first()
+        .click();
+      const yarn = dialog(page);
+      await yarn.locator('#yarn-test-weight').fill('5');
+      await yarn.getByRole('button', { name: 'Save' }).click();
+      await yarn.getByTestId('yarn-test-summary').waitFor();
+      await yarn
+        .getByRole('list', { name: 'Yarn needed by colorway' })
+        .waitFor();
+      await settle(page);
+      return yarn;
+    },
+  },
+  {
     slug: 'knit-along-all-year',
     open: shot('knit-along-all-year/future-days'),
   },
