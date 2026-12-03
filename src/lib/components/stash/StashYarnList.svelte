@@ -31,14 +31,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // The search and sort stay while a yarn's screen is open, so Back finds the
   // list as it was left
-  const view = $state<{ search: string; sort: StashYarnSort }>({
+  // Kept until the page reloads
+  const view = $state<{
+    search: string;
+    sort: StashYarnSort;
+    /** A yarn weight's name, or '' for any */
+    weight: string;
+    missingAmounts: boolean;
+  }>({
     search: '',
     sort: 'name',
+    weight: '',
+    missingAmounts: false,
   });
 </script>
 
 <script lang="ts">
   import CollectionToolbar from '#lib/components/CollectionToolbar.svelte';
+  import type { ListFilter } from '#lib/components/buttons/ListOptions.svelte';
+  import { ALL_YARN_WEIGHTS } from '#lib/constants/color-constants.js';
+  import { preferences } from '#lib/storage/preferences.svelte.js';
   import Spinner from '#lib/components/Spinner.svelte';
   import {
     CARD_BOX,
@@ -57,8 +69,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/storage/stash.svelte.js';
   import { FILTERS_FROM, matchesSearch } from '#lib/utils/collection-filter.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
-  import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
-  import { ChevronRightIcon, PackageIcon, PlusIcon } from '@lucide/svelte';
+  import {
+    catalogYarnInfo,
+    hasNoAmount,
+    stashYarnGrams,
+    stashYarnSummary,
+  } from '#lib/utils/stash-yarn.js';
+  import {
+    ChevronRightIcon,
+    PackageIcon,
+    PlusIcon,
+    ScaleIcon,
+    WeightIcon,
+  } from '@lucide/svelte';
   import { resolve } from '$app/paths';
   import { tick } from 'svelte';
 
@@ -84,6 +107,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const SORTS = [
     { value: 'name', label: 'Name', details: 'Brand, then yarn, A to Z' },
     { value: 'recent', label: 'Recently Added', details: 'Newest first' },
+    {
+      value: 'colorways',
+      label: 'Most Colorways',
+      details: 'Most colorways in My Stash first',
+    },
+    {
+      value: 'amount',
+      label: 'Most Yarn by Weight',
+      details: 'Most grams first; yarn with no amount last',
+    },
   ] as const satisfies readonly {
     value: StashYarnSort;
     label: string;
@@ -91,21 +124,82 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }[];
 
   const total = $derived(myStash.yarns.length);
-  const yarns = $derived(sortStashYarns(myStash.yarns, view.sort));
+  const weightOf = (yarn: StashYarn) =>
+    catalogYarnInfo(yarn.brandId, yarn.yarnId)?.weightName ?? '';
+  const yarns = $derived(
+    sortStashYarns(myStash.yarns, view.sort, (yarn) =>
+      stashYarnGrams(yarn, preferences.value.skeinSizes),
+    ),
+  );
+  // The weights in My Stash, thinnest first
+  const weights = $derived<string[]>(
+    ALL_YARN_WEIGHTS.map((weight): string => weight.name).filter((name) =>
+      myStash.yarns.some((yarn) => weightOf(yarn) === name),
+    ),
+  );
+  // A weight no longer in My Stash starts over
+  $effect(() => {
+    if (view.weight && catalogReady && !weights.includes(view.weight))
+      view.weight = '';
+  });
+  const filtering = $derived(
+    !!view.search.trim() || !!view.weight || view.missingAmounts,
+  );
   const shown = $derived(
-    view.search.trim()
-      ? yarns.filter((yarn) =>
+    yarns.filter(
+      (yarn) =>
+        (!view.weight || weightOf(yarn) === view.weight) &&
+        (!view.missingAmounts || yarn.colorways.some(hasNoAmount)) &&
+        (!view.search.trim() ||
           matchesSearch(view.search, [
             yarn.brandName,
             yarn.yarnName,
             ...yarn.colorways.map((colorway) => colorway.name),
-          ]),
-        )
-      : yarns,
+          ])),
+    ),
   );
   const showFilters = $derived(
-    total > FILTERS_FROM || !!view.search || view.sort !== 'name',
+    total > FILTERS_FROM || filtering || view.sort !== 'name',
   );
+
+  // Yarn Weight and Missing Amounts, in the View menu's Filter section
+  const filters = $derived<ListFilter[]>([
+    ...(weights.length > 1 || view.weight
+      ? [
+          {
+            kind: 'choice' as const,
+            label: 'Yarn Weight',
+            icon: WeightIcon,
+            current: view.weight,
+            choices: [
+              { value: '', label: 'Any Weight' },
+              ...weights.map((name) => ({ value: name, label: name })),
+            ],
+            onchoose: (value: string) => (view.weight = value),
+          },
+        ]
+      : []),
+    {
+      kind: 'toggle' as const,
+      label: 'Missing Amounts',
+      icon: ScaleIcon,
+      checked: view.missingAmounts,
+      onchange: (checked: boolean) => (view.missingAmounts = checked),
+    },
+  ]);
+  const chips = $derived([
+    ...(view.weight
+      ? [{ label: view.weight, remove: () => (view.weight = '') }]
+      : []),
+    ...(view.missingAmounts
+      ? [
+          {
+            label: 'Missing Amounts',
+            remove: () => (view.missingAmounts = false),
+          },
+        ]
+      : []),
+  ]);
 
   // Swatches that fit on one line: fewer on phones (320px)
   const PHONE_SWATCHES = 7;
@@ -242,6 +336,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     sortOptions={SORTS}
     sort={view.sort}
     onsort={(chosen) => (view.sort = chosen)}
+    pageFilters={filters}
+    pageChips={chips}
     {showFilters}
   >
     {#snippet actions()}
@@ -249,7 +345,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/snippet}
   </CollectionToolbar>
   <p class="text-surface-700-300 text-sm" aria-live="polite">
-    {#if view.search.trim()}
+    {#if filtering}
       {shown.length.toLocaleString()} of {total.toLocaleString()}
       {total === 1 ? 'yarn' : 'yarns'}
     {/if}
@@ -294,7 +390,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {:else}
     <div class="bg-warning-500/20 card my-2 w-full p-4">
       <p>No Matching Yarn</p>
-      <p class="text-sm">Try a different brand, yarn or colorway name</p>
+      <p class="text-sm">
+        {view.weight || view.missingAmounts
+          ? 'Try a different search, or turn a filter off'
+          : 'Try a different brand, yarn or colorway name'}
+      </p>
     </div>
   {/if}
 {/if}

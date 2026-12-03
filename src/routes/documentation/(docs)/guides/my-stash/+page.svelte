@@ -134,9 +134,16 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <p>
       <span class="font-bold">My Library</span>,
       <span class="font-bold">Stash</span>
-      lists your yarns, each with swatches of their colorways in My Stash. Sort them
-      by name or by <span class="font-bold">Recently Added</span>. Press a yarn
-      to see only its colorways in My Stash. There, press
+      lists your yarns, each with swatches of their colorways in My Stash. The
+      <span class="font-bold">View</span> menu sorts them by name,
+      <span class="font-bold">Recently Added</span>,
+      <span class="font-bold">Most Colorways</span> or
+      <span class="font-bold">Most Yarn by Weight</span>, and its filters show
+      only one <span class="font-bold">Yarn Weight</span> or only yarns
+      <span class="font-bold">Missing Amounts</span>. Press a yarn to see only
+      its colorways in My Stash; its View menu sorts them the same ways, with
+      <span class="font-bold">Color</span> in place of Most Colorways, and the
+      sort you choose stays as you open other yarns. There, press
       <span class="font-bold">Choose Colorways</span> to check off more or
       uncheck some, or press <span class="font-bold">Select</span> to pick
       colorways, then choose <span class="font-bold">Actions</span>: remove

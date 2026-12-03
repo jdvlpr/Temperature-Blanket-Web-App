@@ -465,18 +465,34 @@ const collator = new Intl.Collator('en', {
   numeric: true,
 });
 
-export type StashYarnSort = 'name' | 'recent';
+export type StashYarnSort = 'name' | 'recent' | 'colorways' | 'amount';
 
-/** Yarns by brand then yarn name A to Z (`name`), or newest addition first (`recent`). */
+/**
+ * Yarns by brand then yarn name A to Z (`name`), newest addition first
+ * (`recent`), most colorways first (`colorways`), or most yarn first
+ * (`amount`: by `gramsOf`, yarns with none known last). Ties go by name.
+ */
 export function sortStashYarns(
   yarns: StashYarn[],
   by: StashYarnSort,
+  gramsOf?: (yarn: StashYarn) => number | null,
 ): StashYarn[] {
+  const byName = (a: StashYarn, b: StashYarn) =>
+    collator.compare(a.brandName, b.brandName) ||
+    collator.compare(a.yarnName, b.yarnName);
+  if (by === 'amount') {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
+    const grams = new Map(yarns.map((yarn) => [yarn, gramsOf?.(yarn) ?? null]));
+    return [...yarns].sort(
+      (a, b) => (grams.get(b) ?? -1) - (grams.get(a) ?? -1) || byName(a, b),
+    );
+  }
   return [...yarns].sort((a, b) =>
     by === 'recent'
       ? b.addedAt - a.addedAt
-      : collator.compare(a.brandName, b.brandName) ||
-        collator.compare(a.yarnName, b.yarnName),
+      : by === 'colorways'
+        ? b.colorways.length - a.colorways.length || byName(a, b)
+        : byName(a, b),
   );
 }
 

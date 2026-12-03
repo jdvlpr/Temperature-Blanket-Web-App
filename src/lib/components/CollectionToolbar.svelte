@@ -21,7 +21,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   side by side on wide screens (a menu can't hold a text field). The rest is
   one View menu (ListOptions): Sort (Popular's period as a submenu, `submenu`),
   Display (Show as list), then Filter: Show (`statuses`) and Pattern Type as
-  submenus, and Clear Filters. Those filters show as removable chips under
+  submenus, the page's own (`pageFilters`, `pageChips`), and Clear Filters. Those filters show as removable chips under
   the row while on, and count on the button ("View · 2"). With `starred`
   bound (the Gallery, signed in), a Starred toggle comes first: only the
   pages starred, apart from the filters (no chip, not counted, nor cleared:
@@ -73,6 +73,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     viewMenu = true,
     showFilters = true,
     disabled = false,
+    pageFilters = [],
+    pageChips = [],
     onchange,
     actions,
   }: {
@@ -108,6 +110,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** Off for short lists: just Display and the actions */
     showFilters?: boolean;
     disabled?: boolean;
+    /** The page's own filters, after Show and Pattern Type (My Stash's Yarn
+     * Weight and Missing Amounts); the page filters the list */
+    pageFilters?: readonly ListFilter[];
+    /** A chip for each of the page's own filters that's on */
+    pageChips?: readonly { label: string; remove: () => void }[];
     /** Any search or filter changed (not sort or view) */
     onchange?: () => void;
     /** The page's buttons, at the end of the row, e.g. New Project */
@@ -170,6 +177,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           },
         ]
       : []),
+    ...pageFilters,
   ]);
 
   // Yarn shows on the page, so it has no chip (as the finder's)
@@ -192,6 +200,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           },
         ]
       : []),
+    ...pageChips,
   ]);
 </script>
 

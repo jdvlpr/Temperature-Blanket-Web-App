@@ -27,7 +27,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
   With `pick` it picks colors (Get Colors › My Library › Stash): Back is a
   button (`onback`), every colorway is a checkbox, ones no longer listed too,
   and there's no Choose Colorways, Select or Remove.
+  The sort and Show as list are shared by every yarn's page, so opening
+  another yarn shows it the same way (kept until the page reloads).
 -->
+<script lang="ts" module>
+  import type { PageLayout } from '#lib/types/page-types.js';
+  import type { StashColorwaySort } from '#lib/utils/stash-yarn.js';
+
+  const view = $state<{ sort: StashColorwaySort; layout: PageLayout }>({
+    sort: 'name',
+    layout: 'grid',
+  });
+</script>
+
 <script lang="ts">
   import ListOptions from '#lib/components/buttons/ListOptions.svelte';
   import MoreMenu from '#lib/components/buttons/MoreMenu.svelte';
@@ -61,7 +73,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { stashListHref } from '#lib/stash/yarn-key.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { myStash, type StashColorway } from '#lib/storage/stash.svelte.js';
-  import type { PageLayout } from '#lib/types/page-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     openStashAmount,
@@ -70,7 +81,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/open-stash-amount.js';
   import { openStashSelect } from '#lib/utils/open-stash-select.js';
   import { loadStash, runStash } from '#lib/utils/stash-actions.js';
-  import { catalogYarnInfo, stashYarnSummary } from '#lib/utils/stash-yarn.js';
+  import {
+    catalogYarnInfo,
+    sortStashColorways,
+    STASH_COLORWAY_SORTS,
+    stashYarnSummary,
+  } from '#lib/utils/stash-yarn.js';
   import {
     ArrowLeftIcon,
     CheckCheckIcon,
@@ -105,7 +121,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onback?: () => void;
   } = $props();
 
-  let layout = $state<PageLayout>('grid');
   let heading = $state<HTMLElement>();
 
   const yarn = $derived(
@@ -123,12 +138,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
         ? catalogYarnInfo(brandId, yarnId)
         : undefined,
   );
+  // In the chosen sort; ones no longer listed too, in their own section
+  const sorted = $derived(
+    sortStashColorways(
+      yarn?.colorways ?? [],
+      view.sort,
+      preferences.value.skeinSizes,
+    ),
+  );
   const listed = $derived(
-    (yarn?.colorways ?? [])
+    sorted
       .filter((colorway) => colorway.listed && colorway.colorway)
       .map((colorway) => colorway.colorway as Color),
   );
-  const notListed = $derived((yarn?.colorways ?? []).filter((c) => !c.listed));
+  const notListed = $derived(sorted.filter((c) => !c.listed));
   const name = $derived(info ? `${info.brandName} · ${info.yarnName}` : '');
 
   /** A colorway the catalog no longer lists, as a color to pick: its saved name and hex */
@@ -510,7 +533,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {@render editButton('Add Colorways')}
       {/if}
       {#if listed.length}
-        <ListOptions bind:layout fillOption />
+        <ListOptions
+          sorts={STASH_COLORWAY_SORTS}
+          sort={view.sort}
+          onsort={(chosen) => (view.sort = chosen)}
+          bind:layout={view.layout}
+          fillOption
+        />
       {/if}
       {#if !pick && yarn}
         <span class="grid *:col-start-1 *:row-start-1">
@@ -560,7 +589,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
     {#if listed.length}
       <section class="flex flex-col gap-2" aria-label="Colorways in My Stash">
-        {#if layout === 'grid'}
+        {#if view.layout === 'grid'}
           <ColorwayCards
             colorways={listed}
             showStashBadge={false}
