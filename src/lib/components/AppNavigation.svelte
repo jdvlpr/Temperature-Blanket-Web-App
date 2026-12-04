@@ -46,7 +46,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     LayoutGridIcon,
     LibraryBigIcon,
     NotebookPenIcon,
-    SmartphoneIcon,
     ThermometerSunIcon,
     TriangleAlertIcon,
   } from '@lucide/svelte';
@@ -225,10 +224,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#if testFlightInvite.value}
       <button
         type="button"
-        class="btn preset-tonal-surface mb-3 justify-start"
+        class="rounded-container bg-surface-100-900 hover:bg-surface-200-800 mb-3 flex items-center gap-3 p-3 text-left font-medium transition-colors"
         onclick={openTestFlightInvite}
       >
-        <SmartphoneIcon aria-hidden="true" />
+        <!-- The app's icon as on a home screen: its mark on a white tile -->
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-[22%] bg-white p-0.5 ring-1 ring-black/10"
+        >
+          <img
+            src="/images/apple-icon-180.png"
+            alt=""
+            width="180"
+            height="180"
+            class="size-full"
+          />
+        </span>
         Try the iPhone App
       </button>
     {/if}
