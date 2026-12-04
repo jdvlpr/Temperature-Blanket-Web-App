@@ -22,6 +22,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { SMALL_LINK } from '#lib/constants/class-constants.js';
   import { VERSION_7_POST_HREF } from '#lib/constants/version-7-post.js';
   import { alignIconInk } from '#lib/state/attachments/align-icon-ink.js';
+  import {
+    openTestFlightInvite,
+    testFlightInvite,
+  } from '#lib/accounts/testflight-invite.svelte.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { project } from '#lib/state/project-state.svelte.js';
   import {
@@ -215,6 +219,28 @@ If not, see <https://www.gnu.org/licenses/>. -->
   help as a list, then about the site as a row that wraps. The row takes the
   sidebar's width rather than setting it -->
   <div class="mt-auto flex flex-col gap-1 self-stretch">
+    <!-- The iPhone app's TestFlight invite, for whoever is invited, also after
+    the note at the top of the page is closed -->
+    {#if testFlightInvite.value}
+      <button
+        type="button"
+        class="rounded-container border-surface-200-800 hover:preset-tonal-surface mx-3 mb-3 flex items-center gap-3 border p-2 text-left text-sm"
+        onclick={openTestFlightInvite}
+      >
+        <span
+          class="flex size-8 shrink-0 items-center justify-center rounded-[22%] bg-white p-0.5 ring-1 ring-black/10"
+        >
+          <img
+            src="/images/apple-icon-180.png"
+            alt=""
+            width="180"
+            height="180"
+            class="size-full"
+          />
+        </span>
+        Try the iPhone App
+      </button>
+    {/if}
     <div class={SMALL_LIST}>
       <a
         href="/documentation"

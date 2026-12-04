@@ -16,20 +16,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- Invites someone who uses the website on an iPhone to try the app's test
 version (TestFlight); the server decides who ($lib/server/testflight-invite).
 A note at the top of every page until closed or followed, which the synced
-`testFlightInvite` preference remembers. The site's admins always see it, and
-closing it hides it only until the next page load, so they can check it.
-Mounted once, in the root layout. -->
-
-<script lang="ts" module>
-  // Asked once per account and page load
-  type Invite = { url: string; admin: boolean } | null;
-  const asked: Record<string, Promise<Invite>> = {};
-</script>
+`testFlightInvite` preference remembers; the sidebar's card offers it after.
+The site's admins always see it, and closing it hides it only until the next
+page load, so they can check it. Mounted once, in the root layout, which asks
+for the invite ($lib/accounts/testflight-invite). -->
 
 <script lang="ts">
   import { browser } from '$app/env';
   import { page } from '$app/state';
   import { account } from '#lib/accounts/summary.svelte.js';
+  import {
+    askTestFlightInvite,
+    closeTestFlightNote,
+    testFlightInvite,
+  } from '#lib/accounts/testflight-invite.svelte.js';
+  import TestFlightInviteText from '#lib/components/TestFlightInviteText.svelte';
   import {
     BTN_PRIMARY,
     BTN_SECONDARY,
@@ -42,40 +43,26 @@ Mounted once, in the root layout. -->
 
   const frame = browser && isThumbnailFrame();
 
-  let invite: Invite = $state(null);
   // An admin's close, for this page load only
   let closedHere = $state(false);
 
   $effect(() => {
     const userId = account.summary?.id;
-    invite = null;
+    testFlightInvite.value = null;
     if (!browser || frame || !userId) return;
-    if (preferences.value.testFlightInvite === 'closed') return;
-    asked[userId] ??= ask();
     let current = true;
-    void asked[userId].then((found) => {
-      if (current) invite = found;
+    void askTestFlightInvite(userId).then((found) => {
+      if (current) testFlightInvite.value = found;
     });
     return () => (current = false);
   });
 
-  async function ask(): Promise<Invite> {
-    try {
-      const response = await fetch('/api/account/testflight-invite');
-      if (!response.ok) return null;
-      const body = await response.json();
-      return body?.invite && typeof body.url === 'string'
-        ? { url: body.url, admin: body.admin === true }
-        : null;
-    } catch {
-      return null;
-    }
+  function close() {
+    closeTestFlightNote();
+    closedHere = true;
   }
 
-  function close() {
-    if (invite?.admin) closedHere = true;
-    else preferences.value.testFlightInvite = 'closed';
-  }
+  let invite = $derived(testFlightInvite.value);
 
   let shown = $derived(
     !!invite &&
@@ -95,30 +82,7 @@ Mounted once, in the root layout. -->
       aria-labelledby="testflight-invite-title"
       transition:fly={{ y: -40, duration: motionDuration(250) }}
     >
-      <div class="flex items-start gap-3">
-        <!-- The app's icon as on a home screen: its mark on a white tile -->
-        <div
-          class="flex size-12 shrink-0 items-center justify-center rounded-[22%] bg-white p-1 ring-1 ring-black/10"
-        >
-          <img
-            src="/images/apple-icon-180.png"
-            alt=""
-            width="180"
-            height="180"
-            class="size-full"
-          />
-        </div>
-        <div class="flex min-w-0 flex-col gap-1">
-          <h2 id="testflight-invite-title" class="text-base font-bold">
-            Try the new iPhone app early
-          </h2>
-          <p class="text-sm">
-            We're testing a free Temperature Blanket app for iPhone, and you're
-            invited. It installs through TestFlight, Apple's free app for trying
-            apps before they're in the App Store.
-          </p>
-        </div>
-      </div>
+      <TestFlightInviteText titleId="testflight-invite-title" />
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" class={BTN_SECONDARY} onclick={close}
           >No Thanks</button
