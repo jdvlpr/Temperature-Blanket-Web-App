@@ -18,6 +18,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { PUBLIC_MICROSOFT_CLARITY_ID } from '$app/env/public';
   import DialogProvider from '#lib/components/modals/DialogProvider.svelte';
   import LegacyMigrationError from '#lib/components/modals/LegacyMigrationError.svelte';
+  import TestFlightInvite from '#lib/components/TestFlightInvite.svelte';
   import ToastProvider from '#lib/components/ToastProvider.svelte';
   import AccountSync from '#lib/components/sync/AccountSync.svelte';
   import {
@@ -201,6 +202,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <DialogProvider />
 
 <AccountSync />
+<TestFlightInvite />
 
 <style>
   @keyframes fade-in {

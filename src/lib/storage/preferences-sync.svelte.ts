@@ -43,6 +43,7 @@ const DEFAULTS: Record<SyncedPreferenceKey, unknown> = {
   defaultYarn: '',
   skeinSizes: {},
   yarnWeightUnit: 'g',
+  testFlightInvite: '',
   'theme.id': 'classic',
   'theme.mode': 'system',
   'theme.roundness': 'pill',
@@ -90,6 +91,8 @@ function getValue(key: SyncedPreferenceKey): unknown {
   if (key === 'defaultYarn') return preferences.value.defaultYarn ?? '';
   if (key === 'skeinSizes') return preferences.value.skeinSizes ?? {};
   if (key === 'yarnWeightUnit') return preferences.value.yarnWeightUnit ?? 'g';
+  if (key === 'testFlightInvite')
+    return preferences.value.testFlightInvite ?? '';
   const { group, field } = groupOf(key);
   const values = preferences.value[group] as
     Record<string, unknown> | undefined;
@@ -102,6 +105,8 @@ function setValue(key: SyncedPreferenceKey, value: unknown) {
     preferences.value.skeinSizes = value as SkeinSizes;
   else if (key === 'yarnWeightUnit')
     preferences.value.yarnWeightUnit = value as 'g' | 'oz';
+  else if (key === 'testFlightInvite')
+    preferences.value.testFlightInvite = value as '' | 'closed';
   else {
     const { group, field } = groupOf(key);
     const values = preferences.value[group] as

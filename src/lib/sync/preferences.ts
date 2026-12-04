@@ -31,6 +31,8 @@ export const SYNCED_PREFERENCE_KEYS = [
   'skeinSizes',
   // The weight Yarn Needed shows (g or oz), apart from the weather's units
   'yarnWeightUnit',
+  // 'closed' once the iPhone app's TestFlight invite is closed or followed
+  'testFlightInvite',
   'theme.id',
   'theme.mode',
   'theme.roundness',
@@ -55,6 +57,7 @@ export type PreferencesUpload = Partial<
 // lists in page-constants reference
 const ALLOWED: Partial<Record<SyncedPreferenceKey, readonly unknown[]>> = {
   yarnWeightUnit: ['g', 'oz'],
+  testFlightInvite: ['', 'closed'],
   'theme.id': [
     'classic',
     'crimson',
