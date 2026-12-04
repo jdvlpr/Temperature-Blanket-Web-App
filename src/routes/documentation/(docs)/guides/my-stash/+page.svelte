@@ -78,8 +78,10 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     <li>
       Check every colorway to add. Select starts with nothing picked, and each
       one you check shows its number. The
-      <span class="font-bold">Actions</span> button counts them, like "Actions (3)".
-      Your picks stay as you scroll or change filters.
+      <span class="font-bold">Actions</span> button counts them, like "Actions
+      (3)". Your picks stay as you scroll or change filters. To check a run of
+      them, click the first and hold <kbd class="kbd">Shift</kbd> as you click the
+      last. Shift-clicking after an uncheck unchecks the run instead.
     </li>
     <li>
       Press <span class="font-bold">Actions</span> in the toolbar (where
@@ -123,8 +125,8 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     </li>
     <li>
       That yarn's colorways open in the same dialog. Check the ones to keep
-      track of and press <span class="font-bold">Done</span>. Your Stash list
-      shows the yarn.
+      track of (<kbd class="kbd">Shift</kbd>-click to check a run of them) and
+      press <span class="font-bold">Done</span>. Your Stash list shows the yarn.
     </li>
   </ol>
   <p>

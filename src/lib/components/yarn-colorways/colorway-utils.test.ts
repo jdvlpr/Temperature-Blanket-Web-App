@@ -9,6 +9,8 @@ import {
   MIN_CLOSE_MATCHES,
   sortColorways,
   withDeltas,
+  colorwayKey,
+  rangeToggles,
 } from './colorway-utils';
 
 describe('iconColorOn', () => {
@@ -158,5 +160,41 @@ describe('checkboxLabel', () => {
   });
   it('says which pick it is', () => {
     expect(checkboxLabel(teal, 2)).toBe('Teal, Malabrigo Rios, picked 2');
+  });
+});
+
+describe('rangeToggles', () => {
+  const list: Color[] = ['A', 'B', 'C', 'D', 'E'].map((name) => ({
+    name,
+    hex: '#000000',
+  }));
+  const key = (i: number) => colorwayKey(list[i]);
+  const names = (r: ReturnType<typeof rangeToggles>) =>
+    r?.toggle.map((c) => c.name);
+
+  it('checks the run from a checked anchor, either way, skipping ones already checked', () => {
+    const on = new Set(['B', 'D']);
+    const isSelected = (c: Color) => on.has(c.name!);
+    expect(names(rangeToggles(list, key(1), list[4], isSelected))).toEqual([
+      'C',
+      'E',
+    ]);
+    expect(rangeToggles(list, key(3), list[0], isSelected)?.select).toBe(true);
+    expect(names(rangeToggles(list, key(3), list[0], isSelected))).toEqual([
+      'A',
+      'C',
+    ]);
+  });
+
+  it('unchecks the run when the anchor was unchecked', () => {
+    const on = new Set(['B', 'C', 'D']);
+    const r = rangeToggles(list, key(0), list[3], (c) => on.has(c.name!));
+    expect(r?.select).toBe(false);
+    expect(names(r)).toEqual(['B', 'C', 'D']);
+  });
+
+  it('is an ordinary click when the anchor is gone or is the one clicked', () => {
+    expect(rangeToggles(list, 'gone', list[2], () => false)).toBeNull();
+    expect(rangeToggles(list, key(2), list[2], () => false)).toBeNull();
   });
 });

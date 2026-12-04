@@ -25,7 +25,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   With `selection`, each row (but its ⋮ menu) is one toggle button (or, for
   `selection.checkbox`, a checkbox), led by a circle that's checked when it's
-  selected (with its pick number, if the selection has them).
+  selected (with its pick number, if the selection has them). As checkboxes,
+  Shift-click checks or unchecks the run from the one clicked before (RangeSelect).
 
   With View › Space between on, each row is its own card, apart from the next.
 -->
@@ -34,6 +35,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import type { Color } from '#lib/types/yarn-types.js';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
   import SelectCheck from './SelectCheck.svelte';
+  import { RangeSelect } from './range-select.svelte.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
   import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
   import {
@@ -78,6 +80,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (STASH_ON) loadStash();
   });
   let filled = $derived(fillWithColor.on);
+  // Shift-click checks or unchecks the run from the one clicked before
+  const range = new RangeSelect();
   let isSpaced = $derived(spaced('list'));
   // Apart, each row is a card, rounded and bordered on its own (its
   // background is added only where a selected row's tint isn't)
@@ -187,7 +191,8 @@ toggle button) rounds like a card. -->
             ? 'hover-on-color'
             : 'hover:bg-surface-200-800/50'} flex min-w-0 flex-1 cursor-pointer items-center gap-3 p-2 text-left {ROW_FOCUS}"
           {...selectionAttrs(selection, colorway, selected)}
-          onclick={() => selection.ontoggle(colorway)}
+          onclick={(event) =>
+            range.click(event, colorway, colorways, selection)}
           data-row-toggle
         >
           <SelectCheck
@@ -235,3 +240,6 @@ toggle button) rounds like a card. -->
     {/if}
   {/each}
 </ul>
+{#if selection?.checkbox}
+  <p class="sr-only" aria-live="polite">{range.announcement}</p>
+{/if}

@@ -27,6 +27,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   With `selection`, each card (but its ⋮ menu) is one toggle button (or, for
   `selection.checkbox`, a checkbox), led by a circle that's checked when it's
   selected (with its pick number, if the selection has them), beside the swatch.
+  As checkboxes, Shift-click checks or unchecks the run from the one clicked
+  before (RangeSelect).
 
   With View › Space between off, the cards meet in one block (`joined-grid`).
 -->
@@ -34,6 +36,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import type { Color } from '#lib/types/yarn-types.js';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
   import SelectCheck from './SelectCheck.svelte';
+  import { RangeSelect } from './range-select.svelte.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
   import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
   import {
@@ -76,6 +79,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }: Props = $props();
 
   let filled = $derived(fillWithColor.on);
+  // Shift-click checks or unchecks the run from the one clicked before
+  const range = new RangeSelect();
   let joined = $derived(!spaced('grid'));
   // Joined, a card is a square in the block, with no border of its own
   let cardClass = $derived(joined ? '' : 'card border');
@@ -205,7 +210,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
             ? 'hover-on-color'
             : 'hover:bg-surface-200-800/50'}"
           {...selectionAttrs(selection, colorway, selected)}
-          onclick={() => selection.ontoggle(colorway)}
+          onclick={(event) =>
+            range.click(event, colorway, colorways, selection)}
         >
           <!-- Room at the end for the ⋮ menu, which isn't part of the toggle -->
           <span class="mb-1 flex h-12 items-center gap-1 pr-12">
@@ -265,3 +271,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   {/each}
 </ul>
+{#if selection?.checkbox}
+  <p class="sr-only" aria-live="polite">{range.announcement}</p>
+{/if}

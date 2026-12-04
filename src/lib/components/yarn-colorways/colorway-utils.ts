@@ -20,6 +20,34 @@ export type ColorwaySelection = {
   pickNumber?: (colorway: Color) => number | undefined;
 };
 
+/**
+ * Shift-click in a list of checkboxes: every colorway from the anchor (the one
+ * clicked before) to the one clicked now, either way round, takes the anchor's
+ * state (checked or not), as in a mail app. Returns the ones that need a
+ * toggle, in list order, and whether they get checked; null when the anchor
+ * isn't in the list (filtered away), so the click is an ordinary one.
+ */
+export function rangeToggles<T extends Color>(
+  colorways: readonly T[],
+  anchorKey: string,
+  clicked: T,
+  isSelected: (colorway: T) => boolean,
+): { toggle: T[]; select: boolean } | null {
+  const from = colorways.findIndex((c) => colorwayKey(c) === anchorKey);
+  const to = colorways.findIndex(
+    (c) => colorwayKey(c) === colorwayKey(clicked),
+  );
+  if (from < 0 || to < 0 || from === to) return null;
+  const select = isSelected(colorways[from]);
+  const [start, end] = from < to ? [from, to] : [to, from];
+  return {
+    toggle: colorways
+      .slice(start, end + 1)
+      .filter((c) => isSelected(c) !== select),
+    select,
+  };
+}
+
 /** A checkbox card's name: "Teal, Malabrigo Rios", and ", picked 2" when it's the second pick */
 export const checkboxLabel = (colorway: Color, pickNumber?: number) =>
   `${colorway.name || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim() +
