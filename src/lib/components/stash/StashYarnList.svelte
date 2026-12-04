@@ -309,10 +309,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     class={[CARD_BOX, 'flex flex-col items-start gap-3 p-4!']}
     data-testid="stash-empty"
   >
-    <PackageIcon class="opacity-70" aria-hidden="true" />
     <p class="max-w-prose">
-      My Stash is a list of colorways you keep track of. Add a yarn, check off
-      its colorways, and the Yarn Colorway Finder can show only those.
+      My Stash is a list of colorways you keep track of.
     </p>
     {#if onopen}
       <!-- Not over this dialog: on its own page -->
