@@ -568,7 +568,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   {#if batch?.kind !== 'skein' && !forYarn}
     <div class="flex flex-col gap-1">
-      <label class="label-text font-bold" for="stash-amount">Amount</label>
+      <label class="label-text font-bold" for="stash-amount"
+        >{batch && batch.count > 1
+          ? 'Amount for Each Colorway'
+          : 'Amount'}</label
+      >
       <div class={[FIELD_GROUP, 'grid-cols-[minmax(0,1fr)_auto]']}>
         <input
           id="stash-amount"
