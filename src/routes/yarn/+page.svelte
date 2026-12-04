@@ -132,6 +132,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       },
       options: { size: 'medium', title: 'Save Palette' },
     });
+    // Saved, the note's Save is gone: focus goes to the Palette button,
+    // which now says it's saved
+    dialog.finalFocus = () =>
+      paletteAutosave.id
+        ? document.querySelector<HTMLElement>("[data-testid='palette-button']")
+        : null;
   }
 
   // Leaving for another page of the site: a change waiting to save saves now

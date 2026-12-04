@@ -15,15 +15,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- A quiet line while a project or palette isn't saved, as in the iOS app:
 "Not in My Projects · Save". It can't be hidden; saving is what removes it.
-Save does what the Project or Palette menu's Save does. -->
+Save does what the Project or Palette menu's Save does; a link to look at,
+with a tap area of 44px you can't see. Saved in place, focus goes to
+`focusAfter` (the top bar's Project button), as the note is gone. -->
 
 <script lang="ts">
   import { LoaderCircleIcon } from '@lucide/svelte';
+  import { tick } from 'svelte';
 
   let {
     message,
     saveLabel,
     onsave,
+    focusAfter,
     testid,
   }: {
     /** What's not saved, e.g. "Not in My Projects" */
@@ -32,10 +36,13 @@ Save does what the Project or Palette menu's Save does. -->
     saveLabel: string;
     /** Saves it (or opens what saves it) */
     onsave: () => void | Promise<unknown>;
+    /** Where focus goes once saving removes the note: a selector */
+    focusAfter?: string;
     testid: string;
   } = $props();
 
   let saving = $state(false);
+  let button: HTMLButtonElement;
   async function save() {
     saving = true;
     try {
@@ -43,6 +50,9 @@ Save does what the Project or Palette menu's Save does. -->
     } finally {
       saving = false;
     }
+    await tick();
+    if (focusAfter && !button.isConnected)
+      document.querySelector<HTMLElement>(focusAfter)?.focus();
   }
 </script>
 
@@ -54,7 +64,8 @@ Save does what the Project or Palette menu's Save does. -->
   <span class="opacity-70" aria-hidden="true">·</span>
   <button
     type="button"
-    class="hover:preset-tonal-surface rounded-base text-primary-700-300 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 font-bold"
+    bind:this={button}
+    class="text-primary-700-300 relative inline-flex items-center gap-1 font-bold underline-offset-2 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:underline focus-visible:underline"
     aria-label={saveLabel}
     disabled={saving}
     onclick={save}

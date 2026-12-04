@@ -296,13 +296,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'pb-18']} id="main-page">
       {#if unsavedNote}
-        <div class="pt-2">
+        <div>
           <UnsavedNote
             message={unsavedNote}
             saveLabel={unsavedNote === 'Not in My Projects'
               ? 'Save to My Projects'
               : 'Save Project'}
             onsave={saveProject}
+            focusAfter="[data-testid='project-button']"
             testid="unsaved-project-note"
           />
         </div>
