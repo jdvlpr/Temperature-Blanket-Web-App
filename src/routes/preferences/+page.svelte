@@ -386,10 +386,10 @@ site does -->
             <p class="mb-1 text-sm opacity-70">
               Yarn Needed shows how much yarn each color needs in this unit
             </p>
-            <SegmentedControl.Control class="grid w-full grid-cols-2 sm:w-60">
+            <SegmentedControl.Control class="grid w-full grid-cols-2 sm:w-80">
               <SegmentedControl.Indicator />
               {#each [{ value: 'g', text: 'Grams (g)' }, { value: 'oz', text: 'Ounces (oz)' }] as item (item.value)}
-                <SegmentedControl.Item value={item.value} class="min-w-0">
+                <SegmentedControl.Item value={item.value} class="min-w-0 px-4">
                   <SegmentedControl.ItemText
                     >{item.text}</SegmentedControl.ItemText
                   >
