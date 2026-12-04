@@ -95,14 +95,30 @@ Mounted once, in the root layout. -->
       aria-labelledby="testflight-invite-title"
       transition:fly={{ y: -40, duration: motionDuration(250) }}
     >
-      <h2 id="testflight-invite-title" class="text-base font-bold">
-        Try the new iPhone app early
-      </h2>
-      <p class="text-sm">
-        We're testing a free Temperature Blanket app for iPhone, and you're
-        invited. It installs through TestFlight, Apple's free app for trying
-        apps before they're in the App Store.
-      </p>
+      <div class="flex items-start gap-3">
+        <!-- The app's icon as on a home screen: its mark on a white tile -->
+        <div
+          class="flex size-12 shrink-0 items-center justify-center rounded-[22%] bg-white p-1 ring-1 ring-black/10"
+        >
+          <img
+            src="/images/apple-icon-180.png"
+            alt=""
+            width="180"
+            height="180"
+            class="size-full"
+          />
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <h2 id="testflight-invite-title" class="text-base font-bold">
+            Try the new iPhone app early
+          </h2>
+          <p class="text-sm">
+            We're testing a free Temperature Blanket app for iPhone, and you're
+            invited. It installs through TestFlight, Apple's free app for trying
+            apps before they're in the App Store.
+          </p>
+        </div>
+      </div>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" class={BTN_SECONDARY} onclick={close}
           >No Thanks</button
