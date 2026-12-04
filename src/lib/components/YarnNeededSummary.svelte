@@ -23,8 +23,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import NewMark from '#lib/components/NewMark.svelte';
 
   const measure = $derived(yarnNeededState.measure);
-  const grams = $derived(
-    measure ? String(Number(measure.grams.toFixed(1))) : '',
+  // In the Yarn Needed weight (g or oz), as its dialog shows it
+  const weight = $derived(
+    measure ? yarnNeededState.swatchWeight(measure.grams) : '',
   );
 </script>
 
@@ -37,7 +38,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <p class="text-pretty" data-testid="yarn-needed-summary">
     {#if measure}
       <span class="font-semibold">Test swatch:</span>
-      {grams} g for {yarnNeededState.savedFor}
+      {weight} for {yarnNeededState.savedFor}
     {:else}
       Weigh a test swatch to see about how much yarn each color needs.
     {/if}

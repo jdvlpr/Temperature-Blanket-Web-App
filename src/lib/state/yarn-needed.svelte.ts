@@ -24,6 +24,7 @@ import { previews } from '#lib/state/preview-state.svelte.js';
 import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
+import { gramsTo } from '#lib/stash/amounts.js';
 import type { Unit } from '#lib/types/weather-types.js';
 import { dayOf } from '#lib/utils/project-progress.js';
 import { pluralize } from '#lib/utils/string-utils.js';
@@ -50,6 +51,12 @@ class YarnNeededState {
 
   /** The same, as the units the yarn-needed sums take (they only use the weight) */
   needUnits: Unit = $derived(this.weightUnit === 'oz' ? 'imperial' : 'metric');
+
+  /** A test swatch's weight in that unit, as its dialog shows it: "12.3 g", "0.43 oz" */
+  swatchWeight(grams: number): string {
+    const unit = this.weightUnit;
+    return `${Number(gramsTo(grams, unit).toFixed(unit === 'oz' ? 2 : 1))} ${unit}`;
+  }
 
   /** Remembers the weight to show, here and on the account */
   setWeightUnit(unit: 'g' | 'oz') {
