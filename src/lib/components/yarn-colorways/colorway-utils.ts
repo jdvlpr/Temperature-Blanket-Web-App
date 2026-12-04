@@ -18,7 +18,14 @@ export type ColorwaySelection = {
   /** A pick's number, from 1, when the order picked matters (the finder's
    * Select mode); it shows beside the check and is part of the name */
   pickNumber?: (colorway: Color) => number | undefined;
+  /** Shift-click picks or unpicks the run from the one clicked before (on
+   * for checkboxes unless false; toggle buttons opt in where several can be chosen) */
+  range?: boolean;
 };
+
+/** Whether Shift-click works on a run in this selection */
+export const rangeOn = (selection: ColorwaySelection) =>
+  selection.range ?? !!selection.checkbox;
 
 /**
  * Shift-click in a list of checkboxes: every colorway from the anchor (the one

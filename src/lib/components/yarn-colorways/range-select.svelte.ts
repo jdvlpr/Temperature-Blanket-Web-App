@@ -16,6 +16,7 @@
 import type { Color } from '#lib/types/yarn-types.js';
 import {
   colorwayKey,
+  rangeOn,
   rangeToggles,
   type ColorwaySelection,
 } from './colorway-utils';
@@ -37,7 +38,7 @@ export class RangeSelect {
     selection: ColorwaySelection,
   ) {
     const range =
-      selection.checkbox && event.shiftKey && this.#anchor !== null
+      rangeOn(selection) && event.shiftKey && this.#anchor !== null
         ? rangeToggles(colorways, this.#anchor, colorway, selection.isSelected)
         : null;
     if (!range) {
@@ -49,7 +50,7 @@ export class RangeSelect {
       for (const c of range.toggle) selection.ontoggle(c);
       const n = range.toggle.length;
       this.announcement = n
-        ? `${range.select ? 'Checked' : 'Unchecked'} ${n.toLocaleString()} ${n === 1 ? 'colorway' : 'colorways'}`
+        ? `${range.select ? (selection.checkbox ? 'Checked' : 'Selected') : selection.checkbox ? 'Unchecked' : 'Deselected'} ${n.toLocaleString()} ${n === 1 ? 'colorway' : 'colorways'}`
         : '';
     }
     this.#anchor = colorwayKey(colorway);
@@ -62,7 +63,7 @@ export class RangeSelect {
     colorways: readonly Color[],
     selection: ColorwaySelection,
   ) {
-    if (!selection.checkbox || !event.shiftKey) return;
+    if (!rangeOn(selection) || !event.shiftKey) return;
     if (event.key !== ' ' && event.key !== 'Enter') return;
     event.preventDefault();
     this.click(event, colorway, colorways, selection);

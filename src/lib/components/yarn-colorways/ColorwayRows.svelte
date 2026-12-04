@@ -41,6 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     colorwayKey,
     iconColorOn,
+    rangeOn,
     matchPercent,
     selectionAttrs,
     swatchClass,
@@ -242,6 +243,6 @@ toggle button) rounds like a card. -->
     {/if}
   {/each}
 </ul>
-{#if selection?.checkbox}
+{#if selection && rangeOn(selection)}
   <p class="sr-only" aria-live="polite">{range.announcement}</p>
 {/if}

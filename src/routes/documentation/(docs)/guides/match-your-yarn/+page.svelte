@@ -44,7 +44,9 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
     </li>
     <li>
       Press colorways to add them, in order. They line up in the strip at the
-      bottom. To find a color, type it in
+      bottom. To add a run of them, press the first and hold
+      <kbd class="kbd">Shift</kbd> as you press the last. To find a color, type
+      it in
       <span class="font-bold">Search by Color</span>: a color name like
       "salmon", or a hex code like #9CAF88.
     </li>

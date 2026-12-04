@@ -348,13 +348,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <ColorwayCards
         colorways={results}
         onfindsimilar={findSimilar}
-        selection={{ isSelected, ontoggle: toggleSelected }}
+        selection={{ isSelected, ontoggle: toggleSelected, range: !limit }}
       />
     {:else}
       <ColorwayRows
         colorways={results}
         onfindsimilar={findSimilar}
-        selection={{ isSelected, ontoggle: toggleSelected }}
+        selection={{ isSelected, ontoggle: toggleSelected, range: !limit }}
       />
     {/if}
   </div>
