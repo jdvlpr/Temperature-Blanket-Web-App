@@ -37,7 +37,9 @@ export function askTestFlightInvite(userId: string): Promise<Invite | null> {
 
 async function ask(): Promise<Invite | null> {
   try {
-    const response = await fetch('/api/account/testflight-invite');
+    const response = await fetch(
+      `/api/account/testflight-invite${isMacLikeIPad() ? '?ipad=1' : ''}`,
+    );
     if (!response.ok) return null;
     const body = await response.json();
     return body?.invite && typeof body.url === 'string'
@@ -46,6 +48,15 @@ async function ask(): Promise<Invite | null> {
   } catch {
     return null;
   }
+}
+
+/** iPadOS Safari says it's a Mac; a touch screen gives it away */
+function isMacLikeIPad() {
+  return (
+    typeof navigator !== 'undefined' &&
+    /Macintosh/.test(navigator.userAgent) &&
+    navigator.maxTouchPoints > 1
+  );
 }
 
 /** The note at the top of the page is done with: closed, or followed */

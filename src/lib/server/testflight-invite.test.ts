@@ -17,8 +17,6 @@ import { createTestD1 } from '#lib/server/test-d1.js';
 import { describe, expect, it } from 'vitest';
 import { isTestFlightCandidate } from './testflight-invite';
 
-const DAY = 24 * 60 * 60 * 1000;
-const NOW = 1_000 * DAY;
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
 const MAC =
@@ -36,58 +34,35 @@ function setUp() {
         `insert into "session" values (?, '0', ?, '0', '0', null, ?, 'u1')`,
       )
       .run(`s${++sessions}`, `t${sessions}`, userAgent);
-  const project = (
-    id: string,
-    updatedAt: number,
-    deletedAt: number | null = null,
-  ) =>
-    sqlite
-      .prepare(
-        `insert into "project" values ('u1', ?, 1, ?, 0, ?, 1, 1, '', null, null)`,
-      )
-      .run(id, deletedAt, updatedAt);
-  const palette = (id: string, updatedAt: number) =>
-    sqlite
-      .prepare(
-        `insert into "palette" values ('u1', ?, 1, '', 'c', 1, ?, null, null)`,
-      )
-      .run(id, updatedAt);
-  const check = () => isTestFlightCandidate(d1, 'u1', NOW);
-  return { session, project, palette, check };
+  const check = (onIPadNow = false) =>
+    isTestFlightCandidate(d1, 'u1', onIPadNow);
+  return { session, check };
 }
 
 describe('isTestFlightCandidate', () => {
-  it('invites an iPhone user with a recent project and palette', async () => {
+  it('invites anyone who has used an iPhone browser', async () => {
     const t = setUp();
     t.session(IPHONE);
-    t.project('a', NOW - DAY);
-    t.palette('b', NOW - 59 * DAY);
     expect(await t.check()).toBe(true);
-  });
-
-  it('needs 2 or more recent ones, not in the Trash', async () => {
-    const t = setUp();
-    t.session(IPHONE);
-    t.project('a', NOW - DAY);
-    t.project('old', NOW - 61 * DAY);
-    t.project('trashed', NOW - DAY, NOW);
-    expect(await t.check()).toBe(false);
   });
 
   it('needs an iPhone or iPad browser', async () => {
     const t = setUp();
     t.session(MAC);
-    t.project('a', NOW - DAY);
-    t.project('b', NOW - DAY);
     expect(await t.check()).toBe(false);
+  });
+
+  it('invites an iPad that calls itself a Mac', async () => {
+    const t = setUp();
+    t.session(MAC);
+    expect(await t.check(true)).toBe(true);
   });
 
   it('skips someone already signed in to the app', async () => {
     const t = setUp();
     t.session(IPHONE);
     t.session('');
-    t.project('a', NOW - DAY);
-    t.project('b', NOW - DAY);
     expect(await t.check()).toBe(false);
+    expect(await t.check(true)).toBe(false);
   });
 });

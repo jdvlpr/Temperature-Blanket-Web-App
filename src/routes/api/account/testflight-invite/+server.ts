@@ -16,7 +16,9 @@
 // Whether to invite the signed-in person to try the iPhone app's test version
 // (see $lib/server/testflight-invite).
 //
-//   GET → { invite: boolean, url?: string, admin?: true }
+//   GET ?ipad=1 → { invite: boolean, url?: string, admin?: true }
+//
+// ?ipad=1: the asking browser is an iPad that calls itself a Mac.
 //
 // The site's admins are always invited, to see it as others will.
 
@@ -43,7 +45,11 @@ export const GET: RequestHandler = async (event) => {
       { invite: true, url: TESTFLIGHT_URL, admin: true },
       { headers: NO_STORE },
     );
-  const invite = await isTestFlightCandidate(env.DB, account.user.id);
+  const invite = await isTestFlightCandidate(
+    env.DB,
+    account.user.id,
+    event.url.searchParams.get('ipad') === '1',
+  );
   return Response.json(invite ? { invite, url: TESTFLIGHT_URL } : { invite }, {
     headers: NO_STORE,
   });
