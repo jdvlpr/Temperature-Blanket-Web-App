@@ -17,7 +17,7 @@ import { MONTHS, MOON_PHASE_NAMES } from '#lib/constants/weather-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
-import { gramsTo, weightUnitFor } from '#lib/stash/amounts.js';
+import { gramsTo } from '#lib/stash/amounts.js';
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { roundUpWeight, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
@@ -364,8 +364,8 @@ function yarnNeededCell(
 ): number | string {
   const line = color ? yarnNeededState.lineFor(color) : undefined;
   if (!line) return '';
-  const units = preferences.value.units ?? 'metric';
-  const unit = weightUnitFor(units);
+  const units = yarnNeededState.needUnits;
+  const unit = yarnNeededState.weightUnit;
   const value = gramsTo(roundUpWeight(line.padded, units), unit);
   return unit === 'oz' ? Math.round(value * 10) / 10 : Math.round(value);
 }
@@ -407,7 +407,7 @@ function createGaugeLegendData(
   ];
   if (options.includeYarnNeeded) {
     headerRow.push(
-      `Yarn Needed (${weightUnitFor(preferences.value.units ?? 'metric')})\nincl. ${Math.round(YARN_MARGIN * 100)}% extra`,
+      `Yarn Needed (${yarnNeededState.weightUnit})\nincl. ${Math.round(YARN_MARGIN * 100)}% extra`,
     );
   }
 

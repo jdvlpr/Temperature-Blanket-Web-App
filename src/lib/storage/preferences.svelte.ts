@@ -54,6 +54,8 @@ type LocalStatePreferencesType = {
   myProjectsLayout?: PageLayout;
   /** The person's skein size for each yarn, by `${brandId}/${yarnId}`; only yarns that differ from the catalog's default, missing until first set. Synced; the exact shape is in $lib/stash/skein-sizes */
   skeinSizes?: SkeinSizes;
+  /** The weight Yarn Needed shows its figures in (the dialog, gauge tiles, PDF, Google Sheet) and its test swatch starts in: the last one chosen in Yarn Needed; missing until first changed (g). Synced; apart from `units`, which is the weather's */
+  yarnWeightUnit?: 'g' | 'oz';
   /** View › Yarn Details in the palette card's ranges (a project's gauge): the Yarn Needed tile before each color's days (a button opening Yarn Needed on that colorway); `false` hides it, missing until first changed (on) */
   yarnDetails?: boolean;
   /** Show Colors in every weather table (the Weather step's, Edit Weather Data, View All Changes, a range's days, the Daytime Rows stitches): a swatch and "Color 3" beside each value; missing until first changed (off) */

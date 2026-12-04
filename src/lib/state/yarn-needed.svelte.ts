@@ -23,6 +23,8 @@ import { locations } from '#lib/state/location-state.svelte.js';
 import { previews } from '#lib/state/preview-state.svelte.js';
 import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
+import { preferences } from '#lib/storage/preferences.svelte.js';
+import type { Unit } from '#lib/types/weather-types.js';
 import { dayOf } from '#lib/utils/project-progress.js';
 import { pluralize } from '#lib/utils/string-utils.js';
 import { hasValues } from '#lib/utils/weather-days.js';
@@ -43,6 +45,17 @@ import { swatchDates, swatchDetail } from '#lib/utils/yarn-swatch.js';
 const STITCH_DESIGNS = ['rows', 'cosq', 'rsun'];
 
 class YarnNeededState {
+  /** The weight its figures are in (and its test swatch starts in): the person's choice, g until changed; not the weather's units */
+  weightUnit: 'g' | 'oz' = $derived(preferences.value.yarnWeightUnit ?? 'g');
+
+  /** The same, as the units the yarn-needed sums take (they only use the weight) */
+  needUnits: Unit = $derived(this.weightUnit === 'oz' ? 'imperial' : 'metric');
+
+  /** Remembers the weight to show, here and on the account */
+  setWeightUnit(unit: 'g' | 'oz') {
+    preferences.value.yarnWeightUnit = unit;
+  }
+
   /** The weighed test swatch as entered for the open design, or undefined */
   measure: YarnMeasure | undefined = $derived(
     previews.active?.settings.yarnTest,

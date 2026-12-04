@@ -42,6 +42,7 @@ const UNKNOWN_TIME = 1;
 const DEFAULTS: Record<SyncedPreferenceKey, unknown> = {
   defaultYarn: '',
   skeinSizes: {},
+  yarnWeightUnit: 'g',
   'theme.id': 'classic',
   'theme.mode': 'system',
   'theme.roundness': 'pill',
@@ -88,6 +89,7 @@ const groupOf = (key: SyncedPreferenceKey) => {
 function getValue(key: SyncedPreferenceKey): unknown {
   if (key === 'defaultYarn') return preferences.value.defaultYarn ?? '';
   if (key === 'skeinSizes') return preferences.value.skeinSizes ?? {};
+  if (key === 'yarnWeightUnit') return preferences.value.yarnWeightUnit ?? 'g';
   const { group, field } = groupOf(key);
   const values = preferences.value[group] as
     Record<string, unknown> | undefined;
@@ -98,6 +100,8 @@ function setValue(key: SyncedPreferenceKey, value: unknown) {
   if (key === 'defaultYarn') preferences.value.defaultYarn = value as string;
   else if (key === 'skeinSizes')
     preferences.value.skeinSizes = value as SkeinSizes;
+  else if (key === 'yarnWeightUnit')
+    preferences.value.yarnWeightUnit = value as 'g' | 'oz';
   else {
     const { group, field } = groupOf(key);
     const values = preferences.value[group] as

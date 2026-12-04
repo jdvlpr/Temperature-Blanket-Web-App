@@ -11,7 +11,7 @@
   import ApproxFigure from '#lib/components/ApproxFigure.svelte';
   import { mutedText } from '#lib/components/yarn-colorways/fill-with-color.js';
   import type { NeedLineWithStash } from '#lib/state/yarn-needed-stash.svelte.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
+  import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
   import { formatNeededFigure } from '#lib/utils/yarn-needed.js';
 
@@ -31,7 +31,7 @@
     class: className = '',
   }: Props = $props();
 
-  const units = $derived(preferences.value.units ?? 'metric');
+  const units = $derived(yarnNeededState.needUnits);
   const name = $derived(line.name || line.hex || 'this colorway');
   const figure = $derived(formatNeededFigure(line.padded, units));
   // Opens Yarn Needed (for everyone) with this colorway's row highlighted

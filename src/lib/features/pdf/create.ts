@@ -93,7 +93,7 @@ function gaugeItems(
       number: i + 1,
       needs:
         need && settings.yarnNeeded
-          ? formatNeededFigure(need.padded, units)
+          ? formatNeededFigure(need.padded, yarnNeededState.needUnits)
           : undefined,
       range: !r
         ? undefined

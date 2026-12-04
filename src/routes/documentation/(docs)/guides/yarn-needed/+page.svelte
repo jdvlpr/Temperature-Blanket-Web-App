@@ -93,6 +93,13 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
     size is known.
   </p>
   <ul class="ml-6 list-disc space-y-1">
+    <li>
+      Choose <span class="font-bold">g</span> or
+      <span class="font-bold">oz</span>
+      beside <span class="font-bold">Show in</span> above the list. Your choice is
+      remembered for every project, the PDF and Google Sheets, and on your other devices
+      when you're signed in. You can also change it in Preferences.
+    </li>
     <li>Each amount includes 10% extra for tails and tension.</li>
     <li>
       A colorway used in more than one gauge or range is added up into one line.

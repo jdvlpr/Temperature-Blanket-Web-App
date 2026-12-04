@@ -18,8 +18,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   from design Settings, the Project menu, or a gauge color's Yarn Needed tile,
   which passes `highlight`: that row highlighted and scrolled to). Across the
   top, the weight of a test swatch (the first unit of the project, or the
-  first few when they're small; or the days already made), entered in g or oz,
-  kept in grams with how many units it covers in the project's link as `&y=`.
+  first few when they're small; or the days already made), entered in g or oz
+  (the person's Yarn Needed weight, which "Show in" above the list also sets,
+  synced; every figure is in it), kept in grams with how many units it covers in the project's link as `&y=`.
   Then a note on how it's worked out, and a list in columns: each colorway, what
   it needs (≈ 180 g, big, with skeins under it), and, signed in, what My
   Stash holds (and what's still needed when that's less), or Add Amount / Add
@@ -50,6 +51,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
   import { PackageIcon, PencilIcon, PlusIcon } from '@lucide/svelte';
+  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -86,8 +88,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const madeUnits = $derived(yarnNeededState.madeUnits);
   const unitNoun = (count: number) => pluralize(weather.grouping, count);
 
-  // The unit the weight is entered and shown in; starts as grams (owner's choice)
-  let weightUnit = $state<WeightUnit>('g');
+  // The unit the swatch's weight is entered in and every figure is shown in:
+  // the person's choice (synced, g until changed), which the swatch's unit
+  // picker and "Show in" above the list both change
+  const weightUnit = $derived<WeightUnit>(yarnNeededState.weightUnit);
   let text = $state('');
   let error = $state('');
   // How many units the swatch being entered covers, and whether the field is open
@@ -134,7 +138,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const typed = Number(text.trim().replace(',', '.'));
     if (text.trim() && Number.isFinite(typed) && typed > 0)
       text = shown(gramsFrom(typed, weightUnit), next);
-    weightUnit = next;
+    yarnNeededState.setWeightUnit(next);
     error = '';
   }
 
@@ -172,7 +176,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     dialog.dismiss();
   }
 
-  const units = $derived(preferences.value.units ?? 'metric');
+  const units = $derived(yarnNeededState.needUnits);
   const signedIn = $derived(STASH_ON && myStash.signedIn);
   const stashColumn = $derived(signedIn);
 
@@ -473,13 +477,38 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ]}
     >
       <div class="flex min-w-0 flex-col gap-2">
-        <p class="font-bold">
-          {#if yarnNeededState.soFar}
-            For the {days} {noun} so far
-          {:else}
-            For all {days} {noun}
-          {/if}
-        </p>
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        >
+          <p class="font-bold">
+            {#if yarnNeededState.soFar}
+              For the {days} {noun} so far
+            {:else}
+              For all {days} {noun}
+            {/if}
+          </p>
+          <!-- The weight every figure is in (and the swatch's): remembered -->
+          <SegmentedControl
+            class="flex-row items-center gap-2"
+            value={weightUnit}
+            onValueChange={(e) => {
+              if (e.value === 'g' || e.value === 'oz') changeUnit(e.value);
+            }}
+          >
+            <SegmentedControl.Label class="text-sm"
+              >Show in</SegmentedControl.Label
+            >
+            <SegmentedControl.Control class="grid grid-cols-2">
+              <SegmentedControl.Indicator />
+              {#each ['g', 'oz'] as value (value)}
+                <SegmentedControl.Item {value} class="min-w-0">
+                  <SegmentedControl.ItemText>{value}</SegmentedControl.ItemText>
+                  <SegmentedControl.ItemHiddenInput />
+                </SegmentedControl.Item>
+              {/each}
+            </SegmentedControl.Control>
+          </SegmentedControl>
+        </div>
         <!-- The columns' names, stuck under the dialog's header as the list
         scrolls (each cell also says what it is to screen readers) -->
         <div

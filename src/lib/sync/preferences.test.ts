@@ -32,6 +32,25 @@ describe('parsePreferencesUpload', () => {
   });
 });
 
+describe('yarnWeightUnit', () => {
+  it('is kept as g or oz only', () => {
+    expect(
+      parsePreferencesUpload(
+        {
+          yarnWeightUnit: { value: 'oz', updatedAt: 5 },
+        },
+        100,
+      ),
+    ).toEqual({ yarnWeightUnit: { value: 'oz', updatedAt: 5 } });
+    expect(
+      parsePreferencesUpload(
+        { yarnWeightUnit: { value: 'kg', updatedAt: 5 } },
+        100,
+      ),
+    ).toBeNull();
+  });
+});
+
 describe('skeinSizes', () => {
   const size = { grams: 50, yards: 105, weightUnit: 'g', lengthUnit: 'yd' };
 

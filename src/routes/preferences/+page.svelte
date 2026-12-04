@@ -92,6 +92,7 @@ thumbnails for colors and headings
     preferences.value.theme = { ...DEFAULT_THEME };
     preferences.value.effects = undefined;
     defaultYarn.value = '';
+    preferences.value.yarnWeightUnit = undefined;
     // Shows the cleared yarn picker
     yarnPickerKey++;
   }
@@ -346,7 +347,7 @@ site does -->
           Yarn
         </h3>
         <div
-          class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex flex-col p-4"
+          class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex flex-col gap-4 p-4"
         >
           <!-- The yarn picker fills in the default yarn itself. A yarn
             sets it, clearing the picker removes it, and a brand alone
@@ -370,6 +371,33 @@ site does -->
               />
             {/key}
           </div>
+
+          <!-- The same choice as Yarn Needed's "Show in" (synced) -->
+          <SegmentedControl
+            value={preferences.value.yarnWeightUnit ?? 'g'}
+            onValueChange={(e) => {
+              if (e.value === 'g' || e.value === 'oz')
+                preferences.value.yarnWeightUnit = e.value;
+            }}
+          >
+            <SegmentedControl.Label class="label-text"
+              >Yarn Needed Weight</SegmentedControl.Label
+            >
+            <p class="mb-1 text-sm opacity-70">
+              Yarn Needed shows how much yarn each color needs in this unit
+            </p>
+            <SegmentedControl.Control class="grid w-full grid-cols-2 sm:w-60">
+              <SegmentedControl.Indicator />
+              {#each [{ value: 'g', text: 'Grams (g)' }, { value: 'oz', text: 'Ounces (oz)' }] as item (item.value)}
+                <SegmentedControl.Item value={item.value} class="min-w-0">
+                  <SegmentedControl.ItemText
+                    >{item.text}</SegmentedControl.ItemText
+                  >
+                  <SegmentedControl.ItemHiddenInput />
+                </SegmentedControl.Item>
+              {/each}
+            </SegmentedControl.Control>
+          </SegmentedControl>
         </div>
       </section>
 
