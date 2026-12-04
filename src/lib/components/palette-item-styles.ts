@@ -24,7 +24,7 @@ export function paletteItemsClass(layout: PageLayout, spaced: boolean) {
   if (layout === 'grid')
     return spaced
       ? paletteGridClass
-      : 'joined-grid bg-surface-50-950 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
+      : 'joined-grid joined-corners-palette bg-surface-50-950 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
   return spaced ? 'flex flex-col gap-2' : paletteListClass;
 }
 

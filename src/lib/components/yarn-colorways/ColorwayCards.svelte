@@ -188,7 +188,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <ul
   class="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 {joined
-    ? 'joined-grid joined-corners bg-surface-50-950'
+    ? 'joined-grid joined-corners-cards bg-surface-50-950'
     : 'gap-3'}"
 >
   {#each colorways as colorway (colorwayKey(colorway))}
@@ -282,57 +282,3 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {#if selection && rangeOn(selection)}
   <p class="sr-only" aria-live="polite">{range.announcement}</p>
 {/if}
-
-<!-- Joined, the block's corners (rounded, clipping the cards) fall on the
-first card, the last in the first row, the first in the last row and, when
-the last row is full, the last card: they take its radius too. One set per
-column count, as the grid's own (2, sm 3, md 4, xl 5). -->
-<style>
-  .joined-corners > li:first-child {
-    border-top-left-radius: var(--radius-container);
-  }
-  @media (width < 40rem) {
-    .joined-corners > li:nth-child(2) {
-      border-top-right-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(2n + 1):nth-last-child(-n + 2) {
-      border-bottom-left-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(2n):last-child {
-      border-bottom-right-radius: var(--radius-container);
-    }
-  }
-  @media (width >= 40rem) and (width < 48rem) {
-    .joined-corners > li:nth-child(3) {
-      border-top-right-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(3n + 1):nth-last-child(-n + 3) {
-      border-bottom-left-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(3n):last-child {
-      border-bottom-right-radius: var(--radius-container);
-    }
-  }
-  @media (width >= 48rem) and (width < 80rem) {
-    .joined-corners > li:nth-child(4) {
-      border-top-right-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(4n + 1):nth-last-child(-n + 4) {
-      border-bottom-left-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(4n):last-child {
-      border-bottom-right-radius: var(--radius-container);
-    }
-  }
-  @media (width >= 80rem) {
-    .joined-corners > li:nth-child(5) {
-      border-top-right-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(5n + 1):nth-last-child(-n + 5) {
-      border-bottom-left-radius: var(--radius-container);
-    }
-    .joined-corners > li:nth-child(5n):last-child {
-      border-bottom-right-radius: var(--radius-container);
-    }
-  }
-</style>

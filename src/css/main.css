@@ -561,6 +561,109 @@ itself animates from script, only when the option changes. */
   }
 }
 
+/* A joined grid's corners (rounded, clipping the cards) fall on its first
+   card, the last in the first row, the first in the last row and, when the
+   last row is full, the last card: those take the block's radius too, so a
+   selected or focused card's ring, or the undo glow, follows the corner
+   instead of being cut off by it. One set per grid's column counts:
+   colorway cards 2, sm 3, md 4, xl 5; a palette's colors 2, sm 3, lg 4. */
+@layer components {
+  :is(.joined-corners-cards, .joined-corners-palette) > :first-child {
+    border-top-left-radius: var(--radius-container);
+  }
+  @media (width < 40rem) {
+    .joined-corners-cards {
+      & > :nth-child(2) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(2n + 1):nth-last-child(-n + 2) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(2n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (40rem <= width < 48rem) {
+    .joined-corners-cards {
+      & > :nth-child(3) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(3n + 1):nth-last-child(-n + 3) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(3n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (48rem <= width < 80rem) {
+    .joined-corners-cards {
+      & > :nth-child(4) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(4n + 1):nth-last-child(-n + 4) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(4n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (width >= 80rem) {
+    .joined-corners-cards {
+      & > :nth-child(5) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(5n + 1):nth-last-child(-n + 5) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(5n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (width < 40rem) {
+    .joined-corners-palette {
+      & > :nth-child(2) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(2n + 1):nth-last-child(-n + 2) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(2n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    .joined-corners-palette {
+      & > :nth-child(3) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(3n + 1):nth-last-child(-n + 3) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(3n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .joined-corners-palette {
+      & > :nth-child(4) {
+        border-top-right-radius: var(--radius-container);
+      }
+      & > :nth-child(4n + 1):nth-last-child(-n + 4) {
+        border-bottom-left-radius: var(--radius-container);
+      }
+      & > :nth-child(4n):last-child {
+        border-bottom-right-radius: var(--radius-container);
+      }
+    }
+  }
+}
+
 @keyframes history-flash {
   0%,
   35% {
@@ -586,6 +689,10 @@ itself animates from script, only when the option changes. */
   outline: 3px solid transparent;
   outline-offset: 2px;
   animation: history-flash-card 1400ms ease-out both;
+}
+/* In a joined grid, inside the card, where the block would clip it */
+.joined-grid > .history-flash-card {
+  outline-offset: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .history-flash {
