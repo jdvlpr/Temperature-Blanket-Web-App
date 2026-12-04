@@ -296,7 +296,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'pb-18']} id="main-page">
       {#if unsavedNote}
-        <div>
+        <div class="py-1.5">
           <UnsavedNote
             message={unsavedNote}
             saveLabel={unsavedNote === 'Not in My Projects'
