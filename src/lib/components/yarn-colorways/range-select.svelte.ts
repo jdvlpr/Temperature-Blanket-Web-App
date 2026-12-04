@@ -21,17 +21,17 @@ import {
 } from './colorway-utils';
 
 /**
- * Shift-click (or Shift+Space) on a checkbox card or row checks or unchecks
- * the run from the one clicked before, in the order shown. One per list: the
- * anchor is the last colorway clicked in it. `announcement` says what a range
- * did, for a polite live region.
+ * Shift-click (or Shift+Space / Shift+Enter, by `key`) on a checkbox card or
+ * row checks or unchecks the run from the one clicked before, in the order
+ * shown. One per list: the anchor is the last colorway clicked in it.
+ * `announcement` says what a range did, for a polite live region.
  */
 export class RangeSelect {
   #anchor: string | null = null;
   announcement = $state('');
 
   click(
-    event: MouseEvent,
+    event: { shiftKey: boolean },
     colorway: Color,
     colorways: readonly Color[],
     selection: ColorwaySelection,
@@ -53,5 +53,18 @@ export class RangeSelect {
         : '';
     }
     this.#anchor = colorwayKey(colorway);
+  }
+
+  /** Shift+Space or Shift+Enter: the same as a Shift-click (the button's own click is stopped) */
+  key(
+    event: KeyboardEvent,
+    colorway: Color,
+    colorways: readonly Color[],
+    selection: ColorwaySelection,
+  ) {
+    if (!selection.checkbox || !event.shiftKey) return;
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    this.click(event, colorway, colorways, selection);
   }
 }

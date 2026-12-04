@@ -212,6 +212,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {...selectionAttrs(selection, colorway, selected)}
           onclick={(event) =>
             range.click(event, colorway, colorways, selection)}
+          onkeydown={(event) =>
+            range.key(event, colorway, colorways, selection)}
         >
           <!-- Room at the end for the ⋮ menu, which isn't part of the toggle -->
           <span class="mb-1 flex h-12 items-center gap-1 pr-12">

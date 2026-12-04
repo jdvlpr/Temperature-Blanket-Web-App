@@ -193,6 +193,8 @@ toggle button) rounds like a card. -->
           {...selectionAttrs(selection, colorway, selected)}
           onclick={(event) =>
             range.click(event, colorway, colorways, selection)}
+          onkeydown={(event) =>
+            range.key(event, colorway, colorways, selection)}
           data-row-toggle
         >
           <SelectCheck
