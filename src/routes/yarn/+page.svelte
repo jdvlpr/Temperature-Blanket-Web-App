@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import Gauge from '#lib/components/Gauge.svelte';
   import GaugeCustomizer from '#lib/components/GaugeCustomizer.svelte';
   import YarnSourcesNote from '#lib/components/YarnSourcesNote.svelte';
+  import UnsavedNote from '#lib/components/UnsavedNote.svelte';
   import UndoRedoButtons from '#lib/components/buttons/UndoRedoButtons.svelte';
   import SavePalette from '#lib/components/modals/SavePalette.svelte';
   import { openPaletteScreen } from './open-palette';
@@ -220,6 +221,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </div>
         <div class="mt-2">
           <Gauge bind:gauge={yarnPageState.gauge} />
+
+          <!-- Not saved: a note under the palette says so, with Save -->
+          {#if !paletteAutosave.id && !yarnPageState.loading}
+            <div class="mt-1">
+              <UnsavedNote
+                message="Not in My Palettes"
+                saveLabel="Save to My Palettes"
+                onsave={openSavePalette}
+                testid="unsaved-palette-note"
+              />
+            </div>
+          {/if}
 
           <GaugeCustomizer bind:gauge={yarnPageState.gauge} />
         </div>

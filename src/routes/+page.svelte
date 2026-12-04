@@ -31,6 +31,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import UndoRedoButtons from '#lib/components/buttons/UndoRedoButtons.svelte';
   import ProjectMenuButton from '#lib/components/buttons/ProjectMenuButton.svelte';
   import ProjectTitle from '#lib/components/ProjectTitle.svelte';
+  import UnsavedNote from '#lib/components/UnsavedNote.svelte';
+  import { locations } from '#lib/state/location-state.svelte.js';
+  import { saveProject } from '#lib/utils/save-project.svelte.js';
   import {
     PAGE,
     PAGE_TEXT,
@@ -75,6 +78,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import AddToGallery from '#lib/components/modals/AddToGallery.svelte';
   import { setUnitsFromNavigator } from '#lib/utils/unit-utils.svelte.js';
   import { onMount, untrack } from 'svelte';
+
+  // Not saved: a note at the top says so, with Save (as the Project
+  // button's dot does), until it's saved; once it saves by itself, never
+  const unsavedNote = $derived.by(() => {
+    if (autosave.on || project.status.loading) return null;
+    if (!weather.data.length || !locations.allValid) return null;
+    if (!autosave.stored) return 'Not in My Projects';
+    // Another account's project, here signed out, changed
+    return project.status.saved ? null : 'Changes not saved';
+  });
 
   let debounceTimer: number;
 
@@ -282,6 +295,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'pb-18']} id="main-page">
+      {#if unsavedNote}
+        <div class="pt-2">
+          <UnsavedNote
+            message={unsavedNote}
+            saveLabel={unsavedNote === 'Not in My Projects'
+              ? 'Save to My Projects'
+              : 'Save Project'}
+            onsave={saveProject}
+            testid="unsaved-project-note"
+          />
+        </div>
+      {/if}
       <div
         id="page-section-location"
         class="scroll-mt-[76px]"
