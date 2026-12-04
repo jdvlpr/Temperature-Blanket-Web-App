@@ -16,7 +16,9 @@
 // Whether to invite the signed-in person to try the iPhone app's test version
 // (see $lib/server/testflight-invite).
 //
-//   GET → { invite: boolean, url?: string }
+//   GET → { invite: boolean, url?: string, admin?: true }
+//
+// The site's admins are always invited, to see it as others will.
 
 import type { RequestHandler } from './$types';
 
@@ -29,13 +31,19 @@ export const GET: RequestHandler = async (event) => {
   const { getPlatform } = await import('#lib/server/cloudflare.js');
   const { isTestFlightCandidate, TESTFLIGHT_URL } =
     await import('#lib/server/testflight-invite.js');
+  const { isSiteAdmin } = await import('#lib/server/site-admins.js');
 
   const account = await requireAccount(event);
   if (account instanceof Response) return account;
-  const db = getPlatform()?.env?.DB;
-  if (!db) return Response.json({ invite: false }, { headers: NO_STORE });
+  const env = getPlatform()?.env;
+  if (!env?.DB) return Response.json({ invite: false }, { headers: NO_STORE });
 
-  const invite = await isTestFlightCandidate(db, account.user.id);
+  if (isSiteAdmin(account.user, env.SITE_ADMINS))
+    return Response.json(
+      { invite: true, url: TESTFLIGHT_URL, admin: true },
+      { headers: NO_STORE },
+    );
+  const invite = await isTestFlightCandidate(env.DB, account.user.id);
   return Response.json(invite ? { invite, url: TESTFLIGHT_URL } : { invite }, {
     headers: NO_STORE,
   });

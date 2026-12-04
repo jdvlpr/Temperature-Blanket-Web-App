@@ -16,11 +16,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- Invites someone who uses the website on an iPhone to try the app's test
 version (TestFlight); the server decides who ($lib/server/testflight-invite).
 A note at the top of every page until closed or followed, which the synced
-`testFlightInvite` preference remembers. Mounted once, in the root layout. -->
+`testFlightInvite` preference remembers. The site's admins always see it, and
+closing it hides it only until the next page load, so they can check it.
+Mounted once, in the root layout. -->
 
 <script lang="ts" module>
   // Asked once per account and page load
-  const asked: Record<string, Promise<string | null>> = {};
+  type Invite = { url: string; admin: boolean } | null;
+  const asked: Record<string, Promise<Invite>> = {};
 </script>
 
 <script lang="ts">
@@ -39,45 +42,51 @@ A note at the top of every page until closed or followed, which the synced
 
   const frame = browser && isThumbnailFrame();
 
-  let url: string | null = $state(null);
+  let invite: Invite = $state(null);
+  // An admin's close, for this page load only
+  let closedHere = $state(false);
 
   $effect(() => {
     const userId = account.summary?.id;
-    url = null;
+    invite = null;
     if (!browser || frame || !userId) return;
     if (preferences.value.testFlightInvite === 'closed') return;
     asked[userId] ??= ask();
     let current = true;
     void asked[userId].then((found) => {
-      if (current) url = found;
+      if (current) invite = found;
     });
     return () => (current = false);
   });
 
-  async function ask(): Promise<string | null> {
+  async function ask(): Promise<Invite> {
     try {
       const response = await fetch('/api/account/testflight-invite');
       if (!response.ok) return null;
       const body = await response.json();
-      return body?.invite && typeof body.url === 'string' ? body.url : null;
+      return body?.invite && typeof body.url === 'string'
+        ? { url: body.url, admin: body.admin === true }
+        : null;
     } catch {
       return null;
     }
   }
 
   function close() {
-    preferences.value.testFlightInvite = 'closed';
+    if (invite?.admin) closedHere = true;
+    else preferences.value.testFlightInvite = 'closed';
   }
 
   let shown = $derived(
-    !!url &&
+    !!invite &&
+      !closedHere &&
       preferences.value.testFlightInvite !== 'closed' &&
       !dialog.opened &&
       !page.url.pathname.startsWith('/auth/'),
   );
 </script>
 
-{#if shown && url}
+{#if shown && invite}
   <div
     class="pointer-events-none fixed inset-x-0 top-0 z-9998 flex justify-center p-2 sm:p-4"
   >
@@ -100,7 +109,7 @@ A note at the top of every page until closed or followed, which the synced
         >
         <a
           class={BTN_PRIMARY}
-          href={url}
+          href={invite.url}
           target="_blank"
           rel="noopener noreferrer"
           onclick={close}
