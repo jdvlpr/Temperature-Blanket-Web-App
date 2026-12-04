@@ -30,9 +30,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   As checkboxes, Shift-click checks or unchecks the run from the one clicked
   before (RangeSelect).
 
-  With View › Space between off, the cards meet in one block (`joined-grid`).
+  With View › Space between off, the cards meet in one block (`joined-grid`),
+  and the cards at its corners round like it, so a selected or focused card's
+  ring follows the block's corner rather than being cut off by it.
 -->
 <script lang="ts">
+  import { ROW_FOCUS } from '#lib/constants/class-constants.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
   import SelectCheck from './SelectCheck.svelte';
@@ -185,7 +188,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <ul
   class="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 {joined
-    ? 'joined-grid bg-surface-50-950'
+    ? 'joined-grid joined-corners bg-surface-50-950'
     : 'gap-3'}"
 >
   {#each colorways as colorway (colorwayKey(colorway))}
@@ -205,9 +208,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
         use:fillFromSwatch={filled}
       >
         {@render fillLayer(colorway)}
+        <!-- The button fills the card and takes its corners, so its focus
+        ring (inside it, not cut off by the card) follows them -->
         <button
           type="button"
-          class="cursor-pointer p-2 text-left {rows} {filled
+          class="cursor-pointer rounded-[inherit] p-2 text-left {ROW_FOCUS} {rows} {filled
             ? 'hover-on-color'
             : 'hover:bg-surface-200-800/50'}"
           {...selectionAttrs(selection, colorway, selected)}
@@ -277,3 +282,57 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {#if selection && rangeOn(selection)}
   <p class="sr-only" aria-live="polite">{range.announcement}</p>
 {/if}
+
+<!-- Joined, the block's corners (rounded, clipping the cards) fall on the
+first card, the last in the first row, the first in the last row and, when
+the last row is full, the last card: they take its radius too. One set per
+column count, as the grid's own (2, sm 3, md 4, xl 5). -->
+<style>
+  .joined-corners > li:first-child {
+    border-top-left-radius: var(--radius-container);
+  }
+  @media (width < 40rem) {
+    .joined-corners > li:nth-child(2) {
+      border-top-right-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(2n + 1):nth-last-child(-n + 2) {
+      border-bottom-left-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(2n):last-child {
+      border-bottom-right-radius: var(--radius-container);
+    }
+  }
+  @media (width >= 40rem) and (width < 48rem) {
+    .joined-corners > li:nth-child(3) {
+      border-top-right-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(3n + 1):nth-last-child(-n + 3) {
+      border-bottom-left-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(3n):last-child {
+      border-bottom-right-radius: var(--radius-container);
+    }
+  }
+  @media (width >= 48rem) and (width < 80rem) {
+    .joined-corners > li:nth-child(4) {
+      border-top-right-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(4n + 1):nth-last-child(-n + 4) {
+      border-bottom-left-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(4n):last-child {
+      border-bottom-right-radius: var(--radius-container);
+    }
+  }
+  @media (width >= 80rem) {
+    .joined-corners > li:nth-child(5) {
+      border-top-right-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(5n + 1):nth-last-child(-n + 5) {
+      border-bottom-left-radius: var(--radius-container);
+    }
+    .joined-corners > li:nth-child(5n):last-child {
+      border-bottom-right-radius: var(--radius-container);
+    }
+  }
+</style>
