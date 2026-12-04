@@ -37,6 +37,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     BTN_PRIMARY,
     BTN_SECONDARY,
     FIELD_GROUP,
+    ROW_FOCUS,
   } from '#lib/constants/class-constants.js';
   import DiscardChanges from '#lib/components/modals/DiscardChanges.svelte';
   import { dialog } from '#lib/state/page-state.svelte.js';
@@ -51,7 +52,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
   import { PackageIcon, PencilIcon, PlusIcon } from '@lucide/svelte';
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -487,27 +487,31 @@ If not, see <https://www.gnu.org/licenses/>. -->
               For all {days} {noun}
             {/if}
           </p>
-          <!-- The weight every figure is in (and the swatch's): remembered -->
-          <SegmentedControl
-            class="flex-row items-center gap-2"
-            value={weightUnit}
-            onValueChange={(e) => {
-              if (e.value === 'g' || e.value === 'oz') changeUnit(e.value);
-            }}
-          >
-            <SegmentedControl.Label class="text-sm"
-              >Show in</SegmentedControl.Label
+          <!-- The weight every figure is in (and the swatch's): remembered;
+          small, as the Project menu's Units and Grouping switches -->
+          <div class="flex items-center gap-2">
+            <span class="text-sm" id="yarn-needed-show-in">Show in</span>
+            <span
+              class="bg-surface-200-800 flex shrink-0 gap-0.5 rounded-full p-0.5"
+              role="group"
+              aria-labelledby="yarn-needed-show-in"
             >
-            <SegmentedControl.Control class="grid grid-cols-2">
-              <SegmentedControl.Indicator />
-              {#each ['g', 'oz'] as value (value)}
-                <SegmentedControl.Item {value} class="min-w-0">
-                  <SegmentedControl.ItemText>{value}</SegmentedControl.ItemText>
-                  <SegmentedControl.ItemHiddenInput />
-                </SegmentedControl.Item>
+              {#each ['g', 'oz'] as const as value (value)}
+                <button
+                  type="button"
+                  class={[
+                    'rounded-full px-3 py-1 text-sm transition-colors',
+                    ROW_FOCUS,
+                    value === weightUnit
+                      ? 'bg-surface-50-950 shadow-sm'
+                      : 'hover:bg-surface-300-700',
+                  ]}
+                  aria-pressed={value === weightUnit}
+                  onclick={() => changeUnit(value)}>{value}</button
+                >
               {/each}
-            </SegmentedControl.Control>
-          </SegmentedControl>
+            </span>
+          </div>
         </div>
         <!-- The columns' names, stuck under the dialog's header as the list
         scrolls (each cell also says what it is to screen readers) -->
