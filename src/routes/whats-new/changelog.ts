@@ -40,6 +40,25 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `81 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=purl_soho-nine_note_bundle&v=7.4.0" class="link">Purl Soho - Nine-Note Bundle</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `13 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=lion_brand-coboo&v=7.4.0" class="link">Lion Brand - Coboo</a>',
+              },
+            ],
+            version: '7.4.0',
+          },
+          {
+            notes: [
+              {
                 IconComponent: PackageIcon,
                 instructions: `Read the <a href="/documentation/guides/my-stash" class="link">My Stash guide</a> and the <a href="/documentation/guides/yarn-needed" class="link">Yarn Needed guide</a>. My Stash needs an account, and custom colors and yarn that isn't in the catalog can't go in it. Yarn Needed works without an account.`,
                 tag: 'feature',

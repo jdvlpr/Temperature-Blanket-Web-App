@@ -118,5 +118,92 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'lionbrand.com',
+      href: 'https://www.lionbrand.com/products/coboo-yarn',
+      accessed: '2026-12-04',
+    },
+    colors: [
+      {
+        hex: '#f7f4e8',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073147052125',
+        name: 'Vanilla Blossom',
+      },
+      {
+        hex: '#df8d78',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073147740253',
+        name: 'Russet',
+      },
+      {
+        hex: '#6e77a4',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073148264541',
+        name: 'Admiral',
+      },
+      {
+        hex: '#d9a8ba',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073148756061',
+        name: 'Plume',
+      },
+      {
+        hex: '#342f35',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073150656605',
+        name: 'Coal',
+      },
+      {
+        hex: '#739e8b',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=41073151213661',
+        name: 'Bayberry',
+      },
+      {
+        hex: '#e7e4cc',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834025996381',
+        name: 'Quartzite',
+      },
+      {
+        hex: '#e2eefa',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026061917',
+        name: 'Frost',
+      },
+      {
+        hex: '#e09954',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026127453',
+        name: 'Amber',
+      },
+      {
+        hex: '#b47455',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026192989',
+        name: 'Auburn',
+      },
+      {
+        hex: '#af4349',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026225757',
+        name: 'Pinot Noir',
+      },
+      {
+        hex: '#f4cf53',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026258525',
+        name: 'Buttercup',
+      },
+      {
+        hex: '#d6dda7',
+        variant_href:
+          'https://www.lionbrand.com/products/coboo-yarn?variant=44834026291293',
+        name: 'Celery',
+      },
+    ],
+  },
 ];
 export default colorways;
