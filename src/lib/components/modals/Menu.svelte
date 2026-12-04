@@ -116,6 +116,7 @@ open in the panel, with a Back button to it. -->
   import { previews } from '#lib/state/preview-state.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
+  import { gramsTo } from '#lib/stash/amounts.js';
 
   const ROW = PANEL_ROW;
 
@@ -219,6 +220,13 @@ open in the panel, with a Back button to it. -->
       });
     }
   }
+
+  // The saved test swatch's weight in the Yarn Needed weight (g or oz, as its
+  // dialog shows it: a tenth of a gram, a hundredth of an ounce)
+  const swatchWeight = (grams: number) => {
+    const unit = yarnNeededState.weightUnit;
+    return `${Number(gramsTo(grams, unit).toFixed(unit === 'oz' ? 2 : 1))} ${unit}`;
+  };
 </script>
 
 <!-- A setting with two choices (Units, Grouping), chosen right in its row -->
@@ -441,7 +449,7 @@ the same color) says it's waiting here -->
               <span>Yarn Needed</span>
               <span class="text-xs opacity-70"
                 >{yarnNeededState.measure
-                  ? `From a ${Number(yarnNeededState.measure.grams.toFixed(1))} g test swatch`
+                  ? `From a ${swatchWeight(yarnNeededState.measure.grams)} test swatch`
                   : 'About how much yarn each color needs'}</span
               >
             </span>
