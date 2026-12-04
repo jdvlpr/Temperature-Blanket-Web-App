@@ -31,8 +31,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   With `batch` it sets several colorways at once (Select's Actions: Set Amount,
   Set Skein Size): the fields start empty unless every colorway has the same
-  value, only filled fields are applied (an amount is required to set amounts,
-  a weight or length to set skein sizes), and one Save is one change and one Undo.
+  value, only filled fields are applied (an empty amount removes the amounts of
+  those that have one; a weight or length is required to set skein sizes), and
+  one Save is one change and one Undo.
+
+  With `added` it is asked right after colorways went into My Stash (one, or
+  several of one yarn): they are in already, so it says so, Cancel is Skip, and
+  Save needs an amount (there is none to remove).
 
   In both, "Use this skein size for all colorways of this yarn" (off, enabled
   once a size is typed) saves the typed size as the person's size for the yarn
@@ -128,6 +133,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     onstate?: (state: { dirty: boolean; canSave: boolean }) => void;
     /** The amount and skein size as typed (not yet saved), whenever they change: the colorway page's figures follow them */
     ondraft?: (fields: StashAmountFields) => void;
+    /** Asked right after an add: a note that they are in My Stash, Skip for Cancel, and Save needs an amount */
+    added?: boolean;
     /** Several colorways at once: `current` is what they all share */
     batch?: {
       kind: 'amount' | 'skein';
@@ -151,6 +158,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     yarn,
     forYarn,
     batch,
+    added = false,
     embedded = false,
     onleave,
     stickyFooter = true,
@@ -226,13 +234,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     value !== null && Number.isFinite(value);
   const hasAmount = $derived(finite(amount));
   const hasSkein = $derived(finite(skeinWeight) || finite(skeinLength));
-  // A batch needs what it sets: an amount, or a weight or length; so does a yarn's size (Reset to Default removes it)
+  // Right after an add there's an amount to give and none to remove; a batch's
+  // empty amount removes theirs (nothing to do when none has one); a skein size
+  // batch needs a weight or length, and so does a yarn's size (Reset to Default removes it)
   const missing = $derived(
-    batch?.kind === 'amount'
+    added
       ? !hasAmount
-      : batch?.kind === 'skein' || forYarn
-        ? !hasSkein
-        : false,
+      : batch?.kind === 'amount'
+        ? !hasAmount && batch.have === 0
+        : batch?.kind === 'skein' || forYarn
+          ? !hasSkein
+          : false,
   );
 
   const skeinGramsToSave = $derived(
@@ -280,6 +292,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : '',
   );
   const invalid = $derived(!!amountError || !!sizeError);
+
+  // An empty amount removes it: said where there's one to remove (not right after an add)
+  const amountHint = $derived(
+    added
+      ? ''
+      : !batch
+        ? 'Leave empty to remove the amount.'
+        : batch.kind === 'amount' && batch.have > 0
+          ? `Leave empty to remove the ${batch.have === 1 ? 'amount' : 'amounts'}.`
+          : '',
+  );
 
   // The skein fields are always there, so with an amount in a weight (where
   // the size isn't needed) they are called optional
@@ -427,9 +450,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (batch) {
       // Only what is filled in is applied
       const patch: StashAmountPatch = {};
-      if (batch.kind === 'amount' && amount !== null) {
-        patch.amount = amount;
-        patch.amountUnit = unit;
+      if (batch.kind === 'amount') {
+        patch.amount = hasAmount ? amount : null;
+        patch.amountUnit = hasAmount ? unit : null;
       }
       if (skeinFields.skeinGrams !== null) {
         patch.skeinGrams = skeinFields.skeinGrams;
@@ -522,12 +545,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </div>
   {/if}
 
-  {#if batch?.kind === 'amount' && batch.have > 0}
+  {#if added}
+    <p class="text-surface-700-300 text-sm" role="note">
+      {batch && batch.count > 1 ? 'Added them' : 'Added'} to My Stash. Add an amount,
+      or skip for now.
+    </p>
+  {:else if batch?.kind === 'amount' && batch.have > 0}
     <p class="text-surface-700-300 text-sm" role="note">
       {batch.have.toLocaleString()} of {batch.count.toLocaleString()}
       {batch.have === 1
-        ? 'already has an amount. Save replaces it.'
-        : 'already have an amount. Save replaces them.'}
+        ? `already has an amount. Save ${hasAmount ? 'replaces' : 'removes'} it.`
+        : `already have an amount. Save ${hasAmount ? 'replaces' : 'removes'} them.`}
     </p>
   {:else if batch?.kind === 'skein' && batch.have > 0}
     <p class="text-surface-700-300 text-sm" role="note">
@@ -550,10 +578,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           min="0"
           step="any"
           bind:value={amount}
-          required={batch?.kind === 'amount'}
+          required={added}
           aria-invalid={amountError ? 'true' : undefined}
           aria-describedby={[
-            !batch && 'stash-amount-hint',
+            amountHint && 'stash-amount-hint',
             amountError && 'stash-amount-error',
           ]
             .filter(Boolean)
@@ -565,9 +593,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {/each}
         </select>
       </div>
-      {#if !batch}
+      {#if amountHint}
         <p id="stash-amount-hint" class="text-surface-700-300 text-sm">
-          Leave empty to remove the amount.
+          {amountHint}
         </p>
       {/if}
       {#if amountError}
@@ -706,7 +734,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         >
       {/if}
       <button type="button" class={BTN_SECONDARY} onclick={() => leave(false)}
-        >Cancel</button
+        >{added ? 'Skip' : 'Cancel'}</button
       >
       <button
         type="submit"

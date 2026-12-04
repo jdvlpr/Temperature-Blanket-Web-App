@@ -96,8 +96,9 @@ export type StashAmountInput = {
 
 /** The amount fields a batch sets: only what is present is applied, the rest stays as each entry has it; a skein field set to null clears it */
 export type StashAmountPatch = Partial<{
-  amount: number;
-  amountUnit: StashAmountUnit;
+  /** null removes the amount */
+  amount: number | null;
+  amountUnit: StashAmountUnit | null;
   skeinGrams: number | null;
   skeinYards: number | null;
   skeinWeightUnit: StashSkeinWeightUnit | null;

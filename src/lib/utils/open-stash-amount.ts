@@ -80,12 +80,14 @@ export function openStashAmount(
   colorway: StashAmountTarget,
   yarnName: string,
   finalFocus?: () => HTMLElement | null,
+  /** Asked right after it went into My Stash (Skip, and Save needs an amount) */
+  added = false,
 ) {
   dialog.trigger({
     type: 'component',
     component: {
       ref: StashAmount,
-      props: stashAmountProps(colorway, yarnName),
+      props: { ...stashAmountProps(colorway, yarnName), added },
     },
     options: { title: 'Amount in My Stash', size: 'small' },
   });
@@ -113,7 +115,7 @@ export function askAddedAmount(
   const info = catalogYarnInfo(first.brandId, first.yarnId);
   const yarnName = info ? `${info.brandName} · ${info.yarnName}` : '';
   if (prompt.kind === 'one')
-    openStashAmount(prompt.entry, yarnName, finalFocus);
+    openStashAmount(prompt.entry, yarnName, finalFocus, true);
   else
     openStashAmounts({
       colorways: prompt.entries,
@@ -121,6 +123,7 @@ export function askAddedAmount(
       yarnName,
       defaultSkein: info?.skein,
       finalFocus,
+      added: true,
     });
   return true;
 }
@@ -138,6 +141,7 @@ export function openStashAmounts({
   defaultSkein,
   onsaved,
   finalFocus,
+  added = false,
 }: {
   colorways: StashAmountTarget[];
   /** "Brand · Yarn" */
@@ -146,6 +150,8 @@ export function openStashAmounts({
   defaultSkein?: Skein;
   onsaved?: () => void;
   finalFocus?: () => HTMLElement | null;
+  /** Asked right after they went into My Stash (Skip, and Save needs an amount) */
+  added?: boolean;
 }) {
   const { shared, ...summary } = batchAmountSummary(colorways, kind);
   dialog.trigger({
@@ -175,6 +181,7 @@ export function openStashAmounts({
           ...summary,
           onsaved,
         },
+        added,
       },
     },
     options: {

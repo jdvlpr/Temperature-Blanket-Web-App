@@ -104,12 +104,13 @@ export function messageForAddedWithAmount({
   return `${added}${each}${yarn}`;
 }
 
-/** An amount or a skein size set for several colorways: "Set amount for 5 colorways" */
+/** An amount or a skein size set for several colorways: "Set amount for 5 colorways"; "Cleared amount for 5 colorways" when an empty amount removed them */
 export function messageForBatchAmount(
   kind: 'amount' | 'skein',
   count: number,
+  cleared = false,
 ): string {
-  return `Set ${kind === 'amount' ? 'amount' : 'skein size'} for ${count.toLocaleString()} ${count === 1 ? 'colorway' : 'colorways'}`;
+  return `${cleared && kind === 'amount' ? 'Cleared' : 'Set'} ${kind === 'amount' ? 'amount' : 'skein size'} for ${count.toLocaleString()} ${count === 1 ? 'colorway' : 'colorways'}`;
 }
 
 /**

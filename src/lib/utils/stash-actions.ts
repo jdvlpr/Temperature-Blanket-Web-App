@@ -514,7 +514,9 @@ export async function saveStashAmounts(
       // A skein size alone is said by the yarn's part
       message: () =>
         messageWithYarnSkein(
-          kind === 'amount' ? messageForBatchAmount(kind, applied) : null,
+          kind === 'amount'
+            ? messageForBatchAmount(kind, applied, patch.amount === null)
+            : null,
           yarn.yarnName,
         ),
     });
@@ -541,7 +543,11 @@ export async function saveStashAmounts(
             ),
           }
         : {
-            message: messageForBatchAmount(kind, result.applied),
+            message: messageForBatchAmount(
+              kind,
+              result.applied,
+              patch.amount === null,
+            ),
             action: undoToast(result.undo, 'the My Stash amounts'),
           },
     );

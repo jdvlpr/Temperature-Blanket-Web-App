@@ -151,6 +151,11 @@ describe('messageForBatchAmount', () => {
       'Set skein size for 1 colorway',
     );
   });
+  it('says cleared when an empty amount removed them', () => {
+    expect(messageForBatchAmount('amount', 3, true)).toBe(
+      'Cleared amount for 3 colorways',
+    );
+  });
 });
 
 describe('messageForYarnSkein', () => {
