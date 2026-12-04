@@ -45,9 +45,9 @@ the page and the sidebar card's dialog (which has its own title) -->
       </h2>
     {/if}
     <p class="text-sm">
-      I'm testing a free Temperature Blanket app for iPhone, and you're invited.
-      It installs through TestFlight, Apple's free app for trying apps before
-      they're in the App Store.
+      You're invited to test a free preview of a Temperature Blanket app for
+      iPhone! It installs through TestFlight, Apple's program for trying apps
+      before they're in the App Store. - Thomas
     </p>
   </div>
 </div>
