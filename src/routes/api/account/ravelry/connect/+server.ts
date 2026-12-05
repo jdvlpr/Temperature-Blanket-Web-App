@@ -42,7 +42,7 @@ export const POST: RequestHandler = async (event) => {
   const started = (await ctx.auth.api.linkSocialAccount({
     headers,
     body: {
-      // A generic OAuth provider, which 1.7.7 registers as a social one
+      // A generic OAuth provider, which 1.7.8 registers as a social one
       provider: 'ravelry' as never,
       callbackURL: '/app-ravelry-connect/done',
       errorCallbackURL: '/app-ravelry-connect/done',
