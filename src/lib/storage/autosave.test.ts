@@ -198,12 +198,57 @@ describe('autosave', () => {
       });
     });
 
+    it('a key press or tap ends the settling: the next change saves', async () => {
+      const listeners = new Map<string, () => void>();
+      vi.stubGlobal('document', {
+        addEventListener: (type: string, listener: () => void) =>
+          listeners.set(type, listener),
+        removeEventListener: (type: string) => listeners.delete(type),
+      });
+      try {
+        edit('a');
+        expect([...listeners.keys()].sort()).toEqual([
+          'keydown',
+          'pointerdown',
+        ]);
+        listeners.get('pointerdown')?.();
+        expect(listeners.size).toBe(0);
+        firstSaveStores();
+        edit('b');
+        await vi.waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it('a weather edit is a change too', async () => {
       edit('a');
       await vi.advanceTimersByTimeAsync(SETTLE_MS);
       firstSaveStores();
       projectChanged({ weather: true });
       await vi.waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+    });
+
+    it('a quick first change, reported with the automatic ones, still saves', async () => {
+      const listeners = new Map<string, () => void>();
+      vi.stubGlobal('document', {
+        addEventListener: (type: string, listener: () => void) =>
+          listeners.set(type, listener),
+        removeEventListener: (type: string) => listeners.delete(type),
+      });
+      try {
+        // Weather is in, before history has reported anything
+        state.project.url.href = 'https://x.test/?project=p1#a';
+        weatherArrived();
+        // The automatic changes, then a tap and a change, reported as one
+        state.project.url.href = 'https://x.test/?project=p1#b';
+        listeners.get('pointerdown')?.();
+        firstSaveStores();
+        edit('c');
+        await vi.waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
 
     it('getting weather again settles again', async () => {

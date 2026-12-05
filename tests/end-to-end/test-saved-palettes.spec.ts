@@ -142,6 +142,29 @@ test.describe('Saved palettes', () => {
     page,
   }) => {
     await page.goto('/yarn?s=ff000000ff000000ff&name=Gallery%20Sunset');
+    // Opening it isn't a change: it isn't saved
+    await page.waitForTimeout(1500);
+    await expect(page.getByTestId('palette-button')).toHaveAttribute(
+      'data-save-status',
+      'Not saved',
+    );
+    const savedCount = await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const open = indexedDB.open('keyval-store');
+        open.onupgradeneeded = () => open.result.createObjectStore('keyval');
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const request = db
+        .transaction('keyval')
+        .objectStore('keyval')
+        .get('saved_palettes');
+      const saved = await new Promise<unknown[] | undefined>(
+        (resolve) => (request.onsuccess = () => resolve(request.result)),
+      );
+      return saved?.length ?? 0;
+    });
+    expect(savedCount).toBe(0);
     await openSavePalette(page);
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByLabel('Name (optional)')).toHaveValue(

@@ -163,16 +163,13 @@ test.describe('Project Planner', () => {
       .selectOption({ label: 'Calendar' });
     await expect(page.locator('#select-pattern-type')).toHaveValue('clnr');
 
-    // 2. Save -- this is the app's own mechanism for writing the current project
-    // state into a shareable URL (saving calls replaceState).
-    await page.getByRole('button', { name: /^Project Options/ }).click();
-    await page.getByTestId('menu-save').click();
-    // The toast and the menu both say so
-    await expect(
-      page
-        .getByText(/Saved in this browser|problem saving your project/)
-        .first(),
-    ).toBeVisible();
+    // 2. Save -- choosing the pattern was the project's first change, so it
+    // saved itself, writing the current project state into a shareable URL
+    // (saving calls replaceState).
+    await expect(page.getByTestId('project-button')).toHaveAttribute(
+      'data-save-status',
+      'Saved in this browser',
+    );
     const savedUrl = page.url();
     expect(savedUrl).toContain('#');
 

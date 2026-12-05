@@ -44,8 +44,9 @@ export const MAX_WAIT_MS = 60_000;
 /**
  * A new project isn't saved for getting weather alone: once weather arrives
  * (or one not saved opens), the changes that follow by themselves (the default
- * gauge, seasons, Auto ranges) settle first, until none has come for this long.
- * The first change after that is the person's, and saves it.
+ * gauge, seasons, Auto ranges) settle first, until none has come for this long,
+ * or the person presses a key or taps (which nothing automatic does). The
+ * first change after that is the person's, and saves it.
  */
 export const SETTLE_MS = 1000;
 
@@ -193,13 +194,25 @@ function opened(href: string) {
 
 /** Waits (again) for a new project's changes to settle; see SETTLE_MS */
 function settle() {
+  if (!settling && typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', settled, true);
+    document.addEventListener('keydown', settled, true);
+  }
   settling = true;
   clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => {
-    settling = false;
-    // Whatever changed by itself meanwhile is how it starts
-    if (!autosave.stored) baseline = project.url.href;
-  }, SETTLE_MS);
+  settleTimer = setTimeout(settled, SETTLE_MS);
+}
+
+/** Settled: whatever changed by itself meanwhile is how it starts */
+function settled() {
+  clearTimeout(settleTimer);
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('pointerdown', settled, true);
+    document.removeEventListener('keydown', settled, true);
+  }
+  if (!settling) return;
+  settling = false;
+  if (!autosave.stored) baseline = project.url.href;
 }
 
 /**
@@ -207,7 +220,13 @@ function settle() {
  * themselves aren't the person's, so they don't save a new project.
  */
 export function weatherArrived() {
-  if (!autosave.stored) settle();
+  if (autosave.stored) return;
+  // Opened now, not at the first change reported: history waits a moment
+  // after each change, so a quick first change could come with the
+  // automatic ones and be taken for how it starts
+  if (baseline === null || openProjectId() !== baselineId)
+    opened(project.url.href);
+  else settle();
 }
 
 /**
@@ -403,12 +422,11 @@ export async function renameOpenProject(name: string) {
  * it was saved, when it may have changed since; those changes save next.
  */
 export async function projectSaved(href = project.url.href) {
+  settled();
   baseline = href;
   baselineId = openProjectId();
   weatherEdited = false;
   clearTimeout(timer);
-  clearTimeout(settleTimer);
-  settling = false;
   waitingSince = 0;
   autosave.state = 'saved';
   await rememberStored();
@@ -562,7 +580,7 @@ export const leavingOnPurpose = () => leaving;
 /** For tests */
 export function resetAutosave() {
   clearTimeout(timer);
-  clearTimeout(settleTimer);
+  settled();
   settling = false;
   firstSaving = null;
   baseline = null;
