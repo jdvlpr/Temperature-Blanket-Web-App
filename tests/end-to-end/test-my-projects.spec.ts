@@ -137,9 +137,9 @@ test.describe('My Projects', () => {
     // Move to the Trash, then undo
     await moveToTrash(page, 'Test Town, 2024');
     await expect(named).toHaveCount(0);
-    await expect(page.getByRole('status')).toContainText(
-      'Moved Test Town, 2024 to the Trash',
-    );
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Moved Test Town' }),
+    ).toContainText('Moved Test Town, 2024 to the Trash');
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(named).toBeVisible();
 
