@@ -25,7 +25,6 @@ Starred; each with the toolbar its page has), or Gradients -->
 <script lang="ts">
   import ToTopButton from '#lib/components/buttons/ToTopButton.svelte';
   import ChooseColorways from '#lib/components/modals/ChooseColorways.svelte';
-  import StashSignIn from '#lib/components/modals/StashSignIn.svelte';
   import PaletteSchemes from '#lib/components/PaletteSchemes.svelte';
   import SavedPalettes from '#lib/components/SavedPalettes.svelte';
   import SavedPalettesToolbar from '#lib/components/SavedPalettesToolbar.svelte';
@@ -78,9 +77,7 @@ Starred; each with the toolbar its page has), or Gradients -->
     if (side === 'stash') newFeatures.markSeen('stash');
   });
   const hasStash = $derived(source === 'saved' && STASH_ON);
-  const stashCount = $derived(
-    myStash.signedIn && myStash.ready ? myStash.count : null,
-  );
+  const stashCount = $derived(myStash.ready ? myStash.count : null);
 
   onMount(() => {
     ensureYarnData();
@@ -148,11 +145,7 @@ Starred; each with the toolbar its page has), or Gradients -->
 
 {#if hasStash && side === 'stash'}
   <!-- Choose Colorways, only My Stash: pick colorways in order, then Use -->
-  {#if myStash.signedIn}
-    <ChooseColorways {updateGauge} lockStash />
-  {:else}
-    <StashSignIn />
-  {/if}
+  <ChooseColorways {updateGauge} lockStash />
 {:else}
   <!-- Out of the column below, so it adds no space -->
   <div bind:this={top}></div>

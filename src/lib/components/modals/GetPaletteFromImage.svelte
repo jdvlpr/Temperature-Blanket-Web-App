@@ -152,7 +152,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Whether the colors can be matched to My Stash, and if not, why
   const stashChoice = $derived(
     stashPoolAvailability({
-      signedIn: myStash.signedIn,
       ready: palette.stashReady && myStash.ready,
       yarns: myStash.yarns,
     }),

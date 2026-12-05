@@ -22,8 +22,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   goes.
 -->
 <script lang="ts">
-  import { page } from '$app/state';
-  import { backHereOnClick, signInHref } from '#lib/accounts/redirect.js';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import StashAmount from '#lib/components/modals/StashAmount.svelte';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
@@ -34,7 +32,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import { BTN_PRIMARY } from '#lib/constants/class-constants.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
-  import { LogInIcon, PlusIcon } from '@lucide/svelte';
+  import { PlusIcon } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
 
   interface Props {
@@ -136,20 +134,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </p>
     </div>
 
-    {#if !STASH_ON || !myStash.signedIn}
-      <p class="text-pretty">
-        Sign in to keep track of the yarn you have in My Stash and see it beside
-        what your project needs.
-      </p>
-      <a
-        href={signInHref(page.url)}
-        onclick={backHereOnClick}
-        class="btn preset-tonal-primary self-start"
-      >
-        <LogInIcon />
-        Sign In
-      </a>
-    {:else if line.entry}
+    {#if line.entry}
       {#key line.entry.entryId}
         <StashAmount
           {...stashAmountProps(line.entry, yarnName)}
@@ -178,7 +163,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </div>
 
 <!-- Its own page: one pinned Save, or asking before leaving with changes -->
-{#if !pane && line?.entry && STASH_ON && myStash.signedIn}
+{#if !pane && line?.entry && STASH_ON}
   {#if asking}
     <DiscardChanges
       what="{name}'s amount"

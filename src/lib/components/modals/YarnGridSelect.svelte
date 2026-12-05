@@ -93,26 +93,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
   /** Reverse the sort (any but Best match); stays on across sorts */
   let reversed = $state(false);
   let yarnDataReady = $state(false);
-  /** Only colorways in My Stash (signed in; a guest's check is refused) */
+  /** Only colorways in My Stash (the account's, or signed out this browser's) */
   let onlyStash = $state(false);
-  let stashOnly = $derived(STASH_ON && onlyStash && myStash.signedIn);
+  let stashOnly = $derived(STASH_ON && onlyStash);
 
   // Yarn Weight and Colorway Name are on the page beside Yarn; In My Stash
   // is in the View menu
   // Yarn Weight only shows until a yarn is chosen
   const weightShown = $derived(!(selectedBrandId && selectedYarnId));
 
-  // My Stash loads for In My Stash; signed out it's off, so it's off when
-  // they sign in again too
+  // My Stash loads for In My Stash
   $effect(() => {
     if (STASH_ON) loadStash();
   });
-  $effect(() => {
-    if (onlyStash && !myStash.signedIn) onlyStash = false;
-  });
 
   const viewFilters = $derived<ListFilter[]>(
-    STASH_ON && myStash.signedIn
+    STASH_ON
       ? [
           {
             kind: 'toggle',

@@ -13,10 +13,12 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// My Stash on this device: the catalog colorways a signed-in person owns, kept in
-// IndexedDB like saved palettes and synced with the account (see $lib/sync). Only
-// accounts have a stash, so every entry carries its owner. The matching of
-// entries to catalog colorways is in $lib/stash/resolve.
+// My Stash on this device: the catalog colorways someone owns, kept in IndexedDB
+// like saved palettes. Every entry carries its owner: an account's sync with it
+// (see $lib/sync); signed out, a guest's stash is this browser's own
+// (GUEST_OWNER), never sent anywhere, and stays hidden while someone is signed
+// in until it's added to their account. The matching of entries to catalog
+// colorways is in $lib/stash/resolve.
 
 import { browser } from '$app/env';
 import { account } from '#lib/accounts/summary.svelte.js';
@@ -41,11 +43,13 @@ import {
 } from '#lib/sync/protocol.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import { get, update } from 'idb-keyval';
+import { untrack } from 'svelte';
 
 export { STASH_LIMIT, STASH_LIMIT_MESSAGE };
 
 /** Present on every entry: the account it belongs to (see $lib/sync) */
 export type StashSyncState = {
+  /** The account's ID, or GUEST_OWNER for this browser's own (signed out) */
   ownerUserId: string;
   /** The account's revision this copy is based on; null until first uploaded */
   rev: number | null;
@@ -115,6 +119,13 @@ export const CLEAR_OWN_SKEIN: StashAmountPatch = {
 
 const STASH_KEY = 'stash_colorways';
 
+/**
+ * The owner of a guest's entries: this browser's own stash, kept signed out.
+ * No account ID is empty, so sync (which goes by the account's ID) never
+ * sends them, and leaving an account never touches them.
+ */
+export const GUEST_OWNER = '';
+
 const newId = (): string => {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   // randomUUID only exists in secure contexts (e.g. not plain http on a LAN)
@@ -178,7 +189,7 @@ function tidyAmount(input: StashAmountInput): StashAmountInput {
     : input;
 }
 
-/** An entry as a change here: marked changed, with a newer time */
+/** An entry as a change here: marked changed (to upload, a guest's never), with a newer time */
 const changed = (
   entry: StashEntry,
   now: number,
@@ -187,7 +198,7 @@ const changed = (
   ...entry,
   ...fields,
   updatedAt: after(entry, now),
-  sync: { ...entry.sync, dirty: true },
+  sync: { ...entry.sync, dirty: entry.sync.ownerUserId !== GUEST_OWNER },
 });
 
 /** Which catalog colorway (by key) each entry stands for; its own stored one when not listed */
@@ -233,9 +244,113 @@ export function collapseDuplicates(
   return removed.size ? all.map((e) => removed.get(e.entryId) ?? e) : all;
 }
 
+/** What adding a guest's stash to an account did */
+export type GuestMerge = {
+  /** Colorways that became the account's */
+  added: number;
+  /** Colorways the account already had: the account's entry stays */
+  merged: number;
+  /** Of those, how many took the guest's amount or skein size, which the account's lacked */
+  filled: number;
+  /** Not added, the account being full: they stay this browser's own */
+  overLimit: number;
+};
+
+/**
+ * The guest's live entries join the account's (`userId`), oldest first. A
+ * colorway the account already has keeps the account's entry: the guest's goes,
+ * and its amount (with its unit) and skein size fill in only where the
+ * account's has none. Others become the account's, to upload, until it holds
+ * STASH_LIMIT; the rest stay the guest's. Returns the same array when nothing
+ * changes.
+ */
+export function mergeGuestIntoAccount(
+  all: StashEntry[],
+  userId: string,
+  index: CatalogIndex<ColorwayRef>,
+  now = Date.now(),
+): { all: StashEntry[]; result: GuestMerge } {
+  const result: GuestMerge = { added: 0, merged: 0, filled: 0, overLimit: 0 };
+  const guest = all
+    .filter((e) => !e.deleted && e.sync.ownerUserId === GUEST_OWNER)
+    .sort((a, b) => a.addedAt - b.addedAt || (a.entryId < b.entryId ? -1 : 1));
+  if (!guest.length || userId === GUEST_OWNER) return { all, result };
+
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const byKey = new Map<string, StashEntry>();
+  let liveCount = 0;
+  for (const e of all) {
+    if (e.deleted || e.sync.ownerUserId !== userId) continue;
+    liveCount++;
+    const key = identityOf(index, e).key;
+    if (!byKey.has(key)) byKey.set(key, e);
+  }
+
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const edits = new Map<string, StashEntry | null>();
+  for (const g of guest) {
+    const key = identityOf(index, g).key;
+    const mine = byKey.get(key);
+    if (mine) {
+      result.merged++;
+      edits.set(g.entryId, null);
+      const fill: Partial<StashEntry> = {};
+      if (mine.amount == null && g.amount != null && g.amountUnit != null) {
+        fill.amount = g.amount;
+        fill.amountUnit = g.amountUnit;
+      }
+      if (
+        mine.skeinGrams == null &&
+        mine.skeinYards == null &&
+        (g.skeinGrams != null || g.skeinYards != null)
+      ) {
+        fill.skeinGrams = g.skeinGrams ?? null;
+        fill.skeinYards = g.skeinYards ?? null;
+        fill.skeinWeightUnit = g.skeinWeightUnit ?? null;
+        fill.skeinLengthUnit = g.skeinLengthUnit ?? null;
+      }
+      if (Object.keys(fill).length) {
+        result.filled++;
+        const next = changed(mine, now, fill);
+        byKey.set(key, next);
+        edits.set(mine.entryId, next);
+      }
+    } else if (liveCount >= STASH_LIMIT) {
+      result.overLimit++;
+    } else {
+      result.added++;
+      liveCount++;
+      const next: StashEntry = {
+        ...g,
+        updatedAt: after(g, now),
+        sync: { ownerUserId: userId, rev: null, dirty: true },
+      };
+      byKey.set(key, next);
+      edits.set(g.entryId, next);
+    }
+  }
+  if (!edits.size) return { all, result };
+  return {
+    all: all.flatMap((e) => {
+      if (!edits.has(e.entryId)) return [e];
+      const next = edits.get(e.entryId);
+      return next ? [next] : [];
+    }),
+    result,
+  };
+}
+
 export class StashStorage {
   /** The signed-in account's ID, which new entries belong to */
   static syncOwner = (): string | null => account.summary?.id ?? null;
+
+  /**
+   * Whose stash shows and changes here: the signed-in account's ID,
+   * GUEST_OWNER signed out, or null while it isn't known yet who's signed in
+   * (back from signing in with Google), when nothing shows. Reactive.
+   */
+  static currentOwner = (): string | null =>
+    StashStorage.syncOwner() ?? (account.pending ? null : GUEST_OWNER);
 
   /** Called after a change, to schedule a sync. Set by $lib/sync. */
   static onChange: (() => void) | undefined;
@@ -259,13 +374,22 @@ export class StashStorage {
     }
   }
 
-  /** The signed-in account's entries that aren't removed (a shared browser may hold another's) */
-  static async list(): Promise<StashEntry[]> {
-    const owner = this.syncOwner();
-    if (!owner) return [];
+  /**
+   * The owner's entries that aren't removed (the signed-in account's, or signed
+   * out the guest's; a shared browser may hold others)
+   */
+  static async list(
+    owner: string | null = this.currentOwner(),
+  ): Promise<StashEntry[]> {
+    if (owner === null) return [];
     return (await this.getAll()).filter(
       (e) => !e.deleted && e.sync.ownerUserId === owner,
     );
+  }
+
+  /** How many colorways the guest's stash on this browser holds (offered to an account on sign-in) */
+  static async guestCount(): Promise<number> {
+    return (await this.list(GUEST_OWNER)).length;
   }
 
   /**
@@ -281,7 +405,14 @@ export class StashStorage {
     let next: StashEntry[] = [];
     await update<StashEntry[]>(STASH_KEY, (all = []) => {
       before = all;
-      next = fn(all);
+      const made = fn(all);
+      // A guest's removals have no account to tell: they go at once
+      next =
+        made === all
+          ? all
+          : made.filter(
+              (e) => !(e.deleted && e.sync.ownerUserId === GUEST_OWNER),
+            );
       return next;
     });
     if (next !== before) this.onChange?.();
@@ -379,17 +510,43 @@ export class StashStorage {
   }
 
   /**
-   * When an account leaves this browser: its entries go. Ones not uploaded yet
-   * stay (hidden, until that account signs in again) unless the account was
-   * deleted (`keep`), when there's nowhere to send them.
+   * When an account leaves this browser. Signing out: its entries go, but ones
+   * not uploaded yet stay (hidden, until that account signs in again).
+   * Deleting the account (`keep`): they become this browser's own, the
+   * guest's (a colorway the guest's stash has already collapses into one once
+   * the catalog is loaded).
    */
   static async leaveAccount(userId: string, keep: boolean) {
     if (!this.isAvailable()) return;
     await update<StashEntry[]>(STASH_KEY, (all = []) =>
-      all.filter(
-        (e) => e.sync.ownerUserId !== userId || (!keep && e.sync.dirty),
-      ),
+      all.flatMap((e) => {
+        if (e.sync.ownerUserId !== userId) return [e];
+        if (!keep) return e.sync.dirty ? [e] : [];
+        if (e.deleted) return [];
+        return [
+          { ...e, sync: { ownerUserId: GUEST_OWNER, rev: null, dirty: false } },
+        ];
+      }),
     );
+  }
+
+  /**
+   * Adds the guest's stash on this browser to an account. Call it only once
+   * the account's own entries are here (after a sync pass), since a colorway
+   * both have keeps the account's entry (see mergeGuestIntoAccount).
+   */
+  static async addGuestToAccount(
+    userId: string,
+    index: CatalogIndex<ColorwayRef>,
+  ): Promise<GuestMerge> {
+    const result: GuestMerge = { added: 0, merged: 0, filled: 0, overLimit: 0 };
+    if (!this.isAvailable()) return result;
+    await this.change((all) => {
+      const merge = mergeGuestIntoAccount(all, userId, index);
+      Object.assign(result, merge.result);
+      return merge.all;
+    });
+    return result;
   }
 }
 
@@ -441,7 +598,7 @@ export type StashDone = {
 
 export type StashAmountResult =
   | { ok: true; undo: () => Promise<void> }
-  | { ok: false; reason: 'signed-out' | 'not-found' };
+  | { ok: false; reason: 'not-ready' | 'not-found' };
 
 export type StashAmountsResult =
   | {
@@ -450,11 +607,12 @@ export type StashAmountsResult =
       applied: number;
       undo: () => Promise<void>;
     }
-  | { ok: false; reason: 'signed-out' | 'not-found' };
+  | { ok: false; reason: 'not-ready' | 'not-found' };
 
 export type StashResult =
   | (StashDone & { undo: () => Promise<StashDone> })
-  | { ok: false; reason: 'signed-out' };
+  /** Not known yet who's signed in (just back from signing in): try again in a moment */
+  | { ok: false; reason: 'not-ready' };
 
 const prettyId = (id: string) =>
   id
@@ -499,30 +657,62 @@ export function sortStashYarns(
 }
 
 class MyStashState {
-  /** The signed-in account's entries that aren't removed */
-  private entries = $state.raw<StashEntry[]>([]);
+  /** The entries read last that aren't removed, and whose they are */
+  private read = $state.raw<{ owner: string; entries: StashEntry[] } | null>(
+    null,
+  );
   private catalog = $state.raw<CatalogIndex<Color & ColorwayRef> | null>(null);
   private loading: Promise<void> | null = null;
+  /** Something has shown My Stash, so signing in or out reads it again */
+  private wanted = false;
 
-  /** Entries are read (and the catalog, once load() has run) */
-  ready = $state(false);
+  /**
+   * The current owner's entries (see StashStorage.currentOwner): none while
+   * what was read is someone else's (just signed in or out, before reading
+   * again) or it isn't known yet who's signed in
+   */
+  private get entries(): StashEntry[] {
+    const read = this.read;
+    return read && read.owner === StashStorage.currentOwner()
+      ? read.entries
+      : [];
+  }
+
+  /** Keeps `owner`'s live entries out of all those stored, as read last */
+  private keep(owner: string, all: StashEntry[]) {
+    this.read = {
+      owner,
+      entries: all.filter((e) => !e.deleted && e.sync.ownerUserId === owner),
+    };
+  }
+
+  /** The current owner's entries are read (and the catalog, once load() has run). Reactive: false again on signing in or out. */
+  get ready(): boolean {
+    const read = this.read;
+    return read !== null && read.owner === StashStorage.currentOwner();
+  }
 
   /** Entries and the catalog are both loaded, so a colorway's missing entry means it isn't in My Stash */
   get known(): boolean {
     return this.ready && this.catalog !== null;
   }
 
-  /** Whether someone is signed in: guests see the UI, but adding opens sign in */
+  /** Whether someone is signed in (a guest's stash is kept in this browser only) */
   get signedIn(): boolean {
     return StashStorage.syncOwner() !== null;
   }
 
-  /** The most colorways an account holds */
+  /** Signed out: My Stash is this browser's own */
+  get guest(): boolean {
+    return StashStorage.currentOwner() === GUEST_OWNER;
+  }
+
+  /** The most colorways My Stash holds */
   readonly limit = STASH_LIMIT;
 
   /** Colorways in My Stash, ones no longer listed too */
   get count(): number {
-    return this.signedIn ? this.entries.length : 0;
+    return this.entries.length;
   }
 
   /** Whether My Stash is full */
@@ -530,19 +720,15 @@ class MyStashState {
     return this.count >= STASH_LIMIT;
   }
 
-  // Nothing for a guest, even while entries are still held in memory (signing
-  // out keeps the ones that hadn't synced on the device, and a read can land
-  // between the store being cleared and the account being forgotten)
+  // Only the current owner's (see `entries`)
   private keys = $derived.by(() =>
-    this.catalog && this.signedIn
-      ? stashKeys(this.catalog, this.entries)
-      : new Set<string>(),
+    this.catalog ? stashKeys(this.catalog, this.entries) : new Set<string>(),
   );
 
   /**
    * Whether a colorway is in My Stash. A catalog colorway, or a palette color
-   * from an older catalog (matched by name or hex). False for guests and until
-   * load() finishes. Reactive.
+   * from an older catalog (matched by name or hex). False until load()
+   * finishes. Reactive.
    */
   has(colorway: ColorwayRef): boolean {
     const index = this.catalog;
@@ -550,12 +736,12 @@ class MyStashState {
     return inStash(index, this.keys, colorway);
   }
 
-  // Each catalog colorway's entry (the first of any duplicates), for a guest none
+  // Each catalog colorway's entry (the first of any duplicates)
   private byKey = $derived.by(() => {
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
     const map = new Map<string, StashEntry>();
     const index = this.catalog;
-    if (!index || !this.signedIn) return map;
+    if (!index) return map;
     for (const entry of this.entries) {
       const key = identityOf(index, entry).key;
       if (!map.has(key)) map.set(key, entry);
@@ -571,8 +757,8 @@ class MyStashState {
 
   /**
    * The entry for a colorway (a catalog colorway, or a palette color from an
-   * older catalog, matched like has()), or null: not in My Stash, a guest, or
-   * the catalog isn't loaded yet. Reactive. Its amount fields say how much.
+   * older catalog, matched like has()), or null: not in My Stash, or the
+   * catalog isn't loaded yet. Reactive. Its amount fields say how much.
    */
   entryFor(colorway: ColorwayRef): StashEntry | null {
     const index = this.catalog;
@@ -593,7 +779,6 @@ class MyStashState {
    * colorways show their current name; ones no longer listed show as saved.
    */
   yarns = $derived.by((): StashYarn[] => {
-    if (!this.signedIn) return [];
     const index = this.catalog;
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: built here and read
     const byYarn = new Map<string, StashYarn>();
@@ -648,29 +833,51 @@ class MyStashState {
     return this.yarns.find((y) => y.brandId === brandId && y.yarnId === yarnId);
   }
 
-  /** Reads this device's entries again (after a sync, or another tab's change) and tidies them */
+  /**
+   * Reads this device's entries again for whoever is signed in, or the guest
+   * (after a sync, another tab's change, or signing in or out) and tidies them
+   */
   async refresh(): Promise<void> {
-    this.entries = await StashStorage.list();
-    this.ready = true;
+    this.wanted = true;
+    const owner = StashStorage.currentOwner();
+    if (owner === null) return;
+    const entries = await StashStorage.list(owner);
+    // Signed in or out meanwhile: that read is the next one's to do
+    if (StashStorage.currentOwner() !== owner) return;
+    this.read = { owner, entries };
     await this.tidy();
   }
 
   /**
    * Loads the catalog (a big download the first time; the finder and pickers
-   * have it already) and the entries. Safe to call again and from many places.
+   * have it already) and the entries, once more after signing in or out. Safe
+   * to call again and from many places.
    */
-  load(): Promise<void> {
+  async load(): Promise<void> {
     this.loading ??= (async () => {
       const { ensureYarnData, getAllColorways } =
         await import('#lib/data/yarns/colorways.svelte.js');
       await ensureYarnData();
       this.setCatalog(getAllColorways());
-      await this.refresh();
     })().catch((e) => {
       this.loading = null;
       throw e;
     });
-    return this.loading;
+    await this.loading;
+    if (!this.ready) await this.refresh();
+  }
+
+  /**
+   * Adds the guest's stash on this browser to the signed-in account (see
+   * StashStorage.addGuestToAccount); null when no one is signed in
+   */
+  async addGuestToAccount(): Promise<GuestMerge | null> {
+    const owner = StashStorage.syncOwner();
+    if (!owner) return null;
+    await this.load();
+    const result = await StashStorage.addGuestToAccount(owner, this.catalog!);
+    await this.refresh();
+    return result;
   }
 
   /** Uses this catalog to resolve entries. load() does this; tests give their own. */
@@ -680,24 +887,29 @@ class MyStashState {
     );
   }
 
+  /** Reads the new owner's entries, if anything has shown My Stash (see the effect below) */
+  ownerChanged() {
+    if (this.wanted && !this.ready)
+      void this.refresh().catch(() => {
+        // Read again by the next load() or sync
+      });
+  }
+
   /** Forgets everything in memory (signing out). Entries on this device are handled by StashStorage.leaveAccount. */
   reset() {
-    this.entries = [];
-    this.ready = false;
+    this.read = null;
   }
 
   /** Collapses duplicate entries, once the catalog is here to tell what's a duplicate */
   private async tidy() {
-    const owner = StashStorage.syncOwner();
+    const owner = StashStorage.currentOwner();
     const index = this.catalog;
-    if (!owner || !index || !StashStorage.isAvailable()) return;
+    if (owner === null || !index || !StashStorage.isAvailable()) return;
     if (collapseDuplicates(this.entries, owner, index) === this.entries) return;
     const next = await StashStorage.change((all) =>
       collapseDuplicates(all, owner, index),
     );
-    this.entries = next.filter(
-      (e) => !e.deleted && e.sync.ownerUserId === owner,
-    );
+    this.keep(owner, next);
   }
 
   /** Adds colorways (catalog colorways, or palette colors that match one) */
@@ -738,8 +950,8 @@ class MyStashState {
     remove?: ColorwayRef[];
     removeIds?: Set<string>;
   }): Promise<StashResult> {
-    const owner = StashStorage.syncOwner();
-    if (!owner) return { ok: false, reason: 'signed-out' };
+    const owner = StashStorage.currentOwner();
+    if (owner === null) return { ok: false, reason: 'not-ready' };
     if (!this.catalog) await this.load();
     const index = this.catalog!;
     const now = Date.now();
@@ -816,7 +1028,11 @@ class MyStashState {
             name: colorway.name,
             addedAt: now,
             updatedAt: now,
-            sync: { ownerUserId: owner, rev: null, dirty: true },
+            sync: {
+              ownerUserId: owner,
+              rev: null,
+              dirty: owner !== GUEST_OWNER,
+            },
           });
         }
       }
@@ -826,9 +1042,7 @@ class MyStashState {
       if (!gone.size && !created.length) return all;
       return [...all.map((e) => gone.get(e.entryId) ?? e), ...created];
     });
-    this.entries = next.filter(
-      (e) => !e.deleted && e.sync.ownerUserId === owner,
-    );
+    this.keep(owner, next);
 
     const undo = () => this.undoChange(owner, addedIds, removedEntries);
     return { ...done, addedIds: [...addedIds], undo };
@@ -844,8 +1058,8 @@ class MyStashState {
     entryId: string,
     input: StashAmountInput,
   ): Promise<StashAmountResult> {
-    const owner = StashStorage.syncOwner();
-    if (!owner) return { ok: false, reason: 'signed-out' };
+    const owner = StashStorage.currentOwner();
+    if (owner === null) return { ok: false, reason: 'not-ready' };
     const wanted = tidyAmount(input);
     const seen: { before: StashAmountInput | null } = { before: null };
     const next = await StashStorage.change((all) => {
@@ -862,15 +1076,13 @@ class MyStashState {
     });
     const previous = seen.before;
     if (!previous) return { ok: false, reason: 'not-found' };
-    this.entries = next.filter(
-      (e) => !e.deleted && e.sync.ownerUserId === owner,
-    );
+    this.keep(owner, next);
     return {
       ok: true,
       undo: async () => {
         // After signing out (or into another account) it does nothing, like
         // undoing an add or remove
-        if (StashStorage.syncOwner() !== owner) return;
+        if (StashStorage.currentOwner() !== owner) return;
         await this.setAmount(entryId, previous);
       },
     };
@@ -886,8 +1098,8 @@ class MyStashState {
     entryIds: string[],
     patch: StashAmountPatch,
   ): Promise<StashAmountsResult> {
-    const owner = StashStorage.syncOwner();
-    if (!owner) return { ok: false, reason: 'signed-out' };
+    const owner = StashStorage.currentOwner();
+    if (owner === null) return { ok: false, reason: 'not-ready' };
     const ids = new Set(entryIds);
     const tally = { found: 0 };
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
@@ -912,15 +1124,13 @@ class MyStashState {
       return edits.size ? all.map((e) => edits.get(e.entryId) ?? e) : all;
     });
     if (!tally.found) return { ok: false, reason: 'not-found' };
-    this.entries = next.filter(
-      (e) => !e.deleted && e.sync.ownerUserId === owner,
-    );
+    this.keep(owner, next);
     return {
       ok: true,
       applied: tally.found,
       undo: async () => {
         // Like undoing an add or remove: nothing after signing out or into another account
-        if (StashStorage.syncOwner() !== owner || !previous.size) return;
+        if (StashStorage.currentOwner() !== owner || !previous.size) return;
         const back = await StashStorage.change((all) => {
           const now = Date.now();
           return all.map((e) => {
@@ -930,9 +1140,7 @@ class MyStashState {
               : e;
           });
         });
-        this.entries = back.filter(
-          (e) => !e.deleted && e.sync.ownerUserId === owner,
-        );
+        this.keep(owner, back);
       },
     };
   }
@@ -956,7 +1164,7 @@ class MyStashState {
     };
     // An Undo tapped after signing out (or into another account) would write
     // the old account's entries back and show them, so it does nothing then
-    if (StashStorage.syncOwner() !== owner) return done;
+    if (StashStorage.currentOwner() !== owner) return done;
     const next = await StashStorage.change((all) => {
       done.added = done.removed = done.alreadyThere = done.refusedForLimit = 0;
       const drop = new Set(addedIds);
@@ -994,9 +1202,7 @@ class MyStashState {
       // Entries already dropped after the account confirmed their removal
       return [...kept, ...revived.values()];
     });
-    this.entries = next.filter(
-      (e) => !e.deleted && e.sync.ownerUserId === owner,
-    );
+    this.keep(owner, next);
     return done;
   }
 }
@@ -1012,3 +1218,13 @@ function firstOfYarn(
 
 /** My Stash for the UI. Call load() before showing it; `has()` and `yarns` update as it changes. */
 export const myStash = new MyStashState();
+
+// Signing in or out: once anything has shown My Stash, the new owner's (the
+// account's, or the guest's) is read in its place
+if (browser)
+  $effect.root(() => {
+    $effect(() => {
+      if (StashStorage.currentOwner() !== null)
+        untrack(() => myStash.ownerChanged());
+    });
+  });

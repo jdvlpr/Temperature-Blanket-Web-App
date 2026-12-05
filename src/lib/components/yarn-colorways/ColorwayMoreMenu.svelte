@@ -15,8 +15,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   A yarn colorway's "more" menu (⋮), in the iOS app's order and words. For a
-  colorway being browsed: Add to / Remove from My Stash (accounts; a guest is
-  asked to sign in) and, under Remove, Add Amount… or Edit Amount… (with the
+  colorway being browsed: Add to / Remove from My Stash (signed out, this
+  browser's own) and, under Remove, Add Amount… or Edit Amount… (with the
   amount) for one in My Stash, outside an open dialog, Find Similar Colors (`onfindsimilar`, in a list with a
   color search) and Start a Palette with It (`onstartpalette`), View at its site (or, when that page is gone, Link
   Unavailable: where its colors came from), then Copy Name and Copy Color

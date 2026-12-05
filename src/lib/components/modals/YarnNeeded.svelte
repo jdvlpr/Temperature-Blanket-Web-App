@@ -43,8 +43,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { openYarnNeededColorway } from '#lib/utils/open-yarn-needed.js';
-  import { page } from '$app/state';
-  import { backHereOnClick, signInHref } from '#lib/accounts/redirect.js';
   import ApproxFigure from '#lib/components/ApproxFigure.svelte';
   import YarnNeededColorway from '#lib/components/modals/YarnNeededColorway.svelte';
   import { myStash } from '#lib/storage/stash.svelte.js';
@@ -177,8 +175,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   const units = $derived(yarnNeededState.needUnits);
-  const signedIn = $derived(STASH_ON && myStash.signedIn);
-  const stashColumn = $derived(signedIn);
+  // My Stash, the account's or signed out this browser's, beside each yarn
+  const stashColumn = STASH_ON;
 
   // Phones: the name on top, then needed (its own width) and My Stash (wrapping
   // in what's left) side by side; wider: three columns
@@ -194,7 +192,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     colorwayNeed({
       padded: line.padded,
       units,
-      fields: signedIn ? line.entry : null,
+      fields: stashColumn ? line.entry : null,
       yarn: catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
       own: skeinSizeOf(
         preferences.value.skeinSizes,
@@ -299,7 +297,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     let fade: ReturnType<typeof setTimeout> | undefined;
     let gone = false;
     const stashIn =
-      STASH_ON && myStash.signedIn && !myStash.known
+      STASH_ON && !myStash.known
         ? Promise.race([
             myStash.load().catch(() => {}),
             new Promise((done) => setTimeout(done, 1500)),
@@ -534,15 +532,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {@render row(line)}
           {/each}
         </ul>
-        {#if STASH_ON && !myStash.signedIn}
-          <p class="text-surface-700-300 text-sm text-pretty">
-            <a
-              class="link"
-              href={signInHref(page.url)}
-              onclick={backHereOnClick}>Sign in</a
-            > to see what's in My Stash beside each yarn.
-          </p>
-        {/if}
       </div>
 
       {#if pane && chosen}

@@ -14,18 +14,16 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // What the pages do with My Stash: the store's changes (add, remove, add all,
-// remove several, Add Yarn's apply) with the toast and Undo that follow, the sign-in prompt
-// for guests, and the shared bits (is a color a catalog colorway, is My Stash
-// on). The wording is in $lib/stash/messages.
+// remove several, Add Yarn's apply) with the toast and Undo that follow, and
+// the shared bits (is a color a catalog colorway, is My Stash on). Signed out,
+// My Stash is this browser's own. The wording is in $lib/stash/messages.
 
-import { signInHref } from '#lib/accounts/redirect.js';
 import {
   askAddedAmount,
   type AskAmount,
 } from '#lib/utils/open-stash-amount.js';
-import StashSignIn from '#lib/components/modals/StashSignIn.svelte';
 import {
-  STASH_SIGN_IN_MESSAGE,
+  STASH_NOT_READY_MESSAGE,
   changedAny,
   colorwayLabel,
   messageForAddAll,
@@ -61,7 +59,7 @@ import {
 } from '#lib/storage/stash.svelte.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
-/** My Stash belongs to accounts */
+/** My Stash is on (for everyone: signed out, it's kept in this browser) */
 export const STASH_ON = true;
 
 /** A color that could be a catalog colorway (it has a yarn); custom colors and
@@ -81,41 +79,21 @@ export const stashRef = (
 });
 
 /**
- * Loads My Stash (its entries and the catalog) for a signed-in person; safe to
- * call often, as load() is one shared promise. Not guarded by `ready`: a sync
- * pass reads the entries (ready) without the catalog, and `has()` needs it.
- * Guests have none.
+ * Loads My Stash (its entries and the catalog), the signed-in account's or the
+ * guest's; safe to call often, as load() is one shared promise. Not guarded by
+ * `ready`: a sync pass reads the entries (ready) without the catalog, and
+ * `has()` needs it.
  */
 export function loadStash() {
-  if (STASH_ON && myStash.signedIn)
+  if (STASH_ON)
     void myStash.load().catch(() => {
       // The catalog didn't load: My Stash stays unshown until the next try
     });
 }
 
-/**
- * Tells a guest My Stash needs an account, with a way to sign in. Inside an
- * open dialog (Change Color, Choose Colorways) it's a toast with Sign In
- * instead, as opening another dialog would replace that one and lose what is in it.
- */
-export function promptStashSignIn() {
-  if (dialog.opened) {
-    toast.trigger({
-      message: STASH_SIGN_IN_MESSAGE,
-      timeout: 10000,
-      action: {
-        label: 'Sign In',
-        response: () => window.location.assign(signInHref(window.location)),
-      },
-    });
-    return;
-  }
-  dialog.trigger({
-    type: 'component',
-    component: { ref: StashSignIn },
-    options: { title: 'My Stash' },
-  });
-}
+/** Just back from signing in, it isn't known yet whose My Stash to change: try again in a moment */
+const notReadyToast = () =>
+  toast.trigger({ message: STASH_NOT_READY_MESSAGE, timeout: 5000 });
 
 /** A change to My Stash that went through, with its Undo */
 export type StashChange = StashDone & { undo: () => Promise<StashDone> };
@@ -178,8 +156,8 @@ const errorToast = (message: string) =>
 
 /**
  * Runs a change to My Stash and says what happened: a toast with Undo when
- * something changed, a clear error for the limit or a store failure, the
- * sign-in prompt for a guest. Returns the result when it went through.
+ * something changed, a clear error for the limit or a store failure. Returns
+ * the result when it went through.
  */
 export async function runStash(
   change: () => Promise<StashResult>,
@@ -189,10 +167,6 @@ export async function runStash(
   /** Takes the toast to show later, instead of showing it now */
   hold?: (show: () => void) => void,
 ): Promise<StashChange | null> {
-  if (!myStash.signedIn) {
-    promptStashSignIn();
-    return null;
-  }
   let result: StashResult;
   try {
     result = await change();
@@ -202,7 +176,7 @@ export async function runStash(
     return null;
   }
   if (!result.ok) {
-    promptStashSignIn();
+    notReadyToast();
     return null;
   }
   const done = result;
@@ -332,17 +306,13 @@ async function saveWithYarnSize({
   /** The colorways' add, said and undone with it: what to say instead */
   added?: { undo: () => Promise<unknown>; message: () => string };
 }): Promise<boolean> {
-  if (!myStash.signedIn) {
-    promptStashSignIn();
-    return false;
-  }
   const previous = skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId);
   const undos: (() => Promise<void>)[] = [];
   try {
     if (primary) {
       const result = await primary();
       if (!result.ok) {
-        if (result.reason === 'signed-out') promptStashSignIn();
+        if (result.reason === 'not-ready') notReadyToast();
         else errorToast(primaryMissing);
         return false;
       }
@@ -350,8 +320,8 @@ async function saveWithYarnSize({
     }
     if (clearOwn.length) {
       const cleared = await myStash.setAmounts(clearOwn, CLEAR_OWN_SKEIN);
-      if (!cleared.ok && cleared.reason === 'signed-out') {
-        promptStashSignIn();
+      if (!cleared.ok && cleared.reason === 'not-ready') {
+        notReadyToast();
         return false;
       }
       if (cleared.ok) undos.push(cleared.undo);
@@ -439,14 +409,10 @@ export async function saveStashAmount(
         ),
     });
   }
-  if (!myStash.signedIn) {
-    promptStashSignIn();
-    return false;
-  }
   try {
     const result = await myStash.setAmount(entryId, input);
     if (!result.ok) {
-      if (result.reason === 'signed-out') promptStashSignIn();
+      if (result.reason === 'not-ready') notReadyToast();
       else errorToast('That colorway isn’t in My Stash anymore.');
       return false;
     }
@@ -521,14 +487,10 @@ export async function saveStashAmounts(
         ),
     });
   }
-  if (!myStash.signedIn) {
-    promptStashSignIn();
-    return false;
-  }
   try {
     const result = await myStash.setAmounts(entryIds, patch);
     if (!result.ok) {
-      if (result.reason === 'signed-out') promptStashSignIn();
+      if (result.reason === 'not-ready') notReadyToast();
       else errorToast('Those colorways aren’t in My Stash anymore.');
       return false;
     }

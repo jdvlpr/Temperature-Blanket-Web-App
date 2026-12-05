@@ -134,10 +134,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       yarnColorwayFinderState.selectedYarnId
     ),
   );
-  /** In My Stash is on (a guest's is refused, so never on for one) */
-  const stashOnly = $derived(
-    STASH_ON && yarnColorwayFinderState.onlyStash && myStash.signedIn,
-  );
+  /** In My Stash is on (the account's, or signed out this browser's) */
+  const stashOnly = $derived(STASH_ON && yarnColorwayFinderState.onlyStash);
 
   const chips = $derived([
     ...(yarnColorwayFinderState.hideUnavailable
@@ -158,18 +156,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : []),
   ]);
 
-  // My Stash loads for In My Stash; signed out it's off, so it's off
-  // when they sign in again too
+  // My Stash loads for In My Stash
   $effect(() => {
     if (STASH_ON) loadStash();
   });
-  $effect(() => {
-    if (yarnColorwayFinderState.onlyStash && !myStash.signedIn)
-      yarnColorwayFinderState.onlyStash = false;
-  });
 
   const viewFilters = $derived<ListFilter[]>([
-    ...(STASH_ON && myStash.signedIn
+    ...(STASH_ON
       ? [
           {
             kind: 'toggle' as const,
@@ -240,7 +233,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Which picks are in My Stash (it has to be loaded to say)
   const ownedPicks = $derived(
-    STASH_ON && myStash.signedIn
+    STASH_ON
       ? picks.colors.filter((color) => myStash.has(stashRef(color)))
       : [],
   );
@@ -263,7 +256,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       // Select's Actions is gone by the time it closes
       finalFocus: () => selectButton ?? null,
     });
-    // A guest gets the sign-in prompt, and a full My Stash an error: the picks stay to try again
+    // A full My Stash gets an error: the picks stay to try again
     if (done && !(done.refusedForLimit && !changedAny(done)))
       await endSelecting();
   }
@@ -276,16 +269,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const actionItems = $derived(
     pickMenuItems({
       colors: picks.colors,
-      // My Stash only signed in (a guest has none to add to)
-      stash:
-        STASH_ON && myStash.signedIn
-          ? {
-              onadd: () => void addPicksToStash(),
-              inStash: ownedPicks.length,
-              showCount: true,
-              onremove: () => void removePicksFromStash(),
-            }
-          : undefined,
+      stash: STASH_ON
+        ? {
+            onadd: () => void addPicksToStash(),
+            inStash: ownedPicks.length,
+            showCount: true,
+            onremove: () => void removePicksFromStash(),
+          }
+        : undefined,
       onleave: leaveSelecting,
       oncopied: () => void endSelecting(),
     }),

@@ -21,7 +21,6 @@ import { colorwayKey } from '#lib/stash/resolve.js';
 import type { Brand, Color } from '#lib/types/yarn-types.js';
 
 /** What a My Stash choice says when it can't be used */
-export const STASH_SIGN_IN_REASON = 'Sign in to use My Stash';
 export const STASH_EMPTY_REASON = 'My Stash is empty';
 export const STASH_LOADING_REASON = 'Loading My Stash…';
 export const STASH_UNLISTED_REASON =
@@ -37,21 +36,18 @@ export type StashPoolAvailability =
   { available: true; count: number } | { available: false; reason: string };
 
 /**
- * Whether My Stash can be the pool: someone is signed in, it has loaded, and it
- * holds at least one colorway the catalog still lists ("No longer listed"
- * ones are skipped by matching).
+ * Whether My Stash (the account's, or signed out this browser's) can be the
+ * pool: it has loaded, and it holds at least one colorway the catalog still
+ * lists ("No longer listed" ones are skipped by matching).
  */
 export function stashPoolAvailability({
-  signedIn,
   ready,
   yarns,
 }: {
-  signedIn: boolean;
   /** My Stash and the catalog have loaded */
   ready: boolean;
   yarns: StashYarnLike[];
 }): StashPoolAvailability {
-  if (!signedIn) return { available: false, reason: STASH_SIGN_IN_REASON };
   if (!ready) return { available: false, reason: STASH_LOADING_REASON };
   let all = 0;
   let count = 0;

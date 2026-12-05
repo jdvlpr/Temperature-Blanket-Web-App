@@ -69,7 +69,7 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
     Match Yarn You Already Have
   </h2>
   <p>
-    With an account, the easiest way to start from a stash is
+    The easiest way to start from a stash is
     <a href="/documentation/guides/my-stash" class="link">My Stash</a>. Add your
     colorways to it once, then show only those in the finder, in
     <span class="font-bold">Change Color</span> and in

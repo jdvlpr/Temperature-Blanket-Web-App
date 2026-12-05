@@ -18,8 +18,9 @@ Select (pick, then Actions in the toolbar: palette, project, My Stash, copy), Ad
 Stash page (StashYarnList, StashYarnScreen, Add Yarn), the In My Stash filter
 (finder, Change Color, Choose Colorways), Get Colors › My Library › Stash,
 GetPaletteFromImage's My Stash Only
-and RandomPalette's Use My Stash. Needs accounts, so the steps show only in
-builds with them.
+and RandomPalette's Use My Stash. Works signed out too: then it's kept in the
+browser only (My Library's Sign In card says so), and the first sign-in offers
+to add it to the account.
 TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Stash page. -->
 
 <script lang="ts">
@@ -36,10 +37,6 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
   <h2 id="what-you-need" class="text-2xl font-bold">What You Need</h2>
   <ul class="ml-6 list-disc space-y-1">
     <li>
-      A free account. My Stash is saved to it, so it's the same on every phone
-      and computer you sign in on, even if you add yarn while offline.
-    </li>
-    <li>
       Yarn from the catalog. Custom colors, and yarn that isn't listed, can't go
       in My Stash.
       <a href="/yarn-search-request" class="link">Ask for a yarn to be added</a
@@ -47,8 +44,12 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
     </li>
   </ul>
   <p>
-    Without an account you can look around, but adding to My Stash asks you to
-    sign in.
+    You don't need an account. Without one, My Stash is saved in this browser
+    only, so it won't show up on your other devices, and it's lost if the
+    browser's site data is cleared. Sign in with a free account to keep it safe
+    and the same on every phone and computer you sign in on, even if you add
+    yarn while offline. The first time you sign in, you can add the yarn you
+    saved in this browser to your account.
   </p>
 </section>
 
@@ -277,8 +278,9 @@ TODO: screenshots (DocsShot) of the Select bar with its Actions menu and the Sta
   <p>
     <span class="font-bold">In My Stash</span> works together with the other filters,
     so a brand, weight or color filter can hide it. Remove the chips to see everything
-    in My Stash. My Stash is saved to your account, so a change can take a moment
-    to show on another device.
+    in My Stash. Signed in, My Stash is saved to your account, so a change can take
+    a moment to show on another device. Signed out, it's saved in this browser only,
+    and your account's My Stash shows again when you sign in.
   </p>
   <h3 class="text-lg font-bold">My yarn isn't in the catalog</h3>
   <p>

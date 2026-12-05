@@ -15,8 +15,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   "In My Stash" on a colorway's card or row: icon and words (never color alone),
-  in the same pill as the match. Nothing for a colorway that isn't owned, for
-  guests, or without accounts. A span, as in a selectable card it's inside its button.
+  in the same pill as the match. Nothing for a colorway that isn't owned. A span, as in a selectable card it's inside its button.
 -->
 <script lang="ts">
   import { STASH_ON, stashRef } from '#lib/utils/stash-actions.js';

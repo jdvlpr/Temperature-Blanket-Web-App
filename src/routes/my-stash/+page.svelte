@@ -14,25 +14,20 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- My Library's Stash page: the yarn whose colorways are owned, one card per
-yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
+yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Signed out, this browser's own. -->
 
 <script lang="ts">
   import { browser } from '$app/env';
   import { PUBLIC_BASE_URL } from '$app/env/public';
   import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
-  import { account } from '#lib/accounts/summary.svelte.js';
   import AppShell from '#lib/components/AppShell.svelte';
   import MyLibrary from '#lib/components/MyLibrary.svelte';
   import StashYarnList from '#lib/components/stash/StashYarnList.svelte';
   import StashYarnScreen from '#lib/components/stash/StashYarnScreen.svelte';
-  import { CARD_BOX } from '#lib/constants/class-constants.js';
   import { parseStashRowHash, parseStashYarnKey } from '#lib/stash/yarn-key.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
-
-  // The account's summary comes a moment after this device knows who's signed in
-  const signedIn = $derived(Boolean(account.summary?.id) || myStash.signedIn);
 
   // One yarn's screen when the address names a yarn
   const yarnParam = $derived(page.url.searchParams.get('yarn'));
@@ -42,11 +37,13 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
     !browser || yarn ? null : parseStashRowHash(page.url.hash),
   );
 
-  // The catalog resolves the entries; the page waits for it
+  // The catalog resolves the entries; the page waits for it. Signed out, My
+  // Stash is this browser's own (My Library's Sign In card above says so);
+  // signing in or out reads the other one.
   let catalogReady = $state(false);
   let loadFailed = $state(false);
   $effect(() => {
-    if (!browser || !signedIn || !myStash.signedIn) return;
+    if (!browser) return;
     myStash.load().then(
       () => (catalogReady = true),
       (e) => {
@@ -99,15 +96,7 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Accounts only. -->
       <!-- Always there, so what's put in it is read out -->
       <p class="sr-only" role="status" aria-live="polite">{announcement}</p>
       {#if browser}
-        {#if !signedIn}
-          <!-- Guests see the page, and what an account adds (the sign-in line is above) -->
-          <div
-            class={[CARD_BOX, 'flex w-fit flex-col items-start gap-3 p-4!']}
-            data-testid="stash-guest"
-          >
-            <p class="max-w-prose">Sign in to create a yarn stash.</p>
-          </div>
-        {:else if loadFailed}
+        {#if loadFailed}
           <div class="bg-warning-500/20 card w-full p-4" role="alert">
             <p>Couldn't load My Stash</p>
             <p class="text-sm">

@@ -16,7 +16,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-  signedIn: true,
   yarnColorways: [] as { entryId: string; amount?: number | null }[],
   setAmount: vi.fn(),
   setAmounts: vi.fn(),
@@ -26,8 +25,6 @@ const h = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('#lib/accounts/redirect.js', () => ({ signInHref: () => '/in' }));
-vi.mock('#lib/components/modals/StashSignIn.svelte', () => ({ default: {} }));
 vi.mock('#lib/state/page-state.svelte.js', () => ({
   dialog: { opened: false, trigger: vi.fn() },
   toast: { trigger: h.toast },
@@ -44,9 +41,6 @@ vi.mock('#lib/storage/stash.svelte.js', () => ({
   },
   STASH_LIMIT_MESSAGE: 'limit',
   myStash: {
-    get signedIn() {
-      return h.signedIn;
-    },
     yarn: () => ({ colorways: h.yarnColorways }),
     setAmount: h.setAmount,
     setAmounts: h.setAmounts,
@@ -87,7 +81,6 @@ const lastToast = () => h.toast.mock.calls.at(-1)![0];
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.signedIn = true;
   h.yarnColorways = [];
   h.prefs.value = { skeinSizes: { 'b/other': { ...size } } };
 });

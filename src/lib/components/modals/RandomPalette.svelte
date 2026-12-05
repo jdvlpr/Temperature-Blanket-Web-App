@@ -59,7 +59,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ensureYarnData().then(() => {
       yarnDataReady = true;
     });
-    if (STASH_ON && myStash.signedIn)
+    if (STASH_ON)
       myStash
         .load()
         .then(() => (stashReady = true))
@@ -73,7 +73,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Whether random colors can come from My Stash, and if not, why
   const stashChoice = $derived(
     stashPoolAvailability({
-      signedIn: myStash.signedIn,
       ready: stashReady && myStash.ready,
       yarns: myStash.yarns,
     }),

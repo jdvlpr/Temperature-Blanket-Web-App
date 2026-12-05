@@ -18,7 +18,7 @@ YarnNeededColorway, StashAmount), its summary under each design's Settings
 (YarnNeededSummary), the gauge's tiles and View menu (YarnLines, Gauge), and
 the exports (PdfOptions' Yarn needed, ExportToGoogleSheetModal's Show yarn
 needed). The estimate: utils/yarn-needed.ts and utils/yarn-pieces.ts. Plan a
-Blanket's #yarn-needed points here. My Stash parts need accounts. -->
+Blanket's #yarn-needed points here. My Stash parts work signed out too (the browser's own). -->
 
 <script lang="ts">
   import RelatedReference from '#lib/components/docs/RelatedReference.svelte';
@@ -231,10 +231,11 @@ Blanket's #yarn-needed points here. My Stash parts need accounts. -->
       >Add Test Swatch…</span
     > in the same menu.
   </p>
-  <h3 class="text-lg font-bold">There's nothing about My Stash</h3>
+  <h3 class="text-lg font-bold">My Stash looks empty</h3>
   <p>
-    Sign in. My Stash is kept with your account, so it shows only when you're
-    signed in.
+    Signed in, you see your account's My Stash; signed out, the one saved in
+    this browser. Check that you're signed in to the account you added your yarn
+    with.
   </p>
 </section>
 

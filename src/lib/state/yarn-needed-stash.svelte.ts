@@ -46,7 +46,7 @@ class YarnNeededStashState {
     const units = yarnNeededState.needUnits;
     return (yarnNeededState.result?.lines ?? []).map((line) => {
       const entry =
-        STASH_ON && myStash.signedIn && line.inCatalog
+        STASH_ON && line.inCatalog
           ? myStash.entryFor({
               brandId: line.brandId ?? '',
               yarnId: line.yarnId ?? '',

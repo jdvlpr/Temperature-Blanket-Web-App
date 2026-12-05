@@ -37,12 +37,11 @@ Back (the header's) returns to the search and drops the picks. -->
   import { selectSummary } from '#lib/stash/messages.js';
   import { StashPicks } from '#lib/stash/stash-picks.svelte.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
-  import { myStash } from '#lib/storage/stash.svelte.js';
+  import { myStash, StashStorage } from '#lib/storage/stash.svelte.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     afterAddAsked,
     applyToStash,
-    promptStashSignIn,
     type StashChange,
   } from '#lib/utils/stash-actions.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
@@ -95,16 +94,17 @@ Back (the header's) returns to the search and drops the picks. -->
     dialog.backAction = step === 'colorways' && !yarn ? goBack : null;
   });
 
-  // Signed out meanwhile (the session ended): this closes, and the usual
-  // sign-in prompt follows. As a dialog it would only be a toast inside this one.
+  // Signed in or out meanwhile (the session ended, say): what's checked was
+  // someone else's My Stash, so this closes
+  const openedFor = StashStorage.currentOwner();
   let left = false;
-  function leaveForSignIn() {
+  function leave() {
     if (left) return;
     left = true;
-    dialog.closeThen(promptStashSignIn);
+    dialog.close();
   }
   $effect(() => {
-    if (!myStash.signedIn) leaveForSignIn();
+    if (StashStorage.currentOwner() !== openedFor) leave();
   });
 
   onMount(() => {
@@ -176,8 +176,8 @@ Back (the header's) returns to the search and drops the picks. -->
   async function finish() {
     if (busy || !target) return;
     const chosen = target;
-    if (!myStash.signedIn) {
-      leaveForSignIn();
+    if (StashStorage.currentOwner() !== openedFor) {
+      leave();
       return;
     }
     let change: StashChange | null = null;
@@ -193,8 +193,7 @@ Back (the header's) returns to the search and drops the picks. -->
         (show) => (showToast = show),
       );
       busy = false;
-      // An error (it said so) keeps the dialog and the picks to try again; a
-      // guest is handled by leaveForSignIn
+      // An error (it said so) keeps the dialog and the picks to try again
       if (!done) return;
       change = done;
     }

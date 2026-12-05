@@ -803,7 +803,6 @@ export class ImagePaletteState {
 
   /** My Stash, and the catalog it's matched against, ready to use */
   async #loadStash() {
-    if (!myStash.signedIn) return;
     try {
       await myStash.load();
       this.stashReady = true;
@@ -842,7 +841,6 @@ export class ImagePaletteState {
     this.usingStash =
       this.stashOnly &&
       stashPoolAvailability({
-        signedIn: myStash.signedIn,
         ready: this.stashReady && myStash.ready,
         yarns: myStash.yarns,
       }).available;

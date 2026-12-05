@@ -182,12 +182,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const palettesCount = $derived(
     palettesLoaded ? savedPalettes.items.length : null,
   );
-  // My Stash's colorways (signed in; read from this device, no catalog needed)
-  const stashCount = $derived(
-    myStash.signedIn && myStash.ready ? myStash.count : null,
-  );
+  // My Stash's colorways (the account's, or signed out this browser's; read
+  // from this device, no catalog needed)
+  const stashCount = $derived(myStash.ready ? myStash.count : null);
   $effect(() => {
-    if (browser && myStash.signedIn && !myStash.ready)
+    if (browser && !myStash.ready)
       void myStash.refresh().catch(() => {
         // No count until the next try
       });

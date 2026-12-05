@@ -19,11 +19,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   myStash,
   collapseDuplicates,
+  GUEST_OWNER,
+  mergeGuestIntoAccount,
   sortStashYarns,
   StashStorage,
   type StashAmountInput,
   type StashEntry,
 } from './stash.svelte';
+import { account } from '#lib/accounts/summary.svelte.js';
 import { buildCatalogIndex } from '#lib/stash/resolve.js';
 
 const vi_mockStore = { data: new Map<string, unknown>() };
@@ -507,10 +510,11 @@ describe('My Stash', () => {
     owner = 'u2';
     await set.undo();
     expect(JSON.stringify(stored())).toBe(before);
+    // Signed out, the account's entries aren't the guest's to change
     owner = null;
     expect(
       await myStash.setAmounts(['e1'], { amount: 2, amountUnit: 'g' }),
-    ).toEqual({ ok: false, reason: 'signed-out' });
+    ).toEqual({ ok: false, reason: 'not-found' });
   });
 
   it('says so for a colorway that is gone or when signed out, and Undo does nothing for another account', async () => {
@@ -552,7 +556,7 @@ describe('My Stash', () => {
           skeinYards: null,
         }),
       ),
-    ).toEqual({ ok: false, reason: 'signed-out' });
+    ).toEqual({ ok: false, reason: 'not-found' });
   });
 
   it('takes amounts in from the account, and leaves them missing when an older server sends none', async () => {
@@ -781,26 +785,72 @@ describe('My Stash', () => {
     expect(next.filter((e) => e.deleted).map((e) => e.entryId)).toEqual(['a']);
   });
 
-  it('does nothing for guests', async () => {
+  it('keeps a guest’s stash in this browser, never to upload, and drops its removals at once', async () => {
     owner = null;
-    expect(await myStash.add([ALPHA])).toEqual({
-      ok: false,
-      reason: 'signed-out',
-    });
-    expect(myStash.signedIn).toBe(false);
-    expect(stored()).toEqual([]);
     await myStash.refresh();
-    expect(myStash.count).toBe(0);
+    expect(myStash.guest).toBe(true);
+    expect(myStash.signedIn).toBe(false);
+    const added = await myStash.add([ALPHA, BETA]);
+    expect(added).toMatchObject({ ok: true, added: 2 });
+    expect(stored().map((e) => e.sync)).toEqual([
+      { ownerUserId: GUEST_OWNER, rev: null, dirty: false },
+      { ownerUserId: GUEST_OWNER, rev: null, dirty: false },
+    ]);
+    expect(myStash.count).toBe(2);
+    expect(myStash.has(ALPHA)).toBe(true);
+    const set = await myStash.setAmount(
+      stored()[0].entryId,
+      amountInput({ amount: 2, amountUnit: 'skeins' }),
+    );
+    expect(set.ok).toBe(true);
+    expect(stored()[0]).toMatchObject({ amount: 2, sync: { dirty: false } });
+
+    const removed = await myStash.remove([BETA]);
+    if (!removed.ok) throw new Error('not removed');
+    expect(stored().map((e) => e.name)).toEqual(['Alpha']);
+    await removed.undo();
+    expect(myStash.has(BETA)).toBe(true);
+    expect(stored().every((e) => !e.deleted && !e.sync.dirty)).toBe(true);
+    expect(await StashStorage.guestCount()).toBe(2);
   });
 
-  it('shows a guest nothing even while entries are still held in memory', async () => {
+  it('shows the account’s stash or the guest’s, never both', async () => {
     await myStash.add([ALPHA]);
     expect(myStash.has(ALPHA)).toBe(true);
-    // Signed out between the store being cleared and the account forgotten
+    // Signed out: until read again, nothing (the account's entries stay hidden)
     owner = null;
+    expect(myStash.ready).toBe(false);
     expect(myStash.has(ALPHA)).toBe(false);
     expect(myStash.count).toBe(0);
     expect(myStash.yarns).toEqual([]);
+    await myStash.refresh();
+    expect(myStash.ready).toBe(true);
+    expect(myStash.count).toBe(0);
+    await myStash.add([BETA]);
+    expect(myStash.has(BETA)).toBe(true);
+    // Signed in again: the account's, not the guest's
+    owner = 'u1';
+    await myStash.refresh();
+    expect(myStash.has(ALPHA)).toBe(true);
+    expect(myStash.has(BETA)).toBe(false);
+    expect(myStash.count).toBe(1);
+  });
+
+  it('shows and changes nothing while it isn’t known yet who is signed in', async () => {
+    owner = null;
+    account.pending = true;
+    try {
+      expect(StashStorage.currentOwner()).toBeNull();
+      expect(await myStash.add([ALPHA])).toEqual({
+        ok: false,
+        reason: 'not-ready',
+      });
+      await myStash.refresh();
+      expect(myStash.ready).toBe(false);
+      expect(stored()).toEqual([]);
+    } finally {
+      account.pending = false;
+    }
   });
 
   it('hides another account’s entries in a shared browser', async () => {
@@ -952,7 +1002,7 @@ describe('StashStorage sync', () => {
     expect(byId.mine.sync.rev).toBeNull();
   });
 
-  it('leaves the browser on sign-out unless not uploaded yet; goes entirely on account deletion', async () => {
+  it('leaves the browser on sign-out unless not uploaded yet; becomes the guest’s on account deletion', async () => {
     put(
       entry('clean', ALPHA),
       entry('unsent', BETA, { sync: dirty() }),
@@ -967,6 +1017,96 @@ describe('StashStorage sync', () => {
         .sort(),
     ).toEqual(['theirs', 'unsent']);
     await StashStorage.leaveAccount('u1', true);
-    expect(stored().map((e) => e.entryId)).toEqual(['theirs']);
+    expect(
+      stored().map((e) => [e.entryId, e.sync.ownerUserId, e.sync.dirty]),
+    ).toEqual([
+      ['unsent', GUEST_OWNER, false],
+      ['theirs', 'u2', false],
+    ]);
+  });
+});
+
+describe('Adding a guest’s stash to an account', () => {
+  const index = buildCatalogIndex(CATALOG);
+  const guest = (
+    id: string,
+    c: Parameters<typeof entry>[1],
+    overrides: Partial<StashEntry> = {},
+  ) =>
+    entry(id, c, {
+      sync: { ownerUserId: GUEST_OWNER, rev: null, dirty: false },
+      ...overrides,
+    });
+
+  it('keeps the account’s entry for a colorway both have, filling in only what it lacks', () => {
+    const all = [
+      entry('acct-a', ALPHA),
+      entry('acct-b', BETA, { amount: 5, amountUnit: 'g' }),
+      guest('g-a', ALPHA, {
+        amount: 2,
+        amountUnit: 'skeins',
+        skeinGrams: 50,
+        skeinYards: 100,
+        skeinWeightUnit: 'g',
+        skeinLengthUnit: 'yd',
+      }),
+      guest('g-b', BETA, { amount: 9, amountUnit: 'oz' }),
+      guest('g-c', GAMMA, { addedAt: 50 }),
+    ];
+    const { all: next, result } = mergeGuestIntoAccount(
+      all,
+      'u1',
+      index,
+      1_000,
+    );
+    expect(result).toEqual({ added: 1, merged: 2, filled: 1, overLimit: 0 });
+    const byId = Object.fromEntries(next.map((e) => [e.entryId, e]));
+    expect(Object.keys(byId).sort()).toEqual(['acct-a', 'acct-b', 'g-c']);
+    expect(byId['acct-a']).toMatchObject({
+      amount: 2,
+      amountUnit: 'skeins',
+      skeinGrams: 50,
+      skeinYards: 100,
+      sync: { ownerUserId: 'u1', dirty: true },
+    });
+    // The account's amount wins
+    expect(byId['acct-b']).toMatchObject({ amount: 5, amountUnit: 'g' });
+    expect(byId['acct-b'].sync.dirty).toBe(false);
+    expect(byId['g-c']).toMatchObject({
+      addedAt: 50,
+      sync: { ownerUserId: 'u1', rev: null, dirty: true },
+    });
+  });
+
+  it('collapses the guest’s own duplicates, and changes nothing with no guest stash', () => {
+    const { all: next, result } = mergeGuestIntoAccount(
+      [guest('g1', ALPHA, { addedAt: 1 }), guest('g2', ALPHA, { addedAt: 2 })],
+      'u1',
+      index,
+    );
+    expect(result).toMatchObject({ added: 1, merged: 1 });
+    expect(next.map((e) => e.entryId)).toEqual(['g1']);
+    const none = [entry('acct', ALPHA)];
+    expect(mergeGuestIntoAccount(none, 'u1', index).all).toBe(none);
+  });
+
+  it('stops at the limit, leaving the rest as the guest’s', () => {
+    const full = Array.from({ length: STASH_LIMIT }, (_, i) =>
+      entry(`a${i}`, {
+        brandId: 'x',
+        yarnId: 'y',
+        hex: '#000000',
+        name: `N${i}`,
+      }),
+    );
+    const { all: next, result } = mergeGuestIntoAccount(
+      [...full, guest('g', GAMMA)],
+      'u1',
+      index,
+    );
+    expect(result).toMatchObject({ added: 0, overLimit: 1 });
+    expect(next.find((e) => e.entryId === 'g')?.sync.ownerUserId).toBe(
+      GUEST_OWNER,
+    );
   });
 });

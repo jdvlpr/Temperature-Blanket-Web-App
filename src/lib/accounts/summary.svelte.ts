@@ -31,8 +31,13 @@ export type AccountSummary = Pick<AccountUser, 'name' | 'email' | 'image'> & {
 
 const STORAGE_KEY = 'tb_account';
 
-export const account: { summary: AccountSummary | null } = $state({
+export const account: {
+  summary: AccountSummary | null;
+  /** Signed in, maybe, but who isn't known yet (just back from Google): asking */
+  pending: boolean;
+} = $state({
   summary: null,
+  pending: false,
 });
 
 /** Loads the saved summary, if this browser may still be signed in. */
@@ -52,13 +57,16 @@ export function loadAccountSummary() {
 }
 
 async function fetchAccountSummary() {
+  account.pending = true;
   try {
     const session = await getSession();
     if (session?.user) rememberAccountSummary(session.user);
     // The session is over: stop asking on every page
     else clearSignedInHint();
   } catch {
-    // Offline: try again on the next page load
+    // Offline: try again on the next page load (meanwhile, like signed out)
+  } finally {
+    account.pending = false;
   }
 }
 

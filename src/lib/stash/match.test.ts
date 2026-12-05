@@ -18,7 +18,6 @@ import { describe, expect, it } from 'vitest';
 import {
   STASH_EMPTY_REASON,
   STASH_LOADING_REASON,
-  STASH_SIGN_IN_REASON,
   STASH_UNLISTED_REASON,
   fitYarnPick,
   stashBrands,
@@ -44,34 +43,27 @@ describe('stashPoolAvailability', () => {
   const yarns = [{ colorways: [stashColorway(RED), stashColorway(BLUE)] }];
 
   it('is available with the count of listed colorways', () => {
-    expect(
-      stashPoolAvailability({ signedIn: true, ready: true, yarns }),
-    ).toEqual({ available: true, count: 2 });
+    expect(stashPoolAvailability({ ready: true, yarns })).toEqual({
+      available: true,
+      count: 2,
+    });
   });
 
-  it('says why when signed out, loading, empty, or nothing is listed', () => {
-    expect(
-      stashPoolAvailability({ signedIn: false, ready: true, yarns }),
-    ).toEqual({ available: false, reason: STASH_SIGN_IN_REASON });
-    expect(
-      stashPoolAvailability({ signedIn: true, ready: false, yarns }),
-    ).toEqual({ available: false, reason: STASH_LOADING_REASON });
-    expect(
-      stashPoolAvailability({ signedIn: true, ready: true, yarns: [] }),
-    ).toEqual({ available: false, reason: STASH_EMPTY_REASON });
+  it('says why when loading, empty, or nothing is listed', () => {
+    expect(stashPoolAvailability({ ready: false, yarns })).toEqual({
+      available: false,
+      reason: STASH_LOADING_REASON,
+    });
+    expect(stashPoolAvailability({ ready: true, yarns: [] })).toEqual({
+      available: false,
+      reason: STASH_EMPTY_REASON,
+    });
     expect(
       stashPoolAvailability({
-        signedIn: true,
         ready: true,
         yarns: [{ colorways: [stashColorway(null)] }],
       }),
     ).toEqual({ available: false, reason: STASH_UNLISTED_REASON });
-  });
-
-  it('puts signing in before the other reasons', () => {
-    expect(
-      stashPoolAvailability({ signedIn: false, ready: false, yarns: [] }),
-    ).toEqual({ available: false, reason: STASH_SIGN_IN_REASON });
   });
 });
 
