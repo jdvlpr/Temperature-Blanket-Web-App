@@ -49,7 +49,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     },
     stash: {
       title: 'No Yarn in My Stash',
-      message: 'My Stash is a list of colorways you keep track of.',
+      message:
+        'Save yarn colorways, track amounts, and see them in your projects and palettes.',
     },
   };
   const text = $derived(TEXT[kind]);
