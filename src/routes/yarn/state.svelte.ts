@@ -19,6 +19,7 @@ import {
   openPalette,
   paletteAutosave,
   paletteChanged,
+  paletteEdited,
 } from './autosave.svelte';
 
 class YarnState {
@@ -109,7 +110,9 @@ class YarnState {
     if (entry === this.history.current) return;
     this.history.push(entry);
     this.showInAddressBar();
-    paletteChanged();
+    // A change: one not saved yet saves now (unnamed: a gallery copy's name
+    // is only for its own colors)
+    paletteEdited();
   }
 
   loadFromHistory({ action }: { action: 'Undo' | 'Redo' }) {

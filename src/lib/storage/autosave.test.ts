@@ -13,7 +13,18 @@ const state = vi.hoisted(() => ({
     updatedAt?: number;
   }[],
   trash: [] as { id: string; sync?: { ownerUserId: string } }[],
-  save: vi.fn(async () => null),
+  save: vi.fn(async (): Promise<unknown> => null),
+  thumbnailFrame: false,
+  guestItem: vi.fn(),
+}));
+
+vi.mock('./thumbnails.js', () => ({
+  isThumbnailFrame: () => state.thumbnailFrame,
+  frameDone: vi.fn(),
+  keepThumbnail: vi.fn(async () => false),
+}));
+vi.mock('#lib/sync/join-on-sign-in.js', () => ({
+  setOpenGuestItem: state.guestItem,
 }));
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => {}) }));
@@ -49,7 +60,10 @@ import {
   projectChanged,
   projectSaved,
   resetAutosave,
+  SETTLE_MS,
   trashOpenProject,
+  unsavedWork,
+  weatherArrived,
 } from './autosave.svelte';
 
 const edit = (hash: string) => {
@@ -70,7 +84,10 @@ describe('autosave', () => {
     state.sync.active = true;
     state.index = [{ id: 'p1', sync: { ownerUserId: 'u1' } }];
     state.project.status.saved = false;
-    state.save.mockClear();
+    state.save.mockReset();
+    state.save.mockImplementation(async () => null);
+    state.thumbnailFrame = false;
+    state.guestItem.mockClear();
   });
   afterEach(() => vi.useRealTimers());
 
@@ -123,15 +140,108 @@ describe('autosave', () => {
     expect(state.save).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves new projects alone', async () => {
-    state.index = [];
-    edit('a');
-    await Promise.resolve();
-    vi.useFakeTimers();
-    edit('b');
-    await vi.advanceTimersByTimeAsync(IDLE_MS * 2);
-    expect(autosave.on).toBe(false);
-    expect(state.save).not.toHaveBeenCalled();
+  describe('a new project', () => {
+    /** Save (the first) stores it, signed in, in the account */
+    const firstSaveStores = (sync = true) =>
+      state.save.mockImplementationOnce(async () => {
+        const item = sync
+          ? { id: 'p1', sync: { ownerUserId: 'u1' } }
+          : { id: 'p1' };
+        state.index = [item];
+        return { ...item, meta: { href: state.project.url.href } };
+      });
+
+    beforeEach(() => {
+      state.index = [];
+      vi.useFakeTimers();
+    });
+
+    it('isn’t saved for getting weather, nor what changes by itself after', async () => {
+      edit('a');
+      // The default gauge, seasons, Auto ranges
+      await vi.advanceTimersByTimeAsync(SETTLE_MS / 2);
+      edit('b');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS / 2);
+      edit('c');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS * 3);
+      expect(state.save).not.toHaveBeenCalled();
+      expect(autosave.on).toBe(false);
+      expect(unsavedWork()).toBe(false);
+    });
+
+    it('a change that never reports itself while settling is still how it starts', async () => {
+      edit('a');
+      state.project.url.href = 'https://x.test/?project=p1#b';
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      projectChanged();
+      await vi.advanceTimersByTimeAsync(IDLE_MS);
+      expect(state.save).not.toHaveBeenCalled();
+    });
+
+    it('saves at its first change, as Save does, then saves by itself', async () => {
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      firstSaveStores();
+      edit('b');
+      expect(unsavedWork()).toBe(true);
+      await vi.waitFor(() => expect(autosave.on).toBe(true));
+      // Save's own: to the account when signed in
+      expect(state.save).toHaveBeenCalledWith();
+      expect(autosave.account).toBe(true);
+      expect(state.project.status.saved).toBe(true);
+      edit('c');
+      await vi.advanceTimersByTimeAsync(IDLE_MS);
+      expect(state.save).toHaveBeenCalledTimes(2);
+      expect(state.save).toHaveBeenLastCalledWith({
+        toAccount: false,
+        waitToSync: true,
+      });
+    });
+
+    it('a weather edit is a change too', async () => {
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      firstSaveStores();
+      projectChanged({ weather: true });
+      await vi.waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+    });
+
+    it('getting weather again settles again', async () => {
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      weatherArrived();
+      edit('b');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS * 2);
+      expect(state.save).not.toHaveBeenCalled();
+    });
+
+    it('signed out, it saves in this browser and is kept to join the account', async () => {
+      state.owner = null;
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      firstSaveStores(false);
+      edit('b');
+      await vi.waitFor(() => expect(autosave.on).toBe(true));
+      expect(autosave.account).toBe(false);
+      expect(state.guestItem).toHaveBeenLastCalledWith('project', 'p1');
+    });
+
+    it('never in My Projects’ hidden frame', async () => {
+      state.thumbnailFrame = true;
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      edit('b');
+      await vi.advanceTimersByTimeAsync(IDLE_MS);
+      expect(state.save).not.toHaveBeenCalled();
+    });
+
+    it('undoing back to how it started saves nothing', async () => {
+      edit('a');
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      edit('a');
+      await vi.advanceTimersByTimeAsync(IDLE_MS);
+      expect(state.save).not.toHaveBeenCalled();
+    });
   });
 
   it('saves projects only in this browser there, never to the account', async () => {

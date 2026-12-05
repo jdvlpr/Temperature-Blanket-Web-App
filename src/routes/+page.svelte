@@ -16,6 +16,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { browser } from '$app/env';
   import { beforeNavigate } from '$app/navigation';
+  import { page } from '$app/state';
+  import { signInHref } from '#lib/accounts/redirect.js';
+  import { account } from '#lib/accounts/summary.svelte.js';
   import { PUBLIC_BASE_URL, PUBLIC_SITE_TITLE } from '$app/env/public';
   import AppShell from '#lib/components/AppShell.svelte';
   import { escapeHtml } from '#lib/utils/string-utils.js';
@@ -31,7 +34,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import UndoRedoButtons from '#lib/components/buttons/UndoRedoButtons.svelte';
   import ProjectMenuButton from '#lib/components/buttons/ProjectMenuButton.svelte';
   import ProjectTitle from '#lib/components/ProjectTitle.svelte';
-  import UnsavedNote from '#lib/components/UnsavedNote.svelte';
+  import SaveNote from '#lib/components/SaveNote.svelte';
+  import { leftPage } from '#lib/sync/join-on-sign-in.js';
+  import { addToAccountWithToast } from '#lib/utils/add-to-account-toast.js';
   import { locations } from '#lib/state/location-state.svelte.js';
   import { saveProject } from '#lib/utils/save-project.svelte.js';
   import {
@@ -49,6 +54,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { project } from '#lib/state/project-state.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
   import {
+    addOpenProjectToAccount,
     autosave,
     changedElsewhereMessage,
     leavingOnPurpose,
@@ -79,14 +85,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { setUnitsFromNavigator } from '#lib/utils/unit-utils.svelte.js';
   import { onMount, untrack } from 'svelte';
 
-  // Not saved: a note at the top says so, with Save (as the Project
-  // button's dot does), until it's saved; once it saves by itself, never
-  const unsavedNote = $derived.by(() => {
-    if (autosave.on || project.status.loading) return null;
+  // A new project saves itself at its first change. A quiet line at the top
+  // says when it's saved only in this browser (with Sign in to sync, or Add
+  // to Account), or that another account's project, here signed out, has
+  // changes that can't save by themselves. Saved to the account: nothing
+  // (the Project button shows how saving goes).
+  const saveNote = $derived.by(() => {
+    if (project.status.loading) return null;
     if (!weather.data.length || !locations.allValid) return null;
-    if (!autosave.stored) return 'Not in My Projects';
-    // Another account's project, here signed out, changed
-    return project.status.saved ? null : 'Changes not saved';
+    if (autosave.on) return autosave.account ? null : 'browser';
+    return autosave.stored && !project.status.saved ? 'not-saved' : null;
   });
 
   let debounceTimer: number;
@@ -110,9 +118,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   // Leaving for another page of the site: a change waiting to save saves now
-  beforeNavigate(({ shallow, type }) => {
+  beforeNavigate(({ shallow, type, to }) => {
     if (shallow && type === 'goto') return;
 
+    leftPage('project', to?.url);
     return void saveNow();
   });
   $effect(() => {
@@ -239,6 +248,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <svelte:window
   onbeforeunload={(event) => {
     if (leavingOnPurpose() || !unsavedWork()) return;
+    // A change still waiting: save it now, while the page asks
+    void saveNow();
     event.preventDefault();
     event.returnValue = 'Unsaved Project';
   }}
@@ -295,17 +306,35 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   {#snippet main()}
     <main class={[PAGE, PAGE_WIDE, 'pb-18']} id="main-page">
-      {#if unsavedNote}
+      {#if saveNote === 'not-saved'}
         <div class="py-1.5">
-          <UnsavedNote
-            message={unsavedNote}
-            saveLabel={unsavedNote === 'Not in My Projects'
-              ? 'Save to My Projects'
-              : 'Save Project'}
-            onsave={saveProject}
+          <SaveNote
+            message="Changes not saved"
+            action="Save"
+            actionLabel="Save Project"
+            onaction={saveProject}
             focusAfter="[data-testid='project-button']"
             testid="unsaved-project-note"
           />
+        </div>
+      {:else if saveNote === 'browser'}
+        <div class="py-1.5">
+          {#if account.summary?.id}
+            <SaveNote
+              message="Saved in this browser"
+              action="Add to Account"
+              onaction={() => addToAccountWithToast(addOpenProjectToAccount)}
+              focusAfter="[data-testid='project-button']"
+              testid="browser-project-note"
+            />
+          {:else}
+            <SaveNote
+              message="Saved in this browser"
+              action="Sign in to sync"
+              href={signInHref(page.url)}
+              testid="browser-project-note"
+            />
+          {/if}
         </div>
       {/if}
       <div

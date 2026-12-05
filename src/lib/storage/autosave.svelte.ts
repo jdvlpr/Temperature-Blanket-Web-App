@@ -28,6 +28,7 @@ import {
   ProjectStorage,
   type StoredProjectIndexItem,
 } from '#lib/storage/projects.svelte.js';
+import { setOpenGuestItem } from '#lib/sync/join-on-sign-in.js';
 import { sync } from '#lib/sync/status.svelte.js';
 import { newProjectId } from '#lib/utils/project-id-utils.js';
 import {
@@ -40,6 +41,13 @@ import {
 export const IDLE_MS = 2000;
 /** While changes keep coming, saves at least this often */
 export const MAX_WAIT_MS = 60_000;
+/**
+ * A new project isn't saved for getting weather alone: once weather arrives
+ * (or one not saved opens), the changes that follow by themselves (the default
+ * gauge, seasons, Auto ranges) settle first, until none has come for this long.
+ * The first change after that is the person's, and saves it.
+ */
+export const SETTLE_MS = 1000;
 
 export const autosave: {
   /** Whether changes to the open project save by themselves */
@@ -64,6 +72,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let waitingSince = 0;
 let saving: Promise<void> | null = null;
 let renaming: Promise<void> | null = null;
+/** A new project's changes are still settling (see SETTLE_MS) */
+let settling = false;
+let settleTimer: ReturnType<typeof setTimeout> | undefined;
+/** A new project's first save, under way */
+let firstSaving: Promise<void> | null = null;
 
 function openProjectId(): string | null {
   try {
@@ -125,6 +138,8 @@ async function refresh() {
   autosave.stored = Boolean(openProjectId() && (await storedItem()));
   autosave.on = where !== null;
   autosave.account = where === 'account';
+  // Signed out, one in this browser joins the account signed in to next
+  setOpenGuestItem('project', where === 'browser' ? openProjectId() : null);
   if (!autosave.on) {
     // Saved in this browser and unchanged since
     if (autosave.stored && project.url.href === baseline && !weatherEdited)
@@ -169,7 +184,70 @@ function opened(href: string) {
       if (openProjectId() === loaded.id && project.url.href === href)
         keepThumbnail(href);
     }, 4000);
-  } else void rememberStored().then(refresh);
+  } else {
+    // New, or opened from a link: not saved until its first change
+    settle();
+    void rememberStored().then(refresh);
+  }
+}
+
+/** Waits (again) for a new project's changes to settle; see SETTLE_MS */
+function settle() {
+  settling = true;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    settling = false;
+    // Whatever changed by itself meanwhile is how it starts
+    if (!autosave.stored) baseline = project.url.href;
+  }, SETTLE_MS);
+}
+
+/**
+ * New weather is in (Get Weather Data): the changes that follow by
+ * themselves aren't the person's, so they don't save a new project.
+ */
+export function weatherArrived() {
+  if (!autosave.stored) settle();
+}
+
+/**
+ * A change to a project not saved yet: the first one after its weather
+ * settled saves it, as Save does (signed in, to the account), and from then
+ * on it saves by itself.
+ */
+function newProjectChanged(href: string, weather: boolean) {
+  if (isThumbnailFrame()) return;
+  if (settling) {
+    // Still settling: changes keep coming by themselves
+    baseline = href;
+    settle();
+    return;
+  }
+  if (href === baseline && !weather) return;
+  void firstSave();
+}
+
+async function firstSave() {
+  if (firstSaving) return;
+  firstSaving = (async () => {
+    const href = project.url.href;
+    // As Save does: the address bar holds the saved project
+    goto(new URL(href), { shallow: true, replace: true, state: '' });
+    try {
+      const item = await ProjectStorage.save();
+      if (!item) return;
+      project.status.saved = true;
+      keepThumbnail(item.meta.href);
+      await projectSaved(href);
+    } catch (e) {
+      console.warn("Can't save project", e);
+    }
+  })();
+  try {
+    await firstSaving;
+  } finally {
+    firstSaving = null;
+  }
 }
 
 /**
@@ -183,6 +261,10 @@ export function projectChanged({ weather = false } = {}) {
     return;
   }
   if (weather) weatherEdited = true;
+  if (!autosave.on && !autosave.stored) {
+    newProjectChanged(href, weather);
+    return;
+  }
   if (autosave.state === 'conflict') return;
   if (href === baseline && !weatherEdited) {
     // Back to how it was saved, as with Undo
@@ -316,16 +398,22 @@ export async function renameOpenProject(name: string) {
   }
 }
 
-/** After pressing Save: that's now the saved project. */
-export async function projectSaved() {
-  baseline = project.url.href;
+/**
+ * After pressing Save: that's now the saved project. `href`: the project as
+ * it was saved, when it may have changed since; those changes save next.
+ */
+export async function projectSaved(href = project.url.href) {
+  baseline = href;
   baselineId = openProjectId();
   weatherEdited = false;
   clearTimeout(timer);
+  clearTimeout(settleTimer);
+  settling = false;
   waitingSince = 0;
   autosave.state = 'saved';
   await rememberStored();
   await refresh();
+  if (project.url.href !== href) projectChanged();
 }
 
 /**
@@ -450,11 +538,12 @@ if (typeof document !== 'undefined') {
  * the page?" prompt and the Project menu's New Project and Recent ask on it.
  */
 export function unsavedWork() {
-  if (
-    autosave.on &&
-    (autosave.state === 'conflict' || autosave.state === 'error')
-  )
-    return true;
+  if (firstSaving) return true;
+  if (autosave.on) return autosave.state !== 'saved';
+  // A new project saves itself at its first change: until then there's
+  // nothing of the person's to lose
+  if (!autosave.stored) return false;
+  // Another account's project, here signed out, changed
   return (
     !project.status.saved &&
     openProjectId() !== null &&
@@ -473,6 +562,9 @@ export const leavingOnPurpose = () => leaving;
 /** For tests */
 export function resetAutosave() {
   clearTimeout(timer);
+  clearTimeout(settleTimer);
+  settling = false;
+  firstSaving = null;
   baseline = null;
   baselineId = null;
   known = null;

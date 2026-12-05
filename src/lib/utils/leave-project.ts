@@ -19,9 +19,7 @@
 // project never saved, ask first.
 
 import SaveFirst from '#lib/components/modals/SaveFirst.svelte';
-import { locations } from '#lib/state/location-state.svelte.js';
 import { dialog } from '#lib/state/page-state.svelte.js';
-import { weather } from '#lib/state/weather-state.svelte.js';
 import {
   autosave,
   leaveOnPurpose,
@@ -41,11 +39,9 @@ export async function leaveFor(href: string) {
     leaveOnPurpose();
     window.location.assign(href);
   };
-  // One never saved asks too, even unchanged: its location and weather
-  // would be gone
-  const neverSaved =
-    weather.data.length > 0 && locations.allValid && !autosave.stored;
-  if (!unsavedWork() && !neverSaved) {
+  // A new project saves itself at its first change, so one never saved has
+  // nothing of the person's to lose (getting weather alone isn't a change)
+  if (!unsavedWork()) {
     go();
     return;
   }

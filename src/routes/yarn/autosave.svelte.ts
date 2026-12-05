@@ -15,14 +15,16 @@
 
 // Saves changes to the palette open on the Yarn page a moment after editing
 // stops, as autosave.svelte.ts does for projects: into the saved palette, which
-// syncs when it's the signed-in account's. A palette that isn't saved waits for
-// Save Palette, so trying things out doesn't fill My Library. Palettes are
-// last-write-wins (see $lib/sync), so there's no conflict to stop for.
+// syncs when it's the signed-in account's. A palette that isn't saved yet is
+// saved, as a new one, by its first change (paletteEdited): opening one from a
+// link or the gallery isn't a change. Palettes are last-write-wins (see
+// $lib/sync), so there's no conflict to stop for.
 
 import { account } from '#lib/accounts/summary.svelte.js';
 import { toast } from '#lib/state/page-state.svelte.js';
 import { IDLE_MS, MAX_WAIT_MS } from '#lib/storage/autosave.svelte.js';
 import { PaletteStorage } from '#lib/storage/palettes.svelte.js';
+import { setOpenGuestItem } from '#lib/sync/join-on-sign-in.js';
 import { sync } from '#lib/sync/status.svelte.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import { colorsToPaletteCode } from '#lib/utils/color-utils.js';
@@ -46,6 +48,8 @@ let lastChange: string | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let waitingSince = 0;
 let saving: Promise<void> | null = null;
+/** A new palette's first save, under way */
+let firstSaving: Promise<void> | null = null;
 
 export function watchColors(colors: () => Color[]) {
   colorsNow = colors;
@@ -68,6 +72,8 @@ async function refresh() {
     owner && sync.active && palette.sync?.ownerUserId === owner,
   );
   paletteAutosave.name = palette.name;
+  // Signed out, one in this browser joins the account signed in to next
+  setOpenGuestItem('palette', palette.sync ? null : id);
 }
 
 /** A saved palette is open now, with the colors on the page */
@@ -101,6 +107,7 @@ export function closePalette() {
   paletteAutosave.account = false;
   paletteAutosave.state = 'saved';
   paletteAutosave.name = '';
+  setOpenGuestItem('palette', null);
 }
 
 /**
@@ -114,6 +121,44 @@ export async function openMatchingPalette(name: string) {
   const match = matches.find((p) => p.name === name) ?? matches[0];
   if (match && codeNow() === code) await openPalette(match.id);
 }
+
+/**
+ * The colors were changed here (a new undo step): one not saved yet is saved
+ * now as a new palette (never into another with the same colors), and saves
+ * by itself from then on.
+ */
+export function paletteEdited() {
+  if (paletteAutosave.id) paletteChanged();
+  else void saveFirst();
+}
+
+async function saveFirst() {
+  if (firstSaving) return;
+  firstSaving = (async () => {
+    const code = codeNow();
+    try {
+      const { palette } = await PaletteStorage.add({ code, copy: true });
+      await openPalette(palette.id);
+      // Changed again while saving: that saves next
+      if (codeNow() !== code) {
+        baseline = code;
+        paletteChanged();
+      }
+    } catch (e) {
+      console.warn("Can't save palette", e);
+    }
+  })();
+  try {
+    await firstSaving;
+  } finally {
+    firstSaving = null;
+  }
+}
+
+/** Whether a first save or a change is still to be kept */
+export const paletteUnsaved = () =>
+  Boolean(firstSaving) ||
+  Boolean(paletteAutosave.id && paletteAutosave.state !== 'saved');
 
 /** Called whenever the colors change */
 export function paletteChanged() {

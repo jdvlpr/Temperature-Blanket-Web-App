@@ -768,33 +768,32 @@ test.describe('Auto-save', () => {
     await expect.poll(() => saveState(laptop)).toBe('Saved to your account');
   });
 
-  test('a new project isn’t saved until someone saves it', async ({
+  test('a new project saves itself to the account at its first change, not for its weather', async ({
     browser,
     baseURL,
   }) => {
     const { laptop } = await plannerDevices(browser, baseURL!);
     await signIn(laptop, laptop.request, uniqueEmail('autosave-new'));
     await buildProject(laptop);
-    await choosePattern(laptop, 'Calendar');
     await laptop.waitForTimeout(4000);
 
+    // Getting weather (and what changes by itself after it) saves nothing,
+    // and nothing asks to save it
     expect(await savedIndex(laptop)).toEqual([]);
-    const title = laptop.getByTestId('top-bar-project-name');
-    await title.click();
-    await title.fill('Account project');
-    await title.press('Enter');
-    const confirm = laptop.getByRole('dialog', { name: 'Save this project?' });
-    await expect(confirm).toContainText('It will be saved to your account.');
-    await confirm.getByRole('button', { name: 'Cancel' }).click();
-    await expect(title).toHaveValue('');
-    expect(await savedIndex(laptop)).toEqual([]);
-
-    await openMenu(laptop);
-    // The Project button says it isn't saved (its dot), not the menu's status
-    await expect(laptop.getByTestId('autosave-status')).toHaveCount(0);
-    await laptop.keyboard.press('Escape');
     await expect(laptop.getByTestId('project-button')).toHaveAccessibleName(
-      'Project Options (Not saved)',
+      'Project Options',
     );
+    await expect(laptop.getByTestId('unsaved-dot')).toHaveCount(0);
+
+    // The first change saves it to the account, and it saves by itself
+    await choosePattern(laptop, 'Calendar');
+    await expect.poll(() => saveState(laptop)).toBe('Saved to your account');
+    const id = openProjectId(laptop);
+    await expect
+      .poll(async () =>
+        (await savedIndex(laptop)).map((i) => [i.id, i.sync?.ownerUserId]),
+      )
+      .toEqual([[id, expect.any(String)]]);
+    await expect(laptop.getByTestId('browser-project-note')).toHaveCount(0);
   });
 });

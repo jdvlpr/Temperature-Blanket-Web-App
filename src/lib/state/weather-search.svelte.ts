@@ -23,7 +23,10 @@ import { setSeasonsByLocation } from '#lib/utils/seasons-utils.svelte.js';
 import { useStartingPalette } from '#lib/state/starting-palette.js';
 import { weatherDays } from '#lib/state/weather-days.svelte.js';
 import { toast } from '#lib/state/page-state.svelte.js';
-import { projectChanged } from '#lib/storage/autosave.svelte.js';
+import {
+  projectChanged,
+  weatherArrived,
+} from '#lib/storage/autosave.svelte.js';
 import { pluralize } from '#lib/utils/string-utils.js';
 import {
   addDays,
@@ -160,6 +163,8 @@ class WeatherSearch {
       await goToProjectSection(2, true);
       // Auto-set seasons based on the first location's hemisphere
       setSeasonsByLocation(locations.all[0]);
+      // What changes by itself now doesn't save a new project
+      weatherArrived();
     } catch (e) {
       // Cancelled: cancel() has already put everything back
       if (abort.signal.aborted) return;

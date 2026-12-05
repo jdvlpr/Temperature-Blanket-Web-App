@@ -121,16 +121,21 @@ test.describe('Saved palettes', () => {
       'Not saved',
     );
 
-    // Not saved, New Palette is a step Undo takes back
+    // Its first change saves it, as a new palette, by itself
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await page.getByRole('menuitem', { name: /^Reverse/ }).click();
-    await expect(page.locator('#undo')).toBeEnabled();
-    const reversed = page.url();
-    await paletteButton.click();
-    await menu.getByRole('button', { name: /^New Palette/ }).click();
-    await expect(page).not.toHaveURL(reversed);
-    await page.locator('#undo').click();
-    await expect(page).toHaveURL(reversed);
+    await expect(paletteButton).toHaveAttribute(
+      'data-save-status',
+      'Saved in this browser',
+    );
+    // Signed out, a quiet line says where, with Sign in to sync
+    await expect(
+      page
+        .getByTestId('browser-palette-note')
+        .getByRole('link', { name: 'Sign in to sync' }),
+    ).toBeVisible();
+    await page.goto('/my-palettes');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
   });
 
   test('a name in the link is offered by Save Palette, for those colors', async ({
@@ -148,13 +153,17 @@ test.describe('Saved palettes', () => {
       await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 500 });
     }).toPass();
 
-    // Other colors are another palette: no name
+    // Other colors are another palette: changing them saves it, unnamed
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await page.getByRole('menuitem', { name: /^Reverse/ }).click();
-    await openSavePalette(page);
-    await expect(
-      page.getByRole('dialog').getByLabel('Name (optional)'),
-    ).toHaveValue('');
+    await expect(page.getByTestId('palette-button')).toHaveAttribute(
+      'data-save-status',
+      'Saved in this browser',
+    );
+    await page.goto('/my-palettes');
+    const list = page.getByRole('list', { name: 'Saved palettes' });
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(list.getByText('Gallery Sunset')).toHaveCount(0);
   });
 
   test('Copy Link copies a link that opens the palette', async ({ page }) => {

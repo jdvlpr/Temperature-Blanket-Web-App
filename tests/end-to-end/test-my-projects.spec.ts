@@ -202,60 +202,43 @@ test.describe('My Projects', () => {
     await expect(
       menu.getByRole('button', { name: /Rename|Name this/ }),
     ).toHaveCount(0);
-    // Not saved yet: a dot on the Project button, and Save Project in its menu
-    await expect(page.getByTestId('unsaved-dot')).toBeVisible();
+    // Getting weather alone doesn't save it: Save Project is in its menu,
+    // with no dot or note asking for it
+    await expect(page.getByTestId('unsaved-dot')).toHaveCount(0);
     await expect(
       menu.getByText('This project will be saved in this browser.'),
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
+    await page.waitForTimeout(2500);
+    await expect(page.getByTestId('project-button')).not.toHaveAttribute(
+      'data-save-status',
+      /.+/,
+    );
+    await expect(page.getByTestId('browser-project-note')).toHaveCount(0);
 
+    // Naming it is its first change: that saves it, under the name, without
+    // asking, and from then on it saves by itself
     const title = page.getByTestId('top-bar-project-name');
-    const defaultName = await title.inputValue();
-    await title.click();
-    await title.fill('Not saved');
-    // Focusing and editing the title doesn't save the project
-    await expect(page.getByTestId('unsaved-dot')).toBeVisible();
-    await title.press('Enter');
-    let confirm = page.getByRole('dialog', { name: 'Save this project?' });
-    await expect(confirm).toContainText('It will be saved in this browser.');
-    await confirm.getByRole('button', { name: 'Cancel' }).click();
-    await expect(title).toHaveValue(defaultName);
-    await expect(title).toHaveAttribute('placeholder', /Austin/);
-    await expect(page.getByTestId('unsaved-dot')).toBeVisible();
-
-    await title.click();
-    await title.fill('Not saved');
-    await title.press('Enter');
-    // Escape once the dialog is ready: it takes focus once it handles keys,
-    // a moment after it shows
-    confirm = page.getByRole('dialog', { name: 'Save this project?' });
-    await expect(confirm).toBeVisible();
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => !!document.activeElement?.closest('[role="dialog"]'),
-        ),
-      )
-      .toBe(true);
-    await page.keyboard.press('Escape');
-    await expect(confirm).toBeHidden();
-    await expect(title).toHaveValue(defaultName);
-    await expect(page.getByTestId('unsaved-dot')).toBeVisible();
-
-    // Saving from the title keeps both the project and its new name
     await title.click();
     await title.fill('Austin Gift');
     await title.press('Enter');
-    confirm = page.getByRole('dialog', { name: 'Save this project?' });
-    await confirm.getByRole('button', { name: 'Save project' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByText('Project renamed')).toBeVisible();
     await expect(title).toHaveValue('Austin Gift');
-    await expect(page.getByTestId('unsaved-dot')).toHaveCount(0);
     await expect(page.getByTestId('project-button')).toHaveAttribute(
       'data-save-status',
       'Saved in this browser',
     );
+    // Signed out: a quiet line says where, with Sign in to sync
+    await expect(page.getByTestId('browser-project-note')).toContainText(
+      'Saved in this browser',
+    );
+    await expect(
+      page
+        .getByTestId('browser-project-note')
+        .getByRole('link', { name: 'Sign in to sync' }),
+    ).toHaveAttribute('href', /\/auth\/sign-in\?redirect=/);
 
     await expect(title).not.toBeFocused();
 

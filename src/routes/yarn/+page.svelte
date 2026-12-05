@@ -16,13 +16,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import { PUBLIC_BASE_URL } from '$app/env/public';
   import { beforeNavigate } from '$app/navigation';
+  import { page } from '$app/state';
+  import { signInHref } from '#lib/accounts/redirect.js';
+  import { account } from '#lib/accounts/summary.svelte.js';
+  import { leftPage } from '#lib/sync/join-on-sign-in.js';
+  import { addToAccountWithToast } from '#lib/utils/add-to-account-toast.js';
   import AppShell from '#lib/components/AppShell.svelte';
   import { PAGE, PAGE_TOOL } from '#lib/constants/class-constants.js';
   import Footer from '#lib/components/Footer.svelte';
   import Gauge from '#lib/components/Gauge.svelte';
   import GaugeCustomizer from '#lib/components/GaugeCustomizer.svelte';
   import YarnSourcesNote from '#lib/components/YarnSourcesNote.svelte';
-  import UnsavedNote from '#lib/components/UnsavedNote.svelte';
+  import SaveNote from '#lib/components/SaveNote.svelte';
   import UndoRedoButtons from '#lib/components/buttons/UndoRedoButtons.svelte';
   import SavePalette from '#lib/components/modals/SavePalette.svelte';
   import { openPaletteScreen } from './open-palette';
@@ -46,10 +51,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import PaletteStatusButton from './PaletteStatusButton.svelte';
   import PaletteTitle from './PaletteTitle.svelte';
   import {
+    addOpenPaletteToAccount,
     closePalette,
     openMatchingPalette,
     openPalette,
     paletteAutosave,
+    paletteUnsaved,
     savePaletteNow,
     watchColors,
   } from './autosave.svelte';
@@ -141,7 +148,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 
   // Leaving for another page of the site: a change waiting to save saves now
-  beforeNavigate(() => void savePaletteNow());
+  beforeNavigate(({ to }) => {
+    leftPage('palette', to?.url);
+    void savePaletteNow();
+  });
 </script>
 
 <svelte:window
@@ -166,7 +176,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     }
   }}
   onbeforeunload={(event) => {
-    if (!paletteAutosave.id || paletteAutosave.state === 'saved') return;
+    if (!paletteUnsaved()) return;
     void savePaletteNow();
     event.preventDefault();
     event.returnValue = 'Unsaved Palette';
@@ -228,15 +238,28 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <div class="mt-2">
           <Gauge bind:gauge={yarnPageState.gauge} />
 
-          <!-- Not saved: a note under the palette says so, with Save -->
-          {#if !paletteAutosave.id && !yarnPageState.loading}
-            <div class="mt-1">
-              <UnsavedNote
-                message="Not in My Palettes"
-                saveLabel="Save to My Palettes"
-                onsave={openSavePalette}
-                testid="unsaved-palette-note"
-              />
+          <!-- Saved only in this browser: a quiet line under the palette
+          says so, with Sign in to sync or Add to Account. A new palette saves
+          itself at its first change. -->
+          {#if paletteAutosave.id && !paletteAutosave.account && !yarnPageState.loading}
+            <div class="mt-2.5">
+              {#if account.summary?.id}
+                <SaveNote
+                  message="Saved in this browser"
+                  action="Add to Account"
+                  onaction={() =>
+                    addToAccountWithToast(addOpenPaletteToAccount)}
+                  focusAfter="[data-testid='palette-button']"
+                  testid="browser-palette-note"
+                />
+              {:else}
+                <SaveNote
+                  message="Saved in this browser"
+                  action="Sign in to sync"
+                  href={signInHref(page.url)}
+                  testid="browser-palette-note"
+                />
+              {/if}
             </div>
           {/if}
 

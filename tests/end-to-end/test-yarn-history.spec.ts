@@ -32,7 +32,7 @@ test.describe('Yarn Palette Creator history and autosave', () => {
     ).toBeVisible();
   });
 
-  test('undo and redo, then a saved palette saves by itself', async ({
+  test('undo and redo, and a palette saves itself from its first change', async ({
     page,
   }) => {
     const undo = page.locator('#undo');
@@ -45,10 +45,15 @@ test.describe('Yarn Palette Creator history and autosave', () => {
       'Not saved',
     );
 
-    // One change is one step, and the address bar follows the colors
+    // One change is one step, and the address bar follows the colors. It's
+    // the palette's first change, so it saves it
     await reverse(page);
     await expect(page).toHaveURL(new RegExp(`s=${BGR}`));
     await expect(undo).toBeEnabled();
+    await expect(paletteButton).toHaveAttribute(
+      'data-save-status',
+      'Saved in this browser',
+    );
 
     await undo.click();
     await expect(page.getByText(/^Undo:/)).toBeVisible();
@@ -63,13 +68,7 @@ test.describe('Yarn Palette Creator history and autosave', () => {
     await page.keyboard.press('ControlOrMeta+z');
     await expect(page).toHaveURL(new RegExp(`s=${RGB}`));
 
-    // Save Palette from the Palette button: it's open now, and saves by itself
-    await paletteButton.click();
-    await page.getByRole('button', { name: 'Save Palette' }).click();
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Save Palette', exact: true })
-      .click();
+    // Undo and Redo save too
     await expect(paletteButton).toHaveAttribute(
       'data-save-status',
       'Saved in this browser',

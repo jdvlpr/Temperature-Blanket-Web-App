@@ -37,6 +37,7 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
     firstLoadProgress,
   } from '#lib/sync/first-load.svelte.js';
   import { isThumbnailFrame } from '#lib/storage/thumbnails.js';
+  import { takeOpenGuestItems } from '#lib/sync/join-on-sign-in.js';
   import { onMount, untrack } from 'svelte';
 
   // My Projects' hidden frame only draws a project's picture: no syncing there
@@ -175,14 +176,28 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
 
   async function offer(userId: string) {
     syncModule ??= await import('#lib/sync/sync.svelte.js');
-    // First sign-in on this device: offer to add its projects to the
+    // The project and palette being worked on when signing in (or creating
+    // the account) join it without asking (join-on-sign-in.ts)
+    const open = takeOpenGuestItems();
+    const guestProjects = await syncModule.guestProjectIds();
+    const guestPalettes = await syncModule.guestPaletteIds();
+    const joining = [open.project, open.palette].filter((id): id is string =>
+      Boolean(id),
+    );
+    const joinProjects = guestProjects.filter((id) => id === open.project);
+    const joinPalettes = guestPalettes.filter((id) => id === open.palette);
+    if (joinProjects.length || joinPalettes.length)
+      void syncModule
+        .addToAccount(userId, joinProjects, joinPalettes)
+        .catch((e) => console.warn("Can't add it to the account", e));
+    // First sign-in on this device: offer to add its other projects to the
     // account. A brand-new account is welcomed first, in the same dialog.
     const state = await ProjectStorage.accountSyncState(userId);
     const [ids, paletteIds] = state.importAsked
       ? [[], []]
       : [
-          await syncModule.guestProjectIds(),
-          await syncModule.guestPaletteIds(),
+          guestProjects.filter((id) => !joining.includes(id)),
+          guestPalettes.filter((id) => !joining.includes(id)),
         ];
     const welcome = await isNewAccount(userId);
     if (!welcome && !ids.length && !paletteIds.length) return;

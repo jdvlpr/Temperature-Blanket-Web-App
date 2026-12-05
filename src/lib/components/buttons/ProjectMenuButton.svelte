@@ -19,7 +19,9 @@ something to see: a slow, dimmed spinner while a change waits to save; red for
 a problem (a cloud for the account or a screen for this browser only), which
 the menu explains. Saved is the usual state, so it's the plain menu icon (the
 label still says where it's saved).
-Until then, a dot in the menu's Save Project color says there's something to save. -->
+A new project saves itself at its first change, so the only thing a dot (in
+the menu's Save Project color) still marks is another account's project, here
+signed out, with changes that can't save by themselves. -->
 
 <script lang="ts">
   import { openProjectMenu } from '#lib/state/page-state.svelte.js';
@@ -47,13 +49,14 @@ Until then, a dot in the menu's Save Project color says there's something to sav
           : 'Saving…',
   );
 
-  // The menu has Save Project: a project not saved yet, or changes to one
-  // saved in this browser (another account's, here signed out)
+  // Changes to another account's project, here signed out, wait for the
+  // menu's Save Project
   const unsaved = $derived(
     !autosave.on &&
       weather.data.length > 0 &&
       locations.allValid &&
-      (!autosave.stored || !project.status.saved),
+      autosave.stored &&
+      !project.status.saved,
   );
 
   const label = $derived(

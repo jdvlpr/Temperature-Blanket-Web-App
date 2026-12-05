@@ -14,8 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Palette, in the Yarn page's top bar, as Project is in the planner's: its
-icon shows the save state only when there's something to see (SaveStateIcon),
-and until the palette is saved, a dot says so. It opens the Palette menu. -->
+icon shows the save state only when there's something to see (SaveStateIcon).
+A new palette saves itself at its first change, so there's no dot for one not
+saved yet. It opens the Palette menu. -->
 
 <script lang="ts">
   import SaveStateIcon from '#lib/components/SaveStateIcon.svelte';
@@ -54,11 +55,4 @@ and until the palette is saved, a dot says so. It opens the Palette menu. -->
     account={paletteAutosave.account}
   />
   <span>Palette</span>
-  {#if !paletteAutosave.id}
-    <span
-      class="bg-primary-500 absolute top-1 right-1 size-2 rounded-full"
-      aria-hidden="true"
-      data-testid="unsaved-dot"
-    ></span>
-  {/if}
 </button>
