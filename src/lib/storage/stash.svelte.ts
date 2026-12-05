@@ -340,6 +340,40 @@ export function mergeGuestIntoAccount(
   };
 }
 
+/**
+ * How many of the guest's colorways the account (`userId`) already has, so
+ * adding them keeps the account's entry (see mergeGuestIntoAccount): what the
+ * "Add to your account" dialog warns about.
+ */
+export function countGuestClashes(
+  all: StashEntry[],
+  userId: string,
+  index: CatalogIndex<ColorwayRef>,
+): number {
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const accountKeys = new Set(
+    all
+      .filter((e) => !e.deleted && e.sync.ownerUserId === userId)
+      .map((e) => identityOf(index, e).key),
+  );
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+  const counted = new Set<string>();
+  for (const e of all) {
+    if (e.deleted || e.sync.ownerUserId !== GUEST_OWNER) continue;
+    const key = identityOf(index, e).key;
+    if (accountKeys.has(key)) counted.add(key);
+  }
+  return counted.size;
+}
+
+/** The guest's stash at a glance, for the "Add to your account" dialog */
+export type GuestStashSummary = {
+  colorways: number;
+  yarns: number;
+  /** The first few colorways' hex, oldest first, for a strip of swatches */
+  hexes: string[];
+};
+
 export class StashStorage {
   /** The signed-in account's ID, which new entries belong to */
   static syncOwner = (): string | null => account.summary?.id ?? null;
@@ -390,6 +424,20 @@ export class StashStorage {
   /** How many colorways the guest's stash on this browser holds (offered to an account on sign-in) */
   static async guestCount(): Promise<number> {
     return (await this.list(GUEST_OWNER)).length;
+  }
+
+  /** The guest's stash at a glance: how many colorways and yarns, and a few swatches */
+  static async guestSummary(swatches = 10): Promise<GuestStashSummary> {
+    const entries = (await this.list(GUEST_OWNER)).sort(
+      (a, b) => a.addedAt - b.addedAt,
+    );
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not state: used once and dropped
+    const yarns = new Set(entries.map((e) => `${e.brandId}|${e.yarnId}`));
+    return {
+      colorways: entries.length,
+      yarns: yarns.size,
+      hexes: entries.slice(0, swatches).map((e) => e.hex),
+    };
   }
 
   /**
@@ -865,6 +913,16 @@ class MyStashState {
     });
     await this.loading;
     if (!this.ready) await this.refresh();
+  }
+
+  /** How many of the guest's colorways `userId`'s stash on this device already has (see countGuestClashes) */
+  async guestClashes(userId: string): Promise<number> {
+    await this.load();
+    return countGuestClashes(
+      await StashStorage.getAll(),
+      userId,
+      this.catalog!,
+    );
   }
 
   /**

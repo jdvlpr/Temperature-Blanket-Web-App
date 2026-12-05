@@ -24,6 +24,7 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Signed out, this browse
   import AppShell from '#lib/components/AppShell.svelte';
   import MyLibrary from '#lib/components/MyLibrary.svelte';
   import StashYarnList from '#lib/components/stash/StashYarnList.svelte';
+  import AddToAccountButton from '#lib/components/sync/AddToAccountButton.svelte';
   import StashYarnScreen from '#lib/components/stash/StashYarnScreen.svelte';
   import { parseStashRowHash, parseStashYarnKey } from '#lib/stash/yarn-key.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
@@ -118,6 +119,8 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Signed out, this browse
               That isn't a yarn address, so here is your list.
             </p>
           {/if}
+          <!-- Signed in, with a My Stash from before here: shows only while syncing -->
+          <AddToAccountButton kind="stash" />
           <StashYarnList
             {catalogReady}
             focusYarn={rowTarget}

@@ -14,7 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- "Add what's in this browser to your account?" Each project and palette has
-its own checkbox, all checked to start. Shown once per account and device after
+its own checkbox, and the guest's My Stash one for all of it, all checked to
+start. The stash's row says how many of its colorways the account already has
+(their account entries are kept), once the account's own My Stash is here. Shown once per account and device after
 signing in (as the welcome's second step for a new account), and whenever
 someone asks to add them from My Library (`later`). -->
 
@@ -26,13 +28,23 @@ someone asks to add them from My Library (`later`). -->
   import { ensureYarnData } from '#lib/data/yarns/colorways.svelte.js';
   import { dialog, toast } from '#lib/state/page-state.svelte.js';
   import { PaletteStorage } from '#lib/storage/palettes.svelte.js';
+  import {
+    StashStorage,
+    type GuestStashSummary,
+  } from '#lib/storage/stash.svelte.js';
   import { ProjectPictures } from '#lib/storage/project-pictures.svelte.js';
   import {
     ProjectStorage,
     type StoredProjectIndexItem,
   } from '#lib/storage/projects.svelte.js';
   import { sync } from '#lib/sync/status.svelte.js';
-  import { addToAccount, markImportAsked } from '#lib/sync/sync.svelte.js';
+  import {
+    addGuestStashToAccount,
+    addToAccount,
+    guestStashClashes,
+    markImportAsked,
+    syncNow,
+  } from '#lib/sync/sync.svelte.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
     getColorsFromInput,
@@ -45,6 +57,7 @@ someone asks to add them from My Library (`later`). -->
     userId,
     ids,
     paletteIds = [],
+    stashCount = 0,
     later = false,
     step,
     onanswered,
@@ -52,6 +65,8 @@ someone asks to add them from My Library (`later`). -->
     userId: string;
     ids: string[];
     paletteIds?: string[];
+    /** Colorways in the guest's My Stash on this browser; 0, none to offer */
+    stashCount?: number;
     later?: boolean;
     /** "Step 2 of 2", when it follows the welcome; the title takes focus */
     step?: string;
@@ -66,16 +81,42 @@ someone asks to add them from My Library (`later`). -->
   // Everything is chosen to start with
   let chosenProjects = $state<string[]>(untrack(() => [...ids]));
   let chosenPalettes = $state<string[]>(untrack(() => [...paletteIds]));
+  let chosenStash = $state(untrack(() => stashCount > 0));
   let busy = $state(false);
   let title = $state<HTMLElement>();
 
-  let total = $derived(ids.length + paletteIds.length);
-  let chosenCount = $derived(chosenProjects.length + chosenPalettes.length);
+  let total = $derived(ids.length + paletteIds.length + (stashCount ? 1 : 0));
+  let chosenCount = $derived(
+    chosenProjects.length + chosenPalettes.length + (chosenStash ? 1 : 0),
+  );
+
+  // The guest's My Stash: what's in it, and how much of it the account has
+  let stashSummary = $state<GuestStashSummary | null>(null);
+  /** 'checking' until the account's own My Stash is here; null if it can't be (offline) */
+  let clashes = $state<number | null | 'checking'>('checking');
+
+  async function checkClashes() {
+    // The account's My Stash comes down with its first sync, which may still be going
+    for (let tries = 0; tries < 3; tries++) {
+      const found = await guestStashClashes(userId).catch(() => null);
+      if (found !== null) {
+        clashes = found;
+        return;
+      }
+      if (sync.state === 'offline') break;
+      await syncNow().catch(() => {});
+    }
+    clashes = null;
+  }
 
   onMount(async () => {
     if (step) {
       await tick();
       title?.focus();
+    }
+    if (stashCount) {
+      void StashStorage.guestSummary(4).then((found) => (stashSummary = found));
+      void checkClashes();
     }
     const index = await ProjectStorage.getIndex();
     projects = index.filter((item) => ids.includes(item.id)).reverse();
@@ -104,6 +145,7 @@ someone asks to add them from My Library (`later`). -->
   function chooseAll(all: boolean) {
     chosenProjects = all ? [...ids] : [];
     chosenPalettes = all ? [...paletteIds] : [];
+    chosenStash = all && stashCount > 0;
   }
 
   // The first and last rows round their own outer corners, so the first row's
@@ -120,30 +162,47 @@ someone asks to add them from My Library (`later`). -->
   const plural = (n: number) => (n === 1 ? 'project' : 'projects');
   const palettesLabel = (n: number) =>
     `${n} ${n === 1 ? 'palette' : 'palettes'}`;
-  /** "2 projects and 1 palette" */
-  const describe = (projects: number, palettes: number) =>
-    [
+  /** "2 projects, 1 palette and My Stash" */
+  const describe = (projects: number, palettes: number, stash = false) => {
+    const parts = [
       projects && `${projects} ${plural(projects)}`,
       palettes && palettesLabel(palettes),
-    ]
-      .filter(Boolean)
-      .join(' and ');
+      stash && 'My Stash',
+    ].filter(Boolean) as string[];
+    return parts.length > 1
+      ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+      : (parts[0] ?? '');
+  };
+  const count = (n: number, one: string, many: string) =>
+    `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
-  async function answer(add: string[], addPaletteIds: string[] = []) {
+  async function answer(
+    add: string[],
+    addPaletteIds: string[] = [],
+    addStash = false,
+  ) {
     busy = true;
     await markImportAsked(userId);
     const adding =
-      add.length || addPaletteIds.length
-        ? addChosen(add, addPaletteIds)
+      add.length || addPaletteIds.length || addStash
+        ? addChosen(add, addPaletteIds, addStash)
         : Promise.resolve();
     if (onanswered) onanswered(adding);
     else dialog.close();
     await adding;
   }
 
-  async function addChosen(add: string[], addPaletteIds: string[]) {
-    await addToAccount(userId, add, addPaletteIds);
-    const added = describe(add.length, addPaletteIds.length);
+  async function addChosen(
+    add: string[],
+    addPaletteIds: string[],
+    addStash: boolean,
+  ) {
+    // The stash joins once the account's own is here (see addGuestStashToAccount)
+    if (addStash) await addGuestStashToAccount(userId);
+    if (add.length || addPaletteIds.length)
+      await addToAccount(userId, add, addPaletteIds);
+    else await syncNow();
+    const added = describe(add.length, addPaletteIds.length, addStash);
     // Problems have toasts of their own (see $lib/sync/sync.svelte)
     if (sync.state === 'idle')
       toast.trigger({
@@ -179,14 +238,18 @@ someone asks to add them from My Library (`later`). -->
           : `Add what’s in this browser to your account?`}
       </h2>
       <p class="text-sm opacity-80">
-        This browser has {describe(ids.length, paletteIds.length)} that
+        This browser has {describe(
+          ids.length,
+          paletteIds.length,
+          stashCount > 0,
+        )} that
         {total === 1 ? 'isn’t' : 'aren’t'} in your account yet. Choose which to add.
       </p>
     </div>
   </div>
 
   <fieldset class="flex flex-col gap-3">
-    <legend class="sr-only">Projects and palettes to add</legend>
+    <legend class="sr-only">What to add</legend>
     {#if total > 1}
       <label class="{CHOICE} border-surface-200-800 border-b pb-3">
         <input
@@ -247,6 +310,52 @@ someone asks to add them from My Library (`later`). -->
         <span class="min-w-0 flex-1 {NAME}">{palette.label}</span>
       </label>
     {/each}
+    {#if stashCount}
+      <!-- All of My Stash in one row; colorways the account has keep its entry -->
+      <label class={CHOICE}>
+        <input
+          type="checkbox"
+          class="checkbox shrink-0"
+          aria-describedby="sync-import-stash-detail"
+          bind:checked={chosenStash}
+        />
+        <span class="flex w-28 shrink-0 items-center gap-1" aria-hidden="true">
+          {#each stashSummary?.hexes ?? [] as hex, i (i)}
+            <span
+              class="size-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
+              style="background:{hex}"
+            ></span>
+          {/each}
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class={NAME}>My Stash</span>
+          <span
+            id="sync-import-stash-detail"
+            class="text-surface-700-300 flex flex-col text-xs"
+          >
+            <span>
+              {count(
+                stashSummary?.colorways ?? stashCount,
+                'colorway',
+                'colorways',
+              )}{#if stashSummary}
+                · {count(stashSummary.yarns, 'yarn', 'yarns')}{/if}
+            </span>
+            <span role="status">
+              {#if clashes === 'checking'}
+                Checking your account’s My Stash…
+              {:else if clashes === null}
+                Colorways already in your account’s My Stash keep your account’s
+                amounts.
+              {:else if clashes > 0}
+                {clashes === 1 ? '1 is' : `${clashes.toLocaleString()} are`} already
+                in your account’s My Stash. Your account’s amounts are kept.
+              {/if}
+            </span>
+          </span>
+        </span>
+      </label>
+    {/if}
   </fieldset>
 
   <!-- Each choice is one row: what it does, and what that means. Pinned to the
@@ -261,13 +370,13 @@ someone asks to add them from My Library (`later`). -->
         type="button"
         class="bg-primary-50-950 hover:bg-primary-100-900 {ROW}"
         disabled={busy || !chosenCount}
-        onclick={() => answer(chosenProjects, chosenPalettes)}
+        onclick={() => answer(chosenProjects, chosenPalettes, chosenStash)}
       >
         <CloudUploadIcon class={ICON} />
         <span class="flex-1">
           <span class="block font-bold">
             {chosenCount
-              ? `Add ${describe(chosenProjects.length, chosenPalettes.length)}`
+              ? `Add ${describe(chosenProjects.length, chosenPalettes.length, chosenStash)}`
               : 'Choose something to add'}
           </span>
           <span class={DETAIL}> Synced to every device you sign in on. </span>

@@ -199,8 +199,12 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
           guestProjects.filter((id) => !joining.includes(id)),
           guestPalettes.filter((id) => !joining.includes(id)),
         ];
+    // The guest's My Stash is offered too, never added without asking
+    const stashCount = state.importAsked
+      ? 0
+      : await syncModule.guestStashCount().catch(() => 0);
     const welcome = await isNewAccount(userId);
-    if (!welcome && !ids.length && !paletteIds.length) return;
+    if (!welcome && !ids.length && !paletteIds.length && !stashCount) return;
     if (dialog.opened || account.summary?.id !== userId) return;
     if (welcome) {
       const [{ default: WelcomeDialog }, ravelry] = await Promise.all([
@@ -217,6 +221,7 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
             name: account.summary?.name ?? '',
             ids,
             paletteIds,
+            stashCount,
             ravelry: ravelry?.available === true && !ravelry.connected,
           },
         },
@@ -230,7 +235,7 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
       type: 'component',
       component: {
         ref: SyncImportDialog,
-        props: { userId, ids, paletteIds },
+        props: { userId, ids, paletteIds, stashCount },
       },
       options: { showCloseButton: false },
     });

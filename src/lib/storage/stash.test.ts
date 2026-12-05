@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   myStash,
   collapseDuplicates,
+  countGuestClashes,
   GUEST_OWNER,
   mergeGuestIntoAccount,
   sortStashYarns,
@@ -1075,6 +1076,34 @@ describe('Adding a guest’s stash to an account', () => {
     expect(byId['g-c']).toMatchObject({
       addedAt: 50,
       sync: { ownerUserId: 'u1', rev: null, dirty: true },
+    });
+  });
+
+  it('counts the guest’s colorways the account already has, each once', () => {
+    const all = [
+      entry('acct-a', ALPHA),
+      entry('acct-gone', GAMMA, { deleted: true }),
+      guest('g-a', ALPHA),
+      guest('g-a2', ALPHA),
+      guest('g-b', BETA),
+      guest('g-c', GAMMA),
+    ];
+    expect(countGuestClashes(all, 'u1', index)).toBe(1);
+    expect(countGuestClashes(all, 'u2', index)).toBe(0);
+  });
+
+  it('sums up the guest’s stash for the dialog', async () => {
+    vi_mockStore.data.set('stash_colorways', [
+      guest('g2', BETA, { addedAt: 2 }),
+      guest('g1', ALPHA, { addedAt: 1 }),
+      guest('g3', DELTA, { addedAt: 3 }),
+      entry('acct', GAMMA),
+    ]);
+    vi.stubGlobal('indexedDB', {});
+    expect(await StashStorage.guestSummary(2)).toEqual({
+      colorways: 3,
+      yarns: 2,
+      hexes: ['#111111', '#222222'],
     });
   });
 

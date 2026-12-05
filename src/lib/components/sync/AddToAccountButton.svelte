@@ -13,8 +13,8 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 If not, see <https://www.gnu.org/licenses/>. -->
 
-<!-- "Add N to your account", for projects and/or palettes (`kind`) in this
-browser that belong to no account. Only while signed in and syncing; the dialog and the sync code load
+<!-- "Add N to your account", for projects, palettes and/or the guest's My
+Stash (`kind`) in this browser that belong to no account. Only while signed in and syncing; the dialog and the sync code load
 when it's clicked, so guests never download them. -->
 
 <script lang="ts">
@@ -22,6 +22,7 @@ when it's clicked, so guests never download them. -->
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { PaletteStorage } from '#lib/storage/palettes.svelte.js';
   import { ProjectStorage } from '#lib/storage/projects.svelte.js';
+  import { StashStorage } from '#lib/storage/stash.svelte.js';
   import { pluralize } from '#lib/utils/string-utils.js';
   import { sync } from '#lib/sync/status.svelte.js';
   import { CloudUploadIcon } from '@lucide/svelte';
@@ -29,10 +30,14 @@ when it's clicked, so guests never download them. -->
   let {
     class: className = '',
     kind = 'all',
-  }: { class?: string; kind?: 'projects' | 'palettes' | 'all' } = $props();
+  }: {
+    class?: string;
+    kind?: 'projects' | 'palettes' | 'stash' | 'all';
+  } = $props();
 
   let ids = $state<string[]>([]);
   let paletteIds = $state<string[]>([]);
+  let stashCount = $state(0);
 
   $effect(() => {
     // Look again after each sync pass, and when someone signs in or out
@@ -40,14 +45,30 @@ when it's clicked, so guests never download them. -->
     if (!sync.active) {
       ids = [];
       paletteIds = [];
+      stashCount = 0;
       return;
     }
-    if (kind !== 'palettes')
+    if (kind === 'projects' || kind === 'all')
       ProjectStorage.getIndex().then((index) => {
         ids = index.filter((item) => !item.sync).map((item) => item.id);
       });
-    if (kind !== 'projects')
+    if (kind === 'palettes' || kind === 'all')
       PaletteStorage.guestIds().then((found) => (paletteIds = found));
+    if (kind === 'stash' || kind === 'all')
+      StashStorage.guestCount().then((found) => (stashCount = found));
+  });
+
+  /** "2 projects, 1 palette and My Stash" */
+  const label = $derived.by(() => {
+    const parts = [
+      ids.length && `${ids.length} ${pluralize('project', ids.length)}`,
+      paletteIds.length &&
+        `${paletteIds.length} ${pluralize('palette', paletteIds.length)}`,
+      stashCount && 'My Stash',
+    ].filter(Boolean) as string[];
+    return parts.length > 1
+      ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+      : (parts[0] ?? '');
   });
 
   async function open() {
@@ -63,6 +84,7 @@ when it's clicked, so guests never download them. -->
           userId,
           ids: [...ids],
           paletteIds: [...paletteIds],
+          stashCount,
           later: true,
         },
       },
@@ -71,19 +93,13 @@ when it's clicked, so guests never download them. -->
   }
 </script>
 
-{#if ids.length || paletteIds.length}
+{#if ids.length || paletteIds.length || stashCount}
   <button
     type="button"
     class="btn preset-tonal-primary w-fit {className}"
     onclick={open}
   >
     <CloudUploadIcon />
-    Add {[
-      ids.length && `${ids.length} ${pluralize('project', ids.length)}`,
-      paletteIds.length &&
-        `${paletteIds.length} ${pluralize('palette', paletteIds.length)}`,
-    ]
-      .filter(Boolean)
-      .join(' and ')} to your account
+    Add {label} to your account
   </button>
 {/if}

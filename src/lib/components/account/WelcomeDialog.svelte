@@ -46,6 +46,7 @@ connecting Ravelry, where it's set up. That goes last: it leaves the site. -->
     name: givenName,
     ids = [],
     paletteIds = [],
+    stashCount = 0,
     ravelry = false,
   }: {
     userId: string;
@@ -54,6 +55,8 @@ connecting Ravelry, where it's set up. That goes last: it leaves the site. -->
     /** Projects and palettes in this browser to offer next */
     ids?: string[];
     paletteIds?: string[];
+    /** Colorways in the guest's My Stash here, to offer with them */
+    stashCount?: number;
     /** Whether Ravelry can be connected here */
     ravelry?: boolean;
   } = $props();
@@ -66,7 +69,7 @@ connecting Ravelry, where it's set up. That goes last: it leaves the site. -->
   // The import's adding, which Connect waits for before leaving the site
   let adding: Promise<void> = Promise.resolve();
 
-  let hasImport = $derived(ids.length + paletteIds.length > 0);
+  let hasImport = $derived(ids.length + paletteIds.length + stashCount > 0);
   let steps = $derived([
     'welcome',
     ...(hasImport ? ['import'] : []),
@@ -123,6 +126,7 @@ connecting Ravelry, where it's set up. That goes last: it leaves the site. -->
     {userId}
     {ids}
     {paletteIds}
+    {stashCount}
     step={stepLabel('import')}
     onanswered={ravelry
       ? (given) => {

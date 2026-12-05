@@ -210,6 +210,8 @@ async function runPass(userId: string) {
     await savedPalettes.refresh().catch(() => {});
     await myStash.refresh().catch(() => {});
   }
+  // The guest's My Stash, added to the account before its own was here
+  if (sync.state === 'idle') await joinGuestStash(userId).catch(() => {});
   // The account's first sync here: on to the pictures once all came down, else
   // My Library shows what's here rather than wait
   if (firstLoadFor(userId) === 'downloading') {
@@ -426,6 +428,67 @@ export async function guestProjectIds(): Promise<string[]> {
 /** Palettes on this device that belong to no account. */
 export const guestPaletteIds = () => PaletteStorage.guestIds();
 
+/** How many colorways the guest's My Stash on this device holds. */
+export const guestStashCount = () => StashStorage.guestCount();
+
+/**
+ * The account whose stash the guest's My Stash is to join, once the account's
+ * own is on this device (Local Storage, so it lasts until a sync pass brings it)
+ */
+const STASH_JOIN_KEY = 'tb_stash_join';
+
+function stashJoinFor(): string | null {
+  try {
+    return localStorage.getItem(STASH_JOIN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStashJoin(userId: string | null) {
+  try {
+    if (userId) localStorage.setItem(STASH_JOIN_KEY, userId);
+    else localStorage.removeItem(STASH_JOIN_KEY);
+  } catch {
+    // Private browsing: it's joined now if it can be, else offered again
+  }
+}
+
+/** Whether the account's own My Stash is on this device (read from the start of its feed) */
+async function accountStashHere(userId: string): Promise<boolean> {
+  return (await ProjectStorage.accountSyncState(userId)).stashSynced === true;
+}
+
+/**
+ * How many of the guest's colorways the account's My Stash already has (the
+ * account's entries are kept for those); null while the account's own isn't
+ * on this device yet (offline, or its first sync hasn't finished).
+ */
+export async function guestStashClashes(
+  userId: string,
+): Promise<number | null> {
+  if (!(await accountStashHere(userId))) return null;
+  return myStash.guestClashes(userId);
+}
+
+/**
+ * Adds the guest's My Stash on this device to the account: at once when the
+ * account's own is here, else after the sync pass that brings it, so a
+ * colorway both have keeps the account's entry (see mergeGuestIntoAccount).
+ */
+export async function addGuestStashToAccount(userId: string) {
+  setStashJoin(userId);
+  await joinGuestStash(userId);
+}
+
+async function joinGuestStash(userId: string) {
+  if (stashJoinFor() !== userId || account.summary?.id !== userId) return;
+  if (!(await accountStashHere(userId))) return;
+  // Its upload is scheduled by the change (StashStorage.onChange)
+  await myStash.addGuestToAccount();
+  setStashJoin(null);
+}
+
 /**
  * Adds projects (and palettes) on this device to the account; they upload on
  * the next pass.
@@ -481,6 +544,7 @@ export async function leaveAccount(userId: string, keep: boolean) {
   await ProjectStorage.leaveAccountTrash(userId, keep);
   await PaletteStorage.leaveAccount(userId, keep);
   await StashStorage.leaveAccount(userId, keep);
+  if (stashJoinFor() === userId) setStashJoin(null);
   myStash.reset();
   leaveAccountPreferences(userId);
   await savedPalettes.refresh().catch(() => {});
