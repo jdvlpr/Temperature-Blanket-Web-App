@@ -69,7 +69,9 @@ test.describe('Saved palettes', () => {
     // Delete, then undo
     await list.getByRole('button', { name: 'More for Test Sunset' }).click();
     await page.getByRole('menuitem', { name: 'Move to Trash' }).click();
-    await expect(page.getByText('No saved palettes yet')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No Palettes Yet' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(list.getByText('Test Sunset')).toBeVisible();
 

@@ -48,6 +48,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
   import CollectionToolbar from '#lib/components/CollectionToolbar.svelte';
+  import LibraryEmpty from '#lib/components/LibraryEmpty.svelte';
   import type { ListFilter } from '#lib/components/buttons/ListOptions.svelte';
   import { ALL_YARN_WEIGHTS } from '#lib/constants/color-constants.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
@@ -77,7 +78,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/stash-yarn.js';
   import {
     ChevronRightIcon,
-    PackageIcon,
     PlusIcon,
     ScaleIcon,
     WeightIcon,
@@ -158,8 +158,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           ])),
     ),
   );
+  // Nothing to sort or filter while it's empty: then only Add Yarn
   const showFilters = $derived(
-    total > FILTERS_FROM || filtering || view.sort !== 'name',
+    total > 0 && (total > FILTERS_FROM || filtering || view.sort !== 'name'),
   );
 
   // Yarn Weight and Missing Amounts, in the View menu's Filter section
@@ -303,53 +304,49 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <div class="mx-auto my-6" role="status" aria-label="Loading My Stash">
     <Spinner />
   </div>
-{:else if !total}
-  <!-- Empty: what My Stash is for, and the way in -->
-  <div
-    class={[CARD_BOX, 'flex flex-col items-start gap-3 p-4!']}
-    data-testid="stash-empty"
-  >
-    <p class="max-w-prose">
-      My Stash is a list of colorways you keep track of.
-    </p>
-    {#if onopen}
-      <!-- Not over this dialog: on its own page -->
-      <a class="btn preset-tonal-primary" href={resolve('/my-stash')}>
-        <PlusIcon aria-hidden="true" />
-        Add Yarn in My Library
-      </a>
-    {:else}
-      {@render addYarnButton()}
-    {/if}
-  </div>
 {:else}
-  <CollectionToolbar
-    kind="colorway"
-    yarn={false}
-    viewMenu={false}
-    searchIcon="search"
-    searchLabel="Search My Stash"
-    searchPlaceholder="Brand, yarn or colorway"
-    bind:search={view.search}
-    sortOptions={SORTS}
-    sort={view.sort}
-    onsort={(chosen) => (view.sort = chosen)}
-    pageFilters={filters}
-    pageChips={chips}
-    {showFilters}
-  >
-    {#snippet actions()}
-      {#if !onopen}{@render addYarnButton()}{/if}
-    {/snippet}
-  </CollectionToolbar>
+  {#if total || !onopen}
+    <!-- Shown when empty too, for Add Yarn at its end, as My Library's other
+    tabs have New Project and New Palette -->
+    <CollectionToolbar
+      kind="colorway"
+      yarn={false}
+      viewMenu={false}
+      searchIcon="search"
+      searchLabel="Search My Stash"
+      searchPlaceholder="Brand, yarn or colorway"
+      bind:search={view.search}
+      sortOptions={SORTS}
+      sort={view.sort}
+      onsort={(chosen) => (view.sort = chosen)}
+      pageFilters={filters}
+      pageChips={chips}
+      {showFilters}
+    >
+      {#snippet actions()}
+        {#if !onopen}{@render addYarnButton()}{/if}
+      {/snippet}
+    </CollectionToolbar>
+  {/if}
   <p class="text-surface-700-300 text-sm" aria-live="polite">
-    {#if filtering}
+    {#if filtering && total}
       {shown.length.toLocaleString()} of {total.toLocaleString()}
       {total === 1 ? 'yarn' : 'yarns'}
     {/if}
   </p>
 
-  {#if shown.length}
+  {#if !total}
+    <!-- Empty: what My Stash is for (Add Yarn is the toolbar's) -->
+    <LibraryEmpty kind="stash" testid="stash-empty">
+      {#if onopen}
+        <!-- Not over this dialog: on its own page -->
+        <a class="btn preset-tonal-primary" href={resolve('/my-stash')}>
+          <PlusIcon aria-hidden="true" />
+          Add Yarn in My Library
+        </a>
+      {/if}
+    </LibraryEmpty>
+  {:else if shown.length}
     <ul class="flex w-full flex-col gap-2" aria-label="Yarn in My Stash">
       {#each shown as yarn (stashYarnKey(yarn.brandId, yarn.yarnId))}
         {@const count = yarn.colorways.length}

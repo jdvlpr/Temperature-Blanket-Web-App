@@ -51,7 +51,9 @@ test.describe('My Projects', () => {
 
   test('shows empty states and is in the sidebar', async ({ page }) => {
     await page.goto('/my-projects');
-    await expect(page.getByText('No saved projects yet')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No Projects Yet' }),
+    ).toBeVisible();
     const sidebarLink = page.getByRole('link', { name: 'My Library' }).first();
     await expect(sidebarLink).toHaveAttribute('href', /\/my-projects$/);
 
@@ -61,7 +63,9 @@ test.describe('My Projects', () => {
       .getByRole('link', { name: /Palettes/ })
       .click();
     await expect(page).toHaveURL(/\/my-palettes$/);
-    await expect(page.getByText('No saved palettes yet')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No Palettes Yet' }),
+    ).toBeVisible();
 
     // The sidebar link goes back to the side open last, wherever you are
     await page.goto('/');
@@ -141,7 +145,9 @@ test.describe('My Projects', () => {
 
     // Move to the Trash, then restore it from the Trash dialog
     await moveToTrash(page, 'Test Town, 2024');
-    await expect(page.getByText('No saved projects yet')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No Projects Yet' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Trash (1)' }).click();
     let trash = page.getByRole('dialog');
     await expect(trash.getByRole('list', { name: 'Trash' })).toContainText(
@@ -164,7 +170,9 @@ test.describe('My Projects', () => {
     await trash.getByRole('button', { name: 'Yes, Delete Forever' }).click();
     await expect(trash.getByText('The Trash is empty')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByText('No saved projects yet')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No Projects Yet' }),
+    ).toBeVisible();
     // Nothing in the Trash: no button
     await expect(page.getByRole('button', { name: /^Trash/ })).toHaveCount(0);
 

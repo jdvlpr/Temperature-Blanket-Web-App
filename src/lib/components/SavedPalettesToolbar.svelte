@@ -47,11 +47,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const signedIn = $derived(Boolean(account.summary?.id));
   const showGallery = $derived(signedIn && galleryPages.shown);
 
+  // Nothing to sort, filter or show as a list while there are none: then only
+  // the page's buttons
   const showFilters = $derived(
-    (total ?? 0) > FILTERS_FROM ||
-      libraryFilters.activeFor('palettes') ||
-      libraryFilters.sort !== 'recent' ||
-      libraryFilters.reversed,
+    !!total &&
+      (total > FILTERS_FROM ||
+        libraryFilters.activeFor('palettes') ||
+        libraryFilters.sort !== 'recent' ||
+        libraryFilters.reversed),
   );
 </script>
 
@@ -72,6 +75,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     (layout) => (preferences.value.myProjectsLayout = layout)
   }
   {showFilters}
+  viewMenu={!!total}
   {actions}
 ></CollectionToolbar>
 <p class="text-surface-700-300 text-sm" aria-live="polite">

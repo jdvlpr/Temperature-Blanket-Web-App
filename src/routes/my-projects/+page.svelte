@@ -78,11 +78,14 @@ and sort once there are a few. -->
   {#snippet main()}
     <MyLibrary current="projects" currentTotal={total}>
       {#if browser}
+        <!-- Nothing to sort, filter or show as a list while there are none:
+        then only New Project -->
         {@const showFilters =
-          (total ?? 0) > FILTERS_FROM ||
-          libraryFilters.activeFor('projects') ||
-          libraryFilters.sort !== 'recent' ||
-          libraryFilters.reversed}
+          !!total &&
+          (total > FILTERS_FROM ||
+            libraryFilters.activeFor('projects') ||
+            libraryFilters.sort !== 'recent' ||
+            libraryFilters.reversed)}
         <CollectionToolbar
           kind="project"
           searchIcon="search"
@@ -106,6 +109,7 @@ and sort once there are a few. -->
             (layout) => (preferences.value.myProjectsLayout = layout)
           }
           {showFilters}
+          viewMenu={!!total}
         >
           {#snippet actions()}
             <!-- A full load: the project open before stays loaded otherwise -->

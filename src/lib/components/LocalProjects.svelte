@@ -56,6 +56,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     patternIdOf,
     sortLibrary,
   } from '#lib/utils/collection-filter.js';
+  import LibraryEmpty from '#lib/components/LibraryEmpty.svelte';
   import { FolderOpenIcon, XIcon } from '@lucide/svelte';
 
   // The Menu shows a few recent projects with a link to the My Projects page,
@@ -393,7 +394,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </button>
   </div>
 {:else if onMyProjectsPage && loaded}
-  <div class="my-8 flex w-full flex-col gap-2 text-center">
-    <p class="font-bold">No saved projects yet</p>
-  </div>
+  <LibraryEmpty kind="projects" />
 {/if}

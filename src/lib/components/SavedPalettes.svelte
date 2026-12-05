@@ -56,6 +56,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import MoreMenu, {
     type MoreMenuItem,
   } from '#lib/components/buttons/MoreMenu.svelte';
+  import LibraryEmpty from '#lib/components/LibraryEmpty.svelte';
   import LibraryInfoLine from '#lib/components/LibraryInfoLine.svelte';
   import { onMount } from 'svelte';
 
@@ -296,9 +297,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </button>
     </div>
   {:else if !cards.length}
-    <div class="my-8 flex max-w-prose flex-col gap-2 text-center">
-      <p class="font-bold">No saved palettes yet</p>
-    </div>
+    <LibraryEmpty kind="palettes" />
   {:else}
     <ul
       class={[
