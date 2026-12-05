@@ -24,6 +24,7 @@ import {
   LandmarkIcon,
   MoonStarIcon,
   PackageIcon,
+  SaveIcon,
   SquarePlayIcon,
   SquareTerminalIcon,
   SwatchBookIcon,
@@ -37,6 +38,23 @@ export const entries: ChangelogItemGroup[] = [
       {
         month: 'December',
         items: [
+          {
+            notes: [
+              {
+                IconComponent: SaveIcon,
+                tag: 'feature',
+                text: `New projects and palettes now save on their own as soon as you change something, so there's nothing to remember. Signed in, they save to your account. Signed out, they're kept in this browser, and the ones you have open join your account when you sign in.`,
+                title: 'Automatic Saving',
+              },
+              {
+                IconComponent: PackageIcon,
+                tag: 'feature',
+                text: `<a href="/my-stash" class="link">My Stash</a> now works without an account, kept in this browser. When you sign in, you can add it to your account. If a colorway is already in your account's My Stash, your account's amount is kept.`,
+                title: 'My Stash Without an Account',
+              },
+            ],
+            version: '7.4.1',
+          },
           {
             notes: [
               {
