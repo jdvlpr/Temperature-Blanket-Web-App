@@ -35,6 +35,7 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { signInHref } from '#lib/accounts/redirect.js';
 import { clearSignedInHint, getSession } from '#lib/accounts/client.js';
+import { openProjectHere } from './leftover';
 import {
   account,
   forgetAccountSummary,
@@ -553,10 +554,15 @@ export async function leaveAccount(userId: string, keep: boolean) {
     await ProjectStorage.updateSyncStates((item) =>
       item.sync?.ownerUserId === userId ? undefined : 'unchanged',
     );
-  else
+  else {
+    // The project open in this tab's planner stays too, still the account's:
+    // gone, its next change would save it again as this browser's own under
+    // the same ID. Unchanged, it goes on a later page load (./leftover.ts)
+    const open = openProjectHere();
     for (const item of owned)
-      if (!item.sync?.dirty && !item.sync?.error)
+      if (!item.sync?.dirty && !item.sync?.error && item.id !== open)
         await ProjectStorage.removeLocalOnly(item.id);
+  }
   await ProjectStorage.leaveAccountTrash(userId, keep);
   await PaletteStorage.leaveAccount(userId, keep);
   await StashStorage.leaveAccount(userId, keep);

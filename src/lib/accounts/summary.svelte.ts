@@ -40,25 +40,28 @@ export const account: {
   pending: false,
 });
 
-/** Leaving an account whose session ended (once, while pages change) */
-let leaving: Promise<void> | null = null;
+/** Asked once a page load: accounts whose session ended, left here */
+let leftoversChecked = false;
+
+/**
+ * Signed out, with an account still partly here (the session ended without
+ * signing out here: its cookie ran out, or cookies were cleared): leaves it
+ * as signing out does, or its synced projects would stay. `remembered`, the
+ * account this browser last knew, also says so.
+ */
+function leaveEndedSessions(remembered: string | null) {
+  if (leftoversChecked) return;
+  leftoversChecked = true;
+  void import('#lib/sync/leftover.js')
+    .then((m) => m.leaveEndedSessions(remembered))
+    .catch((e) => console.error('Leaving the account failed', e))
+    .finally(forgetAccountSummary);
+}
 
 /** Loads the saved summary, if this browser may still be signed in. */
 export function loadAccountSummary() {
   if (!hasSignedInHint()) {
-    // Signed in here before, and the session ended without signing out here
-    // (its cookie ran out, or cookies were cleared): leave the account as
-    // signing out does, or its projects would stay, not saving by themselves
-    if (leaving) return;
-    const left = savedSummary()?.id;
-    if (!left) return forgetAccountSummary();
-    leaving = import('#lib/sync/sync.svelte.js')
-      .then(({ leaveEndedSession }) => leaveEndedSession(left))
-      .catch((e) => {
-        console.error('Leaving the account failed', e);
-        forgetAccountSummary();
-      })
-      .finally(() => (leaving = null));
+    leaveEndedSessions(savedSummary()?.id ?? null);
     return;
   }
   account.summary = savedSummary();
@@ -81,7 +84,10 @@ async function fetchAccountSummary() {
     const session = await getSession();
     if (session?.user) rememberAccountSummary(session.user);
     // The session is over: stop asking on every page
-    else clearSignedInHint();
+    else {
+      clearSignedInHint();
+      leaveEndedSessions(null);
+    }
   } catch {
     // Offline: try again on the next page load (meanwhile, like signed out)
   } finally {
