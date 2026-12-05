@@ -375,7 +375,9 @@ export class PaletteStorage {
       all.flatMap((p) => {
         if (p.sync?.ownerUserId !== userId) return [p];
         if (p.purged) return [];
-        if (!keep && !p.sync.dirty) return [];
+        // Signing out: changes that hadn't synced stay the account's, and sync
+        // when it signs in here again
+        if (!keep) return p.sync.dirty ? [p] : [];
         const { sync: _, ...rest } = p;
         return [rest];
       }),

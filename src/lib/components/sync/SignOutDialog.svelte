@@ -85,9 +85,8 @@ browser; these stay, since the account doesn't have them yet. -->
           {projects(unsynced)}
           {unsynced === 1 ? 'hasn’t' : 'haven’t'} finished syncing to your account,
           so {unsynced === 1 ? 'it stays' : 'they stay'} in this browser after you
-          sign out. Anyone using this browser can open {unsynced === 1
-            ? 'it'
-            : 'them'}.
+          sign out, and {unsynced === 1 ? 'syncs' : 'sync'} when you sign in again.
+          Anyone using this browser can open {unsynced === 1 ? 'it' : 'them'}.
         </span>
       </p>
       <button

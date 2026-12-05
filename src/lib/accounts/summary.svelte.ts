@@ -40,20 +40,39 @@ export const account: {
   pending: false,
 });
 
+/** Leaving an account whose session ended (once, while pages change) */
+let leaving: Promise<void> | null = null;
+
 /** Loads the saved summary, if this browser may still be signed in. */
 export function loadAccountSummary() {
   if (!hasSignedInHint()) {
-    forgetAccountSummary();
+    // Signed in here before, and the session ended without signing out here
+    // (its cookie ran out, or cookies were cleared): leave the account as
+    // signing out does, or its projects would stay, not saving by themselves
+    if (leaving) return;
+    const left = savedSummary()?.id;
+    if (!left) return forgetAccountSummary();
+    leaving = import('#lib/sync/sync.svelte.js')
+      .then(({ leaveEndedSession }) => leaveEndedSession(left))
+      .catch((e) => {
+        console.error('Leaving the account failed', e);
+        forgetAccountSummary();
+      })
+      .finally(() => (leaving = null));
     return;
   }
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    account.summary = saved ? JSON.parse(saved) : null;
-  } catch {
-    account.summary = null;
-  }
+  account.summary = savedSummary();
   // Just back from signing in with Google, on any page: ask who it is
   if (!account.summary) void fetchAccountSummary();
+}
+
+function savedSummary(): AccountSummary | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchAccountSummary() {

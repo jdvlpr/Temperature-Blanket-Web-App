@@ -311,14 +311,16 @@ the same color) says it's waiting here -->
         addToAccount={addOpenProjectToAccount}
       />
     {:else if autosave.stored}
-      <!-- Another account's project, here signed out -->
-      <p class="flex items-start gap-1 text-sm">
-        <MonitorIcon class="icon-sm mt-0.5 shrink-0 opacity-70" />
-        <span>
-          Saved in this browser{#if !project.status.saved}, with unsaved changes{/if}.
-        </span>
-      </p>
-      {#if !project.status.saved}{@render saveButton()}{/if}
+      <!-- Another account's project, with someone else signed in: changed,
+      Save adds it to this account; one line either way -->
+      {#if project.status.saved}
+        <p class="flex items-start gap-1 text-sm">
+          <MonitorIcon class="icon-sm mt-0.5 shrink-0 opacity-70" />
+          <span>Saved in this browser.</span>
+        </p>
+      {:else}
+        {@render saveButton()}
+      {/if}
     {:else if hasProject}
       {@render saveButton()}
     {:else if !hasWeather}

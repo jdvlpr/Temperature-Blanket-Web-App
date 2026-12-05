@@ -102,18 +102,18 @@ const stampOf = (item: StoredProjectIndexItem): Stamp => ({
 /**
  * Where changes to the open project save by themselves: the signed-in
  * account's, or only in this browser. Null when it isn't saved, or is another
- * account's, which Save adds to this one.
+ * account's while someone is signed in, which Save adds to this one.
  */
 async function savesTo(): Promise<'account' | 'browser' | null> {
   if (!openProjectId()) return null;
   const item = await storedItem();
   if (!item) return null;
   if (!item.sync) return 'browser';
-  // The signed-in account, when accounts are on
   const userId = ProjectStorage.syncOwner();
-  return userId && sync.active && item.sync.ownerUserId === userId
-    ? 'account'
-    : null;
+  // Signed out, an account's project kept here (changes that hadn't synced at
+  // sign-out): saved here, still the account's, it syncs at its next sign-in
+  if (!userId) return 'browser';
+  return sync.active && item.sync.ownerUserId === userId ? 'account' : null;
 }
 
 /**
@@ -136,11 +136,15 @@ async function changedElsewhere(): Promise<boolean> {
 
 async function refresh() {
   const where = await savesTo();
-  autosave.stored = Boolean(openProjectId() && (await storedItem()));
+  const item = openProjectId() ? await storedItem() : undefined;
+  autosave.stored = Boolean(item);
   autosave.on = where !== null;
   autosave.account = where === 'account';
-  // Signed out, one in this browser joins the account signed in to next
-  setOpenGuestItem('project', where === 'browser' ? openProjectId() : null);
+  // Signed out, one of this browser's own joins the account signed in to next
+  setOpenGuestItem(
+    'project',
+    where === 'browser' && !item?.sync ? openProjectId() : null,
+  );
   if (!autosave.on) {
     // Saved in this browser and unchanged since
     if (autosave.stored && project.url.href === baseline && !weatherEdited)

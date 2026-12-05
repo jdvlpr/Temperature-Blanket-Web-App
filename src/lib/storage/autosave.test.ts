@@ -344,6 +344,22 @@ describe('autosave', () => {
     expect(state.save).toHaveBeenCalledTimes(1);
   });
 
+  it('not signed in: an account’s project kept here saves here, still the account’s', async () => {
+    state.owner = null;
+    state.index = [{ id: 'p1', sync: { ownerUserId: 'u1' } }];
+    await open();
+    expect(autosave.account).toBe(false);
+    // It syncs at the account's next sign-in; it never joins another
+    expect(state.guestItem).toHaveBeenLastCalledWith('project', null);
+    vi.useFakeTimers();
+    edit('b');
+    await vi.advanceTimersByTimeAsync(IDLE_MS);
+    expect(state.save).toHaveBeenCalledWith({
+      toAccount: false,
+      waitToSync: true,
+    });
+  });
+
   it('stops rather than overwrite what another tab saved', async () => {
     state.index = [{ id: 'p1', updatedAt: 1 }];
     await open();

@@ -242,6 +242,18 @@ async function sessionEnded(userId: string): Promise<boolean> {
     sync.state = 'error';
     return false;
   }
+  await leaveEndedSession(userId);
+  return true;
+}
+
+/**
+ * The session is over without signing out here (it ended on the server, its
+ * cookie ran out, or cookies were cleared): leaves the account as signing out
+ * does, and says so. Its synced projects, palettes and My Stash leave this
+ * browser; changes that hadn't synced stay, still the account's, and sync when
+ * it signs in here again.
+ */
+export async function leaveEndedSession(userId: string) {
   const kept =
     (await unsyncedCount(userId).catch(() => 0)) +
     (await PaletteStorage.getAll()).filter(
@@ -268,7 +280,6 @@ async function sessionEnded(userId: string): Promise<boolean> {
       response: () => goto(signInHref(location)),
     },
   });
-  return true;
 }
 
 type Problem = 'signed-out' | 'storage-full' | 'too-large';
@@ -527,20 +538,25 @@ export async function unsyncedCount(userId: string): Promise<number> {
 /**
  * Leaving the account on this device: signing out removes its projects, palettes
  * and My Stash from here (`keep` false); deleting the account keeps them as this
- * device's own. Ones that haven't finished uploading are always kept.
+ * device's own. Ones that haven't finished uploading are always kept: signing
+ * out, still the account's (with the revision they were based on), so they
+ * save by themselves here and sync when it signs in here again, as any other
+ * change does. Made this browser's own, they'd hide the account's copy here
+ * and come back as "(copy from this device…)" once added again.
  */
 export async function leaveAccount(userId: string, keep: boolean) {
   stopSync();
   const owned = (await ProjectStorage.getIndex()).filter(
     (item) => item.sync?.ownerUserId === userId,
   );
-  if (!keep)
+  if (keep)
+    await ProjectStorage.updateSyncStates((item) =>
+      item.sync?.ownerUserId === userId ? undefined : 'unchanged',
+    );
+  else
     for (const item of owned)
       if (!item.sync?.dirty && !item.sync?.error)
         await ProjectStorage.removeLocalOnly(item.id);
-  await ProjectStorage.updateSyncStates((item) =>
-    item.sync?.ownerUserId === userId ? undefined : 'unchanged',
-  );
   await ProjectStorage.leaveAccountTrash(userId, keep);
   await PaletteStorage.leaveAccount(userId, keep);
   await StashStorage.leaveAccount(userId, keep);

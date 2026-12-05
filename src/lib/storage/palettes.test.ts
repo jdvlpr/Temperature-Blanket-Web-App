@@ -347,7 +347,8 @@ describe('PaletteStorage with sync', () => {
     await PaletteStorage.leaveAccount('u1', false);
     const left = await PaletteStorage.getAll();
     expect(left.map((p) => p.code)).toEqual([BLUE]);
-    expect(left[0].sync).toBeUndefined();
+    // Still the account's, to sync when it signs in here again
+    expect(left[0].sync).toMatchObject({ ownerUserId: 'u1', dirty: true });
 
     await PaletteStorage.applyFromAccount('u1', [record()]);
     await PaletteStorage.leaveAccount('u1', true);
