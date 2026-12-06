@@ -19,6 +19,7 @@
 
 import type { D1Database } from '@cloudflare/workers-types';
 import type { RequestEvent } from '@sveltejs/kit';
+import { withBearerSession } from '#lib/server/auth/app-session.js';
 import { requireAccount } from '#lib/server/auth/index.js';
 import { RAVELRY_PROVIDER_ID } from '#lib/server/auth/options.js';
 import { readAuthSettings } from '#lib/server/auth/settings.js';
@@ -65,7 +66,9 @@ export async function requireRavelry(
     db: env.DB,
     userId: account.user.id,
     auth: account.auth,
-    headers: event.request.headers,
+    // The iPhone app's bearer token as the session cookie, as requireAccount
+    // reads it: getAccessToken checks the session from these headers too
+    headers: withBearerSession(event.request.headers),
   };
 }
 
