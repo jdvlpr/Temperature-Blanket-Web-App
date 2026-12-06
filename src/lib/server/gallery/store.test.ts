@@ -1,6 +1,7 @@
 import { createTestD1 } from '#lib/server/test-d1.js';
 import { describe, expect, it } from 'vitest';
 import {
+  acceptTerms,
   ensurePublicId,
   forgetPost,
   getSettings,
@@ -62,24 +63,26 @@ describe('gallery store', () => {
     expect(await listPosts(d1, 'u1')).toEqual([]);
   });
 
-  it('defaults settings off and updates them separately', async () => {
+  it('starts by name, removal off, and updates them separately', async () => {
     const { d1 } = setup();
     expect(await getSettings(d1, 'u1')).toEqual({
-      showOwnerDefault: false,
+      showOwnerDefault: true,
       removeOnDelete: false,
       publicId: null,
       termsAccepted: false,
       publishingStopped: false,
     });
-    await updateSettings(d1, 'u1', { showOwnerDefault: true });
+    await updateSettings(d1, 'u1', { showOwnerDefault: false });
     expect(
       await updateSettings(d1, 'u1', { removeOnDelete: true }),
-    ).toMatchObject({ showOwnerDefault: true, removeOnDelete: true });
+    ).toMatchObject({ showOwnerDefault: false, removeOnDelete: true });
+    // A row made by agreeing to the terms still starts by name
+    await acceptTerms(d1, 'u2');
     expect(await getSettings(d1, 'u2')).toEqual({
-      showOwnerDefault: false,
+      showOwnerDefault: true,
       removeOnDelete: false,
       publicId: null,
-      termsAccepted: false,
+      termsAccepted: true,
       publishingStopped: false,
     });
   });

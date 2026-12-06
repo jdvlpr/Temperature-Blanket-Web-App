@@ -44,14 +44,16 @@ export type GalleryPost = {
 };
 
 export type GallerySettings = {
-  /** Whether the next page starts out included on the owner's public gallery: their last choice */
+  /** Whether the next page starts out included on the owner's public gallery:
+   * their last choice, shown (by name) until they've made one */
   showOwnerDefault: boolean;
   /** When the account is deleted, remove its gallery pages instead of keeping them */
   removeOnDelete: boolean;
 };
 
 const DEFAULT_SETTINGS: GallerySettings = {
-  showOwnerDefault: false,
+  // By name, so a Ravelry project (which needs the name shown) is offered
+  showOwnerDefault: true,
   removeOnDelete: false,
 };
 
@@ -437,7 +439,8 @@ export async function ensurePublicId(
 ): Promise<string> {
   await db
     .prepare(
-      `insert into "galleryOwner" ("userId", "publicId") values (?, ?)
+      // A new row starts by name, as DEFAULT_SETTINGS (the column's default is 0)
+      `insert into "galleryOwner" ("userId", "publicId", "showName") values (?, ?, 1)
        on conflict ("userId") do update set
          "publicId" = coalesce("galleryOwner"."publicId", excluded."publicId")`,
     )
@@ -454,7 +457,8 @@ export async function acceptTerms(
 ) {
   await db
     .prepare(
-      `insert into "galleryOwner" ("userId", "termsAcceptedAt") values (?, ?)
+      // A new row starts by name, as DEFAULT_SETTINGS (the column's default is 0)
+      `insert into "galleryOwner" ("userId", "termsAcceptedAt", "showName") values (?, ?, 1)
        on conflict ("userId") do update set
          "termsAcceptedAt" = coalesce("galleryOwner"."termsAcceptedAt", excluded."termsAcceptedAt")`,
     )
