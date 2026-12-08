@@ -3,10 +3,9 @@
   before the days in each range and like them, "Yarn Needed" over what the
   project needs ("≈ 180 g"); a colorway in other gauge colors too shows this
   one's share over "of 730 g in all". In a narrow grid card (`card`) it's a row like the
-  days: the label, then the figure at the end. For a color with a yarn the whole
-  tile is one button opening Yarn Needed on that colorway's page (its amount in
-  My Stash, or a nudge to sign in), with Back to the list; a custom color's is
-  plain text. Never inside a button.
+  days: the label, then the figure at the end. The whole tile is one button
+  opening Yarn Needed with this color's row highlighted (a custom color's too).
+  Never inside a button.
 -->
 <script lang="ts">
   import ApproxFigure from '#lib/components/ApproxFigure.svelte';
@@ -51,9 +50,6 @@
     ),
   );
   const total = $derived(formatNeededFigure(line.padded, units));
-  // Opens Yarn Needed (for everyone) with this colorway's row highlighted
-  const opens = $derived(line.inCatalog);
-
   // As the days' tiles beside it: in a narrow card, one row
   const layout = $derived(
     card
@@ -83,21 +79,16 @@
   {/if}
 {/snippet}
 
-{#if opens}
-  <button
-    type="button"
-    class="rounded-tile {filled
-      ? 'hover-on-color'
-      : 'hover:preset-tonal-surface'} flex flex-col px-1.5 py-1 text-left tabular-nums {layout} {className}"
-    aria-label="Yarn needed for {name}: about {figure}{combined
-      ? `, of about ${total} in all`
-      : ''}"
-    onclick={() => openYarnNeeded(line.key)}
-  >
-    {@render tile()}
-  </button>
-{:else}
-  <span class="flex flex-col px-1.5 py-1 tabular-nums {layout} {className}">
-    {@render tile()}
-  </span>
-{/if}
+<!-- Opens Yarn Needed (for everyone) with this color's row highlighted -->
+<button
+  type="button"
+  class="rounded-tile {filled
+    ? 'hover-on-color'
+    : 'hover:preset-tonal-surface'} flex flex-col px-1.5 py-1 text-left tabular-nums {layout} {className}"
+  aria-label="Yarn needed for {name}: about {figure}{combined
+    ? `, of about ${total} in all`
+    : ''}"
+  onclick={() => openYarnNeeded(line.key)}
+>
+  {@render tile()}
+</button>
