@@ -56,6 +56,8 @@ Ravelry need accounts, so show only in builds with them. -->
     <li>
       <span class="font-bold">Open a Copy:</span> opens it in the Project Planner
       or Yarn Palette Creator, as your own. The gallery page doesn't change.
+      If you've already changed a copy of that project, it asks whether to open
+      yours or a new copy.
     </li>
     <li>
       <span class="font-bold">More by</span> its maker: their gallery.

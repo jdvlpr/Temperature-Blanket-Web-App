@@ -82,6 +82,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     type GalleryRequest,
   } from '#lib/utils/gallery-request.js';
   import AddToGallery from '#lib/components/modals/AddToGallery.svelte';
+  import LinkHasSavedProject from '#lib/components/modals/LinkHasSavedProject.svelte';
+  import { linkMatchesSaved } from '#lib/utils/link-matches-saved.js';
+  import { newProjectId } from '#lib/utils/project-id-utils.js';
   import { setUnitsFromNavigator } from '#lib/utils/unit-utils.svelte.js';
   import { onMount, untrack } from 'svelte';
 
@@ -194,6 +197,45 @@ If not, see <https://www.gnu.org/licenses/>. -->
     );
   }
 
+  // A link to a project saved here that holds something else (a gallery
+  // page's copy edited since, a shared link changed since): asks which to
+  // open, then opens it afresh, before anything of either loads. Whether it
+  // reloads.
+  async function chooseSavedOrCopy() {
+    const url = new URL(window.location.href);
+    const saved = await ProjectStorage.getById(url.searchParams.get('project'));
+    if (!saved || linkMatchesSaved(saved.href, url.href)) return false;
+    const choice = await new Promise<'mine' | 'copy'>((resolve) => {
+      dialog.trigger({
+        type: 'component',
+        component: {
+          ref: LinkHasSavedProject,
+          props: {
+            name: saved.name || saved.title,
+            fromGallery: fromGalleryParam() !== null,
+            onchoose: (choice: 'mine' | 'copy') => {
+              resolve(choice);
+              dialog.close();
+            },
+          },
+        },
+        options: { title: 'You Have This Project' },
+      });
+      // Closed without choosing: the saved one, as before
+      dialog.afterClose = () => resolve('mine');
+    });
+    let href = url;
+    if (choice === 'mine') {
+      // On this site, wherever it was saved from
+      const mine = new URL(saved.href, url);
+      href = new URL(`${mine.pathname}${mine.search}${mine.hash}`, url);
+    } else href.searchParams.set('project', newProjectId());
+    // A change of hash alone wouldn't load the page again
+    history.replaceState(history.state, '', href);
+    window.location.reload();
+    return true;
+  }
+
   // Started over after moving a project to the Trash: offer to put it back
   function showUndoTrash() {
     const trashed = takeJustTrashed();
@@ -222,6 +264,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     const isProject = new URL(window.location.href).searchParams.has('project');
 
     if (isProject) {
+      if (await chooseSavedOrCopy()) return;
       const request = takeGalleryRequest();
       // Load a project from the URL
       await loadProject();
