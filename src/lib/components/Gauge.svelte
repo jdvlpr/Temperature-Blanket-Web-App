@@ -64,7 +64,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ImageIcon,
     LandmarkIcon,
     LibraryBigIcon,
-    RefreshCwIcon,
+    SwatchBookIcon,
     ShuffleIcon,
   } from '@lucide/svelte';
   import { Menu } from '@skeletonlabs/skeleton-svelte';
@@ -317,7 +317,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           class={toolbarButtonClass}
           title="Get Colors from Palettes, Preset Gradients, Yarn, an Image, and More"
         >
-          <RefreshCwIcon />
+          <SwatchBookIcon />
           <span class="flex items-center gap-1"
             >Get Colors <ChevronDownIcon class="icon-sm" /></span
           >

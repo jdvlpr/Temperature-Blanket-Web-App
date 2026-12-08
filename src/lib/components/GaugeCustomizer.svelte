@@ -40,6 +40,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import RangeArrow from '#lib/components/RangeArrow.svelte';
   import YarnLines from '#lib/components/YarnLines.svelte';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
+  import { partOf } from '#lib/utils/yarn-needed.js';
   import RangeUnit from '#lib/components/RangeUnit.svelte';
   import { spaced } from '#lib/components/item-spacing.js';
   import {
@@ -213,13 +214,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let showDays = $derived(
     showRanges && showDaysInRange.value && !!weather.data?.length,
   );
-  // Yarn Details: what a color needs, a tile just before its days
-  const needLineFor = (color: Color) =>
-    showRanges && showYarnDetails ? yarnNeededStash.lineFor(color) : undefined;
+  // Yarn Details: what a color needs, a tile just before its days. Only for a
+  // gauge color the design drew: its colorway may be another gauge's too (the
+  // same hex), and a gauge the design doesn't draw uses none of it
+  const needLineFor = (color: Color, index: number) => {
+    if (!showRanges || !showYarnDetails) return undefined;
+    const line = yarnNeededStash.lineFor(color);
+    return line && partOf(line, gauge.id, index) ? line : undefined;
+  };
   // Tiles after the range (the yarn needed, then the days): a row's own
   // columns where there's room, so every row has the same ones
   let showTiles = $derived(
-    showDays || gauge.colors.some((color: Color) => !!needLineFor(color)),
+    showDays || gauge.colors.some(
+      (color: Color, index: number) => !!needLineFor(color, index),
+    ),
   );
   // View › Fill with color: each color's card or row takes its color
   let filled = $derived(fillWithColor.on);
@@ -885,7 +893,7 @@ needs, a tile just before its days in each range and wrapping with them (a
 button can't hold the button opening Yarn Needed on that colorway). `card`: a
 grid card's, a row like the days while the card is narrow. -->
 {#snippet yarnLines(color: Color, index: number, card: boolean)}
-  {@const needLine = needLineFor(color)}
+  {@const needLine = needLineFor(color, index)}
   {#if needLine}
     <YarnLines line={needLine} gaugeId={gauge.id} {index} {filled} {card} />
   {/if}
@@ -1341,7 +1349,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
           {#if showRanges}
             <div class="mt-auto flex">{@render range(index, false)}</div>
           {/if}
-          {#if showDays || needLineFor(color)}
+          {#if showDays || needLineFor(color, index)}
             <div
               class="grid grid-cols-[minmax(0,1fr)] gap-1 @[15rem]:auto-cols-fr @[15rem]:grid-flow-col @[15rem]:grid-cols-none"
             >

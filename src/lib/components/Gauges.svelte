@@ -101,7 +101,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   };
 
   // In the switch a gauge's name stands alone: "Rain", not "Rain Gauge",
-  // except a project's only gauge, which is spelled out without its stripe
+  // except a project's only gauge, which is spelled out
   const shortLabel = (label: string) => label.replace(/ Gauge$/, '');
   let single = $derived(gauges.allCreated.length === 1);
 
@@ -129,7 +129,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   }
 </script>
 
-<!-- The project's gauges as tabs, each an icon over a stripe of its colors,
+<!-- The project's gauges as tabs, each an icon and name,
 named when there's room (the open one always, with its own menu); then the
 gauges it could add, centered. All five fit a phone's width without scrolling. -->
 <div
@@ -141,7 +141,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
     aria-label="Gauges"
     class="bg-surface-100 dark:bg-surface-900 rounded-container flex min-w-0 gap-0.5 p-1"
   >
-    {#each gauges.allCreated as { id, label, colors } (id)}
+    {#each gauges.allCreated as { id, label } (id)}
       {@const isActive = gauges.activeGaugeId === id}
       {@const named = isActive || showNames}
       {@const Icon = GAUGE_ICONS[id]}
@@ -153,9 +153,6 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
             : 'shrink-0',
         ]}
       >
-        <!-- The stripe sits beside the button, not in it (btn's hover
-        brightness would change its colors), under just its icon and name, so
-        it stays clear of the pill's round ends -->
         <div class="relative flex min-w-0">
           <button
             role="tab"
@@ -182,19 +179,6 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
               >
             {/if}
           </button>
-          {#if colors?.length && !single}
-            <span
-              class={[
-                'pointer-events-none absolute bottom-1 flex h-0.75 overflow-hidden rounded-full',
-                named ? 'inset-x-3' : 'inset-x-2',
-              ]}
-              aria-hidden="true"
-            >
-              {#each colors as { hex }, i (i)}
-                <span class="flex-1" style:background-color={hex}></span>
-              {/each}
-            </span>
-          {/if}
         </div>
         <!-- Temperature is every project's first gauge, so it stays -->
         {#if isActive && id !== 'temp'}
