@@ -62,7 +62,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     PackageIcon,
     ScaleIcon,
     ImageIcon,
-    LandmarkIcon,
+    LayoutGridIcon,
     LibraryBigIcon,
     SwatchBookIcon,
     ShuffleIcon,
@@ -163,7 +163,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       details: inProject
         ? 'Shared by everyone'
         : 'Copy colors from one shared by everyone',
-      icon: LandmarkIcon,
+      icon: LayoutGridIcon,
     },
     {
       value: 'gradients',
