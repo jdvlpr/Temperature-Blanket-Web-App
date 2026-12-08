@@ -41,6 +41,17 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
+                icon: ICONS.wrench,
+                tag: 'fix',
+                text: `If a pattern such as squares or hexagons had the "Use Primary as Backup" setting selected, it was incorrectly counting a temperature value of 0 as missing. Now only rain or snow values of 0 fall back to the primary color.`,
+                title: 'Preview Pattern Fixes',
+              },
+            ],
+            version: '7.4.2',
+          },
+          {
+            notes: [
+              {
                 IconComponent: SaveIcon,
                 tag: 'feature',
                 text: `New projects and palettes now save on their own as soon as you change something, so there's nothing to remember. Signed in, they save to your account. Signed out, they're kept in this browser, and the ones you have open join your account when you sign in.`,
