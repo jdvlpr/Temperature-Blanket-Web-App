@@ -29,8 +29,9 @@
 // where the swatch is the first N units from the start of the project, so the
 // measurement is the real start of the project, not an average. Each
 // colorway's pieces are added up (the same colorway in several gauges or ranges
-// is one line). A fixed 10% is added for tails and tension, and what's short in
-// My Stash is worked out from that figure.
+// is one line). A fixed 10% is added for tails and tension. The days already
+// made (Progress) are worked out the same way: My Stash's amount is what's left,
+// so what's short is the figure less what's made, less what My Stash holds.
 
 import {
   formatWeight,
@@ -92,7 +93,19 @@ export type NeedLine = NeedColor & {
   grams: number;
   /** With the margin */
   padded: number;
+  /** Of `padded`, what the days already made took (with the margin too) */
+  made: number;
+  /** The first day (index into the weather) with a piece in it */
+  firstDay: number;
+  /** What each gauge color (range) it's in takes, with the margin, in the gauges' order; one part when it's in only one */
+  parts: NeedPart[];
 };
+
+/** A gauge's color (range), by its gauge and place in it */
+export type RangeRef = { gaugeId: string; index: number };
+
+/** What one gauge color takes of a colorway's line */
+export type NeedPart = RangeRef & { padded: number };
 
 export type YarnNeeded = {
   /** Days counted (those with pieces) */
@@ -170,11 +183,20 @@ export function yarnNeeded({
   measure,
   countedDays,
   colors,
+  madeDays = 0,
+  rangesAt,
+  gaugeOrder = [],
 }: {
   pieces: YarnPiece[];
   measure: YarnMeasure | null | undefined;
   countedDays: number;
   colors: NeedColor[];
+  /** How many units from the start are made (Progress): their yarn is each line's `made` */
+  madeDays?: number;
+  /** The gauge colors that drew a day's piece of a color: the ranges of that color its values fall in (several share it evenly) */
+  rangesAt?: (dayIndex: number, hex: string) => RangeRef[];
+  /** The gauges' ids in order, so parts list as the gauges do */
+  gaugeOrder?: string[];
 }): YarnNeeded | null {
   if (!measure || !(measure.grams > 0) || !(measure.units >= 1)) return null;
   const totals = dayTotals(pieces, countedDays);
@@ -192,15 +214,32 @@ export function yarnNeeded({
   }
 
   const lines = new Map<string, NeedLine>();
+  const madeGrams = new Map<string, number>();
+  const partGrams = new Map<string, Map<string, NeedPart>>();
   for (const piece of pieces) {
     if (!counts(piece) || !totals.has(piece.dayIndex)) continue;
     const color = byHex.get(lower(piece.hex));
     if (!color) continue;
     const key = needKey(color);
     const grams = (measure.grams * piece.size) / size;
+    if (piece.dayIndex < madeDays)
+      madeGrams.set(key, (madeGrams.get(key) ?? 0) + grams);
+    const refs = rangesAt?.(piece.dayIndex, lower(piece.hex)) ?? [];
+    if (refs.length) {
+      const parts = partGrams.get(key) ?? new Map<string, NeedPart>();
+      partGrams.set(key, parts);
+      for (const ref of refs) {
+        const id = `${ref.gaugeId}|${ref.index}`;
+        const part = parts.get(id) ?? { ...ref, padded: 0 };
+        part.padded += grams / refs.length;
+        parts.set(id, part);
+      }
+    }
     const line = lines.get(key);
-    if (line) line.grams += grams;
-    else
+    if (line) {
+      line.grams += grams;
+      line.firstDay = Math.min(line.firstDay, piece.dayIndex);
+    } else
       lines.set(key, {
         key,
         hex: lower(color.hex),
@@ -212,10 +251,23 @@ export function yarnNeeded({
         inCatalog: !!color.brandId && !!color.yarnId,
         grams,
         padded: 0,
+        made: 0,
+        firstDay: piece.dayIndex,
+        parts: [],
       });
   }
   const list = [...lines.values()];
-  for (const line of list) line.padded = line.grams * (1 + YARN_MARGIN);
+  for (const line of list) {
+    line.padded = line.grams * (1 + YARN_MARGIN);
+    line.made = (madeGrams.get(line.key) ?? 0) * (1 + YARN_MARGIN);
+    const order = (id: string) => {
+      const at = gaugeOrder.indexOf(id);
+      return at < 0 ? gaugeOrder.length : at;
+    };
+    line.parts = [...(partGrams.get(line.key)?.values() ?? [])]
+      .map((part) => ({ ...part, padded: part.padded * (1 + YARN_MARGIN) }))
+      .sort((a, b) => order(a.gaugeId) - order(b.gaugeId) || a.index - b.index);
+  }
   list.sort((a, b) => b.grams - a.grams);
   return {
     days,
@@ -223,6 +275,49 @@ export function yarnNeeded({
     lines: list,
     total: list.reduce((sum, line) => sum + line.padded, 0),
   };
+}
+
+/** What one gauge color takes of its line, or undefined when the estimate didn't place any of it there */
+export const partOf = (
+  line: Pick<NeedLine, 'parts'>,
+  gaugeId: string,
+  index: number,
+): NeedPart | undefined =>
+  line.parts.find((part) => part.gaugeId === gaugeId && part.index === index);
+
+/** Used in more than one gauge color, so a range's share isn't the whole */
+export const isCombined = (line: Pick<NeedLine, 'parts'>) =>
+  line.parts.length > 1;
+
+/**
+ * Where a combined colorway is used, as its Yarn Needed row says it: "Colors 3
+ * and 7", or with several gauges "Temperature colors 3 and 7 · Rain color 2".
+ * Empty when it's in one gauge color (or none placed).
+ */
+export function usedIn(
+  line: Pick<NeedLine, 'parts'>,
+  gaugeName: (gaugeId: string) => string,
+): string {
+  if (!isCombined(line)) return '';
+  const byGauge = new Map<string, number[]>();
+  for (const part of line.parts)
+    byGauge.set(part.gaugeId, [
+      ...(byGauge.get(part.gaugeId) ?? []),
+      part.index + 1,
+    ]);
+  const list = (numbers: number[]) =>
+    numbers.length === 1
+      ? `${numbers[0]}`
+      : `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
+  const colors = (numbers: number[]) =>
+    `${numbers.length === 1 ? 'color' : 'colors'} ${list(numbers)}`;
+  if (byGauge.size === 1) {
+    const words = colors([...byGauge.values()][0]);
+    return words[0].toUpperCase() + words.slice(1);
+  }
+  return [...byGauge]
+    .map(([id, numbers]) => `${gaugeName(id)} ${colors(numbers)}`)
+    .join(' · ');
 }
 
 /**
@@ -243,9 +338,14 @@ export function roundUpWeight(grams: number, units: Unit): number {
 export const formatNeededFigure = (padded: number, units: Unit): string =>
   formatWeight(roundUpWeight(padded, units), units);
 
+/** What's still to make of a line: its figure less what the days made took */
+export const toMake = (line: Pick<NeedLine, 'padded' | 'made'>): number =>
+  Math.max(0, line.padded - (line.made ?? 0));
+
 /**
  * Against what My Stash holds (null: not in it, or no amount known): how much
- * short, by the figure shown (null when it covers it or the amount isn't known)
+ * short, by the figure shown (null when it covers it or the amount isn't known).
+ * `padded` is what's still to make (`toMake`), My Stash holding what's left.
  */
 export function shortBy(
   padded: number,
@@ -303,17 +403,21 @@ export function formatSkeins(skeins: number): string {
  * and skein size as they stand (typed, not yet saved, too): the skeins the
  * need makes (by the skein's weight: its own, the person's for the yarn, else
  * the catalog's default; null when none is known), and, when My Stash holds an
- * amount that's less, what's still needed, in weight and skeins.
- * `fields` null: not in My Stash.
+ * amount that's less than what's still to make (the need less what the days
+ * made took: My Stash holds what's left), what's still needed, in weight and
+ * skeins; and the parts of its bar. `fields` null: not in My Stash.
  */
 export function colorwayNeed({
   padded,
+  made = 0,
   units,
   fields,
   yarn,
   own,
 }: {
   padded: number;
+  /** Of `padded`, what the days already made took */
+  made?: number;
   units: Unit;
   fields: StashAmountFields | null;
   yarn?: { skein?: Skein } | null;
@@ -326,16 +430,58 @@ export function colorwayNeed({
   /** What's still needed ("80 g", shown as about that), or null when it has enough or no amount */
   stillNeed: string | null;
   stillNeedSkeins: string | null;
+  /** Grams the days made took (0 with none made) */
+  made: number;
+  /** Grams My Stash holds, or null when it has no amount */
+  have: number | null;
+  /** Grams still to make */
+  toMake: number;
+  /** My Stash's amount (with what's made) covers the rest */
+  enough: boolean;
 } {
   const skeinGrams = skeinSizeFor(fields ?? {}, yarn, own).grams;
   const skeinsOf = (grams: number) =>
     skeinGrams && skeinGrams > 0 ? formatSkeins(grams / skeinGrams) : null;
   const have = fields ? gramsInStash(fields, yarn, own) : null;
-  const short = shortBy(padded, have, units);
+  const left = toMake({ padded, made });
+  const short = shortBy(left, have, units);
+  const hasAmount = typeof fields?.amount === 'number' && !!fields.amountUnit;
   return {
     skeins: skeinsOf(roundUpWeight(padded, units)),
-    hasAmount: typeof fields?.amount === 'number' && !!fields.amountUnit,
+    hasAmount,
     stillNeed: short === null ? null : formatNeededFigure(short, units),
     stillNeedSkeins: short === null ? null : skeinsOf(short),
+    made: Math.min(Math.max(0, made), padded),
+    have,
+    toMake: left,
+    enough: hasAmount && have !== null && short === null,
+  };
+}
+
+/**
+ * A colorway's bar in Yarn Needed, as fractions of its need: what's made, then
+ * what My Stash holds (up to what's left to make), then what's short. Null when
+ * there's nothing to draw: no Progress on the project (`started`), nothing of
+ * this colorway made, and no amount in My Stash.
+ */
+export function needBar({
+  padded,
+  made,
+  have,
+  started = false,
+}: {
+  padded: number;
+  made: number;
+  have: number | null;
+  /** The project has days made (of any color): every line gets a bar, so they line up */
+  started?: boolean;
+}): { made: number; stash: number; short: number } | null {
+  if (!(padded > 0) || (!started && !(made > 0) && have === null)) return null;
+  const madePart = Math.min(1, Math.max(0, made) / padded);
+  const stashPart = Math.min(1 - madePart, Math.max(0, have ?? 0) / padded);
+  return {
+    made: madePart,
+    stash: stashPart,
+    short: have === null ? 0 : Math.max(0, 1 - madePart - stashPart),
   };
 }

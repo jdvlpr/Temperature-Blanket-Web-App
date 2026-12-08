@@ -14,7 +14,8 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Yarn Needed against My Stash: each colorway's line (yarn-needed.svelte.ts)
-// with how much of it My Stash holds, and how short that is. Guests, custom
+// with how much of it My Stash holds (what's left), and how short that is of
+// what's still to make once the days made are taken off. Guests, custom
 // colors and colorways not in My Stash have needs only.
 
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
@@ -27,6 +28,7 @@ import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
 import {
   needKey,
   shortBy,
+  toMake,
   type NeedColor,
   type NeedLine,
 } from '#lib/utils/yarn-needed.js';
@@ -35,7 +37,7 @@ import {
 export type NeedLineWithStash = NeedLine & {
   /** Grams in My Stash, or null: not in it, no amount, or not signed in */
   inStash: number | null;
-  /** How short My Stash is by the figure shown, or null when it covers it or isn't compared */
+  /** How short My Stash (what's left) is of what's still to make, or null when it covers it or isn't compared */
   short: number | null;
   /** The My Stash entry behind inStash, to change its amount in place */
   entry: StashEntry | null;
@@ -64,7 +66,7 @@ class YarnNeededStashState {
       return {
         ...line,
         inStash,
-        short: shortBy(line.padded, inStash, units),
+        short: shortBy(toMake(line), inStash, units),
         entry,
       };
     });

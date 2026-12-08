@@ -20,7 +20,12 @@ import { weather } from '#lib/state/weather-state.svelte.js';
 import { gramsTo } from '#lib/stash/amounts.js';
 import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
-import { roundUpWeight, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
+import {
+  isCombined,
+  partOf,
+  roundUpWeight,
+  YARN_MARGIN,
+} from '#lib/utils/yarn-needed.js';
 import { getTextColor } from '#lib/utils/color-utils.js';
 import type { ExportOptions, SpreadsheetData } from './types';
 
@@ -358,16 +363,39 @@ function getWeatherDataColumnLetters(
 const infoColumns = (options: ExportOptions) =>
   options.includeYarnNeeded ? 5 : 4;
 
-/** A colorway's Yarn Needed as a plain number in the units' weight (180, 6.4), or '' without one */
+/** A weight as a plain number in the person's weight unit (180, 6.4), rounded up as the site shows it */
+function yarnNumber(grams: number): number {
+  const unit = yarnNeededState.weightUnit;
+  const value = gramsTo(roundUpWeight(grams, yarnNeededState.needUnits), unit);
+  return unit === 'oz' ? Math.round(value * 10) / 10 : Math.round(value);
+}
+
+/**
+ * A color's Yarn Needed as a plain number, or '' without one: its colorway's
+ * total, or this color's share when the colorway is in other colors too (as the
+ * gauge shows it; the Yarn Info cell then says the total)
+ */
 function yarnNeededCell(
   color: (typeof gauges.allCreated)[0]['colors'][number] | undefined,
+  gaugeId: string,
+  index: number,
 ): number | string {
   const line = color ? yarnNeededState.lineFor(color) : undefined;
   if (!line) return '';
-  const units = yarnNeededState.needUnits;
-  const unit = yarnNeededState.weightUnit;
-  const value = gramsTo(roundUpWeight(line.padded, units), unit);
-  return unit === 'oz' ? Math.round(value * 10) / 10 : Math.round(value);
+  return yarnNumber(
+    isCombined(line)
+      ? (partOf(line, gaugeId, index)?.padded ?? 0)
+      : line.padded,
+  );
+}
+
+/** "(of 730 g in all)" for a color whose figure is a share of its colorway's, else '' */
+function yarnNeededOf(
+  color: (typeof gauges.allCreated)[0]['colors'][number] | undefined,
+): string {
+  const line = color ? yarnNeededState.lineFor(color) : undefined;
+  if (!line || !isCombined(line)) return '';
+  return `(Yarn needed: of ${yarnNumber(line.padded)} ${yarnNeededState.weightUnit} in all)`;
 }
 
 function createGaugeLegendData(
@@ -434,10 +462,14 @@ function createGaugeLegendData(
   for (let i = 0; i < gauge.ranges.length; i++) {
     const range = gauge.ranges[i];
     const color = gauge.colors[i];
-    const yarnInfo =
+    const yarnInfo = [
       color?.brandName && color?.yarnName
         ? `${color.brandName} - ${color.yarnName}\n${color.name || ''}`
-        : color?.name || '';
+        : color?.name || '',
+      options.includeYarnNeeded ? yarnNeededOf(color) : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     const rangeFrom =
       'from' in range && range.from !== undefined ? range.from : '';
@@ -450,7 +482,7 @@ function createGaugeLegendData(
       color?.hex || '',
       yarnInfo,
     ];
-    if (options.includeYarnNeeded) row.push(yarnNeededCell(color));
+    if (options.includeYarnNeeded) row.push(yarnNeededCell(color, gauge.id, i));
 
     if (options.includeDayCounts && applicableTypes.length > 0) {
       // Day Counts

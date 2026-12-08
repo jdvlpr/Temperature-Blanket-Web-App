@@ -25,9 +25,12 @@ import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { gramsTo } from '#lib/stash/amounts.js';
+import type { GaugeRange } from '#lib/types/gauge-types.js';
 import type { Unit } from '#lib/types/weather-types.js';
 import { dayOf } from '#lib/utils/project-progress.js';
 import { pluralize } from '#lib/utils/string-utils.js';
+import { getTargetParentGaugeId } from '#lib/utils/gauge-utils.svelte.js';
+import { isValueInRange } from '#lib/utils/range-utils.svelte.js';
 import { hasValues } from '#lib/utils/weather-days.js';
 import {
   needKey,
@@ -36,6 +39,7 @@ import {
   yarnNeeded,
   type NeedColor,
   type NeedLine,
+  type RangeRef,
   type YarnMeasure,
   type YarnNeeded,
   type YarnUnit,
@@ -94,6 +98,62 @@ class YarnNeededState {
     gauges.allCreated.flatMap((gauge) => gauge.colors as NeedColor[]),
   );
 
+  /** The values the design draws: its targets (else every gauge's) */
+  private params = $derived<string[]>(
+    (
+      (previews.active?.targets as { id: string }[] | undefined) ??
+      gauges.allCreated.flatMap((gauge) => gauge.targets)
+    ).map((target) => target.id),
+  );
+
+  /** The gauge color a value falls in, as the preview colors it (the first range that holds it) */
+  private rangeOf(param: string, value: unknown): RangeRef | null {
+    const gaugeId = getTargetParentGaugeId(param as never);
+    const gauge = gauges.allCreated.find((g) => g.id === gaugeId);
+    if (typeof value !== 'number' || !gauge?.ranges || !gauge.colors)
+      return null;
+    if (gauge.unit.type === 'category')
+      return gauge.colors[value] ? { gaugeId, index: value } : null;
+    const options = gauge.rangeOptions;
+    if (!options) return null;
+    const index = gauge.ranges.findIndex((range) =>
+      isValueInRange({
+        value,
+        range: range as GaugeRange,
+        direction: options.direction,
+        includeFromValue: options.includeFromValue,
+        includeToValue: options.includeToValue,
+        param,
+      }),
+    );
+    return index < 0 ? null : { gaugeId, index };
+  }
+
+  /** A day's piece of a color: the gauge colors of that color its drawn values fall in */
+  private rangesAt(dayIndex: number, hex: string): RangeRef[] {
+    const refs: RangeRef[] = [];
+    for (const param of this.params) {
+      if (!weather.data[dayIndex]) break;
+      const ref = this.rangeOf(
+        param,
+        weather.getWeatherValue({ dayIndex, param: param as never }),
+      );
+      if (!ref) continue;
+      const gauge = gauges.allCreated.find((g) => g.id === ref.gaugeId);
+      const color = gauge?.colors[ref.index];
+      if (color?.hex?.toLowerCase() !== hex) continue;
+      if (!refs.some((r) => r.gaugeId === ref.gaugeId && r.index === ref.index))
+        refs.push(ref);
+    }
+    return refs;
+  }
+
+  /** A gauge's name as Yarn Needed says it ("Temperature", "Rain") */
+  gaugeName(gaugeId: string): string {
+    const label = gauges.allCreated.find((g) => g.id === gaugeId)?.label ?? '';
+    return label.replace(/ Gauge$/, '');
+  }
+
   result = $derived.by((): YarnNeeded | null => {
     const preview = previews.active;
     if (!preview || !this.measure) return null;
@@ -102,6 +162,9 @@ class YarnNeededState {
       measure: this.measure,
       countedDays: this.countedDays,
       colors: this.colors,
+      madeDays: this.madeUnits,
+      rangesAt: (day, hex) => this.rangesAt(day, hex),
+      gaugeOrder: gauges.allCreated.map((gauge) => gauge.id),
     });
   });
 
@@ -140,6 +203,18 @@ class YarnNeededState {
       year ??
         (last.slice(0, 4) !== String(new Date().getFullYear()) ||
           start.slice(0, 4) !== String(new Date().getFullYear())),
+    );
+  }
+
+  /** A day by its index, as swatches' dates are worded: "Jun 3" (the year when not this one's); '' with none */
+  dayAt(index: number): string {
+    const date = weather.data[index]?.date;
+    if (!date) return '';
+    const day = dayOf(date);
+    return swatchDates(
+      day,
+      day,
+      day.slice(0, 4) !== String(new Date().getFullYear()),
     );
   }
 

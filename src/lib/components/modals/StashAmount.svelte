@@ -93,7 +93,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/utils/stash-actions.js';
 
   interface Props {
+    /** '' for a colorway not in My Stash yet: `beforeSave` adds it */
     entryId: string;
+    /** For a colorway not in My Stash (entryId ''): adds it at Save (with nothing entered too, then saving no amount), and gives its entry id (null: not added) */
+    beforeSave?: () => Promise<string | null>;
     /** The colorway's name, as the toast says it */
     name: string;
     /** "Brand · Yarn" */
@@ -149,6 +152,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let {
     entryId,
+    beforeSave,
     name,
     yarnName,
     hex,
@@ -475,8 +479,26 @@ If not, see <https://www.gnu.org/licenses/>. -->
       }
       return;
     }
+    let id = entryId;
+    if (!id && beforeSave) {
+      // Not in My Stash: it goes in first, with no amount when nothing's entered
+      id = (await beforeSave()) ?? '';
+      if (!id) {
+        saving = false;
+        return;
+      }
+      if (
+        !hasAmount &&
+        skeinFields.skeinGrams == null &&
+        skeinFields.skeinYards == null
+      ) {
+        saving = false;
+        leave();
+        return;
+      }
+    }
     const ok = await saveStashAmount(
-      entryId,
+      id,
       {
         amount: hasAmount ? amount : null,
         amountUnit: hasAmount ? unit : null,

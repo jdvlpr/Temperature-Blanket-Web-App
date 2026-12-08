@@ -22,9 +22,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   (the person's Yarn Needed weight, which "Show in" above the list also sets,
   synced; every figure is in it), kept in grams with how many units it covers in the project's link as `&y=`.
   Then a note on how it's worked out, and a list in columns: each colorway, what
-  it needs (≈ 180 g, big, with skeins under it), and, signed in, what My
-  Stash holds (and what's still needed when that's less), or Add Amount / Add
-  to My Stash. Picking a colorway with a yarn shows its amount in My Stash
+  it needs (≈ 180 g, big, with skeins under it), and its My Stash button (Edit
+  Amount, Add Amount or Add to My Stash). Once days are made (Progress: every
+  row) or My Stash has an amount, a bar under the figures shows the need as made, in My
+  Stash (what's left) and still needed, named in a line under it. Picking a colorway with a yarn shows its amount in My Stash
   (YarnNeededColorway): in a pane beside the list on wide screens, or on a
   page of its own in place of the list on narrow ones, which comes back here
   with its row highlighted. Done saves a weight typed but not saved. The sums
@@ -32,6 +33,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 -->
 <script lang="ts">
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
+  import ProgressBar from '#lib/components/ProgressBar.svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import {
     BTN_PRIMARY,
@@ -49,7 +51,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
   import { catalogYarnInfo } from '#lib/utils/stash-yarn.js';
   import { motion } from '#lib/utils/feedback.svelte.js';
-  import { PackageIcon, PencilIcon, PlusIcon } from '@lucide/svelte';
+  import {
+    CircleCheckIcon,
+    PackageIcon,
+    PencilIcon,
+    PlusIcon,
+  } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { MediaQuery } from 'svelte/reactivity';
   import { previews } from '#lib/state/preview-state.svelte.js';
@@ -59,13 +66,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
     yarnNeededStash,
     type NeedLineWithStash,
   } from '#lib/state/yarn-needed-stash.svelte.js';
-  import { formatInStash, gramsFrom, gramsTo } from '#lib/stash/amounts.js';
+  import {
+    formatInStash,
+    formatWeight,
+    gramsFrom,
+    gramsTo,
+  } from '#lib/stash/amounts.js';
   import { pluralize } from '#lib/utils/string-utils.js';
-  import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
+  import { loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
   import {
     colorwayNeed,
     formatNeededFigure,
     MAX_YARN_SWATCH,
+    needBar,
+    roundUpWeight,
+    toMake,
+    usedIn,
     YARN_MARGIN,
   } from '#lib/utils/yarn-needed.js';
   import { swatchHint } from '#lib/utils/yarn-swatch.js';
@@ -178,19 +194,27 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // My Stash, the account's or signed out this browser's, beside each yarn
   const stashColumn = STASH_ON;
 
-  // Phones: the name on top, then needed (its own width) and My Stash (wrapping
-  // in what's left) side by side; wider: three columns
-  const COLUMNS = $derived([
-    'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4',
-    stashColumn
-      ? 'sm:grid-cols-[minmax(0,1fr)_8rem_10rem]'
-      : 'sm:grid-cols-[minmax(0,1fr)_8rem]',
-  ]);
+  // Phones: the name on top, what it needs under it; wider: Yarn | Needed,
+  // the bar and its lines under the figure
+  const COLUMNS =
+    'grid grid-cols-1 gap-x-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]';
+
+  /** The whole project's figure, and (once days are made) what's made of it: each rounded up as shown */
+  const totals = $derived.by(() => {
+    const total = roundUpWeight(result?.total ?? 0, units);
+    if (!(madeUnits > 0)) return { total, made: null };
+    const left = roundUpWeight(
+      yarnNeededStash.lines.reduce((sum, line) => sum + toMake(line), 0),
+      units,
+    );
+    return { total, made: Math.max(0, total - left) };
+  });
 
   /** A line's skeins and what's still needed, against what My Stash holds */
   const needOf = (line: NeedLineWithStash) =>
     colorwayNeed({
       padded: line.padded,
+      made: line.made,
       units,
       fields: stashColumn ? line.entry : null,
       yarn: catalogYarnInfo(line.brandId ?? '', line.yarnId ?? ''),
@@ -245,7 +269,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     dialog.scrollElement?.querySelector<HTMLElement>(
       `[data-line-key="${CSS.escape(key)}"]`,
     ) ?? null;
-  /** A row's button (Edit Amount, Add Amount or Add to My Stash), if it has one */
+  /** A row's button (its amount in My Stash), if it has one */
   const rowButton = (key: string) =>
     rowOf(key)?.querySelector<HTMLElement>('button') ?? null;
 
@@ -268,22 +292,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     chosen = null;
     paneForm = { dirty: false, canSave: false };
     if (key) tick().then(() => rowButton(key)?.focus({ preventScroll: true }));
-  }
-
-  // Add to My Stash, then its amount (once it's in)
-  let adding = $state<string | null>(null);
-  async function addThenChoose(line: NeedLineWithStash) {
-    if (adding) return;
-    adding = line.key;
-    await addToStash({
-      brandId: line.brandId ?? '',
-      yarnId: line.yarnId ?? '',
-      hex: line.hex ?? '',
-      name: line.name ?? '',
-    });
-    adding = null;
-    if (yarnNeededStash.lines.find((each) => each.key === line.key)?.entry)
-      void choose(line.key);
   }
 
   // Opened from a gauge color, or back from a colorway's page: its row in
@@ -478,13 +486,35 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <div
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
         >
-          <p class="font-bold">
-            {#if yarnNeededState.soFar}
-              For the {days} {noun} so far
+          <div class="flex min-w-0 flex-col gap-1">
+            <p class="font-bold">
+              {#if yarnNeededState.soFar}
+                For the {days} {noun} so far
+              {:else}
+                For all {days} {noun}
+              {/if}
+            </p>
+            <!-- The whole project, as the iPhone app: once days are made a bar
+            filled by the yarn made, "720 g made of ≈ 2,860 g"; before, its total -->
+            {#if totals.made === null}
+              <p class="tabular-nums">
+                Total <ApproxFigure
+                  figure={formatWeight(totals.total, units)}
+                />
+              </p>
             {:else}
-              For all {days} {noun}
+              <p class="tabular-nums">
+                {formatWeight(totals.made, units)} made of
+                <ApproxFigure figure={formatWeight(totals.total, units)} />
+              </p>
+              <ProgressBar
+                class="w-full min-w-48"
+                percent={totals.total > 0
+                  ? (totals.made / totals.total) * 100
+                  : 0}
+              />
             {/if}
-          </p>
+          </div>
           <!-- The weight every figure is in (and the swatch's): remembered;
           small, as the Project menu's Units and Grouping switches -->
           <div class="flex items-center gap-2">
@@ -522,7 +552,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
         >
           <span>Yarn</span>
           <span>Needed</span>
-          {#if stashColumn}<span>In My Stash</span>{/if}
         </div>
         <ul
           class="divide-surface-200-800 flex flex-col divide-y"
@@ -603,96 +632,149 @@ else Done -->
     ? formatInStash(line.entry, line.inStash, units)
     : null}
   {@const marked = line.key === markedKey}
+  {@const bar = needBar({
+    padded: line.padded,
+    made: need.made,
+    have: stashColumn && need.hasAmount ? need.have : null,
+    started: true,
+  })}
   <li
     class={[
       COLUMNS,
-      'items-center gap-y-1 px-2 py-3 transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none',
+      'items-start gap-y-2 px-2 py-3 transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none',
       marked &&
         'bg-primary-500/10 shadow-[inset_3px_0_0_var(--color-primary-500)]',
     ]}
     aria-current={marked ? 'true' : undefined}
     data-line-key={line.key}
   >
-    <span class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+    <span class="flex min-w-0 items-center gap-3">
       <ColorSwatch hex={line.hex} small />
       <span class="flex min-w-0 flex-1 flex-col leading-tight">
         {@render names(line)}
       </span>
     </span>
 
-    <span class="flex flex-col tabular-nums">
-      <span class="sr-only">Needs</span>
-      <span class="text-xl leading-tight font-semibold"
-        ><ApproxFigure
-          figure={formatNeededFigure(line.padded, units)}
-          iconClass="size-[0.7em]"
-        /></span
-      >
-      {#if need.skeins}
-        <span class="text-surface-700-300 text-xs">{need.skeins}</span>
-      {/if}
-    </span>
-
-    {#if stashColumn}
-      <!-- Its button opens the colorway's amount in My Stash (the pane, or its page) -->
-      <span
-        class="flex min-w-0 flex-col items-end gap-1 text-right text-sm tabular-nums sm:items-start sm:text-left"
-      >
-        {#if !line.inCatalog}
-          <!-- No yarn: nothing to keep in My Stash -->
-        {:else if line.entry && held}
-          {@render inStash(held)}
-          {#if need.stillNeed}
-            <span class="text-surface-700-300 text-xs"
-              >Still need <ApproxFigure
-                figure={need.stillNeedSkeins ?? need.stillNeed}
-              /></span
-            >
-          {/if}
-          <button
-            type="button"
-            class="btn btn-sm preset-tonal-surface"
-            onclick={() => choose(line.key)}
-          >
-            <PencilIcon />
-            Edit Amount<span class="sr-only"> for {line.name || line.hex}</span>
-          </button>
-        {:else if line.entry}
-          {@render inStash('No amount')}
-          <button
-            type="button"
-            class="btn btn-sm preset-tonal-primary"
-            onclick={() => choose(line.key)}
-          >
-            <PlusIcon />
-            Add Amount<span class="sr-only"> for {line.name || line.hex}</span>
-          </button>
-        {:else if myStash.known}
-          <button
-            type="button"
-            class="btn btn-sm preset-tonal-primary"
-            disabled={adding === line.key}
-            onclick={() => void addThenChoose(line)}
-          >
-            <PlusIcon />
-            Add<span class="sr-only"> {line.name || line.hex}</span> to My Stash
-          </button>
+    <!-- What it needs, then the bar: made, in My Stash and still needed (the
+    lines under it say the same in words; the My Stash one is its button) -->
+    <span class="flex min-w-0 flex-col gap-1.5 tabular-nums">
+      <span class="flex flex-col">
+        <span class="sr-only">Needs</span>
+        <span class="text-xl leading-tight font-semibold"
+          ><ApproxFigure
+            figure={formatNeededFigure(line.padded, units)}
+            iconClass="size-[0.7em]"
+          /></span
+        >
+        {#if need.skeins}
+          <span class="text-surface-700-300 text-xs">{need.skeins}</span>
         {/if}
       </span>
-    {/if}
+      {#if bar}
+        <!-- As tall as ProgressBar -->
+        <span
+          class="bg-surface-200-800 flex h-1.5 w-full overflow-hidden rounded-full"
+          aria-hidden="true"
+        >
+          <span class="bg-primary-500" style:width="{bar.made * 100}%"></span>
+          <span class="bg-primary-500/40" style:width="{bar.stash * 100}%"
+          ></span>
+          {#if bar.short > 0}
+            <span
+              class="bg-warning-500/50 dark:bg-warning-500/40"
+              style:width="{bar.short * 100}%"
+            ></span>
+          {/if}
+        </span>
+      {/if}
+      <span
+        class="text-surface-700-300 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs"
+      >
+        {#if need.made > 0}
+          <span class="whitespace-nowrap"
+            >{@render key('bg-primary-500')}Made <ApproxFigure
+              figure={formatNeededFigure(need.made, units)}
+            /></span
+          >
+        {:else if madeUnits > 0}
+          <!-- The project's started, none of this made yet: when it's first used -->
+          <span class="whitespace-nowrap"
+            >Not started{#if yarnNeededState.dayAt(line.firstDay)}, first used {yarnNeededState.dayAt(
+                line.firstDay,
+              )}{/if}</span
+          >
+        {/if}
+        {#if stashColumn && line.inCatalog && (line.entry || myStash.known)}
+          <!-- What My Stash holds is the button to change it (the pane, or
+          its page); with no amount, Add amount in My Stash; not in My Stash,
+          Add to My Stash (it goes in when an amount is saved). Each opens the
+          amount form. -->
+          <button
+            type="button"
+            class="hover:preset-tonal-surface -mx-1.5 rounded-md px-1.5 py-1 text-left text-pretty {ROW_FOCUS}"
+            onclick={() => choose(line.key)}
+            aria-label={held && need.have !== null
+              ? `${held} of ${line.name || line.hex} in My Stash. Edit amount`
+              : line.entry
+                ? `Add an amount of ${line.name || line.hex} in My Stash`
+                : `Add ${line.name || line.hex} to My Stash`}
+          >
+            {#if held && need.have !== null}
+              {@render key('bg-primary-500/40')}{held} in My Stash<PencilIcon
+                class="icon-sm ml-1 inline align-[-0.15em] opacity-70"
+                aria-hidden="true"
+              />
+            {:else if line.entry}
+              <PackageIcon
+                class="icon-sm mr-1 inline align-[-0.15em] opacity-70"
+                aria-hidden="true"
+              />Add amount in My Stash
+            {:else}
+              <PlusIcon
+                class="icon-sm mr-1 inline align-[-0.15em] opacity-70"
+                aria-hidden="true"
+              />Add to My Stash
+            {/if}
+          </button>
+        {/if}
+        {#if need.stillNeed}
+          <span class="text-surface-950-50 font-semibold whitespace-nowrap"
+            >{@render key('bg-warning-500/50 dark:bg-warning-500/40')}Still need <ApproxFigure
+              figure={need.stillNeedSkeins
+                ? `${need.stillNeed} · ${need.stillNeedSkeins}`
+                : need.stillNeed}
+            /></span
+          >
+        {:else if need.enough && need.toMake > 0}
+          <span class="text-success-700-300 whitespace-nowrap"
+            ><CircleCheckIcon
+              class="icon-sm mr-1 inline align-[-0.15em]"
+              aria-hidden="true"
+            />Enough to finish</span
+          >
+        {:else if need.made > 0 && need.toMake > 0 && need.have === null}
+          <span class="whitespace-nowrap"
+            ><ApproxFigure figure={formatNeededFigure(need.toMake, units)} /> to go</span
+          >
+        {:else if need.made > 0 && need.toMake <= 0}
+          <span class="text-success-700-300 whitespace-nowrap"
+            ><CircleCheckIcon
+              class="icon-sm mr-1 inline align-[-0.15em]"
+              aria-hidden="true"
+            />All made</span
+          >
+        {/if}
+      </span>
+    </span>
   </li>
 {/snippet}
 
-<!-- In My Stash: its icon, and on phones (no column names) the words -->
-{#snippet inStash(text: string)}
-  <!-- The icon in the text's line, so it stays beside the first word when the text wraps -->
-  <span class="text-pretty"
-    ><PackageIcon
-      class="icon-sm mr-1.5 inline align-[-0.15em] opacity-70"
-      aria-hidden="true"
-    /><span class="sr-only hidden sm:inline">In My Stash:&nbsp;</span
-    >{text}<span class="sm:hidden">&nbsp;in My Stash</span></span
-  >
+<!-- A bar part's color, before its words -->
+{#snippet key(color: string)}
+  <span
+    class="mr-1 inline-block size-2 rounded-full align-[0.05em] {color}"
+    aria-hidden="true"
+  ></span>
 {/snippet}
 
 {#snippet names(line: NeedLineWithStash)}
@@ -703,5 +785,10 @@ else Done -->
     <span class="text-surface-700-300 text-xs text-pretty">
       {line.brandName} · {line.yarnName}
     </span>
+  {/if}
+  <!-- A colorway in several gauge colors: where, since its figure adds them up -->
+  {@const where = usedIn(line, (id) => yarnNeededState.gaugeName(id))}
+  {#if where}
+    <span class="text-surface-700-300 text-xs text-pretty">{where}</span>
   {/if}
 {/snippet}

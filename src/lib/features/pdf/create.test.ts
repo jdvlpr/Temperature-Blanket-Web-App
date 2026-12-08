@@ -184,7 +184,8 @@ const yarnNeeded = vi.hoisted(() => ({
   state: {
     result: null as { days: number } | null,
     soFar: false,
-    lineFor: (_color: unknown): { padded: number } | undefined => undefined,
+    lineFor: (_color: unknown): { padded: number; parts: [] } | undefined =>
+      undefined,
   },
 }));
 vi.mock('#lib/state/yarn-needed.svelte.js', () => ({
@@ -308,7 +309,7 @@ describe('createPdf', () => {
       async () => {
         yarnNeeded.state.result = { days: 70 };
         yarnNeeded.state.soFar = true;
-        yarnNeeded.state.lineFor = () => ({ padded: 183 });
+        yarnNeeded.state.lineFor = () => ({ padded: 183, parts: [] });
         try {
           const { createPdf } = await import('./create');
           const doc = await createPdf({

@@ -1,7 +1,8 @@
 <!-- @component
   A colorway's yarn in the gauge's ranges (View › Yarn Details): a tile just
   before the days in each range and like them, "Yarn Needed" over what the
-  project needs ("≈ 180 g"). In a narrow grid card (`card`) it's a row like the
+  project needs ("≈ 180 g"); a colorway in other gauge colors too shows this
+  one's share over "of 730 g in all". In a narrow grid card (`card`) it's a row like the
   days: the label, then the figure at the end. For a color with a yarn the whole
   tile is one button opening Yarn Needed on that colorway's page (its amount in
   My Stash, or a nudge to sign in), with Back to the list; a custom color's is
@@ -13,10 +14,17 @@
   import type { NeedLineWithStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import { yarnNeededState } from '#lib/state/yarn-needed.svelte.js';
   import { openYarnNeeded } from '#lib/utils/open-yarn-needed.js';
-  import { formatNeededFigure } from '#lib/utils/yarn-needed.js';
+  import {
+    formatNeededFigure,
+    isCombined,
+    partOf,
+  } from '#lib/utils/yarn-needed.js';
 
   interface Props {
     line: NeedLineWithStash;
+    /** The gauge color it's on: a colorway in other gauge colors too shows this one's share, of its total */
+    gaugeId: string;
+    index: number;
     /** On a yarn's color: no dimmed or tinted text, which could lose contrast */
     filled?: boolean;
     /** In a grid card's days: a row (label, then the figure at the end) while the card is narrow, as the days are */
@@ -26,6 +34,8 @@
 
   let {
     line,
+    gaugeId,
+    index,
     filled = false,
     card = false,
     class: className = '',
@@ -33,7 +43,14 @@
 
   const units = $derived(yarnNeededState.needUnits);
   const name = $derived(line.name || line.hex || 'this colorway');
-  const figure = $derived(formatNeededFigure(line.padded, units));
+  const combined = $derived(isCombined(line));
+  const figure = $derived(
+    formatNeededFigure(
+      combined ? (partOf(line, gaugeId, index)?.padded ?? 0) : line.padded,
+      units,
+    ),
+  );
+  const total = $derived(formatNeededFigure(line.padded, units));
   // Opens Yarn Needed (for everyone) with this colorway's row highlighted
   const opens = $derived(line.inCatalog);
 
@@ -57,6 +74,13 @@
       ? '@max-[15rem]:shrink-0'
       : ''}"><ApproxFigure {figure} /></span
   >
+  {#if combined}
+    <span
+      class="{mutedText(filled)} text-xs whitespace-nowrap {card
+        ? '@max-[15rem]:shrink-0'
+        : ''}">of {total} in all</span
+    >
+  {/if}
 {/snippet}
 
 {#if opens}
@@ -65,7 +89,9 @@
     class="rounded-tile {filled
       ? 'hover-on-color'
       : 'hover:preset-tonal-surface'} flex flex-col px-1.5 py-1 text-left tabular-nums {layout} {className}"
-    aria-label="Yarn needed for {name}: about {figure}"
+    aria-label="Yarn needed for {name}: about {figure}{combined
+      ? `, of about ${total} in all`
+      : ''}"
     onclick={() => openYarnNeeded(line.key)}
   >
     {@render tile()}

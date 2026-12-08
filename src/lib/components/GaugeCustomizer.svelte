@@ -884,10 +884,10 @@ and glows on undo or redo. -->
 needs, a tile just before its days in each range and wrapping with them (a
 button can't hold the button opening Yarn Needed on that colorway). `card`: a
 grid card's, a row like the days while the card is narrow. -->
-{#snippet yarnLines(color: Color, card: boolean)}
+{#snippet yarnLines(color: Color, index: number, card: boolean)}
   {@const needLine = needLineFor(color)}
   {#if needLine}
-    <YarnLines line={needLine} {filled} {card} />
+    <YarnLines line={needLine} gaugeId={gauge.id} {index} {filled} {card} />
   {/if}
 {/snippet}
 
@@ -1345,7 +1345,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
             <div
               class="grid grid-cols-[minmax(0,1fr)] gap-1 @[15rem]:auto-cols-fr @[15rem]:grid-flow-col @[15rem]:grid-cols-none"
             >
-              {@render yarnLines(color, true)}
+              {@render yarnLines(color, index, true)}
               {#if showDays}
                 {@render daysCells(index, true)}
               {/if}
@@ -1394,7 +1394,7 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
                 <span
                   class="flex flex-wrap gap-1 @2xl:col-start-4 @2xl:row-start-1"
                 >
-                  {@render yarnLines(color, false)}
+                  {@render yarnLines(color, index, false)}
                   {#if showDays}
                     {@render daysCells(index, false)}
                   {/if}

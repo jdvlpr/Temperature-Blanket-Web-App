@@ -102,7 +102,9 @@ Blanket's #yarn-needed points here. My Stash parts work signed out too (the brow
     </li>
     <li>Each amount includes 10% extra for tails and tension.</li>
     <li>
-      A colorway used in more than one gauge or range is added up into one line.
+      A colorway used for more than one color, in one gauge or several, is added
+      up into one line, which says where it's used: "Colors 1 and 2", or
+      "Temperature color 3 · Rain color 2".
     </li>
     <li>
       Days that are bigger in your design count for more, like the later rounds
@@ -123,23 +125,25 @@ Blanket's #yarn-needed points here. My Stash parts work signed out too (the brow
 <section class="flex flex-col gap-3">
   <h2 id="my-stash" class="text-2xl font-bold">3. Compare With My Stash</h2>
   <p>
-    When you're signed in, each colorway also shows how much of it is in
+    Each colorway has a bar under its amount that shows how its yarn splits up:
+    what you've already made (once you've marked days as made with Progress),
+    what's in
     <a href="/documentation/guides/my-stash" class="link">My Stash</a>, and
-    <span class="font-bold">Still need</span> when you don't have enough.
+    <span class="font-bold">Still need</span> when you don't have enough. Your amount
+    in My Stash counts as the yarn you have left, so what you've made isn't taken
+    off it again. A colorway you haven't started yet says when it's first used. The
+    top of the list shows the whole project's total, and how much of it you've made.
   </p>
-  <ul class="ml-6 list-disc space-y-1">
-    <li>
-      <span class="font-bold">Edit Amount</span>: change how much you have.
-    </li>
-    <li>
-      <span class="font-bold">Add Amount</span>: the colorway is in My Stash,
-      but without an amount yet.
-    </li>
-    <li>
-      <span class="font-bold">Add to My Stash</span>: the colorway isn't in My
-      Stash yet. It's added, and you can enter how much you have.
-    </li>
-  </ul>
+  <p>
+    To change how much you have, press the
+    <span class="font-bold">in My Stash</span> line under the bar. With no
+    amount yet it says <span class="font-bold">Add amount in My Stash</span>,
+    and if the colorway isn't in My Stash,
+    <span class="font-bold">Add to My Stash</span>. Either one opens the amount;
+    with Add to My Stash, pressing
+    <span class="font-bold">Save</span> adds the colorway even if you leave the amount
+    empty.
+  </p>
   <p>
     On a wide screen the amount opens beside the list; otherwise it opens on its
     own page. Enter the amount, choose its unit (skeins, grams, ounces, meters
@@ -171,23 +175,25 @@ Blanket's #yarn-needed points here. My Stash parts work signed out too (the brow
   <ul class="ml-6 list-disc space-y-1">
     <li>
       <span class="font-bold">Gauges:</span> each range shows a
-      <span class="font-bold">Yarn Needed</span> tile beside its days. To hide
-      or show the tiles, press <span class="font-bold">View</span> above the
-      gauge's colors and turn <span class="font-bold">Yarn Needed</span> off or
-      on. Before there's a test swatch, it can't be turned on;
+      <span class="font-bold">Yarn Needed</span> tile beside its days. When its
+      colorway is used for other colors too, the tile shows this color's share,
+      and the colorway's total under it ("of 1,225 g in all"). To hide or show
+      the tiles, press <span class="font-bold">View</span> above the gauge's
+      colors and turn <span class="font-bold">Yarn Needed</span> off or on.
+      Before there's a test swatch, it can't be turned on;
       <span class="font-bold">Add Test Swatch…</span> is there instead.
     </li>
     <li>
       <span class="font-bold">PDF:</span> turn on
       <span class="font-bold">Yarn needed</span> under
       <span class="font-bold">Look</span> to add each colorway's amount beside
-      its range.
+      its range (its share, "of" the total, as in the gauge).
       <a href="/documentation/download" class="link">Downloading a PDF</a>.
     </li>
     <li>
       <span class="font-bold">Google Sheet:</span> turn on
       <span class="font-bold">Show yarn needed</span> for a column of amounts in grams
-      or ounces.
+      or ounces (each color's share, with the colorway's total in its Yarn Info).
     </li>
   </ul>
 </section>

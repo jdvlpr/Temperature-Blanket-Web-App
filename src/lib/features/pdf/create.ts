@@ -33,7 +33,12 @@ import {
 } from '#lib/utils/range-utils.svelte.js';
 import { rangeRuleSentence } from '#lib/utils/range-format.js';
 import { pluralize } from '#lib/utils/string-utils.js';
-import { formatNeededFigure, YARN_MARGIN } from '#lib/utils/yarn-needed.js';
+import {
+  formatNeededFigure,
+  isCombined,
+  partOf,
+  YARN_MARGIN,
+} from '#lib/utils/yarn-needed.js';
 import { INK, SIZE, paragraph, wrap, type Pdf } from './draw';
 import { addAppFont } from './fonts';
 import { Flow, lineHeight, pageBox } from './layout';
@@ -86,14 +91,25 @@ function gaugeItems(
           };
         })
       : undefined;
-    // Yarn Needed, once an estimate is entered: this colorway's total for the project
-    const need = yarnNeededState.lineFor(color);
+    // Yarn Needed, once an estimate is entered: this colorway's total, or this
+    // color's share of it when the colorway is in other colors too (as the gauge shows it)
+    const need = settings.yarnNeeded
+      ? yarnNeededState.lineFor(color)
+      : undefined;
+    const needUnits = yarnNeededState.needUnits;
+    const combined = !!need && isCombined(need);
     return {
       ...yarnFields(color, settings),
       number: i + 1,
-      needs:
-        need && settings.yarnNeeded
-          ? formatNeededFigure(need.padded, yarnNeededState.needUnits)
+      needs: need
+        ? formatNeededFigure(
+            combined ? (partOf(need, gauge.id, i)?.padded ?? 0) : need.padded,
+            needUnits,
+          )
+        : undefined,
+      needsOf:
+        need && combined
+          ? `of ${formatNeededFigure(need.padded, needUnits)}`
           : undefined,
       range: !r
         ? undefined
@@ -110,13 +126,13 @@ function gaugeItems(
   });
 }
 
-/** What the Yarn column says it's for, once an estimate is entered (a colorway's total is across all gauges) */
+/** What the Yarn column says it's for, once an estimate is entered (a colorway in several colors shows each one's share "of" its total) */
 function yarnNeededNotes(): string[] {
   const result = yarnNeededState.result;
   if (!result) return [];
   const days = `${result.days} ${pluralize(weather.grouping, result.days)}`;
   return [
-    `Yarn needed is for ${yarnNeededState.soFar ? `the ${days} so far` : `all ${days}`}, with ${Math.round(YARN_MARGIN * 100)}% extra, adding up a colorway across all gauges. Border and joining yarn aren't included.`,
+    `Yarn needed is for ${yarnNeededState.soFar ? `the ${days} so far` : `all ${days}`}, with ${Math.round(YARN_MARGIN * 100)}% extra. A colorway used for more than one color shows each color's share of its total. Border and joining yarn aren't included.`,
   ];
 }
 

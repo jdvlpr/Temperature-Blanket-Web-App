@@ -18,6 +18,10 @@ import {
   colorwayNeed,
   formatSkeins,
   formatNeededFigure,
+  isCombined,
+  needBar,
+  partOf,
+  usedIn,
   needKey,
   parseYarnHash,
   sameMeasure,
@@ -52,6 +56,87 @@ const line = (result: ReturnType<typeof yarnNeeded>, key: string) =>
   result?.lines.find((l) => l.key === key);
 
 describe('yarnNeeded', () => {
+  it("counts each line's yarn for the days made, with the margin", () => {
+    const result = yarnNeeded({
+      pieces: equalDays(['#ff0000', '#0000ff', '#ff0000', '#ff0000']),
+      measure: swatch(10),
+      countedDays: 4,
+      colors: [red, blue],
+      madeDays: 2,
+    });
+    expect(line(result, needKey(red))?.made).toBeCloseTo(11);
+    expect(line(result, needKey(blue))?.made).toBeCloseTo(11);
+    const none = yarnNeeded({
+      pieces: equalDays(['#ff0000']),
+      measure: swatch(10),
+      countedDays: 1,
+      colors: [red],
+    });
+    expect(line(none, needKey(red))?.made).toBe(0);
+  });
+
+  it('splits a colorway by the gauge colors that drew it, in gauge order', () => {
+    // Days 0, 2: temp color 3; day 1: temp color 7; day 3: rain color 2 and temp color 7 at once
+    const refs: Record<number, { gaugeId: string; index: number }[]> = {
+      0: [{ gaugeId: 'temp', index: 2 }],
+      1: [{ gaugeId: 'temp', index: 6 }],
+      2: [{ gaugeId: 'temp', index: 2 }],
+      3: [
+        { gaugeId: 'prcp', index: 1 },
+        { gaugeId: 'temp', index: 6 },
+      ],
+    };
+    const result = yarnNeeded({
+      pieces: equalDays(['#ff0000', '#ff0000', '#ff0000', '#ff0000']),
+      measure: swatch(10),
+      countedDays: 4,
+      colors: [red],
+      rangesAt: (day) => refs[day] ?? [],
+      gaugeOrder: ['temp', 'prcp'],
+    });
+    const red_ = line(result, needKey(red))!;
+    expect(red_.parts.map((p) => `${p.gaugeId}${p.index}`)).toEqual([
+      'temp2',
+      'temp6',
+      'prcp1',
+    ]);
+    expect(partOf(red_, 'temp', 2)?.padded).toBeCloseTo(22);
+    expect(partOf(red_, 'temp', 6)?.padded).toBeCloseTo(16.5);
+    expect(partOf(red_, 'prcp', 1)?.padded).toBeCloseTo(5.5);
+    const sum = red_.parts.reduce((a, p) => a + p.padded, 0);
+    expect(sum).toBeCloseTo(red_.padded);
+    expect(isCombined(red_)).toBe(true);
+    const names: Record<string, string> = { temp: 'Temperature', prcp: 'Rain' };
+    expect(usedIn(red_, (id) => names[id])).toBe(
+      'Temperature colors 3 and 7 · Rain color 2',
+    );
+  });
+
+  it('says nothing about where a colorway in one gauge color is used', () => {
+    const one = { parts: [{ gaugeId: 'temp', index: 0, padded: 5 }] };
+    expect(isCombined(one)).toBe(false);
+    expect(usedIn(one, () => 'Temperature')).toBe('');
+    const two = {
+      parts: [
+        { gaugeId: 'temp', index: 0, padded: 5 },
+        { gaugeId: 'temp', index: 2, padded: 5 },
+        { gaugeId: 'temp', index: 4, padded: 5 },
+      ],
+    };
+    expect(usedIn(two, () => 'Temperature')).toBe('Colors 1, 3 and 5');
+  });
+
+  it("keeps each line's first day", () => {
+    const result = yarnNeeded({
+      pieces: equalDays(['#0000ff', '#0000ff', '#ff0000', '#ff0000']),
+      measure: swatch(10),
+      countedDays: 4,
+      colors: [red, blue],
+    });
+    expect(line(result, needKey(blue))?.firstDay).toBe(0);
+    expect(line(result, needKey(red))?.firstDay).toBe(2);
+  });
+
   it('totals days times the swatch weight, with 10% on top', () => {
     const result = yarnNeeded({
       pieces: equalDays(['#ff0000', '#ff0000', '#0000ff', '#0000ff']),
@@ -389,6 +474,29 @@ describe('colorwayNeed', () => {
     expect(none.hasAmount).toBe(false);
     expect(none.stillNeed).toBeNull();
   });
+  it("takes what's made off before comparing with My Stash (what's left)", () => {
+    const need = colorwayNeed({
+      padded: 178,
+      made: 60,
+      units: 'metric',
+      fields: { amount: 80, amountUnit: 'g' },
+      yarn,
+    });
+    // 180 shown, 60 made, 80 left: 40 to get
+    expect(need.stillNeed).toBe('40 g');
+    expect(need.made).toBe(60);
+    expect(need.toMake).toBeCloseTo(118);
+    expect(need.enough).toBe(false);
+    const enough = colorwayNeed({
+      padded: 178,
+      made: 100,
+      units: 'metric',
+      fields: { amount: 80, amountUnit: 'g' },
+      yarn,
+    });
+    expect(enough.stillNeed).toBeNull();
+    expect(enough.enough).toBe(true);
+  });
   it('uses a typed skein size, and has no skeins with none known', () => {
     expect(
       colorwayNeed({
@@ -401,5 +509,26 @@ describe('colorwayNeed', () => {
     expect(
       colorwayNeed({ padded: 178, units: 'metric', fields: null }).skeins,
     ).toBeNull();
+  });
+});
+
+describe('needBar', () => {
+  it('splits the need into made, in My Stash and short', () => {
+    const bar = needBar({ padded: 200, made: 50, have: 100 });
+    expect(bar?.made).toBeCloseTo(0.25);
+    expect(bar?.stash).toBeCloseTo(0.5);
+    expect(bar?.short).toBeCloseTo(0.25);
+  });
+  it('caps My Stash at what is left to make', () => {
+    const bar = needBar({ padded: 200, made: 150, have: 500 });
+    expect(bar?.stash).toBeCloseTo(0.25);
+    expect(bar?.short).toBe(0);
+  });
+  it('has no short part with no amount, and no bar with nothing made or held', () => {
+    expect(needBar({ padded: 200, made: 50, have: null })?.short).toBe(0);
+    expect(needBar({ padded: 200, made: 0, have: null })).toBeNull();
+    expect(
+      needBar({ padded: 200, made: 0, have: null, started: true })?.made,
+    ).toBe(0);
   });
 });

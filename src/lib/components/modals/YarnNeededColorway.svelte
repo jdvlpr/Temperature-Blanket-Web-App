@@ -27,12 +27,17 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { stashAmountProps } from '#lib/utils/open-stash-amount.js';
-  import { addToStash, loadStash, STASH_ON } from '#lib/utils/stash-actions.js';
+  import {
+    afterAddAsked,
+    loadStash,
+    runStash,
+    STASH_ON,
+  } from '#lib/utils/stash-actions.js';
+  import { colorwayLabel, messageForAddOne } from '#lib/stash/messages.js';
   import DiscardChanges from '#lib/components/modals/DiscardChanges.svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import { BTN_PRIMARY } from '#lib/constants/class-constants.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
-  import { PlusIcon } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
 
   interface Props {
@@ -97,17 +102,34 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   $effect(() => loadStash());
 
-  let adding = $state(false);
-  async function add() {
-    if (!line || adding) return;
-    adding = true;
-    await addToStash({
+  /** Not in My Stash yet: it goes in when an amount is saved (no toast of its own; the amount's says it) */
+  async function addFirst(): Promise<string | null> {
+    if (!line) return null;
+    const ref = {
       brandId: line.brandId ?? '',
       yarnId: line.yarnId ?? '',
       hex: line.hex ?? '',
       name: line.name ?? '',
-    });
-    adding = false;
+    };
+    // Its toast waits: an amount's Save says both, with one Undo; else it shows on leaving
+    let show: (() => void) | undefined;
+    const done = await runStash(
+      () => myStash.add([ref]),
+      (d) => messageForAddOne(d, colorwayLabel(ref)),
+      undefined,
+      (s) => (show = s),
+    );
+    if (!done) return null;
+    if (show) addedToast = afterAddAsked(done, show);
+    return myStash.entryFor(ref)?.entryId ?? null;
+  }
+
+  /** The add's own toast, unless an amount's Save said it */
+  let addedToast: (() => void) | null = null;
+  function left() {
+    addedToast?.();
+    addedToast = null;
+    onleave();
   }
 </script>
 
@@ -146,16 +168,25 @@ If not, see <https://www.gnu.org/licenses/>. -->
         />
       {/key}
     {:else if myStash.known}
-      <p class="text-pretty">This colorway isn't in My Stash yet.</p>
-      <button
-        type="button"
-        class="btn preset-tonal-primary self-start"
-        disabled={adding}
-        onclick={add}
-      >
-        <PlusIcon />
-        Add to My Stash
-      </button>
+      <!-- Not in My Stash: the same form; Save adds it (with no amount when none's entered) -->
+      <StashAmount
+        {...stashAmountProps(
+          {
+            entryId: '',
+            brandId: line.brandId ?? '',
+            yarnId: line.yarnId ?? '',
+            name: line.name ?? '',
+            hex: line.hex ?? '',
+          },
+          yarnName,
+        )}
+        beforeSave={addFirst}
+        embedded
+        buttons={false}
+        {formId}
+        onleave={left}
+        onstate={changed}
+      />
     {:else}
       <p class="text-surface-700-300" role="status">Loading My Stash…</p>
     {/if}
@@ -163,7 +194,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </div>
 
 <!-- Its own page: one pinned Save, or asking before leaving with changes -->
-{#if !pane && line?.entry && STASH_ON}
+{#if !pane && line && myStash.known && STASH_ON}
   {#if asking}
     <DiscardChanges
       what="{name}'s amount"

@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import ProgressBar from '#lib/components/ProgressBar.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import { locations } from '#lib/state/location-state.svelte.js';
   import { weatherSearch } from '#lib/state/weather-search.svelte.js';
@@ -138,12 +139,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       {/if}
                     </p>
                     {#if several}
-                      <progress
-                        class="progress"
-                        aria-hidden="true"
-                        value={weatherSearch.index + 1}
-                        max={locations.all.length}
-                      ></progress>
+                      <ProgressBar
+                        class="w-full"
+                        percent={((weatherSearch.index + 1) /
+                          locations.all.length) *
+                          100}
+                      />
                       <span class="text-xs" aria-hidden="true">
                         {weatherSearch.index + 1} of {locations.all.length}
                       </span>

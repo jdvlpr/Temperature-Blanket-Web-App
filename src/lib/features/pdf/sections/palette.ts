@@ -51,8 +51,10 @@ export type PaletteItem = {
   range?: RangeParts | { label: string };
   /** Days in its range, for each of the gauge's targets */
   days?: { label: string; count: string; percent: string }[];
-  /** Yarn Needed for the project, "180 g", once an estimate is entered */
+  /** Yarn Needed, "180 g", once an estimate is entered: this color's share when its colorway is in other colors too */
   needs?: string;
+  /** Then the colorway's total, "of 730 g", when `needs` is a share of it */
+  needsOf?: string;
 };
 
 const PAD = 3;
@@ -258,11 +260,12 @@ function outlineBlock(
   pdf.doc.roundedRect(left, top, width, bottom - top, RADIUS, RADIUS, 'S');
 }
 
-/** The Yarn cell, as tall as a day's: "Yarn", "180 g" (the gauge's note says it has 10% extra) */
-function needsLines(needs: string) {
+/** The Yarn cell, as tall as a day's: "Yarn", "180 g", and "of 730 g" for a share (the gauge's note says it has 10% extra) */
+function needsLines(needs: string, of?: string) {
   return [
     { text: 'Yarn', size: SIZE.small, bold: false, muted: true },
     { text: needs, size: SIZE.small, bold: true, muted: false },
+    ...(of ? [{ text: of, size: SIZE.small, bold: false, muted: true }] : []),
   ];
 }
 
@@ -398,7 +401,7 @@ function drawList(
 
     if (item.needs) {
       const x = left + width - PAD - NEEDS_WIDTH + 2;
-      const lines = needsLines(item.needs);
+      const lines = needsLines(item.needs, item.needsOf);
       let y = top + (height - lineHeight(SIZE.small) * lines.length) / 2;
       for (const line of lines) {
         y += paragraph(pdf, [line.text], x, y, {

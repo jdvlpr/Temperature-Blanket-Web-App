@@ -46,6 +46,18 @@ export const entries: ChangelogItemGroup[] = [
                 text: `In some patterns with the <span class="font-bold">Use Primary as Backup</span> setting selected, it was incorrectly counting a temperature value of 0 as missing. Now only rain or snow values of 0 fall back to the primary color.`,
                 title: 'Preview Pattern Fixes',
               },
+              {
+                IconComponent: PackageIcon,
+                tag: 'feature',
+                text: `Each colorway in <span class="font-bold">Yarn Needed</span> used to list what's in My Stash and what you still need as lines of text, with a button beside them. Now a bar shows it at a glance: what you've already made (from Progress), what's in My Stash, and what you still need. A colorway you haven't started yet says when it's first used. To change how much you have, press the line that says what's in My Stash. Your amount there counts as the yarn you have left, so what you've made isn't taken off it twice. The top of the list also shows how much of the whole project's yarn you've made.`,
+                title: 'Yarn Needed Shows Your Progress',
+              },
+              {
+                IconComponent: PackageIcon,
+                tag: 'feature',
+                text: `When one colorway is used for more than one color, its <span class="font-bold">Yarn Needed</span> amount adds them all up. Now its row says where it's used, like "Colors 1 and 2", and each color in the gauge shows its own share with the colorway's total under it ("495 g of 1,225 g in all"), the same in the PDF and Google Sheet.`,
+                title: 'Clearer Yarn Needed for Repeated Colorways',
+              },
             ],
             version: '7.4.2',
           },
