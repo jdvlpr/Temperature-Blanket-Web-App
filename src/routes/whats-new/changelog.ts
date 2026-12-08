@@ -43,7 +43,7 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.wrench,
                 tag: 'fix',
-                text: `In some patterns with the "Use Primary as Backup" setting selected, it was incorrectly counting a temperature value of 0 as missing. Now only rain or snow values of 0 fall back to the primary color.`,
+                text: `In some patterns with the <span class="font-bold">Use Primary as Backup</span> setting selected, it was incorrectly counting a temperature value of 0 as missing. Now only rain or snow values of 0 fall back to the primary color.`,
                 title: 'Preview Pattern Fixes',
               },
             ],
