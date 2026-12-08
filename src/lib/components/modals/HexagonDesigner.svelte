@@ -226,7 +226,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <ToggleSwitch
     bind:checked={primaryTargetAsBackup}
     label="Use Primary as Backup"
-    details="Use primary color if secondary color's value is not available, or if it's a height-type paramter with a value
+    details="Use primary color if secondary color's value is not available, or if it's a height-type parameter with a value
         of 0."
   />
 </div>

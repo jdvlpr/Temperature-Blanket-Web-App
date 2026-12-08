@@ -24,6 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     showPreviewImageWeatherDetails,
   } from '#lib/utils/preview-utils.svelte.js';
   import { runPreview } from '#lib/utils/function-utils.svelte.js';
+  import { fallsBackToPrimary } from '#lib/utils/section-backup.js';
   import { squaresPreview, type SquaresSection } from './state.svelte';
 
   let width = $state(squaresPreview.width);
@@ -117,10 +118,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
             squareSectionTargetIds[squareSectionIndex];
           let value = weather.getWeatherValue({ dayIndex, param: targetId });
 
-          // Check if the primary target value is 0 or null, use the primary target as a backup
+          // Missing, or rain or snow with none: the primary target as a backup
           if (
-            (squaresPreview.settings.primaryTargetAsBackup && value === 0) ||
-            (squaresPreview.settings.primaryTargetAsBackup && value === null)
+            squaresPreview.settings.primaryTargetAsBackup &&
+            fallsBackToPrimary(targetId, value)
           ) {
             targetId = squaresPreview.settings.primaryTarget;
             value = weather.getWeatherValue({ dayIndex, param: targetId });

@@ -20,6 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { getColorInfo } from '#lib/utils/color-utils.js';
   import { runPreview } from '#lib/utils/function-utils.svelte.js';
   import { showPreviewImageWeatherDetails } from '#lib/utils/preview-utils.svelte.js';
+  import { fallsBackToPrimary } from '#lib/utils/section-backup.js';
   import { hexagonsPreview, type HexagonsSection } from './state.svelte';
 
   let width = $state(hexagonsPreview.width);
@@ -32,8 +33,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     let param = targetId;
     let value = weather.getWeatherValue({ dayIndex, param });
 
-    // If the secondary target value is 0 or null, use the primary target as a backup
-    if (primaryTargetAsBackup && (value === 0 || value === null)) {
+    // Missing, or rain or snow with none: the primary target as a backup
+    if (primaryTargetAsBackup && fallsBackToPrimary(param, value)) {
       param = primaryTarget;
       value = weather.getWeatherValue({ dayIndex, param });
     }

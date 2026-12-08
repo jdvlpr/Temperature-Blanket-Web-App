@@ -24,6 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { getColorInfo } from '#lib/utils/color-utils.js';
   import { runPreview } from '#lib/utils/function-utils.svelte.js';
   import { showPreviewImageWeatherDetails } from '#lib/utils/preview-utils.svelte.js';
+  import { fallsBackToPrimary } from '#lib/utils/section-backup.js';
 
   let width = $state(calendarPreview.width);
 
@@ -136,11 +137,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
         if (isWeatherSquare) {
           let param = calendarPreview.squareSectionParams[squareSectionIndex];
           let value = weather.getWeatherValue({ dayIndex: _dayIndex, param });
+          // Missing, or rain or snow with none: the primary target as a backup
           if (
-            (calendarPreview.settings.primaryTargetAsBackup === 1 &&
-              value === 0) ||
-            (calendarPreview.settings.primaryTargetAsBackup === 1 &&
-              value === null)
+            calendarPreview.settings.primaryTargetAsBackup === 1 &&
+            fallsBackToPrimary(param, value)
           ) {
             param = calendarPreview.settings.primaryTarget;
             value = weather.getWeatherValue({ dayIndex: _dayIndex, param });
