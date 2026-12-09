@@ -26,8 +26,13 @@ import {
   skeinLineFor,
   skeinSizeFor,
   usesDefaultSkein,
+  yarnUnitsFrom,
+  type YarnUnits,
 } from './amounts';
 import type { YarnSkeinSize } from './skein-sizes';
+
+const METRIC: YarnUnits = { weight: 'g', length: 'm' };
+const IMPERIAL: YarnUnits = { weight: 'oz', length: 'yd' };
 
 const yarn = { skein: { grams: 100, yards: 200 } };
 
@@ -181,32 +186,32 @@ describe('formatting', () => {
   it('says the in My Stash figure as typed, with the preference weight in parentheses', () => {
     const oz = { amount: 8, amountUnit: 'oz' as const };
     const g = { amount: 200, amountUnit: 'g' as const };
-    expect(formatInStash(oz, gramsInStash(oz), 'metric')).toBe('8 oz (227 g)');
-    expect(formatInStash(g, 200, 'metric')).toBe('200 g');
-    expect(formatInStash(g, 200, 'imperial')).toBe('200 g (7.1 oz)');
-    expect(formatInStash(oz, gramsInStash(oz), 'imperial')).toBe('8 oz');
+    expect(formatInStash(oz, gramsInStash(oz), METRIC)).toBe('8 oz (227 g)');
+    expect(formatInStash(g, 200, METRIC)).toBe('200 g');
+    expect(formatInStash(g, 200, IMPERIAL)).toBe('200 g (7.1 oz)');
+    expect(formatInStash(oz, gramsInStash(oz), IMPERIAL)).toBe('8 oz');
     const skeins = { amount: 2, amountUnit: 'skeins' as const };
-    expect(formatInStash(skeins, gramsInStash(skeins, yarn), 'metric')).toBe(
+    expect(formatInStash(skeins, gramsInStash(skeins, yarn), METRIC)).toBe(
       '2 skeins (200 g)',
     );
-    expect(formatInStash(skeins, gramsInStash(skeins, yarn), 'imperial')).toBe(
+    expect(formatInStash(skeins, gramsInStash(skeins, yarn), IMPERIAL)).toBe(
       '2 skeins (7.1 oz)',
     );
     // No skein size: just what was typed
-    expect(formatInStash(skeins, gramsInStash(skeins), 'metric')).toBe(
+    expect(formatInStash(skeins, gramsInStash(skeins), METRIC)).toBe(
       '2 skeins',
     );
-    expect(formatInStash({}, null, 'metric')).toBeNull();
+    expect(formatInStash({}, null, METRIC)).toBeNull();
   });
 
   it('shows skein sizes and lengths in the units preference', () => {
-    expect(formatWeight(198.447, 'imperial')).toBe('7 oz');
-    expect(formatLength(364, 'imperial')).toBe('364 yd');
-    expect(formatLength(364, 'metric')).toBe('333 m');
-    expect(formatSkein({ grams: 100, yards: 200 }, 'metric')).toBe(
+    expect(formatWeight(198.447, IMPERIAL)).toBe('7 oz');
+    expect(formatLength(364, IMPERIAL)).toBe('364 yd');
+    expect(formatLength(364, METRIC)).toBe('333 m');
+    expect(formatSkein({ grams: 100, yards: 200 }, METRIC)).toBe(
       '100 g · 183 m',
     );
-    expect(formatSkein({ grams: 198.447, yards: 364 }, 'imperial')).toBe(
+    expect(formatSkein({ grams: 198.447, yards: 364 }, IMPERIAL)).toBe(
       '7 oz · 364 yd',
     );
   });
@@ -268,18 +273,18 @@ describe('batchAmountSummary', () => {
 describe('skein size in remembered units', () => {
   it('says it in the units it was typed in, else the preference', () => {
     const skein = { grams: 100, yards: 210 };
-    expect(formatSkein(skein, 'imperial')).toBe('3.5 oz · 210 yd');
-    expect(formatSkein(skein, 'metric', { weight: 'g', length: 'm' })).toBe(
+    expect(formatSkein(skein, IMPERIAL)).toBe('3.5 oz · 210 yd');
+    expect(formatSkein(skein, METRIC, { weight: 'g', length: 'm' })).toBe(
       '100 g · 192 m',
     );
     expect(
       formatSkein(
         skein,
-        'metric',
-        skeinUnitsFor({ skeinLengthUnit: 'yd' }, 'metric'),
+        METRIC,
+        skeinUnitsFor({ skeinLengthUnit: 'yd' }, METRIC),
       ),
     ).toBe('100 g · 210 yd');
-    expect(skeinUnitsFor({}, 'imperial')).toEqual({
+    expect(skeinUnitsFor({}, IMPERIAL)).toEqual({
       weight: 'oz',
       length: 'yd',
     });
@@ -360,26 +365,26 @@ describe('the person’s skein size for a yarn', () => {
 
   it('shows units own, then the person’s, then the units preference', () => {
     const own = { ...mine, weightUnit: 'oz', lengthUnit: 'm' } as const;
-    expect(skeinUnitsFor({}, 'metric', own)).toEqual({
+    expect(skeinUnitsFor({}, METRIC, own)).toEqual({
       weight: 'oz',
       length: 'm',
     });
-    expect(skeinUnitsFor({ skeinWeightUnit: 'g' }, 'imperial', own)).toEqual({
+    expect(skeinUnitsFor({ skeinWeightUnit: 'g' }, IMPERIAL, own)).toEqual({
       weight: 'g',
       length: 'm',
     });
-    expect(skeinUnitsFor({}, 'imperial', null)).toEqual({
+    expect(skeinUnitsFor({}, IMPERIAL, null)).toEqual({
       weight: 'oz',
       length: 'yd',
     });
   });
 
   it('formats a size with a part missing', () => {
-    expect(formatSkein({ grams: 50, yards: null }, 'metric')).toBe('50 g');
-    expect(formatSkein({ grams: null, yards: 105 }, 'imperial')).toBe('105 yd');
-    expect(formatSkein({ grams: null, yards: null }, 'metric')).toBe('');
+    expect(formatSkein({ grams: 50, yards: null }, METRIC)).toBe('50 g');
+    expect(formatSkein({ grams: null, yards: 105 }, IMPERIAL)).toBe('105 yd');
+    expect(formatSkein({ grams: null, yards: null }, METRIC)).toBe('');
     expect(
-      formatSkein({ grams: 50, yards: 105 }, 'metric', {
+      formatSkein({ grams: 50, yards: 105 }, METRIC, {
         weight: 'oz',
         length: 'yd',
       }),
@@ -397,18 +402,18 @@ describe('skeinLineFor', () => {
   const skeins = { amount: 2, amountUnit: 'skeins' } as const;
 
   it('says the catalog default in the units preference, marked default', () => {
-    expect(skeinLineFor(skeins, yarn, null, 'metric')).toEqual({
+    expect(skeinLineFor(skeins, yarn, null, METRIC)).toEqual({
       text: '100 g · 183 m',
       source: 'default',
     });
-    expect(skeinLineFor(skeins, yarn, null, 'imperial')).toEqual({
+    expect(skeinLineFor(skeins, yarn, null, IMPERIAL)).toEqual({
       text: '3.5 oz · 200 yd',
       source: 'default',
     });
   });
 
   it('says the person’s size in the units it was typed in, marked this yarn', () => {
-    expect(skeinLineFor(skeins, yarn, mine, 'metric')).toEqual({
+    expect(skeinLineFor(skeins, yarn, mine, METRIC)).toEqual({
       text: '1.8 oz · 96 m',
       source: 'yarn',
     });
@@ -426,7 +431,7 @@ describe('skeinLineFor', () => {
         },
         yarn,
         mine,
-        'metric',
+        METRIC,
       ),
     ).toEqual({ text: '100 g · 200 yd', source: 'own' });
   });
@@ -437,7 +442,7 @@ describe('skeinLineFor', () => {
         { ...skeins, skeinGrams: 90, skeinWeightUnit: 'g' },
         yarn,
         null,
-        'imperial',
+        IMPERIAL,
       ),
     ).toEqual({ text: '90 g · 200 yd', source: 'default' });
     expect(
@@ -445,20 +450,42 @@ describe('skeinLineFor', () => {
         { ...skeins, skeinGrams: 90, skeinWeightUnit: 'g' },
         yarn,
         mine,
-        'imperial',
+        IMPERIAL,
       ),
     ).toEqual({ text: '90 g · 96 m', source: 'yarn' });
   });
 
   it('is null for weights, no amount or no known size; lengths work too', () => {
     expect(
-      skeinLineFor({ amount: 100, amountUnit: 'g' }, yarn, mine, 'metric'),
+      skeinLineFor({ amount: 100, amountUnit: 'g' }, yarn, mine, METRIC),
     ).toBeNull();
-    expect(skeinLineFor({}, yarn, mine, 'metric')).toBeNull();
-    expect(skeinLineFor(skeins, {}, null, 'metric')).toBeNull();
+    expect(skeinLineFor({}, yarn, mine, METRIC)).toBeNull();
+    expect(skeinLineFor(skeins, {}, null, METRIC)).toBeNull();
     expect(
-      skeinLineFor({ amount: 300, amountUnit: 'yd' }, yarn, null, 'metric')
+      skeinLineFor({ amount: 300, amountUnit: 'yd' }, yarn, null, METRIC)
         ?.source,
     ).toBe('default');
+  });
+});
+
+describe('yarnUnitsFrom', () => {
+  it('starts weight at g and length at the weather units’ until chosen', () => {
+    expect(yarnUnitsFrom(undefined, undefined, null)).toEqual(METRIC);
+    expect(yarnUnitsFrom(undefined, '', 'imperial')).toEqual({
+      weight: 'g',
+      length: 'yd',
+    });
+    expect(yarnUnitsFrom('oz', 'm', 'imperial')).toEqual({
+      weight: 'oz',
+      length: 'm',
+    });
+  });
+
+  it('mixes grams and yards', () => {
+    const units: YarnUnits = { weight: 'g', length: 'yd' };
+    expect(formatSkein({ grams: 100, yards: 200 }, units)).toBe(
+      '100 g · 200 yd',
+    );
+    expect(skeinUnitsFor({}, units)).toEqual(units);
   });
 });

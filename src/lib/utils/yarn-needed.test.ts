@@ -33,6 +33,10 @@ import {
   yarnNeeded,
   type YarnPiece,
 } from './yarn-needed';
+import type { YarnUnits } from '#lib/stash/amounts.js';
+
+const METRIC: YarnUnits = { weight: 'g', length: 'm' };
+const IMPERIAL: YarnUnits = { weight: 'oz', length: 'yd' };
 
 const red = {
   hex: '#ff0000',
@@ -375,24 +379,24 @@ describe('suggestSwatchUnits', () => {
 
 describe('weights', () => {
   it('rounds up to 5 g, or a tenth of an ounce', () => {
-    expect(roundUpWeight(176.4, 'metric')).toBe(180);
-    expect(roundUpWeight(180, 'metric')).toBe(180);
-    expect(roundUpWeight(0, 'metric')).toBe(0);
-    expect(formatNeededFigure(176.4, 'metric')).toBe('180 g');
-    expect(formatNeededFigure(28.3495 * 2, 'imperial')).toBe('2 oz');
-    expect(formatNeededFigure(28.3495 * 2.01, 'imperial')).toBe('2.1 oz');
+    expect(roundUpWeight(176.4, METRIC)).toBe(180);
+    expect(roundUpWeight(180, METRIC)).toBe(180);
+    expect(roundUpWeight(0, METRIC)).toBe(0);
+    expect(formatNeededFigure(176.4, METRIC)).toBe('180 g');
+    expect(formatNeededFigure(28.3495 * 2, IMPERIAL)).toBe('2 oz');
+    expect(formatNeededFigure(28.3495 * 2.01, IMPERIAL)).toBe('2.1 oz');
   });
 
   it('is short by the figure shown less what is in My Stash, or not short', () => {
-    expect(shortBy(220, 180, 'metric')).toBe(40);
-    expect(shortBy(220, 220, 'metric')).toBeNull();
-    expect(shortBy(220, 300, 'metric')).toBeNull();
+    expect(shortBy(220, 180, METRIC)).toBe(40);
+    expect(shortBy(220, 220, METRIC)).toBeNull();
+    expect(shortBy(220, 300, METRIC)).toBeNull();
     // Not in My Stash, or no amount: nothing to compare
-    expect(shortBy(220, null, 'metric')).toBeNull();
+    expect(shortBy(220, null, METRIC)).toBeNull();
     // The figure shown is rounded up (to 225 g), so 220 g in My Stash is short by 5 g
-    expect(shortBy(221, 220, 'metric')).toBe(5);
+    expect(shortBy(221, 220, METRIC)).toBe(5);
     // Under a gram is rounding, not short
-    expect(shortBy(220, 219.5, 'metric')).toBeNull();
+    expect(shortBy(220, 219.5, METRIC)).toBeNull();
   });
 });
 
@@ -448,7 +452,7 @@ describe('colorwayNeed', () => {
   it('says what is still needed when My Stash holds less', () => {
     const need = colorwayNeed({
       padded: 178,
-      units: 'metric',
+      units: METRIC,
       fields: { amount: 1, amountUnit: 'skeins' },
       yarn,
     });
@@ -460,14 +464,14 @@ describe('colorwayNeed', () => {
   it('says nothing more when My Stash has enough, or no amount', () => {
     const enough = colorwayNeed({
       padded: 178,
-      units: 'metric',
+      units: METRIC,
       fields: { amount: 2, amountUnit: 'skeins' },
       yarn,
     });
     expect(enough.stillNeed).toBeNull();
     const none = colorwayNeed({
       padded: 178,
-      units: 'metric',
+      units: METRIC,
       fields: null,
       yarn,
     });
@@ -478,7 +482,7 @@ describe('colorwayNeed', () => {
     const need = colorwayNeed({
       padded: 178,
       made: 60,
-      units: 'metric',
+      units: METRIC,
       fields: { amount: 80, amountUnit: 'g' },
       yarn,
     });
@@ -490,7 +494,7 @@ describe('colorwayNeed', () => {
     const enough = colorwayNeed({
       padded: 178,
       made: 100,
-      units: 'metric',
+      units: METRIC,
       fields: { amount: 80, amountUnit: 'g' },
       yarn,
     });
@@ -501,13 +505,13 @@ describe('colorwayNeed', () => {
     expect(
       colorwayNeed({
         padded: 178,
-        units: 'metric',
+        units: METRIC,
         fields: { skeinGrams: 50 },
         yarn,
       }).skeins,
     ).toBe('3.6 skeins');
     expect(
-      colorwayNeed({ padded: 178, units: 'metric', fields: null }).skeins,
+      colorwayNeed({ padded: 178, units: METRIC, fields: null }).skeins,
     ).toBeNull();
   });
 });

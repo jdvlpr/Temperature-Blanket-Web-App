@@ -45,7 +45,7 @@ export type NeedLineWithStash = NeedLine & {
 
 class YarnNeededStashState {
   lines = $derived.by((): NeedLineWithStash[] => {
-    const units = yarnNeededState.needUnits;
+    const units = yarnNeededState.yarnUnits;
     return (yarnNeededState.result?.lines ?? []).map((line) => {
       const entry =
         STASH_ON && line.inCatalog

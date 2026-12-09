@@ -54,8 +54,10 @@ type LocalStatePreferencesType = {
   myProjectsLayout?: PageLayout;
   /** The person's skein size for each yarn, by `${brandId}/${yarnId}`; only yarns that differ from the catalog's default, missing until first set. Synced; the exact shape is in $lib/stash/skein-sizes */
   skeinSizes?: SkeinSizes;
-  /** The weight Yarn Needed shows its figures in (the dialog, gauge tiles, PDF, Google Sheet) and its test swatch starts in: the last one chosen in Yarn Needed; missing until first changed (g). Synced; apart from `units`, which is the weather's */
+  /** Yarn Units › Weight: the weight yarn is shown in (My Stash, Yarn Needed's dialog, gauge tiles, PDF, Google Sheet) and a test swatch starts in; also Yarn Needed's "Show in". Missing until first changed (g). Synced; apart from `units`, which is the weather's (read both through $lib/state/yarn-units) */
   yarnWeightUnit?: 'g' | 'oz';
+  /** Yarn Units › Length: the length yarn is shown in (skein sizes); missing or `''` until first chosen, following `units` till then (yd with imperial). Synced */
+  yarnLengthUnit?: '' | 'm' | 'yd';
   /** `'closed'` once the invite to try the iPhone app's test version (TestFlight) is closed or followed; missing until then. Synced */
   testFlightInvite?: '' | 'closed';
   /** View › Yarn Details in the palette card's ranges (a project's gauge): the Yarn Needed tile before each color's days (a button opening Yarn Needed on that colorway); `false` hides it, missing until first changed (on) */

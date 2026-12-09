@@ -24,9 +24,9 @@ import { previews } from '#lib/state/preview-state.svelte.js';
 import { progress } from '#lib/state/progress-state.svelte.js';
 import { weather } from '#lib/state/weather-state.svelte.js';
 import { preferences } from '#lib/storage/preferences.svelte.js';
-import { gramsTo } from '#lib/stash/amounts.js';
+import { gramsTo, type YarnUnits } from '#lib/stash/amounts.js';
+import { yarnUnits } from '#lib/state/yarn-units.svelte.js';
 import type { GaugeRange } from '#lib/types/gauge-types.js';
-import type { Unit } from '#lib/types/weather-types.js';
 import { dayOf } from '#lib/utils/project-progress.js';
 import { pluralize } from '#lib/utils/string-utils.js';
 import { getTargetParentGaugeId } from '#lib/utils/gauge-utils.svelte.js';
@@ -53,8 +53,8 @@ class YarnNeededState {
   /** The weight its figures are in (and its test swatch starts in): the person's choice, g until changed; not the weather's units */
   weightUnit: 'g' | 'oz' = $derived(preferences.value.yarnWeightUnit ?? 'g');
 
-  /** The same, as the units the yarn-needed sums take (they only use the weight) */
-  needUnits: Unit = $derived(this.weightUnit === 'oz' ? 'imperial' : 'metric');
+  /** The Yarn Units (weight and length), as the yarn-needed sums take them */
+  yarnUnits: YarnUnits = $derived(yarnUnits());
 
   /** A test swatch's weight in that unit, as its dialog shows it: "12.3 g", "0.43 oz" */
   swatchWeight(grams: number): string {

@@ -20,7 +20,8 @@
 // Only preferences that follow the person sync. Ones that suit a device (text
 // size, spacing, motion, list or grid) stay on it, as do units
 // and seasons: every project link carries its own, and opening one sets them.
-// (Yarn Needed's weight, g or oz, is the person's own and does sync.)
+// (Yarn Units, the weight and length yarn is shown in, are the person's own
+// and do sync: apart from the weather's units.)
 
 import { isValidSkeinSizes } from '#lib/stash/skein-sizes.js';
 
@@ -29,8 +30,10 @@ export const SYNCED_PREFERENCE_KEYS = [
   'defaultYarn',
   // The person's skein size for each yarn, one value: its shape is in $lib/stash/skein-sizes
   'skeinSizes',
-  // The weight Yarn Needed shows (g or oz), apart from the weather's units
+  // Yarn Units: the weight (g or oz) and length (m or yd, '' until chosen)
+  // yarn is shown in, apart from the weather's units
   'yarnWeightUnit',
+  'yarnLengthUnit',
   // 'closed' once the iPhone app's TestFlight invite is closed or followed
   'testFlightInvite',
   'theme.id',
@@ -57,6 +60,7 @@ export type PreferencesUpload = Partial<
 // lists in page-constants reference
 const ALLOWED: Partial<Record<SyncedPreferenceKey, readonly unknown[]>> = {
   yarnWeightUnit: ['g', 'oz'],
+  yarnLengthUnit: ['', 'm', 'yd'],
   testFlightInvite: ['', 'closed'],
   'theme.id': [
     'classic',

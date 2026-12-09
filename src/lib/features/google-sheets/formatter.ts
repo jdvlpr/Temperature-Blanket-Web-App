@@ -366,7 +366,7 @@ const infoColumns = (options: ExportOptions) =>
 /** A weight as a plain number in the person's weight unit (180, 6.4), rounded up as the site shows it */
 function yarnNumber(grams: number): number {
   const unit = yarnNeededState.weightUnit;
-  const value = gramsTo(roundUpWeight(grams, yarnNeededState.needUnits), unit);
+  const value = gramsTo(roundUpWeight(grams, yarnNeededState.yarnUnits), unit);
   return unit === 'oz' ? Math.round(value * 10) / 10 : Math.round(value);
 }
 

@@ -40,7 +40,7 @@
     class: className = '',
   }: Props = $props();
 
-  const units = $derived(yarnNeededState.needUnits);
+  const units = $derived(yarnNeededState.yarnUnits);
   const name = $derived(line.name || line.hex || 'this colorway');
   const combined = $derived(isCombined(line));
   const figure = $derived(

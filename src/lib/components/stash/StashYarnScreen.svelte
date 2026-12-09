@@ -60,6 +60,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ROW_FOCUS,
   } from '#lib/constants/class-constants.js';
   import { formatAmount, formatSkein } from '#lib/stash/amounts.js';
+  import { yarnUnits } from '#lib/state/yarn-units.svelte.js';
   import { FinderPicks } from '#lib/stash/finder-picks.svelte.js';
   import {
     colorwayLabel,
@@ -189,7 +190,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
 
   // ---- The skein size every colorway of this yarn uses, unless it has its own ----
-  const units = $derived(preferences.value.units ?? 'metric');
+  const units = $derived(yarnUnits());
   const mySize = $derived(
     skeinSizeOf(preferences.value.skeinSizes, brandId, yarnId),
   );

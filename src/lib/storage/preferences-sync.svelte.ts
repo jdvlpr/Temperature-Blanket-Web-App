@@ -43,6 +43,7 @@ const DEFAULTS: Record<SyncedPreferenceKey, unknown> = {
   defaultYarn: '',
   skeinSizes: {},
   yarnWeightUnit: 'g',
+  yarnLengthUnit: '',
   testFlightInvite: '',
   'theme.id': 'classic',
   'theme.mode': 'system',
@@ -91,6 +92,8 @@ function getValue(key: SyncedPreferenceKey): unknown {
   if (key === 'defaultYarn') return preferences.value.defaultYarn ?? '';
   if (key === 'skeinSizes') return preferences.value.skeinSizes ?? {};
   if (key === 'yarnWeightUnit') return preferences.value.yarnWeightUnit ?? 'g';
+  // Not chosen stays '' (not the weather's units' length), so a change of units isn't a choice
+  if (key === 'yarnLengthUnit') return preferences.value.yarnLengthUnit ?? '';
   if (key === 'testFlightInvite')
     return preferences.value.testFlightInvite ?? '';
   const { group, field } = groupOf(key);
@@ -105,6 +108,8 @@ function setValue(key: SyncedPreferenceKey, value: unknown) {
     preferences.value.skeinSizes = value as SkeinSizes;
   else if (key === 'yarnWeightUnit')
     preferences.value.yarnWeightUnit = value as 'g' | 'oz';
+  else if (key === 'yarnLengthUnit')
+    preferences.value.yarnLengthUnit = value as '' | 'm' | 'yd';
   else if (key === 'testFlightInvite')
     preferences.value.testFlightInvite = value as '' | 'closed';
   else {

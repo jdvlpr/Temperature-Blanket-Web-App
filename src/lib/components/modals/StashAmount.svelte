@@ -18,11 +18,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
   from a colorway's amount on the yarn's screen, or `embedded` in Yarn
   Needed's colorway page, which shows the colorway itself and where Save and
   Cancel go back to the list): one row, an amount joined to its unit (skeins, g, oz,
-  m or yd, whatever the units preference; a new amount starts in skeins and an
+  m or yd, whatever the Yarn Units; a new amount starts in skeins and an
   existing one keeps its unit), and the size of one skein for any amount: its
   weight (g or oz) and length (m or yd), each a number joined to its own unit,
-  which starts as the unit remembered with the size, else the units
-  preference's (empty uses the person's skein size for the yarn, else the
+  which starts as the unit remembered with the size, else the Yarn
+  Units preference's (empty uses the person's skein size for the yarn, else the
   catalog's default).
   Switching a unit converts the number shown. Save is the only thing that
   writes (one change, one upload, and an Undo); an empty amount clears it, and
@@ -63,9 +63,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     formatSkein,
     gramsFrom,
     gramsTo,
-    lengthUnitFor,
     plainNumber,
-    weightUnitFor,
     yardsFrom,
     yardsTo,
     type Skein,
@@ -73,7 +71,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/stash/amounts.js';
   import type { YarnSkeinSize } from '#lib/stash/skein-sizes.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
-  import { preferences } from '#lib/storage/preferences.svelte.js';
+  import { yarnUnits } from '#lib/state/yarn-units.svelte.js';
   import {
     MAX_STASH_AMOUNT,
     MAX_STASH_SKEIN,
@@ -179,13 +177,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const start = untrack(() => current);
 
   // Weight and length each have their own unit: the one remembered with the
-  // size, else the units preference's
-  const units = untrack(() => preferences.value.units ?? 'metric');
+  // size, else the Yarn Units preference's
+  const units = untrack(() => yarnUnits());
   const startYarnSize = untrack(() => yarnSize);
   const startWeightUnit: StashSkeinWeightUnit =
-    start.skeinWeightUnit ?? startYarnSize?.weightUnit ?? weightUnitFor(units);
+    start.skeinWeightUnit ?? startYarnSize?.weightUnit ?? units.weight;
   const startLengthUnit: StashSkeinLengthUnit =
-    start.skeinLengthUnit ?? startYarnSize?.lengthUnit ?? lengthUnitFor(units);
+    start.skeinLengthUnit ?? startYarnSize?.lengthUnit ?? units.length;
   let weightUnit = $state(startWeightUnit);
   let lengthUnit = $state(startLengthUnit);
 

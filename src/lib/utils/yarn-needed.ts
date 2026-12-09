@@ -38,12 +38,11 @@ import {
   gramsInStash,
   gramsTo,
   skeinSizeFor,
-  weightUnitFor,
   type Skein,
   type StashAmountFields,
+  type YarnUnits,
 } from '#lib/stash/amounts.js';
 import type { YarnSkeinSize } from '#lib/stash/skein-sizes.js';
-import type { Unit } from '#lib/types/weather-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
 /** The extra added to every figure, for tails, gauge and mistakes */
@@ -324,9 +323,9 @@ export function usedIn(
  * A figure rounded up to what's worth saying: 5 g, or a tenth of an ounce.
  * Up, so a shortfall is never understated.
  */
-export function roundUpWeight(grams: number, units: Unit): number {
+export function roundUpWeight(grams: number, units: YarnUnits): number {
   if (!(grams > 0)) return 0;
-  const unit = weightUnitFor(units);
+  const unit = units.weight;
   const step = unit === 'oz' ? 0.1 : 5;
   const value = gramsTo(grams, unit);
   // A hair under a step (floating point) isn't a step more
@@ -335,7 +334,7 @@ export function roundUpWeight(grams: number, units: Unit): number {
 }
 
 /** "180 g": what a colorway needs, rounded up (the PDF's Yarn column; the gauge's note says it has 10% extra) */
-export const formatNeededFigure = (padded: number, units: Unit): string =>
+export const formatNeededFigure = (padded: number, units: YarnUnits): string =>
   formatWeight(roundUpWeight(padded, units), units);
 
 /** What's still to make of a line: its figure less what the days made took */
@@ -350,12 +349,12 @@ export const toMake = (line: Pick<NeedLine, 'padded' | 'made'>): number =>
 export function shortBy(
   padded: number,
   inStash: number | null,
-  units: Unit,
+  units: YarnUnits,
 ): number | null {
   if (inStash === null) return null;
   const short = roundUpWeight(padded, units) - inStash;
   // Under a gram (or a tenth of an ounce) is rounding, not short
-  return short > (weightUnitFor(units) === 'oz' ? 2.8 : 0.99)
+  return short > (units.weight === 'oz' ? 2.8 : 0.99)
     ? roundUpWeight(short, units)
     : null;
 }
@@ -418,7 +417,7 @@ export function colorwayNeed({
   padded: number;
   /** Of `padded`, what the days already made took */
   made?: number;
-  units: Unit;
+  units: YarnUnits;
   fields: StashAmountFields | null;
   yarn?: { skein?: Skein } | null;
   own?: YarnSkeinSize | null;

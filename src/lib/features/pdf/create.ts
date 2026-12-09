@@ -96,7 +96,7 @@ function gaugeItems(
     const need = settings.yarnNeeded
       ? yarnNeededState.lineFor(color)
       : undefined;
-    const needUnits = yarnNeededState.needUnits;
+    const needUnits = yarnNeededState.yarnUnits;
     const combined = !!need && isCombined(need);
     return {
       ...yarnFields(color, settings),

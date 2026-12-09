@@ -41,12 +41,16 @@ thumbnails for colors and headings
     THEMES,
   } from '#lib/constants/page-constants.js';
   import { defaultYarn } from '#lib/state/page-state.svelte.js';
+  import { yarnUnits } from '#lib/state/yarn-units.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import { getEffects, motion, setEffect } from '#lib/utils/feedback.svelte.js';
   import { RotateCcwIcon } from '@lucide/svelte';
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+
+  // Yarn Units as shown: length follows the weather's units until chosen
+  const yarnUnitsNow = $derived(yarnUnits());
 
   type Theme = typeof preferences.value.theme;
 
@@ -372,32 +376,50 @@ site does -->
             {/key}
           </div>
 
-          <!-- The same choice as Yarn Needed's "Show in" (synced) -->
-          <SegmentedControl
-            value={preferences.value.yarnWeightUnit ?? 'g'}
-            onValueChange={(e) => {
-              if (e.value === 'g' || e.value === 'oz')
-                preferences.value.yarnWeightUnit = e.value;
-            }}
-          >
-            <SegmentedControl.Label class="label-text"
-              >Yarn Needed Weight</SegmentedControl.Label
+          <!-- Yarn Units, apart from the weather's (synced). Weight is the
+            same choice as Yarn Needed's "Show in"; length follows the
+            weather's units until chosen -->
+          <div role="group" aria-labelledby="preferences-yarn-units">
+            <span id="preferences-yarn-units" class="label-text"
+              >Yarn Units</span
             >
-            <p class="mb-1 text-sm opacity-70">
-              Yarn Needed shows how much yarn each color needs in this unit
+            <p class="mb-2 text-sm opacity-70">
+              My Stash, skein sizes and Yarn Needed show yarn in these units
             </p>
-            <SegmentedControl.Control class="grid w-full grid-cols-2 sm:w-80">
-              <SegmentedControl.Indicator />
-              {#each [{ value: 'g', text: 'Grams (g)' }, { value: 'oz', text: 'Ounces (oz)' }] as item (item.value)}
-                <SegmentedControl.Item value={item.value} class="min-w-0 px-4">
-                  <SegmentedControl.ItemText
-                    >{item.text}</SegmentedControl.ItemText
+            <div class="flex flex-col gap-3">
+              {#each [{ key: 'weight', label: 'Weight', value: yarnUnitsNow.weight, items: [{ value: 'g', text: 'Grams (g)' }, { value: 'oz', text: 'Ounces (oz)' }] }, { key: 'length', label: 'Length', value: yarnUnitsNow.length, items: [{ value: 'm', text: 'Meters (m)' }, { value: 'yd', text: 'Yards (yd)' }] }] as part (part.key)}
+                <SegmentedControl
+                  value={part.value}
+                  onValueChange={(e) => {
+                    if (e.value === 'g' || e.value === 'oz')
+                      preferences.value.yarnWeightUnit = e.value;
+                    else if (e.value === 'm' || e.value === 'yd')
+                      preferences.value.yarnLengthUnit = e.value;
+                  }}
+                >
+                  <SegmentedControl.Label class="text-sm"
+                    >{part.label}</SegmentedControl.Label
                   >
-                  <SegmentedControl.ItemHiddenInput />
-                </SegmentedControl.Item>
+                  <SegmentedControl.Control
+                    class="grid w-full grid-cols-2 sm:w-80"
+                  >
+                    <SegmentedControl.Indicator />
+                    {#each part.items as item (item.value)}
+                      <SegmentedControl.Item
+                        value={item.value}
+                        class="min-w-0 px-4"
+                      >
+                        <SegmentedControl.ItemText
+                          >{item.text}</SegmentedControl.ItemText
+                        >
+                        <SegmentedControl.ItemHiddenInput />
+                      </SegmentedControl.Item>
+                    {/each}
+                  </SegmentedControl.Control>
+                </SegmentedControl>
               {/each}
-            </SegmentedControl.Control>
-          </SegmentedControl>
+            </div>
+          </div>
         </div>
       </section>
 

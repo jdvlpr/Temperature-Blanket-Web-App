@@ -190,7 +190,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     dialog.dismiss();
   }
 
-  const units = $derived(yarnNeededState.needUnits);
+  const units = $derived(yarnNeededState.yarnUnits);
   // My Stash, the account's or signed out this browser's, beside each yarn
   const stashColumn = STASH_ON;
 

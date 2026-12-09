@@ -51,6 +51,24 @@ describe('yarnWeightUnit', () => {
   });
 });
 
+describe('yarnLengthUnit', () => {
+  it("is kept as m, yd or '' (not chosen)", () => {
+    for (const value of ['m', 'yd', ''])
+      expect(
+        parsePreferencesUpload(
+          { yarnLengthUnit: { value, updatedAt: 5 } },
+          100,
+        ),
+      ).toEqual({ yarnLengthUnit: { value, updatedAt: 5 } });
+    expect(
+      parsePreferencesUpload(
+        { yarnLengthUnit: { value: 'ft', updatedAt: 5 } },
+        100,
+      ),
+    ).toBeNull();
+  });
+});
+
 describe('skeinSizes', () => {
   const size = { grams: 50, yards: 105, weightUnit: 'g', lengthUnit: 'yd' };
 

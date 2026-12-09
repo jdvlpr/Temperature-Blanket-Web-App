@@ -96,9 +96,10 @@ Blanket's #yarn-needed points here. My Stash parts work signed out too (the brow
     <li>
       Choose <span class="font-bold">g</span> or
       <span class="font-bold">oz</span>
-      beside <span class="font-bold">Show in</span> above the list. Your choice is
-      remembered for every project, the PDF and Google Sheets, and on your other devices
-      when you're signed in. You can also change it in Preferences.
+      beside <span class="font-bold">Show in</span> above the list. Your choice
+      is remembered for every project, the PDF and Google Sheets, and on your
+      other devices when you're signed in. It's the weight in Preferences'
+      <span class="font-bold">Yarn Units</span>, which My Stash uses too.
     </li>
     <li>Each amount includes 10% extra for tails and tension.</li>
     <li>
