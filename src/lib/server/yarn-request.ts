@@ -111,22 +111,45 @@ export function formServiceBody(request: YarnRequest): Record<string, string> {
   return body;
 }
 
-/** Sends a request on to the form service; whether it took it */
+/** FormSubmit's JSON endpoint for a form link (formsubmit.co/<id> → formsubmit.co/ajax/<id>) */
+export function formServiceLink(formLink: string): string {
+  try {
+    const url = new URL(formLink);
+    if (url.hostname === 'formsubmit.co' && !url.pathname.startsWith('/ajax/'))
+      url.pathname = `/ajax${url.pathname}`;
+    return url.toString();
+  } catch {
+    return formLink;
+  }
+}
+
+/**
+ * Sends a request on to the form service; whether it took it. FormSubmit
+ * refuses posts without a web page's Referer, and answers 200 with
+ * `success: "false"` when it refuses, so both are sent and checked.
+ */
 export async function sendYarnRequest(
   formLink: string,
   request: YarnRequest,
+  siteOrigin: string,
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   try {
-    const response = await fetcher(formLink, {
+    const response = await fetcher(formServiceLink(formLink), {
       method: 'POST',
       body: JSON.stringify(formServiceBody(request)),
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        Origin: siteOrigin,
+        Referer: `${siteOrigin}/yarn-search-request`,
       },
     });
-    return response.ok;
+    if (!response.ok) return false;
+    const answer = (await response.json().catch(() => null)) as {
+      success?: unknown;
+    } | null;
+    return !(answer?.success === false || answer?.success === 'false');
   } catch {
     return false;
   }

@@ -52,13 +52,54 @@ describe('parseYarnRequest', () => {
   });
 });
 
+const SITE = 'https://temperature-blanket.com';
+
 describe('sendYarnRequest', () => {
+  it("posts to FormSubmit's JSON endpoint as the site, and checks its answer", async () => {
+    const parsed = parseYarnRequest(valid);
+    if (!parsed.ok) throw new Error('invalid');
+    const fetcher = vi.fn(async () =>
+      Response.json({ success: 'true' }, { status: 200 }),
+    );
+    expect(
+      await sendYarnRequest(
+        'https://formsubmit.co/abc',
+        parsed.request,
+        SITE,
+        fetcher,
+      ),
+    ).toBe(true);
+    const [url, init] = fetcher.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe('https://formsubmit.co/ajax/abc');
+    expect(init.headers).toMatchObject({
+      Origin: SITE,
+      Referer: `${SITE}/yarn-search-request`,
+    });
+    expect(
+      await sendYarnRequest(
+        'https://formsubmit.co/abc',
+        parsed.request,
+        SITE,
+        async () =>
+          Response.json({ success: 'false', message: 'no' }, { status: 200 }),
+      ),
+    ).toBe(false);
+  });
+
   it('posts the website form fields, marked as from the app', async () => {
     const parsed = parseYarnRequest({ ...valid, email: 'a@example.test' });
     if (!parsed.ok) throw new Error('invalid');
     const fetcher = vi.fn(async () => new Response('{}', { status: 200 }));
     expect(
-      await sendYarnRequest('https://form.test/x', parsed.request, fetcher),
+      await sendYarnRequest(
+        'https://form.test/x',
+        parsed.request,
+        SITE,
+        fetcher,
+      ),
     ).toBe(true);
     const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     const body = JSON.parse(init.body as string);
@@ -77,13 +118,19 @@ describe('sendYarnRequest', () => {
       await sendYarnRequest(
         'https://form.test/x',
         parsed.request,
+        SITE,
         async () => new Response('', { status: 500 }),
       ),
     ).toBe(false);
     expect(
-      await sendYarnRequest('https://form.test/x', parsed.request, async () => {
-        throw new Error('offline');
-      }),
+      await sendYarnRequest(
+        'https://form.test/x',
+        parsed.request,
+        SITE,
+        async () => {
+          throw new Error('offline');
+        },
+      ),
     ).toBe(false);
   });
 });

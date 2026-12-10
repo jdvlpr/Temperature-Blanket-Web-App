@@ -54,6 +54,7 @@ export const POST: RequestHandler = async (event) => {
   const sent = await sendYarnRequest(
     PUBLIC_YARN_SEARCH_REQUEST_FORM_LINK,
     parsed.request,
+    event.url.origin,
   );
   if (!sent)
     return failure(502, 'NOT_SENT', 'It couldn’t be sent. Try again later');
