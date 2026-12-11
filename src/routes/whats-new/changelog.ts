@@ -25,6 +25,7 @@ import {
   MoonStarIcon,
   PackageIcon,
   SaveIcon,
+  SearchXIcon,
   SquarePlayIcon,
   SquareTerminalIcon,
   SwatchBookIcon,
@@ -38,6 +39,93 @@ export const entries: ChangelogItemGroup[] = [
       {
         month: 'December',
         items: [
+          {
+            notes: [
+              {
+                IconComponent: SearchXIcon,
+                tag: 'feature',
+                text: `Some shops still have a page for a yarn but no longer show every colorway on it. Those colorways now say <span class="font-bold">No longer on the shop's page</span>, with a note on where their colors came from. They stay in the Yarn Colorway Finder, so projects that use them keep working. To leave them out, choose <span class="font-bold">Hide unavailable or unlisted</span> in the View menu.`,
+                title: "No Longer on the Shop's Page",
+              },
+              {
+                icon: ICONS.wrench,
+                tag: 'fix',
+                text: `Yarn links were checked. Links to pages that moved now go to the new page, links to pages that are gone say <span class="font-bold">Link unavailable</span>, and a few colorway names were corrected.`,
+                title: 'Yarn Links Checked',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `4 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=bendigo_woolen_mills-cotton_10_ply&v=7.5.0" class="link">Bendigo Woolen Mills - Cotton 10 Ply</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `8 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=gepard-pura_lana&v=7.5.0" class="link">Gepard - Pura Lana</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `1 colorway`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=gruendl-funny_uni&v=7.5.0" class="link">Gründl - Funny uni</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `4 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=katia-merino_baby&v=7.5.0" class="link">Katia - Merino Baby</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `14 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=sandnes-line&v=7.5.0" class="link">Sandnes - Line</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `16 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=sandnes-peer_gynt&v=7.5.0" class="link">Sandnes - Peer Gynt</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `21 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=sandnes-tynn_peer_gynt&v=7.5.0" class="link">Sandnes - Tynn Peer Gynt</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `10 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=sandnes-tynn_silk_mohair&v=7.5.0" class="link">Sandnes - Tynn Silk Mohair</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `12 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=svarta_faret-tilda&v=7.5.0" class="link">Svarta Fåret - Tilda</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `6 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=svarta_faret-ulrika_ullgarn&v=7.5.0" class="link">Svarta Fåret - Ulrika Ullgarn</a>',
+              },
+            ],
+            version: '7.5.0',
+          },
           {
             notes: [
               {

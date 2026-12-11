@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'spotlightstores.com',
       href: 'https://www.spotlightstores.com/nz/art-craft/yarn-needle-art/yarn/acrylic-yarn/4-seasons-12-ply-marvel-bulky-100g-acrylic-yarn/80657431',
       accessed: '2025-11-29',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -87,4 +88,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

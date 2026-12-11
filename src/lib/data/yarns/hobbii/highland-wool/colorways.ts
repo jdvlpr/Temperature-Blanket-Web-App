@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/highland-wool',
+      href: 'https://hobbii.com/products/hp-1002348-highland-wool',
       accessed: '2023-12-30',
     },
     colors: [
@@ -135,4 +135,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

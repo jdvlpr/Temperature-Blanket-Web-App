@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'premieryarns.com',
-      href: 'https://www.premieryarns.com/products/afterncott',
+      href: 'https://www.premieryarns.com/products/aftcotton',
       accessed: '2023-12-16',
     },
     colors: [
@@ -159,4 +159,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

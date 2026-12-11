@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.de',
-      href: 'https://hobbii.de/rainbow-deluxe-8-4',
+      href: 'https://hobbii.eu.com/products/hp-1004513-rainbow-deluxe-8-4',
       accessed: '2025-05-18',
     },
     colors: [
@@ -259,4 +259,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

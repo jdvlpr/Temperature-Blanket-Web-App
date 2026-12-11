@@ -26,15 +26,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#d0cdc0',
-        name: 'Winter White ',
+        name: 'Winter White',
       },
       {
         hex: '#a5b2d2',
         name: 'Periwinkle Heathr',
-      },
-      {
-        hex: '#cbad33',
-        name: 'Sour Apple',
       },
       {
         hex: '#86bab7',
@@ -54,7 +50,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#b73c5a',
-        name: 'Mauve ',
+        name: 'Mauve',
       },
       {
         hex: '#777878',
@@ -62,7 +58,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#2d3f38',
-        name: 'Forest Green ',
+        name: 'Forest Green',
       },
       {
         hex: '#cbc7bd',
@@ -70,11 +66,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#520b0c',
-        name: 'Cinnabar ',
+        name: 'Cinnabar',
       },
       {
         hex: '#fbe068',
-        name: 'Yellow ',
+        name: 'Yellow',
       },
       {
         hex: '#131310',
@@ -86,11 +82,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#b69dc5',
-        name: 'Light Lavender ',
+        name: 'Light Lavender',
       },
       {
         hex: '#3091bb',
-        name: 'Miami Aqua ',
+        name: 'Miami Aqua',
       },
       {
         hex: '#aba390',
@@ -98,11 +94,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#d199a1',
-        name: 'Pink Heather ',
+        name: 'Pink Heather',
       },
       {
         hex: '#e5dfbc',
-        name: 'Ecru ',
+        name: 'Ecru',
       },
       {
         hex: '#412130',
@@ -118,7 +114,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#e893ac',
-        name: 'Pink ',
+        name: 'Pink',
       },
       {
         hex: '#d0da91',
@@ -130,7 +126,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#5f9cc8',
-        name: 'Bonnet ',
+        name: 'Bonnet',
       },
       {
         hex: '#c1476d',
@@ -138,7 +134,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#317d7d',
-        name: 'Lagoon ',
+        name: 'Lagoon',
       },
       {
         hex: '#b46a1e',
@@ -146,27 +142,27 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#c94645',
-        name: 'Living Coral ',
+        name: 'Living Coral',
       },
       {
         hex: '#868c8c',
-        name: 'Quarry ',
+        name: 'Quarry',
       },
       {
         hex: '#244e5f',
-        name: 'Storm Blue ',
+        name: 'Storm Blue',
       },
       {
         hex: '#eede97',
-        name: 'French Vanilla ',
+        name: 'French Vanilla',
       },
       {
         hex: '#526eac',
-        name: 'Blue Hydrangea ',
+        name: 'Blue Hydrangea',
       },
       {
         hex: '#840f1d',
-        name: 'Stitch Red ',
+        name: 'Stitch Red',
       },
       {
         hex: '#bcd546',
@@ -185,10 +181,6 @@ const colorways: Colorway[] = [
         name: 'Neon Orange',
       },
       {
-        hex: '#1a88b2',
-        name: 'Neon Blue',
-      },
-      {
         hex: '#738fa3',
         name: 'Lt Wedgewood',
       },
@@ -198,27 +190,27 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#253b6a',
-        name: 'Denim Blue ',
+        name: 'Denim Blue',
       },
       {
         hex: '#252523',
-        name: 'Nghtgrey Heather ',
+        name: 'Nghtgrey Heather',
       },
       {
         hex: '#fbc5c0',
-        name: 'Pale Peach ',
+        name: 'Pale Peach',
       },
       {
         hex: '#254660',
-        name: 'Dk Wedgewood ',
+        name: 'Dk Wedgewood',
       },
       {
         hex: '#2b1c18',
-        name: 'Deep Brown ',
+        name: 'Deep Brown',
       },
       {
         hex: '#324553',
-        name: 'Bluebell ',
+        name: 'Bluebell',
       },
       {
         hex: '#2c3b40',
@@ -262,7 +254,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#9ec8c0',
-        name: 'Lt Colonial Grn ',
+        name: 'Lt Colonial Grn',
       },
       {
         hex: '#141525',
@@ -270,7 +262,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#e1ddb4',
-        name: 'Petal Yellow ',
+        name: 'Petal Yellow',
       },
       {
         hex: '#55181d',
@@ -278,7 +270,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#75a79b',
-        name: 'Peppermint ',
+        name: 'Peppermint',
       },
       {
         hex: '#7f67a3',
@@ -286,11 +278,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#bef2ee',
-        name: 'Pale Green ',
+        name: 'Pale Green',
       },
       {
         hex: '#e6d3bb',
-        name: 'Sand ',
+        name: 'Sand',
       },
       {
         hex: '#8b9580',
@@ -298,11 +290,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#698267',
-        name: 'Light Greenhse ',
+        name: 'Light Greenhse',
       },
       {
         hex: '#384b3d',
-        name: 'Greenhouse ',
+        name: 'Greenhouse',
       },
       {
         hex: '#9888ae',
@@ -310,7 +302,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#2d6c76',
-        name: 'Vacation Blues ',
+        name: 'Vacation Blues',
       },
       {
         hex: '#fdb719',
@@ -326,7 +318,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#b6225a',
-        name: 'Bright Fuchsia ',
+        name: 'Bright Fuchsia',
       },
       {
         hex: '#d30e16',
@@ -334,7 +326,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#a69587',
-        name: 'Fawn Mix ',
+        name: 'Fawn Mix',
       },
       {
         hex: '#342723',
@@ -350,11 +342,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#38254d',
-        name: 'Ivy Blue Mix ',
+        name: 'Ivy Blue Mix',
       },
       {
         hex: '#91d366',
-        name: 'Rio Lime ',
+        name: 'Rio Lime',
       },
       {
         hex: '#4676c2',
@@ -374,7 +366,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#a55d69',
-        name: 'Rose Bud ',
+        name: 'Rose Bud',
       },
       {
         hex: '#8d0e15',
@@ -393,24 +385,12 @@ const colorways: Colorway[] = [
         name: 'Teal A Delphia',
       },
       {
-        hex: '#be1f24',
-        name: 'Tiger Lily',
-      },
-      {
         hex: '#6561a6',
         name: 'Iris',
       },
       {
         hex: '#175e89',
         name: 'Laguna Blue',
-      },
-      {
-        hex: '#dd3a4e',
-        name: 'Poppy',
-      },
-      {
-        hex: '#522645',
-        name: 'Boysenberry',
       },
       {
         hex: '#c49692',
@@ -422,5 +402,36 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'plymouthyarn.com',
+      href: 'https://www.plymouthyarn.com/yarn/encore-worsted-item-611',
+      accessed: '2022-03-07',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#cbad33',
+        name: 'Sour Apple',
+      },
+      {
+        hex: '#1a88b2',
+        name: 'Neon Blue',
+      },
+      {
+        hex: '#be1f24',
+        name: 'Tiger Lily',
+      },
+      {
+        hex: '#dd3a4e',
+        name: 'Poppy',
+      },
+      {
+        hex: '#522645',
+        name: 'Boysenberry',
+      },
+    ],
+  },
 ];
+
 export default colorways;

@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'joann.com',
       href: 'https://www.joann.com/caron-simply-soft-yarn/prd23209.html',
       accessed: '2022-03-07',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -311,4 +312,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

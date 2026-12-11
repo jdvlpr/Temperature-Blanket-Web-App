@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/acacia',
+      href: 'https://hobbii.com/products/hp-1004454-acacia',
       accessed: '2025-01-12',
     },
     colors: [
@@ -83,4 +83,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

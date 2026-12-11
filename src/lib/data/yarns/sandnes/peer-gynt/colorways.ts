@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'sandnesgarn.no',
       href: 'https://www.sandnesgarn.no/peer-gynt-1865',
-      accessed: '2024-12-21',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -53,10 +53,6 @@ const colorways: Colorway[] = [
         name: 'Lys Gråmelert M/Blå Tweed 1502',
       },
       {
-        hex: '#e8cc70',
-        name: 'Solgul 2016',
-      },
-      {
         hex: '#cfbfb1',
         name: 'Marsipan 2321',
       },
@@ -101,10 +97,6 @@ const colorways: Colorway[] = [
         name: 'Eikenøtt 3161',
       },
       {
-        hex: '#f2d6c9',
-        name: 'Ballet Tutu 3509',
-      },
-      {
         hex: '#2e2b2c',
         name: 'Bristol Black 3800',
       },
@@ -121,10 +113,6 @@ const colorways: Colorway[] = [
         name: 'Scarlet Red4018',
       },
       {
-        hex: '#eeb1ac',
-        name: 'Blossom 4213',
-      },
-      {
         hex: '#7c1824',
         name: 'Rød 4228',
       },
@@ -133,32 +121,16 @@ const colorways: Colorway[] = [
         name: 'Rumba Red 4255',
       },
       {
-        hex: '#e88c99',
-        name: 'Bubblegum Pink 4315',
-      },
-      {
         hex: '#5c3543',
         name: 'Vinrød 4363',
-      },
-      {
-        hex: '#982d5d',
-        name: 'Jazzy Pink 4600',
       },
       {
         hex: '#e594b9',
         name: 'Shocking Pink 4626',
       },
       {
-        hex: '#ae577e',
-        name: 'Magenta 4628',
-      },
-      {
         hex: '#4e2f48',
         name: 'Bjørnebærsaft 4672',
-      },
-      {
-        hex: '#c6b1c5',
-        name: 'Lilac5023',
       },
       {
         hex: '#21233b',
@@ -217,14 +189,6 @@ const colorways: Colorway[] = [
         name: 'Jelly Bean Green 8236',
       },
       {
-        hex: '#a0b786',
-        name: 'Spring Green 8733',
-      },
-      {
-        hex: '#efd97b',
-        name: 'Lemon9004',
-      },
-      {
         hex: '#444a48',
         name: 'Urban Chic 9080',
       },
@@ -233,10 +197,121 @@ const colorways: Colorway[] = [
         name: 'Mørk Grønnmelert 9572',
       },
       {
+        hex: '#896333',
+        name: 'Vintage Gold 2152',
+      },
+      {
+        hex: '#4b3a35',
+        name: 'Brun Tweed 3085',
+      },
+      {
+        hex: '#97634c',
+        name: 'Mocha Mousse 3342',
+      },
+      {
+        hex: '#ebccc8',
+        name: 'Lotus 4202',
+      },
+      {
+        hex: '#b3a9c4',
+        name: 'Lavender 5223',
+      },
+      {
+        hex: '#a9bdd6',
+        name: 'Brunnera Blue 5812',
+      },
+      {
+        hex: '#05a48b',
+        name: 'Spectra Green 7526',
+      },
+      {
+        hex: '#c4dbc7',
+        name: 'Mint 7911',
+      },
+      {
+        hex: '#314e33',
+        name: 'Grønn Tweed 8085',
+      },
+      {
+        hex: '#658151',
+        name: 'Vineyard Green 8753',
+      },
+      {
+        hex: '#ede09c',
+        name: 'Lemonade 9602',
+      },
+      {
+        hex: '#e2d5c2',
+        name: 'Naturmelert 2641',
+      },
+      {
+        hex: '#7c3112',
+        name: 'Rusty 3554',
+      },
+      {
+        hex: '#6d2e79',
+        name: 'Plum 5045',
+      },
+      {
+        hex: '#28293c',
+        name: 'Marineblå Tweed 5585',
+      },
+      {
+        hex: '#164137',
+        name: 'Rainforest 7772',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'sandnesgarn.no',
+      href: 'https://www.sandnesgarn.no/peer-gynt-1865',
+      accessed: '2024-12-21',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#e8cc70',
+        name: 'Solgul 2016',
+      },
+      {
+        hex: '#f2d6c9',
+        name: 'Ballet Tutu 3509',
+      },
+      {
+        hex: '#eeb1ac',
+        name: 'Blossom 4213',
+      },
+      {
+        hex: '#e88c99',
+        name: 'Bubblegum Pink 4315',
+      },
+      {
+        hex: '#982d5d',
+        name: 'Jazzy Pink 4600',
+      },
+      {
+        hex: '#ae577e',
+        name: 'Magenta 4628',
+      },
+      {
+        hex: '#c6b1c5',
+        name: 'Lilac5023',
+      },
+      {
+        hex: '#a0b786',
+        name: 'Spring Green 8733',
+      },
+      {
+        hex: '#efd97b',
+        name: 'Lemon9004',
+      },
+      {
         hex: '#69593b',
         name: 'Dark Olive 9873',
       },
     ],
   },
 ];
+
 export default colorways;

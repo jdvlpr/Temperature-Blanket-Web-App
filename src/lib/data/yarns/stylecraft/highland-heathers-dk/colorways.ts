@@ -41,10 +41,6 @@ const colorways: Colorway[] = [
         name: 'Lichen 7228',
       },
       {
-        hex: '#a33238',
-        name: 'Hawthorn 7227',
-      },
-      {
         hex: '#1f446f',
         name: 'Firth 7226',
       },
@@ -103,6 +99,20 @@ const colorways: Colorway[] = [
       {
         hex: '#983228',
         name: 'Whisky 1303',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'stylecraft-yarns.co.uk',
+      href: 'https://www.stylecraft-yarns.co.uk/yarns/highland-heathers-dk',
+      accessed: '2026-04-09',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#a33238',
+        name: 'Hawthorn 7227',
       },
     ],
   },

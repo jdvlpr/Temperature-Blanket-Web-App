@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'spotlightstores.com',
-      href: 'https://www.spotlightstores.com/art-craft/yarn-needle-art/yarn/acrylic-yarn/semco-8-ply-stallion-100g-yarn/BP80254900-white',
+      href: 'https://www.spotlightstores.com/en-au/p/semco-8-ply-stallion-100g-yarn/BP80254900-white',
       accessed: '2026-01-02',
     },
     colors: [

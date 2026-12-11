@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/udon',
+      href: 'https://hobbii.com/products/hp-1006662-udon',
       accessed: '2024-11-30',
     },
     colors: [
@@ -67,4 +67,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

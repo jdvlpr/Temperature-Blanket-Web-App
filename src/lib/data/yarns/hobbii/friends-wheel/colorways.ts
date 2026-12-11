@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/friends-wheel',
+      href: 'https://hobbii.com/products/hp-1005684-friends-wheel',
       accessed: '2024-11-09',
     },
     colors: [
@@ -211,4 +211,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

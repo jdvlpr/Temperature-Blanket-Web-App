@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'bendigowoollenmills.com.au',
-      href: 'https://www.bendigowoollenmills.com.au/classic-8-ply',
+      href: 'https://bendigowoollenmills.com.au/products/classic-8-ply',
       accessed: '2025-02-08',
     },
     colors: [
@@ -251,4 +251,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

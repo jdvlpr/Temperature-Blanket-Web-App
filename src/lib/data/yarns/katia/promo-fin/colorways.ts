@@ -25,20 +25,12 @@ const colorways: Colorway[] = [
         name: '607 - Light Pistachio',
       },
       {
-        hex: '#dcc9a4',
-        name: '865 - Sand Yellow',
-      },
-      {
         hex: '#ebdaa8',
         name: '541 - Pastel Yellow',
       },
       {
         hex: '#d4c76d',
         name: '855 - Light Yellow',
-      },
-      {
-        hex: '#e1bea4',
-        name: '848 - Light Salmon',
       },
       {
         hex: '#f7cebf',
@@ -71,10 +63,6 @@ const colorways: Colorway[] = [
       {
         hex: '#8f6795',
         name: '585 - Light Lilac',
-      },
-      {
-        hex: '#625779',
-        name: '869 - Blue Lilac',
       },
       {
         hex: '#4c3227',
@@ -181,20 +169,8 @@ const colorways: Colorway[] = [
         name: '859 - Water Blue',
       },
       {
-        hex: '#a4afa7',
-        name: '867 - Reseda Green',
-      },
-      {
-        hex: '#a69e79',
-        name: '878 - Sage',
-      },
-      {
         hex: '#7d8c6d',
         name: '875 - Pale Green',
-      },
-      {
-        hex: '#50482a',
-        name: '612 - Medium Green',
       },
       {
         hex: '#1a2c25',
@@ -203,10 +179,6 @@ const colorways: Colorway[] = [
       {
         hex: '#275b69',
         name: '616 - Emerald',
-      },
-      {
-        hex: '#61a1b6',
-        name: '842 - Light Turquoise',
       },
       {
         hex: '#3e8c9e',
@@ -265,10 +237,6 @@ const colorways: Colorway[] = [
         name: '163 - Night Blue',
       },
       {
-        hex: '#6379b5',
-        name: '597 - Light Jeans',
-      },
-      {
         hex: '#8ea1c3',
         name: '609 - Light Blue',
       },
@@ -282,5 +250,48 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'katia.com',
+      href: 'https://www.katia.com/EN/yarns-autumn-winter-promofin-341.html',
+      accessed: '2025-01-08',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#dcc9a4',
+        name: '865 - Sand Yellow',
+      },
+      {
+        hex: '#e1bea4',
+        name: '848 - Light Salmon',
+      },
+      {
+        hex: '#625779',
+        name: '869 - Blue Lilac',
+      },
+      {
+        hex: '#a4afa7',
+        name: '867 - Reseda Green',
+      },
+      {
+        hex: '#a69e79',
+        name: '878 - Sage',
+      },
+      {
+        hex: '#50482a',
+        name: '612 - Medium Green',
+      },
+      {
+        hex: '#61a1b6',
+        name: '842 - Light Turquoise',
+      },
+      {
+        hex: '#6379b5',
+        name: '597 - Light Jeans',
+      },
+    ],
+  },
 ];
+
 export default colorways;

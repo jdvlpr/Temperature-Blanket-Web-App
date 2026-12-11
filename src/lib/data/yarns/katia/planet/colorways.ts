@@ -9,20 +9,8 @@ const colorways: Colorway[] = [
     },
     colors: [
       {
-        name: 'Light Turquoise',
-        hex: '#6dc5d9',
-      },
-      {
         name: 'Light Salmon',
         hex: '#b5795f',
-      },
-      {
-        name: 'Rust',
-        hex: '#ae3f2e',
-      },
-      {
-        name: 'Tomato Red',
-        hex: '#884133',
       },
       {
         name: 'Orange',
@@ -49,24 +37,8 @@ const colorways: Colorway[] = [
         hex: '#9b9135',
       },
       {
-        name: 'Light Green',
-        hex: '#5e7a27',
-      },
-      {
-        name: 'Pale Green',
-        hex: '#626f55',
-      },
-      {
-        name: 'Dark Green',
-        hex: '#5c5639',
-      },
-      {
         name: 'Bottle Green',
         hex: '#171f17',
-      },
-      {
-        name: 'Mint Green',
-        hex: '#667a63',
       },
       {
         name: 'Dark Violet',
@@ -75,10 +47,6 @@ const colorways: Colorway[] = [
       {
         name: 'Dark Lilac',
         hex: '#924678',
-      },
-      {
-        name: 'Mauve',
-        hex: '#c5a2c3',
       },
       {
         name: 'Dark Rose',
@@ -95,10 +63,6 @@ const colorways: Colorway[] = [
       {
         name: 'Rose',
         hex: '#ba6d83',
-      },
-      {
-        name: 'Dark Fuchsia',
-        hex: '#831947',
       },
       {
         name: 'Dark Maroon',
@@ -197,16 +161,62 @@ const colorways: Colorway[] = [
         hex: '#3c2418',
       },
       {
-        name: 'Medium Brown',
-        hex: '#a3663b',
-      },
-      {
         name: 'Camel',
         hex: '#bb8659',
       },
       {
         name: 'Clay Brown',
         hex: '#836146',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'katia.com',
+      href: 'https://www.katia.com/EN/yarns-autumn-winter-planet-552.html',
+      accessed: '2024-07-17',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        name: 'Light Turquoise',
+        hex: '#6dc5d9',
+      },
+      {
+        name: 'Rust',
+        hex: '#ae3f2e',
+      },
+      {
+        name: 'Tomato Red',
+        hex: '#884133',
+      },
+      {
+        name: 'Light Green',
+        hex: '#5e7a27',
+      },
+      {
+        name: 'Pale Green',
+        hex: '#626f55',
+      },
+      {
+        name: 'Dark Green',
+        hex: '#5c5639',
+      },
+      {
+        name: 'Mint Green',
+        hex: '#667a63',
+      },
+      {
+        name: 'Mauve',
+        hex: '#c5a2c3',
+      },
+      {
+        name: 'Dark Fuchsia',
+        hex: '#831947',
+      },
+      {
+        name: 'Medium Brown',
+        hex: '#a3663b',
       },
       {
         name: 'Bubble-gum',
@@ -215,4 +225,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

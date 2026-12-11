@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnart.info',
-      href: 'https://yarnart.info/en/product-category/elite/',
+      href: 'https://yarnart.info/en/products/winter-yarns/elite',
       accessed: '2026-01-21',
     },
     colors: [

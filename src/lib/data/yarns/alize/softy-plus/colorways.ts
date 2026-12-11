@@ -33,10 +33,6 @@ const colorways: Colorway[] = [
         name: '161',
       },
       {
-        hex: '#dcbbb7',
-        name: '340',
-      },
-      {
         hex: '#ddbdc2',
         name: '31',
       },
@@ -59,10 +55,6 @@ const colorways: Colorway[] = [
       {
         hex: '#bcd2d1',
         name: '15',
-      },
-      {
-        hex: '#7bb3b8',
-        name: '263',
       },
       {
         hex: '#546a8a',
@@ -117,16 +109,8 @@ const colorways: Colorway[] = [
         name: '620',
       },
       {
-        hex: '#b2a79b',
-        name: '72',
-      },
-      {
         hex: '#573628',
         name: '321',
-      },
-      {
-        hex: '#0a0a0a',
-        name: '1060',
       },
       {
         hex: '#cec6bd',
@@ -147,6 +131,32 @@ const colorways: Colorway[] = [
       {
         hex: '#7d233b',
         name: '107',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'alize.gen.tr',
+      href: 'https://alize.gen.tr/yumak/softy-plus',
+      accessed: '2026-04-10',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#dcbbb7',
+        name: '340',
+      },
+      {
+        hex: '#7bb3b8',
+        name: '263',
+      },
+      {
+        hex: '#b2a79b',
+        name: '72',
+      },
+      {
+        hex: '#0a0a0a',
+        name: '1060',
       },
     ],
   },

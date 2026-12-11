@@ -142,15 +142,11 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#c6cdca',
-        name: 'Light Gray Blue',
+        name: 'Light Grey Blue',
       },
       {
         hex: '#9aa3a0',
         name: 'Grey Green',
-      },
-      {
-        hex: '#c4dbda',
-        name: 'Aqua Blue',
       },
       {
         hex: '#b3c1b7',
@@ -190,5 +186,20 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-nepal',
+      accessed: '2024-01-13',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#c4dbda',
+        name: 'Aqua Blue',
+      },
+    ],
+  },
 ];
+
 export default colorways;

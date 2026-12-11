@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'knitsneedleswool.com.au',
       href: 'https://knitsneedleswool.com.au/shop/by-brand/filatura-di-crosa/zara-8-ply/',
       accessed: '2025-01-18',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -95,4 +96,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

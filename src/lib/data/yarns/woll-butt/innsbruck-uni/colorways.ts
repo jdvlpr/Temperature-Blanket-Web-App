@@ -29,10 +29,6 @@ const colorways: Colorway[] = [
         name: 'Braun',
       },
       {
-        hex: '#945c26',
-        name: 'Curry',
-      },
-      {
         hex: '#536453',
         name: 'Eukalyptus',
       },
@@ -89,10 +85,6 @@ const colorways: Colorway[] = [
         name: 'Pflaume',
       },
       {
-        hex: '#d9bdb0',
-        name: 'Puder',
-      },
-      {
         hex: '#a28d83',
         name: 'Rosenholz',
       },
@@ -111,6 +103,24 @@ const colorways: Colorway[] = [
       {
         hex: '#e6e2d7',
         name: 'Weiß',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'basteln-de.buttinette.com',
+      href: 'https://basteln-de.buttinette.com/shop/a/woll-butt-innsbruck-uni-10286',
+      accessed: '2025-11-13',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#945c26',
+        name: 'Curry',
+      },
+      {
+        hex: '#d9bdb0',
+        name: 'Puder',
       },
     ],
   },

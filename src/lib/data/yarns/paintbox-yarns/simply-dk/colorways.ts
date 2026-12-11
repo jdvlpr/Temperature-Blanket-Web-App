@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'lovecrafts.com',
-      href: 'https://www.lovecrafts.com/en-gb/p/paintbox-yarns-simply-dk',
+      href: 'https://www.lovecrafts.com/en-gb/products/paintbox-yarns-simply-dk',
       accessed: '2023-07-13',
     },
     colors: [
@@ -263,4 +263,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

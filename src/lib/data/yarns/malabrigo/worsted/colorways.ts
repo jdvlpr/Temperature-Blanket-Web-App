@@ -33,10 +33,6 @@ const colorways: Colorway[] = [
         name: 'Vermillion',
       },
       {
-        hex: '#a31a2c',
-        name: 'Bergamota',
-      },
-      {
         hex: '#973221',
         name: 'Glazed Carrot',
       },
@@ -46,7 +42,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#b74338',
-        name: 'Tiger Lilly',
+        name: 'Tiger Lily',
       },
       {
         hex: '#ae0044',
@@ -73,24 +69,8 @@ const colorways: Colorway[] = [
         name: 'Damask Rose',
       },
       {
-        hex: '#b25e84',
-        name: 'Cactus Flower',
-      },
-      {
-        hex: '#c9a858',
-        name: 'Pollen',
-      },
-      {
         hex: '#d79b23',
         name: 'Sauterne',
-      },
-      {
-        hex: '#ad6008',
-        name: 'Sunset',
-      },
-      {
-        hex: '#cd8e2e',
-        name: 'Cadmium',
       },
       {
         hex: '#a76f02',
@@ -282,5 +262,36 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'malabrigoyarn.com',
+      href: 'https://malabrigoyarn.com/yarns/worsted',
+      accessed: '2022-03-15',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#a31a2c',
+        name: 'Bergamota',
+      },
+      {
+        hex: '#b25e84',
+        name: 'Cactus Flower',
+      },
+      {
+        hex: '#c9a858',
+        name: 'Pollen',
+      },
+      {
+        hex: '#ad6008',
+        name: 'Sunset',
+      },
+      {
+        hex: '#cd8e2e',
+        name: 'Cadmium',
+      },
+    ],
+  },
 ];
+
 export default colorways;

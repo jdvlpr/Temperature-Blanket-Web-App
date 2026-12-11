@@ -29,14 +29,6 @@ const colorways: Colorway[] = [
         name: 'Light Beige',
       },
       {
-        hex: '#c69773',
-        name: 'Camel',
-      },
-      {
-        hex: '#9f7154',
-        name: 'Light Brown',
-      },
-      {
         hex: '#5b3f2d',
         name: 'Coffee',
       },
@@ -177,10 +169,6 @@ const colorways: Colorway[] = [
         name: 'Lemon',
       },
       {
-        hex: '#a28f2f',
-        name: 'Green Tea',
-      },
-      {
         hex: '#979560',
         name: 'Pistachio',
       },
@@ -194,5 +182,28 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-safran',
+      accessed: '2025-02-25',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#c69773',
+        name: 'Camel',
+      },
+      {
+        hex: '#9f7154',
+        name: 'Light Brown',
+      },
+      {
+        hex: '#a28f2f',
+        name: 'Green Tea',
+      },
+    ],
+  },
 ];
+
 export default colorways;

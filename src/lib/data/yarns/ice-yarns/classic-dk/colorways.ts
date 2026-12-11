@@ -3,8 +3,8 @@ import type { Colorway } from '#lib/types/yarn-types.js';
 const colorways: Colorway[] = [
   {
     source: {
-      name: 'iceyarns.net',
-      href: 'https://www.iceyarns.net/classic-dk',
+      name: 'yarn-paradise.com',
+      href: 'https://www.yarn-paradise.com/classic-dk',
       accessed: '2025-03-01',
     },
     colors: [
@@ -347,4 +347,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

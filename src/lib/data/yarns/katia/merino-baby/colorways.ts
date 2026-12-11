@@ -4,8 +4,8 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'katia.com',
-      href: 'https://www.katia.com/us/merino-baby-100-merino-wool-yarn-sport',
-      accessed: '2025-08-26',
+      href: 'https://www.katia.com/EN/yarns-autumn-winter-merinobaby-512.html',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -15,10 +15,6 @@ const colorways: Colorway[] = [
       {
         hex: '#1e191b',
         name: 'Black',
-      },
-      {
-        hex: '#ddcebb',
-        name: 'Cream',
       },
       {
         hex: '#f1b762',
@@ -61,10 +57,6 @@ const colorways: Colorway[] = [
         name: 'Orange',
       },
       {
-        hex: '#ea9225',
-        name: 'Mustard',
-      },
-      {
         hex: '#44638d',
         name: 'Night Blue',
       },
@@ -93,10 +85,6 @@ const colorways: Colorway[] = [
         name: 'Very Light Rose',
       },
       {
-        hex: '#e96762',
-        name: 'Salmon Range',
-      },
-      {
         hex: '#ca9aa5',
         name: 'Light Pink',
       },
@@ -115,10 +103,6 @@ const colorways: Colorway[] = [
       {
         hex: '#711221',
         name: 'Raspberry Red',
-      },
-      {
-        hex: '#869487',
-        name: 'Reseda Green',
       },
       {
         hex: '#a97958',
@@ -197,10 +181,6 @@ const colorways: Colorway[] = [
         name: 'Dark Stone Grey',
       },
       {
-        hex: '#404120',
-        name: 'Dark Khaki',
-      },
-      {
         hex: '#b293a3',
         name: 'Very Light Mauve',
       },
@@ -211,10 +191,6 @@ const colorways: Colorway[] = [
       {
         hex: '#8f96a8',
         name: 'Dusty Light Blue',
-      },
-      {
-        hex: '#eec9b8',
-        name: 'Peach',
       },
       {
         hex: '#6b5d3a',
@@ -240,7 +216,58 @@ const colorways: Colorway[] = [
         hex: '#786c89',
         name: 'Lavender',
       },
+      {
+        hex: '#8fa09f',
+        name: 'Pale Green',
+      },
+      {
+        hex: '#847360',
+        name: 'Light Mink',
+      },
+      {
+        hex: '#eae7db',
+        name: 'Ecru',
+      },
+      {
+        hex: '#a8ccd1',
+        name: 'Water Blue',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'katia.com',
+      href: 'https://www.katia.com/us/merino-baby-100-merino-wool-yarn-sport',
+      accessed: '2025-08-26',
+      unavailable: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#ddcebb',
+        name: 'Cream',
+      },
+      {
+        hex: '#ea9225',
+        name: 'Mustard',
+      },
+      {
+        hex: '#e96762',
+        name: 'Salmon Range',
+      },
+      {
+        hex: '#869487',
+        name: 'Reseda Green',
+      },
+      {
+        hex: '#404120',
+        name: 'Dark Khaki',
+      },
+      {
+        hex: '#eec9b8',
+        name: 'Peach',
+      },
     ],
   },
 ];
+
 export default colorways;

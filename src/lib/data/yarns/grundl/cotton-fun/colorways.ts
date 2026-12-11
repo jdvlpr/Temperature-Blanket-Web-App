@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'gruendl.com',
-      href: 'https://www.gruendl.com/cotton-fun/c762-18',
+      href: 'https://www.gruendl.com/products/cotton-fun',
       accessed: '2022-03-20',
     },
     colors: [
@@ -131,4 +131,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

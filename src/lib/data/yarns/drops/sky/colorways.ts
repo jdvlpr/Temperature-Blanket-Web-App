@@ -33,10 +33,6 @@ const colorways: Colorway[] = [
         name: 'Hazelnut',
       },
       {
-        hex: '#573732',
-        name: 'Hot Chocolate',
-      },
-      {
         hex: '#787c7f',
         name: 'Steel Grey',
       },
@@ -53,16 +49,8 @@ const colorways: Colorway[] = [
         name: 'Curry',
       },
       {
-        hex: '#a7383b',
-        name: 'Cranberry',
-      },
-      {
         hex: '#ec958b',
         name: 'Peach',
-      },
-      {
-        hex: '#e6bcb1',
-        name: 'Dusty Pink',
       },
       {
         hex: '#facfdb',
@@ -71,14 +59,6 @@ const colorways: Colorway[] = [
       {
         hex: '#e4d7e0',
         name: 'Sweet Orchid',
-      },
-      {
-        hex: '#c8a4a7',
-        name: 'Unicorn',
-      },
-      {
-        hex: '#8d2e58',
-        name: 'Cherry Sorbet',
       },
       {
         hex: '#6f7681',
@@ -105,10 +85,6 @@ const colorways: Colorway[] = [
         name: 'Light Jeans Blue',
       },
       {
-        hex: '#a8bfbc',
-        name: 'Aquamarine',
-      },
-      {
         hex: '#bed6b6',
         name: 'Pistachio Ice Cream',
       },
@@ -130,5 +106,40 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-sky',
+      accessed: '2025-04-14',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#573732',
+        name: 'Hot Chocolate',
+      },
+      {
+        hex: '#a7383b',
+        name: 'Cranberry',
+      },
+      {
+        hex: '#e6bcb1',
+        name: 'Dusty Pink',
+      },
+      {
+        hex: '#c8a4a7',
+        name: 'Unicorn',
+      },
+      {
+        hex: '#8d2e58',
+        name: 'Cherry Sorbet',
+      },
+      {
+        hex: '#a8bfbc',
+        name: 'Aquamarine',
+      },
+    ],
+  },
 ];
+
 export default colorways;

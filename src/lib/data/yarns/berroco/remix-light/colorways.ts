@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'berroco.com',
-      href: 'https://www.berroco.com/yarns/berroco-remix-light',
+      href: 'https://berroco.com/yarns/berroco-remix-light/',
       accessed: '2024-01-27',
     },
     colors: [
@@ -114,7 +114,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#a5723c',
-        name: 'Djion',
+        name: 'Dijon',
       },
       {
         hex: '#c0c8cb',
@@ -123,4 +123,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

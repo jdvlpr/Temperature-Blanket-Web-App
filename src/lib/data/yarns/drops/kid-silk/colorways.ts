@@ -181,10 +181,6 @@ const colorways: Colorway[] = [
         name: 'Navy Blue',
       },
       {
-        hex: '#9297a1',
-        name: 'Blue Wind',
-      },
-      {
         hex: '#294c8f',
         name: 'Cobalt Blue',
       },
@@ -262,5 +258,20 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-kid-silk',
+      accessed: '2025-08-20',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#9297a1',
+        name: 'Blue Wind',
+      },
+    ],
+  },
 ];
+
 export default colorways;

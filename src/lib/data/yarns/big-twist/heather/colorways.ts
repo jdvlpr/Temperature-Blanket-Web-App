@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'joann.com',
       href: 'https://www.joann.com/6oz-medium-weight-acrylic-380yd-heather-yarn-by-big-twist/zprd_17026873a.html',
       accessed: '2024-01-27',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -47,4 +48,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

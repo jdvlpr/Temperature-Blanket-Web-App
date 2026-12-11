@@ -4,8 +4,8 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'spotlightstores.com',
-      href: 'https://www.spotlightstores.com/nz/art-craft/yarn-needle-art/yarn/acrylic-yarn/4-seasons-marvel-8-ply-acrylic-yarn/BP80256541-1001-white',
-      accessed: '2025-04-14',
+      href: 'https://www.spotlightstores.com/en-nz/p/4-seasons-8-ply-flinders-cotton-50g-yarn/BP80367040-natural',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -70,7 +70,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#efede0',
-        name: 'Off White',
+        name: 'Offwhite',
       },
       {
         hex: '#6182bc',
@@ -103,4 +103,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

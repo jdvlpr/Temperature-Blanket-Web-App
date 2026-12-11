@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnspirations.com',
-      href: 'https://www.yarnspirations.com/red-heart-with-love-yarn/E400.html',
+      href: 'https://www.yarnspirations.com/products/red-heart-with-love-yarn',
       accessed: '2023-02-17',
     },
     colors: [
@@ -151,4 +151,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

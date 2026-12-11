@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/rainbow-cotton-8-8',
+      href: 'https://hobbii.com/products/hp-1001671-rainbow-cotton-8-8',
       accessed: '2022-03-20',
     },
     colors: [
@@ -511,4 +511,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

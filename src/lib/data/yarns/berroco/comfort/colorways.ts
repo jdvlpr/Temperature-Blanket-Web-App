@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'berroco.com',
-      href: 'https://www.berroco.com/yarns/berroco-comfort',
+      href: 'https://berroco.com/yarns/berroco-comfort/',
       accessed: '2023-03-03',
     },
     colors: [
@@ -65,10 +65,6 @@ const colorways: Colorway[] = [
         name: 'Liquorice',
       },
       {
-        hex: '#794050',
-        name: 'Lillet',
-      },
-      {
         hex: '#4b3339',
         name: 'Fig',
       },
@@ -83,10 +79,6 @@ const colorways: Colorway[] = [
       {
         hex: '#a9251f',
         name: 'Primary Red',
-      },
-      {
-        hex: '#db502c',
-        name: 'Persimmon',
       },
       {
         hex: '#d88052',
@@ -117,10 +109,6 @@ const colorways: Colorway[] = [
         name: 'Hummus',
       },
       {
-        hex: '#7f5641',
-        name: 'Falseberry Heather',
-      },
-      {
         hex: '#2b1e15',
         name: 'Coffeeberry Heather',
       },
@@ -143,10 +131,6 @@ const colorways: Colorway[] = [
       {
         hex: '#949d30',
         name: 'Seedling',
-      },
-      {
-        hex: '#ddae52',
-        name: 'Lidfors',
       },
       {
         hex: '#d99e34',
@@ -193,14 +177,6 @@ const colorways: Colorway[] = [
         name: 'Delft Blue',
       },
       {
-        hex: '#627ba7',
-        name: 'Sky',
-      },
-      {
-        hex: '#005b75',
-        name: 'Agean Sea',
-      },
-      {
         hex: '#00a6c7',
         name: 'Lagoon',
       },
@@ -235,10 +211,6 @@ const colorways: Colorway[] = [
       {
         hex: '#d77f9e',
         name: 'Rosebud',
-      },
-      {
-        hex: '#cb222e',
-        name: 'Candy Pink',
       },
       {
         hex: '#861e35',
@@ -282,5 +254,44 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'berroco.com',
+      href: 'https://www.berroco.com/yarns/berroco-comfort',
+      accessed: '2023-03-03',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#794050',
+        name: 'Lillet',
+      },
+      {
+        hex: '#db502c',
+        name: 'Persimmon',
+      },
+      {
+        hex: '#7f5641',
+        name: 'Falseberry Heather',
+      },
+      {
+        hex: '#ddae52',
+        name: 'Lidfors',
+      },
+      {
+        hex: '#627ba7',
+        name: 'Sky',
+      },
+      {
+        hex: '#005b75',
+        name: 'Agean Sea',
+      },
+      {
+        hex: '#cb222e',
+        name: 'Candy Pink',
+      },
+    ],
+  },
 ];
+
 export default colorways;

@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'sourceoffibre.com',
       href: 'https://sourceoffibre.com.au/products/clear-as-cotton-100g',
       accessed: '2025-01-12',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -95,4 +96,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/unicorn-solid',
+      href: 'https://hobbii.com/products/hp-1004439-unicorn-solid',
       accessed: '2024-01-06',
     },
     colors: [
@@ -119,4 +119,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

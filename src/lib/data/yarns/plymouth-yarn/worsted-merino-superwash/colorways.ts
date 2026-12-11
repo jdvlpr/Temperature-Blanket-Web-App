@@ -193,10 +193,6 @@ const colorways: Colorway[] = [
         name: 'White',
       },
       {
-        hex: '#665141',
-        name: 'Gravel',
-      },
-      {
         hex: '#2f3444',
         name: 'Slate Blue',
       },
@@ -253,10 +249,6 @@ const colorways: Colorway[] = [
         name: 'Peach Beach',
       },
       {
-        hex: '#d5b94b',
-        name: 'Lemon',
-      },
-      {
         hex: '#8f9091',
         name: 'Grey Pearl',
       },
@@ -294,5 +286,24 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'plymouthyarn.com',
+      href: 'https://www.plymouthyarn.com/yarn/worsted-merino-superwash-item-557',
+      accessed: '2023-01-09',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#665141',
+        name: 'Gravel',
+      },
+      {
+        hex: '#d5b94b',
+        name: 'Lemon',
+      },
+    ],
+  },
 ];
+
 export default colorways;

@@ -45,40 +45,20 @@ const colorways: Colorway[] = [
         hex: '#e9bc7c',
       },
       {
-        name: 'Mustard',
-        hex: '#c5954e',
-      },
-      {
         name: 'Rust',
         hex: '#c6705a',
-      },
-      {
-        name: 'Light Peach',
-        hex: '#ecc3b1',
       },
       {
         name: 'Pink Marshmallow',
         hex: '#f7e1db',
       },
       {
-        name: 'Light Pink',
-        hex: '#f4bdbd',
-      },
-      {
         name: 'Peony Pink',
         hex: '#e8a6b1',
       },
       {
-        name: 'Pink Flamingo',
-        hex: '#e76d8c',
-      },
-      {
         name: 'Red',
         hex: '#d73033',
-      },
-      {
-        name: 'Carmine',
-        hex: '#bc454d',
       },
       {
         name: 'Cerise',
@@ -146,5 +126,36 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-cotton-light',
+      accessed: '2024-01-04',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        name: 'Mustard',
+        hex: '#c5954e',
+      },
+      {
+        name: 'Light Peach',
+        hex: '#ecc3b1',
+      },
+      {
+        name: 'Light Pink',
+        hex: '#f4bdbd',
+      },
+      {
+        name: 'Pink Flamingo',
+        hex: '#e76d8c',
+      },
+      {
+        name: 'Carmine',
+        hex: '#bc454d',
+      },
+    ],
+  },
 ];
+
 export default colorways;

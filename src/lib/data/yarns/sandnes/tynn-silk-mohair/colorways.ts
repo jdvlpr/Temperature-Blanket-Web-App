@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'sandnes-garn.com',
       href: 'https://www.sandnes-garn.com/tynn-silk-mohair',
-      accessed: '2025-10-23',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -49,14 +49,6 @@ const colorways: Colorway[] = [
         name: 'Mandel 2511',
       },
       {
-        hex: '#633f21',
-        name: "Monk's Robe 2573",
-      },
-      {
-        hex: '#c9bcb0',
-        name: 'Greige Tweed 2600',
-      },
-      {
         hex: '#cbb9a3',
         name: 'Beigemelert 2650',
       },
@@ -67,10 +59,6 @@ const colorways: Colorway[] = [
       {
         hex: '#b8a38f',
         name: 'Light Beige 3021',
-      },
-      {
-        hex: '#a68977',
-        name: 'Lys Eikenøtt 3041',
       },
       {
         hex: '#402f27',
@@ -93,24 +81,12 @@ const colorways: Colorway[] = [
         name: 'Powder Pink 3511',
       },
       {
-        hex: '#a45c4a',
-        name: 'Lys Kobberbrun 3535',
-      },
-      {
         hex: '#4c4946',
         name: 'Bristol Black 3800',
       },
       {
-        hex: '#e26348',
-        name: 'Orange 3818',
-      },
-      {
         hex: '#473c3a',
         name: 'Mørk Sjokolade 3880',
-      },
-      {
-        hex: '#c94c48',
-        name: 'Poppy 4008',
       },
       {
         hex: '#c73032',
@@ -209,10 +185,6 @@ const colorways: Colorway[] = [
         name: 'Dyp Skoggrønn 8581',
       },
       {
-        hex: '#98b77c',
-        name: 'Spring Green 8733',
-      },
-      {
         hex: '#596a47',
         name: 'Vineyard Green 8753',
       },
@@ -239,6 +211,84 @@ const colorways: Colorway[] = [
       {
         hex: '#62573a',
         name: 'Dark Olive 9873',
+      },
+      {
+        hex: '#402d2a',
+        name: 'Chocolate Plum 3591',
+      },
+      {
+        hex: '#842f37',
+        name: 'Rustic Rose 4353',
+      },
+      {
+        hex: '#b3a9c4',
+        name: 'Lavender 5223',
+      },
+      {
+        hex: '#a9bdd6',
+        name: 'Brunnera Blue 5812',
+      },
+      {
+        hex: '#05a48b',
+        name: 'Spectra Green 7526',
+      },
+      {
+        hex: '#c4dbc7',
+        name: 'Mint Green 7911',
+      },
+      {
+        hex: '#ede09c',
+        name: 'Lemonade 9602',
+      },
+      {
+        hex: '#f1f0ee',
+        name: 'White 1001',
+      },
+      {
+        hex: '#875444',
+        name: 'Pecan Brown 3052',
+      },
+      {
+        hex: '#6d2e79',
+        name: 'Plum 5045',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'sandnes-garn.com',
+      href: 'https://www.sandnes-garn.com/tynn-silk-mohair',
+      accessed: '2025-10-23',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#633f21',
+        name: "Monk's Robe 2573",
+      },
+      {
+        hex: '#c9bcb0',
+        name: 'Greige Tweed 2600',
+      },
+      {
+        hex: '#a68977',
+        name: 'Lys Eikenøtt 3041',
+      },
+      {
+        hex: '#a45c4a',
+        name: 'Lys Kobberbrun 3535',
+      },
+      {
+        hex: '#e26348',
+        name: 'Orange 3818',
+      },
+      {
+        hex: '#c94c48',
+        name: 'Poppy 4008',
+      },
+      {
+        hex: '#98b77c',
+        name: 'Spring Green 8733',
       },
     ],
   },

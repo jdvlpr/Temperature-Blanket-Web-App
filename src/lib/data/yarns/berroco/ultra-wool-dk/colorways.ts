@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'berroco.com',
-      href: 'https://www.berroco.com/yarns/berroco-ultra-wool-dk',
+      href: 'https://berroco.com/yarns/berroco-ultra-wool-dk/',
       accessed: '2023-02-13',
     },
     colors: [
@@ -171,4 +171,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

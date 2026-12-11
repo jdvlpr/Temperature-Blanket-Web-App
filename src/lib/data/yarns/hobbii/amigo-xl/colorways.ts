@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/amigo-xl',
+      href: 'https://hobbii.com/products/hp-1003948-amigo-xl',
       accessed: '2025-01-18',
     },
     colors: [
@@ -255,4 +255,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

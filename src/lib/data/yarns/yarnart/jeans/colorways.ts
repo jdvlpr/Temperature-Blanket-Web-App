@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnart.info',
-      href: 'https://yarnart.info/en/jeans-01/',
+      href: 'https://yarnart.info/en/products/summer-yarns/jeans/01',
       accessed: '2024-01-19',
     },
     colors: [
@@ -267,4 +267,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

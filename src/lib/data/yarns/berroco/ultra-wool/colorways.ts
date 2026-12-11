@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'berroco.com',
-      href: 'https://www.berroco.com/yarns/berroco-ultra-wool',
+      href: 'https://berroco.com/yarns/berroco-ultra-wool/',
       accessed: '2023-02-13',
     },
     colors: [
@@ -55,10 +55,6 @@ const colorways: Colorway[] = [
       {
         hex: '#6c7174',
         name: 'Fog',
-      },
-      {
-        hex: '#40403a',
-        name: 'Granite',
       },
       {
         hex: '#1e1e20',
@@ -346,5 +342,20 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'berroco.com',
+      href: 'https://www.berroco.com/yarns/berroco-ultra-wool',
+      accessed: '2023-02-13',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#40403a',
+        name: 'Granite',
+      },
+    ],
+  },
 ];
+
 export default colorways;

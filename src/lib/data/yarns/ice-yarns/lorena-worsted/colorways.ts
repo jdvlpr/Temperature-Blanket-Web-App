@@ -3,8 +3,8 @@ import type { Colorway } from '#lib/types/yarn-types.js';
 const colorways: Colorway[] = [
   {
     source: {
-      name: 'iceyarns.net',
-      href: 'https://www.iceyarns.net/lorena-worsted',
+      name: 'yarn-paradise.com',
+      href: 'https://www.yarn-paradise.com/lorena-worsted',
       accessed: '2024-11-13',
     },
     colors: [
@@ -191,4 +191,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

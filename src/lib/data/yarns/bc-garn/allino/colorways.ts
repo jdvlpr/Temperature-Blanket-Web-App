@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'hobbii.com',
       href: 'https://hobbii.com/allino',
       accessed: '2024-03-21',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -139,4 +140,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

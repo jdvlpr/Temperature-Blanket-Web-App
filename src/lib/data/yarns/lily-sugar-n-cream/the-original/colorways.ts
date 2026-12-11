@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnspirations.com',
-      href: 'https://www.yarnspirations.com/lily-sugarn-cream-the-original-yarn/102001.html',
+      href: 'https://www.yarnspirations.com/products/lily-sugarn-cream-the-original-yarn',
       accessed: '2022-03-19',
     },
     colors: [
@@ -175,4 +175,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

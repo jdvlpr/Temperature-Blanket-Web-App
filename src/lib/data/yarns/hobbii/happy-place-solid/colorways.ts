@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/happy-place-solid',
+      href: 'https://hobbii.com/products/hp-1006267-happy-place-solid',
       accessed: '2023-10-08',
     },
     colors: [
@@ -187,4 +187,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

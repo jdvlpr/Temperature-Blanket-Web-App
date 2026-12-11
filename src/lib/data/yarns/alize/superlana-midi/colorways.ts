@@ -41,10 +41,6 @@ const colorways: Colorway[] = [
         name: '207',
       },
       {
-        hex: '#bb9377',
-        name: '502',
-      },
-      {
         hex: '#8c735f',
         name: '466',
       },
@@ -73,10 +69,6 @@ const colorways: Colorway[] = [
         name: '26',
       },
       {
-        hex: '#e5bcb2',
-        name: '523',
-      },
-      {
         hex: '#c09195',
         name: '161',
       },
@@ -89,28 +81,12 @@ const colorways: Colorway[] = [
         name: '28',
       },
       {
-        hex: '#baa7bb',
-        name: '505',
-      },
-      {
-        hex: '#c06184',
-        name: '178',
-      },
-      {
-        hex: '#c6477d',
-        name: '149',
-      },
-      {
         hex: '#d8ac50',
         name: '488',
       },
       {
         hex: '#b68331',
         name: '2',
-      },
-      {
-        hex: '#e1763f',
-        name: '225',
       },
       {
         hex: '#a64230',
@@ -157,10 +133,6 @@ const colorways: Colorway[] = [
         name: '480',
       },
       {
-        hex: '#8696b4',
-        name: '806',
-      },
-      {
         hex: '#4e586b',
         name: '203',
       },
@@ -185,16 +157,54 @@ const colorways: Colorway[] = [
         name: '805',
       },
       {
-        hex: '#787880',
-        name: '801',
-      },
-      {
         hex: '#87807b',
         name: '803',
       },
       {
         hex: '#414546',
         name: '800',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'alize.gen.tr',
+      href: 'https://alize.gen.tr/yumak/superlana-midi',
+      accessed: '2025-11-03',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#bb9377',
+        name: '502',
+      },
+      {
+        hex: '#e5bcb2',
+        name: '523',
+      },
+      {
+        hex: '#baa7bb',
+        name: '505',
+      },
+      {
+        hex: '#c06184',
+        name: '178',
+      },
+      {
+        hex: '#c6477d',
+        name: '149',
+      },
+      {
+        hex: '#e1763f',
+        name: '225',
+      },
+      {
+        hex: '#8696b4',
+        name: '806',
+      },
+      {
+        hex: '#787880',
+        name: '801',
       },
       {
         hex: '#764032',

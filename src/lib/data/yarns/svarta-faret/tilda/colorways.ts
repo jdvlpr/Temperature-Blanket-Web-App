@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'svartafaret.se',
       href: 'https://www.svartafaret.se/garn/bomullsgarn/tilda-bomull-och-akrylgarn-10000000304',
-      accessed: '2024-01-05',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -53,10 +53,6 @@ const colorways: Colorway[] = [
         name: 'Chocolate Brown',
       },
       {
-        hex: '#5c4641',
-        name: 'Coffee Brown',
-      },
-      {
         hex: '#73655f',
         name: 'Shifting Beaver Brown',
       },
@@ -75,10 +71,6 @@ const colorways: Colorway[] = [
       {
         hex: '#edd6ab',
         name: 'Lemon Cream Yellow',
-      },
-      {
-        hex: '#b09564',
-        name: 'Liquid Gold',
       },
       {
         hex: '#dbcca4',
@@ -121,10 +113,6 @@ const colorways: Colorway[] = [
         name: 'Cactus Green',
       },
       {
-        hex: '#5faeaf',
-        name: 'Mint Lagoon',
-      },
-      {
         hex: '#aed0d0',
         name: 'Fresh Mint',
       },
@@ -135,10 +123,6 @@ const colorways: Colorway[] = [
       {
         hex: '#6d8691',
         name: 'Powder Blue',
-      },
-      {
-        hex: '#1f3b72',
-        name: 'Midnight Blue',
       },
       {
         hex: '#2e6797',
@@ -165,16 +149,8 @@ const colorways: Colorway[] = [
         name: 'Bonnie Blue',
       },
       {
-        hex: '#4ba5bb',
-        name: 'Cyan Blue',
-      },
-      {
         hex: '#cadbe5',
         name: 'Soft Sky Blue',
-      },
-      {
-        hex: '#2f6392',
-        name: 'Skydiver Blue',
       },
       {
         hex: '#636776',
@@ -191,14 +167,6 @@ const colorways: Colorway[] = [
       {
         hex: '#d7c1d1',
         name: 'Dusty Violet',
-      },
-      {
-        hex: '#adb2c6',
-        name: 'Soft Lilac',
-      },
-      {
-        hex: '#a36a9e',
-        name: 'Dewberry Purple',
       },
       {
         hex: '#a689b1',
@@ -257,6 +225,104 @@ const colorways: Colorway[] = [
         name: 'Scarlet Red',
       },
       {
+        hex: '#e5c6b8',
+        name: 'Apricot Ice',
+      },
+      {
+        hex: '#d8a09c',
+        name: 'Peach Melba',
+      },
+      {
+        hex: '#f56f3d',
+        name: 'Cherry Tomato',
+      },
+      {
+        hex: '#e7b324',
+        name: 'Gold Digger',
+      },
+      {
+        hex: '#bfaf2d',
+        name: 'Lime Crime',
+      },
+      {
+        hex: '#3e4333',
+        name: 'Huntress Green',
+      },
+      {
+        hex: '#2c3427',
+        name: 'Pine Line',
+      },
+      {
+        hex: '#74d9d1',
+        name: 'Mermaid Turquoise',
+      },
+      {
+        hex: '#02505a',
+        name: 'Petrol Charge',
+      },
+      {
+        hex: '#492056',
+        name: 'Lunar Purple',
+      },
+      {
+        hex: '#dfbac2',
+        name: 'Pink Beachcomber',
+      },
+      {
+        hex: '#d7b16e',
+        name: 'Corduroy Mood',
+      },
+      {
+        hex: '#133974',
+        name: 'Ink Master',
+      },
+      {
+        hex: '#57283c',
+        name: 'Berry Famous',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'svartafaret.se',
+      href: 'https://www.svartafaret.se/garn/bomullsgarn/tilda-bomull-och-akrylgarn-10000000304',
+      accessed: '2024-01-05',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#5c4641',
+        name: 'Coffee Brown',
+      },
+      {
+        hex: '#b09564',
+        name: 'Liquid Gold',
+      },
+      {
+        hex: '#5faeaf',
+        name: 'Mint Lagoon',
+      },
+      {
+        hex: '#1f3b72',
+        name: 'Midnight Blue',
+      },
+      {
+        hex: '#4ba5bb',
+        name: 'Cyan Blue',
+      },
+      {
+        hex: '#2f6392',
+        name: 'Skydiver Blue',
+      },
+      {
+        hex: '#adb2c6',
+        name: 'Soft Lilac',
+      },
+      {
+        hex: '#a36a9e',
+        name: 'Dewberry Purple',
+      },
+      {
         hex: '#611d2f',
         name: 'Sangria Red',
       },
@@ -265,18 +331,11 @@ const colorways: Colorway[] = [
         name: 'Grenadine Red',
       },
       {
-        hex: '#e5c6b8',
-        name: 'Apricot Ice',
-      },
-      {
         hex: '#dbc5b5',
         name: 'Pale Peach',
-      },
-      {
-        hex: '#d8a09c',
-        name: 'Peach Melba',
       },
     ],
   },
 ];
+
 export default colorways;

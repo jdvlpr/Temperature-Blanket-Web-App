@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'sandnes-garn.com',
       href: 'https://www.sandnes-garn.se/line',
-      accessed: '2025-02-03',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -21,16 +21,8 @@ const colorways: Colorway[] = [
         name: '1099',
       },
       {
-        hex: '#e2ad6f',
-        name: '2113',
-      },
-      {
         hex: '#baa7a1',
         name: '2331',
-      },
-      {
-        hex: '#f15423',
-        name: '3009',
       },
       {
         hex: '#d4bfab',
@@ -73,20 +65,8 @@ const colorways: Colorway[] = [
         name: '4335',
       },
       {
-        hex: '#ce5f96',
-        name: '4626',
-      },
-      {
         hex: '#a97a8c',
         name: '4632',
-      },
-      {
-        hex: '#d9accf',
-        name: '5023',
-      },
-      {
-        hex: '#5f5f80',
-        name: '5252',
       },
       {
         hex: '#a9c3ce',
@@ -113,14 +93,6 @@ const colorways: Colorway[] = [
         name: '6531',
       },
       {
-        hex: '#83cbc5',
-        name: '7213',
-      },
-      {
-        hex: '#9db9b3',
-        name: '7720',
-      },
-      {
         hex: '#828876',
         name: '8521',
       },
@@ -133,12 +105,106 @@ const colorways: Colorway[] = [
         name: '8733',
       },
       {
-        hex: '#fae167',
-        name: '9004',
-      },
-      {
         hex: '#616b4b',
         name: '9062',
+      },
+      {
+        hex: '#4a4040',
+        name: '2581',
+      },
+      {
+        hex: '#f03941',
+        name: '4108',
+      },
+      {
+        hex: '#93484f',
+        name: '4353',
+      },
+      {
+        hex: '#f0a8bf',
+        name: '4813',
+      },
+      {
+        hex: '#cec4e0',
+        name: '5223',
+      },
+      {
+        hex: '#d2d5dc',
+        name: '5811',
+      },
+      {
+        hex: '#36416c',
+        name: '5863',
+      },
+      {
+        hex: '#d2e5df',
+        name: '7911',
+      },
+      {
+        hex: '#c1ca92',
+        name: '9523',
+      },
+      {
+        hex: '#848a40',
+        name: '9564',
+      },
+      {
+        hex: '#f1f0ee',
+        name: '1001',
+      },
+      {
+        hex: '#f4dea3',
+        name: '2112',
+      },
+      {
+        hex: '#562332',
+        name: '4372',
+      },
+      {
+        hex: '#1e233a',
+        name: '6073',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'sandnes-garn.com',
+      href: 'https://www.sandnes-garn.se/line',
+      accessed: '2025-02-03',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#e2ad6f',
+        name: '2113',
+      },
+      {
+        hex: '#f15423',
+        name: '3009',
+      },
+      {
+        hex: '#ce5f96',
+        name: '4626',
+      },
+      {
+        hex: '#d9accf',
+        name: '5023',
+      },
+      {
+        hex: '#5f5f80',
+        name: '5252',
+      },
+      {
+        hex: '#83cbc5',
+        name: '7213',
+      },
+      {
+        hex: '#9db9b3',
+        name: '7720',
+      },
+      {
+        hex: '#fae167',
+        name: '9004',
       },
       {
         hex: '#ada989',
@@ -151,4 +217,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnspirations.com',
-      href: 'https://www.yarnspirations.com/bernat-super-value-yarn/164053.html',
+      href: 'https://www.yarnspirations.com/products/bernat-super-value-yarn',
       accessed: '2022-03-17',
     },
     colors: [
@@ -211,4 +211,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

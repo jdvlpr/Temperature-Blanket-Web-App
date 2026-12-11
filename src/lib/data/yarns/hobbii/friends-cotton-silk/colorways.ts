@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/friends-cotton-silk',
+      href: 'https://hobbii.com/products/hp-1006152-friends-cotton-silk',
       accessed: '2024-02-04',
     },
     colors: [
@@ -103,4 +103,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -69,10 +69,6 @@ const colorways: Colorway[] = [
         name: '518',
       },
       {
-        hex: '#c07c86',
-        name: '638',
-      },
-      {
         hex: '#cd4e65',
         name: '33',
       },
@@ -81,20 +77,12 @@ const colorways: Colorway[] = [
         name: '676',
       },
       {
-        hex: '#c2537b',
-        name: '264',
-      },
-      {
         hex: '#f3006a',
         name: '149',
       },
       {
         hex: '#9e68a7',
         name: '43',
-      },
-      {
-        hex: '#b7619a',
-        name: '98',
       },
       {
         hex: '#592366',
@@ -117,10 +105,6 @@ const colorways: Colorway[] = [
         name: '513',
       },
       {
-        hex: '#2aa2c2',
-        name: '287',
-      },
-      {
         hex: '#0e6591',
         name: '16',
       },
@@ -135,10 +119,6 @@ const colorways: Colorway[] = [
       {
         hex: '#181b3d',
         name: '58',
-      },
-      {
-        hex: '#9abdbf',
-        name: '522',
       },
       {
         hex: '#599e85',
@@ -159,14 +139,6 @@ const colorways: Colorway[] = [
       {
         hex: '#363926',
         name: '29',
-      },
-      {
-        hex: '#22342c',
-        name: '426',
-      },
-      {
-        hex: '#008274',
-        name: '610',
       },
       {
         hex: '#2e676a',
@@ -229,20 +201,8 @@ const colorways: Colorway[] = [
         name: '493',
       },
       {
-        hex: '#7a6c64',
-        name: '827',
-      },
-      {
-        hex: '#cbc7c4',
-        name: '533',
-      },
-      {
         hex: '#9a9598',
         name: '200',
-      },
-      {
-        hex: '#686868',
-        name: '828',
       },
       {
         hex: '#57565c',
@@ -270,5 +230,56 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'alize.gen.tr',
+      href: 'https://alize.gen.tr/yumak/cotton-gold',
+      accessed: '2025-01-18',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#c07c86',
+        name: '638',
+      },
+      {
+        hex: '#c2537b',
+        name: '264',
+      },
+      {
+        hex: '#b7619a',
+        name: '98',
+      },
+      {
+        hex: '#2aa2c2',
+        name: '287',
+      },
+      {
+        hex: '#9abdbf',
+        name: '522',
+      },
+      {
+        hex: '#22342c',
+        name: '426',
+      },
+      {
+        hex: '#008274',
+        name: '610',
+      },
+      {
+        hex: '#7a6c64',
+        name: '827',
+      },
+      {
+        hex: '#cbc7c4',
+        name: '533',
+      },
+      {
+        hex: '#686868',
+        name: '828',
+      },
+    ],
+  },
 ];
+
 export default colorways;

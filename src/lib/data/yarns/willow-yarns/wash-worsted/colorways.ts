@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'willowyarns.com',
       href: 'https://www.willowyarns.com/willow-yarns-wash-worsted-yarn/',
       accessed: '2022-12-10',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -231,4 +232,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

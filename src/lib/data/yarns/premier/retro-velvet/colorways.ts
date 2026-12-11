@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'premieryarns.com',
       href: 'https://www.premieryarns.com/products/retrovelv',
       accessed: '2024-05-05',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -123,4 +124,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

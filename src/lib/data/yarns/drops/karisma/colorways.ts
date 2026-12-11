@@ -81,10 +81,6 @@ const colorways: Colorway[] = [
         hex: '#aa3945',
       },
       {
-        name: 'Maroon',
-        hex: '#7a3530',
-      },
-      {
         name: 'Old Rose',
         hex: '#a95557',
       },
@@ -95,10 +91,6 @@ const colorways: Colorway[] = [
       {
         name: 'Desert Rose',
         hex: '#e2c3b4',
-      },
-      {
-        name: 'Silver Pink',
-        hex: '#e0d1cd',
       },
       {
         name: 'Light Dusty Pink',
@@ -119,10 +111,6 @@ const colorways: Colorway[] = [
       {
         name: 'Dark Old Rose',
         hex: '#7b324b',
-      },
-      {
-        name: 'Grape',
-        hex: '#572d37',
       },
       {
         name: 'Dark Purple',
@@ -202,5 +190,28 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-karisma',
+      accessed: '2024-01-04',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        name: 'Maroon',
+        hex: '#7a3530',
+      },
+      {
+        name: 'Silver Pink',
+        hex: '#e0d1cd',
+      },
+      {
+        name: 'Grape',
+        hex: '#572d37',
+      },
+    ],
+  },
 ];
+
 export default colorways;

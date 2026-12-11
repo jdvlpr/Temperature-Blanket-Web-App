@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/embroidery-yarn-1007086',
+      href: 'https://hobbii.com/products/hp-1007086-embroidery-yarn-1007086',
       accessed: '2025-05-18',
     },
     colors: [
@@ -411,4 +411,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

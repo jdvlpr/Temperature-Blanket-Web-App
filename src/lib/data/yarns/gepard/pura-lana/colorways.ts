@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'gepardgarn.dk',
       href: 'https://gepardgarn.dk/garn-10/gepard-garn-23/gepard-pura-lana-171.html',
-      accessed: '2024-08-28',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -156,7 +156,40 @@ const colorways: Colorway[] = [
         name: '146 Cafe Latte',
         hex: '#685f59',
       },
+      {
+        hex: '#430c12',
+        name: '350',
+      },
+      {
+        hex: '#1d131b',
+        name: '496',
+      },
+      {
+        hex: '#7c7d93',
+        name: '615',
+      },
+      {
+        hex: '#770460',
+        name: '634',
+      },
+      {
+        hex: '#646420',
+        name: '825',
+      },
+      {
+        hex: '#bdab97',
+        name: '141',
+      },
+      {
+        hex: '#9e8572',
+        name: '144',
+      },
+      {
+        hex: '#af0706',
+        name: '329 Klar Rød',
+      },
     ],
   },
 ];
+
 export default colorways;

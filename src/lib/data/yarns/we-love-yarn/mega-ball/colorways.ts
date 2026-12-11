@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/mega-ball-we-love-yarn',
+      href: 'https://hobbii.com/products/hp-1002107-mega-ball-we-love-yarn',
       accessed: '2023-01-16',
     },
     colors: [
@@ -171,4 +171,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

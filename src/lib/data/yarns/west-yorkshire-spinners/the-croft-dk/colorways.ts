@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'wyspinners.com',
-      href: 'https://www.wyspinners.com/the-croft-dk-yarn',
+      href: 'https://wyspinners.com/products/the-croft-dk-yarn',
       accessed: '2024-11-30',
     },
     colors: [
@@ -111,4 +111,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -25,10 +25,6 @@ const colorways: Colorway[] = [
         name: '270 Cinza',
       },
       {
-        hex: '#b9b3a6',
-        name: '300 Caqui',
-      },
-      {
         hex: '#cdc0ad',
         name: '305 Nude',
       },
@@ -131,6 +127,20 @@ const colorways: Colorway[] = [
       {
         hex: '#aa9780',
         name: '1110 Bege',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'euroroma.com.br',
+      href: 'https://euroroma.com.br/pt-br/produtos/ecoamigurumi',
+      accessed: '2025-12-23',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#b9b3a6',
+        name: '300 Caqui',
       },
     ],
   },

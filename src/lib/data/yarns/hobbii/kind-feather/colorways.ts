@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/kind-feather',
+      href: 'https://hobbii.com/products/hp-1004941-kind-feather',
       accessed: '2023-12-06',
     },
     colors: [
@@ -131,4 +131,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

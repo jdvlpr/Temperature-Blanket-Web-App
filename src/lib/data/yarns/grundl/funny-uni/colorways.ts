@@ -4,8 +4,8 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'gruendl.com',
-      href: 'https://www.gruendl.com/funny-uni/c3442-30',
-      accessed: '2025-01-13',
+      href: 'https://www.gruendl.com/products/funny-uni',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -108,7 +108,12 @@ const colorways: Colorway[] = [
         hex: '#c3b0ac',
         name: 'Hellbraun',
       },
+      {
+        hex: '#ce8a30',
+        name: 'Senf',
+      },
     ],
   },
 ];
+
 export default colorways;

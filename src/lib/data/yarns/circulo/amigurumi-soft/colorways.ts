@@ -121,10 +121,6 @@ const colorways: Colorway[] = [
         name: '6274 - Choque',
       },
       {
-        hex: '#b81542',
-        name: '3334 - Tulipa',
-      },
-      {
         hex: '#d45c71',
         name: '3048 - Flamingo',
       },
@@ -209,10 +205,6 @@ const colorways: Colorway[] = [
         name: '5078 - Paraíso',
       },
       {
-        hex: '#114b52',
-        name: '5994 - Folclore',
-      },
-      {
         hex: '#718669',
         name: '5072 - Mirante',
       },
@@ -258,5 +250,24 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'circulo.com',
+      href: 'https://www.circulo.com.br/produtos/amigurumi/amigurumi-soft',
+      accessed: '2025-07-15',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#b81542',
+        name: '3334 - Tulipa',
+      },
+      {
+        hex: '#114b52',
+        name: '5994 - Folclore',
+      },
+    ],
+  },
 ];
+
 export default colorways;

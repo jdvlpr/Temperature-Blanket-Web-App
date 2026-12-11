@@ -5,7 +5,7 @@ const colorways: Colorway[] = [
     source: {
       name: 'svartafaret.se',
       href: 'https://www.svartafaret.se/ulrika-ullgarn-10000000323',
-      accessed: '2024-01-13',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -45,20 +45,12 @@ const colorways: Colorway[] = [
         name: 'Pale Almond',
       },
       {
-        hex: '#6a402d',
-        name: 'Cinnamon Brown',
-      },
-      {
         hex: '#885444',
         name: 'Caramel Brown',
       },
       {
         hex: '#261f21',
         name: 'Shifting Brown Stone',
-      },
-      {
-        hex: '#a68351',
-        name: 'Brown Mustard',
       },
       {
         hex: '#613031',
@@ -137,10 +129,6 @@ const colorways: Colorway[] = [
         name: 'Indigo Blue',
       },
       {
-        hex: '#7b97a6',
-        name: 'Blue Glow',
-      },
-      {
         hex: '#3c4f5b',
         name: 'Storm Blue',
       },
@@ -177,10 +165,6 @@ const colorways: Colorway[] = [
         name: 'Shifting Pink',
       },
       {
-        hex: '#756b71',
-        name: 'Woodrose',
-      },
-      {
         hex: '#6a323d',
         name: 'Holly Berry Pink',
       },
@@ -204,7 +188,58 @@ const colorways: Colorway[] = [
         hex: '#641b2d',
         name: 'Rio Red',
       },
+      {
+        hex: '#e37461',
+        name: 'Clementine Glow',
+      },
+      {
+        hex: '#f8dd33',
+        name: 'Pollen Play',
+      },
+      {
+        hex: '#4d7db4',
+        name: 'Blue Bayou',
+      },
+      {
+        hex: '#f0b5b5',
+        name: 'Peachy Keen',
+      },
+      {
+        hex: '#f5e8a1',
+        name: 'Sunshine State',
+      },
+      {
+        hex: '#655798',
+        name: 'Spellbound',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'svartafaret.se',
+      href: 'https://www.svartafaret.se/ulrika-ullgarn-10000000323',
+      accessed: '2024-01-13',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#6a402d',
+        name: 'Cinnamon Brown',
+      },
+      {
+        hex: '#a68351',
+        name: 'Brown Mustard',
+      },
+      {
+        hex: '#7b97a6',
+        name: 'Blue Glow',
+      },
+      {
+        hex: '#756b71',
+        name: 'Woodrose',
+      },
     ],
   },
 ];
+
 export default colorways;

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/tweed-dreams',
+      href: 'https://hobbii.com/products/hp-1004062-tweed-dreams',
       accessed: '2024-01-25',
     },
     colors: [
@@ -135,4 +135,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

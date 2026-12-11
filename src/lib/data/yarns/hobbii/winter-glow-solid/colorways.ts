@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/winter-glow-solid',
+      href: 'https://hobbii.com/products/hp-1004650-winter-glow-solid',
       accessed: '2024-11-09',
     },
     colors: [
@@ -167,4 +167,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'yarnspirations.com',
-      href: 'https://www.yarnspirations.com/red-heart-super-saver-yarn/E300.html',
+      href: 'https://www.yarnspirations.com/products/red-heart-super-saver-yarn',
       accessed: '2022-03-07',
     },
     colors: [
@@ -271,4 +271,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

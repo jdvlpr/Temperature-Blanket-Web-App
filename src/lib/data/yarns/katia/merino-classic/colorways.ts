@@ -169,10 +169,6 @@ const colorways: Colorway[] = [
         hex: '#bebc40',
       },
       {
-        name: 'Neon Green',
-        hex: '#559032',
-      },
-      {
         name: 'Green',
         hex: '#71792c',
       },
@@ -266,5 +262,20 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'katia.com',
+      href: 'https://www.katia.com/EN/yarns-autumn-winter-merinoclassic-793.html',
+      accessed: '2024-07-10',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        name: 'Neon Green',
+        hex: '#559032',
+      },
+    ],
+  },
 ];
+
 export default colorways;

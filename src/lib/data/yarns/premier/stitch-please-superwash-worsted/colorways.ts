@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'premieryarns.com',
       href: 'https://www.premieryarns.com/collections/stitch-please/products/spworswash?variant=33235302940754',
       accessed: '2022-03-21',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -299,4 +300,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

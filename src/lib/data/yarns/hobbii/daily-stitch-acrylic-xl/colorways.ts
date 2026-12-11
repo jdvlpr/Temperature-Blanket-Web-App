@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/daily-stitch-acrylic-xl',
+      href: 'https://hobbii.com/products/hp-1007480-daily-stitch-acrylic-xl',
       accessed: '2025-01-24',
     },
     colors: [
@@ -143,4 +143,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

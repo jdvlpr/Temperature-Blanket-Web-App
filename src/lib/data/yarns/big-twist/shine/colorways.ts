@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'joann.com',
       href: 'https://www.joann.com/6oz-light-weight-acrylic-219yd-shine-by-big-twist/18734277.html',
       accessed: '2024-01-18',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -59,4 +60,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

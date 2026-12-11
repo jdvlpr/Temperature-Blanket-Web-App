@@ -33,10 +33,6 @@ const colorways: Colorway[] = [
         name: 'Dark Grey',
       },
       {
-        hex: '#866650',
-        name: 'Light Brown',
-      },
-      {
         hex: '#af9a88',
         name: 'Nougat',
       },
@@ -61,16 +57,8 @@ const colorways: Colorway[] = [
         name: 'Rust',
       },
       {
-        hex: '#e46864',
-        name: 'Coral',
-      },
-      {
         hex: '#b81a26',
         name: 'Red',
-      },
-      {
-        hex: '#83262e',
-        name: 'Tomato',
       },
       {
         hex: '#752a24',
@@ -91,18 +79,6 @@ const colorways: Colorway[] = [
       {
         hex: '#98575d',
         name: 'Dark Blush',
-      },
-      {
-        hex: '#b34c62',
-        name: 'Dark Pink',
-      },
-      {
-        hex: '#da9fad',
-        name: 'Medium Pink',
-      },
-      {
-        hex: '#e4b2b2',
-        name: 'Light Pink',
       },
       {
         hex: '#dfc2c4',
@@ -129,10 +105,6 @@ const colorways: Colorway[] = [
         name: 'Dark Purple',
       },
       {
-        hex: '#614554',
-        name: 'Burgundy',
-      },
-      {
         hex: '#989da3',
         name: 'Fog',
       },
@@ -145,10 +117,6 @@ const colorways: Colorway[] = [
         name: 'Blue',
       },
       {
-        hex: '#494a68',
-        name: 'Captain Blue',
-      },
-      {
         hex: '#393e5a',
         name: 'Navy Blue',
       },
@@ -159,14 +127,6 @@ const colorways: Colorway[] = [
       {
         hex: '#2e4e55',
         name: 'Petrol',
-      },
-      {
-        hex: '#556f78',
-        name: 'Medium Petrol',
-      },
-      {
-        hex: '#0a96a5',
-        name: 'Dark Turquoise',
       },
       {
         hex: '#a0c9c5',
@@ -183,10 +143,6 @@ const colorways: Colorway[] = [
       {
         hex: '#c0b855',
         name: 'Bright Lime',
-      },
-      {
-        hex: '#ddca81',
-        name: 'Lemon Pie',
       },
       {
         hex: '#bca13a',
@@ -214,5 +170,60 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-alpaca',
+      accessed: '2022-03-20',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#866650',
+        name: 'Light Brown',
+      },
+      {
+        hex: '#e46864',
+        name: 'Coral',
+      },
+      {
+        hex: '#83262e',
+        name: 'Tomato',
+      },
+      {
+        hex: '#b34c62',
+        name: 'Dark Pink',
+      },
+      {
+        hex: '#da9fad',
+        name: 'Medium Pink',
+      },
+      {
+        hex: '#e4b2b2',
+        name: 'Light Pink',
+      },
+      {
+        hex: '#614554',
+        name: 'Burgundy',
+      },
+      {
+        hex: '#494a68',
+        name: 'Captain Blue',
+      },
+      {
+        hex: '#556f78',
+        name: 'Medium Petrol',
+      },
+      {
+        hex: '#0a96a5',
+        name: 'Dark Turquoise',
+      },
+      {
+        hex: '#ddca81',
+        name: 'Lemon Pie',
+      },
+    ],
+  },
 ];
+
 export default colorways;

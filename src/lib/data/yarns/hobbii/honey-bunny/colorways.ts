@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'hobbii.com',
-      href: 'https://hobbii.com/honey-bunny',
+      href: 'https://hobbii.com/products/hp-1005670-honey-bunny',
       accessed: '2023-12-31',
     },
     colors: [
@@ -155,4 +155,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

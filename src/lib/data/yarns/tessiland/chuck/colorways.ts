@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'tessiland.com',
-      href: 'https://www.tessiland.com/en/brand/7-chuck',
+      href: 'https://www.tessiland.com/en/top-quality-acrylic/20000-chuck-acrylic-microfiber-100g-ball.html',
       accessed: '2025-01-24',
     },
     colors: [
@@ -183,4 +183,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

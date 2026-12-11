@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'joann.com',
       href: 'https://www.joann.com/big-twist-value-worsted-yarn/16800518.html',
       accessed: '2024-01-05',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -263,4 +264,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

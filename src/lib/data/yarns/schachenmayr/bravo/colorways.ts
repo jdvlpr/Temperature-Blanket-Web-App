@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'schachenmayr.com',
       href: 'https://schachenmayr.com/en/Schachenmayr-Bravo-50g-Anthrazit-Tweed/9801211-08375',
       accessed: '2023-12-30',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -403,4 +404,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

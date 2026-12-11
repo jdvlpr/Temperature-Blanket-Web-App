@@ -206,7 +206,7 @@ const colorways: Colorway[] = [
       },
       {
         hex: '#793c6c',
-        name: 'Ultra Violet',
+        name: 'Ultraviolet',
       },
       {
         hex: '#785c8f',
@@ -463,4 +463,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

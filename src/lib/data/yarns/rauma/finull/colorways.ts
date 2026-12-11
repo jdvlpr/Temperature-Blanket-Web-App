@@ -6,6 +6,7 @@ const colorways: Colorway[] = [
       name: 'raumagarn.no',
       href: 'https://www.raumagarn.no/produkt/garn/finull',
       accessed: '2024-08-21',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
@@ -559,4 +560,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

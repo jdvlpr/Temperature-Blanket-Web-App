@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'tuftingeurope.com',
-      href: 'https://tuftingeurope.com/product-categorie/yarn/',
+      href: 'https://tuftingeurope.com/product-categorie/yarn/wool-tufting-yarn/',
       accessed: '2025-03-20',
     },
     colors: [
@@ -223,4 +223,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'herrschners.com',
-      href: 'https://www.herrschners.com/herrschners-worsted-8-yarn/',
+      href: 'https://herrschners.com/herrschners-worsted-8-yarn/',
       accessed: '2022-07-27',
     },
     colors: [
@@ -363,4 +363,5 @@ const colorways: Colorway[] = [
     ],
   },
 ];
+
 export default colorways;

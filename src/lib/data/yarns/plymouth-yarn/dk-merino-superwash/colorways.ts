@@ -113,14 +113,6 @@ const colorways: Colorway[] = [
         name: 'Cobalt',
       },
       {
-        hex: '#4d5b88',
-        name: 'Larkspur',
-      },
-      {
-        hex: '#f1c40b',
-        name: 'Lemonade',
-      },
-      {
         hex: '#825f49',
         name: 'Straw',
       },
@@ -131,10 +123,6 @@ const colorways: Colorway[] = [
       {
         hex: '#293448',
         name: 'Denim Heather',
-      },
-      {
-        hex: '#30261b',
-        name: 'Bark Heather',
       },
       {
         hex: '#435964',
@@ -186,5 +174,28 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'plymouthyarn.com',
+      href: 'https://www.plymouthyarn.com/yarn/dk-merino-superwash-item-563',
+      accessed: '2023-01-09',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#4d5b88',
+        name: 'Larkspur',
+      },
+      {
+        hex: '#f1c40b',
+        name: 'Lemonade',
+      },
+      {
+        hex: '#30261b',
+        name: 'Bark Heather',
+      },
+    ],
+  },
 ];
+
 export default colorways;

@@ -25,14 +25,6 @@ const colorways: Colorway[] = [
         name: 'Water Pebbles',
       },
       {
-        hex: '#8d9191',
-        name: 'Medium Grey',
-      },
-      {
-        hex: '#5a5d5c',
-        name: 'Grey',
-      },
-      {
         hex: '#f2d494',
         name: 'Vanilla',
       },
@@ -53,14 +45,6 @@ const colorways: Colorway[] = [
         name: 'Powder Pink',
       },
       {
-        hex: '#82214a',
-        name: 'Bordeaux',
-      },
-      {
-        hex: '#dc9cb3',
-        name: 'Lilac',
-      },
-      {
         hex: '#a07d9b',
         name: 'Lavender',
       },
@@ -75,10 +59,6 @@ const colorways: Colorway[] = [
       {
         hex: '#272f4e',
         name: 'Navy',
-      },
-      {
-        hex: '#00a1cc',
-        name: 'Turquoise',
       },
       {
         hex: '#0f7682',
@@ -106,5 +86,36 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-cotton-merino',
+      accessed: '2022-03-21',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#8d9191',
+        name: 'Medium Grey',
+      },
+      {
+        hex: '#5a5d5c',
+        name: 'Grey',
+      },
+      {
+        hex: '#82214a',
+        name: 'Bordeaux',
+      },
+      {
+        hex: '#dc9cb3',
+        name: 'Lilac',
+      },
+      {
+        hex: '#00a1cc',
+        name: 'Turquoise',
+      },
+    ],
+  },
 ];
+
 export default colorways;

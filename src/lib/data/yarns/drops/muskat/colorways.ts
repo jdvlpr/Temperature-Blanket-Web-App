@@ -45,18 +45,6 @@ const colorways: Colorway[] = [
         name: 'Vanilla Yellow',
       },
       {
-        hex: '#e9bd62',
-        name: 'Sunflower',
-      },
-      {
-        hex: '#d7a45c',
-        name: 'Mustard',
-      },
-      {
-        hex: '#e97c2c',
-        name: 'Light Orange',
-      },
-      {
         hex: '#cf5311',
         name: 'Dark Orange',
       },
@@ -77,16 +65,8 @@ const colorways: Colorway[] = [
         name: 'Pink Panther',
       },
       {
-        hex: '#ed929d',
-        name: 'Desert Rose',
-      },
-      {
         hex: '#f1b9be',
         name: 'Powder Pink',
-      },
-      {
-        hex: '#fccfc4',
-        name: 'Light Peach',
       },
       {
         hex: '#e2bdb0',
@@ -109,10 +89,6 @@ const colorways: Colorway[] = [
         name: 'Silver Orchid',
       },
       {
-        hex: '#bc9fac',
-        name: 'Sweet Orchid',
-      },
-      {
         hex: '#ab789e',
         name: 'Lilac',
       },
@@ -123,10 +99,6 @@ const colorways: Colorway[] = [
       {
         hex: '#232736',
         name: 'Navy Blue',
-      },
-      {
-        hex: '#646a87',
-        name: 'Storm Blue',
       },
       {
         hex: '#4d6679',
@@ -190,5 +162,44 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'garnstudio.com',
+      href: 'https://www.garnstudio.com/yarn.php?show=drops-muskat',
+      accessed: '2023-01-22',
+      notListed: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#e9bd62',
+        name: 'Sunflower',
+      },
+      {
+        hex: '#d7a45c',
+        name: 'Mustard',
+      },
+      {
+        hex: '#e97c2c',
+        name: 'Light Orange',
+      },
+      {
+        hex: '#ed929d',
+        name: 'Desert Rose',
+      },
+      {
+        hex: '#fccfc4',
+        name: 'Light Peach',
+      },
+      {
+        hex: '#bc9fac',
+        name: 'Sweet Orchid',
+      },
+      {
+        hex: '#646a87',
+        name: 'Storm Blue',
+      },
+    ],
+  },
 ];
+
 export default colorways;

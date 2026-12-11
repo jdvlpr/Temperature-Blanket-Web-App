@@ -4,8 +4,8 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'bendigowoollenmills.com.au',
-      href: 'https://www.bendigowoollenmills.com.au/cotton-10-ply',
-      accessed: '2026-01-02',
+      href: 'https://bendigowoollenmills.com.au/products/cotton-10-ply',
+      accessed: '2026-12-11',
     },
     colors: [
       {
@@ -29,32 +29,8 @@ const colorways: Colorway[] = [
         name: 'Daffodil',
       },
       {
-        hex: '#d5d078',
-        name: 'Sunray',
-      },
-      {
-        hex: '#e1d182',
-        name: 'Honeycomb',
-      },
-      {
-        hex: '#d1b643',
-        name: 'Jonquil',
-      },
-      {
         hex: '#cfa24a',
         name: 'Golden Glow',
-      },
-      {
-        hex: '#d7a27f',
-        name: 'Mandarin',
-      },
-      {
-        hex: '#b47060',
-        name: 'Peach',
-      },
-      {
-        hex: '#b96755',
-        name: 'Melon',
       },
       {
         hex: '#521d23',
@@ -117,10 +93,6 @@ const colorways: Colorway[] = [
         name: 'Iced Matcha',
       },
       {
-        hex: '#96c091',
-        name: 'Green Tea',
-      },
-      {
         hex: '#b0cfb8',
         name: 'Pastel Lime',
       },
@@ -133,16 +105,70 @@ const colorways: Colorway[] = [
         name: 'Glacier',
       },
       {
-        hex: '#736b79',
-        name: 'Grey Wisp',
-      },
-      {
         hex: '#1e283e',
         name: 'French Navy',
       },
       {
         hex: '#242224',
         name: 'Noir',
+      },
+      {
+        hex: '#d0553c',
+        name: 'Tangelo',
+      },
+      {
+        hex: '#c79a82',
+        name: 'Quicksand',
+      },
+      {
+        hex: '#b1b8cf',
+        name: 'Lavender Blue',
+      },
+      {
+        hex: '#7ea49b',
+        name: 'Duck Egg',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'bendigowoollenmills.com.au',
+      href: 'https://www.bendigowoollenmills.com.au/cotton-10-ply',
+      accessed: '2026-01-02',
+      unavailable: '2026-12-11',
+    },
+    colors: [
+      {
+        hex: '#d5d078',
+        name: 'Sunray',
+      },
+      {
+        hex: '#e1d182',
+        name: 'Honeycomb',
+      },
+      {
+        hex: '#d1b643',
+        name: 'Jonquil',
+      },
+      {
+        hex: '#d7a27f',
+        name: 'Mandarin',
+      },
+      {
+        hex: '#b47060',
+        name: 'Peach',
+      },
+      {
+        hex: '#b96755',
+        name: 'Melon',
+      },
+      {
+        hex: '#96c091',
+        name: 'Green Tea',
+      },
+      {
+        hex: '#736b79',
+        name: 'Grey Wisp',
       },
     ],
   },

@@ -4,7 +4,7 @@ const colorways: Colorway[] = [
   {
     source: {
       name: 'lovecrafts.com',
-      href: 'https://www.lovecrafts.com/en-gb/p/paintbox-yarns-cotton-aran',
+      href: 'https://www.lovecrafts.com/en-gb/products/paintbox-yarns-cotton-aran',
       accessed: '2026-01-29',
     },
     colors: [
