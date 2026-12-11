@@ -97,6 +97,10 @@ export interface Colorway {
      * then this is a YYYY-MM-DD date when the href stopped working
      */
     unavailable?: TISO8601DateString;
+    /** The page still works but no longer lists these colorways (they were
+     * moved here from the yarn's other group with the same href): a YYYY-MM-DD
+     * date when they were found missing */
+    notListed?: TISO8601DateString;
   };
   colors: Color[];
 }
@@ -146,6 +150,9 @@ export interface Color {
   affiliate_variant_href?: string | null;
   unavailable?: boolean;
   unavailableDate?: TISO8601DateString;
+  /** No longer on the shop's page, though the page works */
+  notListed?: boolean;
+  notListedDate?: TISO8601DateString;
   //* Id used for draggable sorting */
   id?: number;
   locked?: boolean;

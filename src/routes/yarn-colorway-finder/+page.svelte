@@ -141,7 +141,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ...(yarnColorwayFinderState.hideUnavailable
       ? [
           {
-            label: 'Hide unavailable links',
+            label: 'Hide unavailable or unlisted',
             remove: () => (yarnColorwayFinderState.hideUnavailable = false),
           },
         ]
@@ -176,7 +176,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : []),
     {
       kind: 'toggle',
-      label: 'Hide unavailable links',
+      label: 'Hide unavailable or unlisted',
       icon: Link2OffIcon,
       checked: yarnColorwayFinderState.hideUnavailable,
       onchange: (checked) =>
@@ -452,7 +452,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         (!selectedYarnId || colorway.yarnId === selectedYarnId) &&
         (!selectedYarnWeightId ||
           colorway.yarnWeightId === selectedYarnWeightId) &&
-        (!hideUnavailable || !colorway.unavailable) &&
+        (!hideUnavailable || !(colorway.unavailable || colorway.notListed)) &&
         (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
         (!stashOnly || myStash.has(stashRef(colorway))),
     );

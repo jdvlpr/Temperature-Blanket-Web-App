@@ -19,6 +19,7 @@
 import GroupingWeather from '#lib/components/docs/help/GroupingWeather.svelte';
 import ImportFileRequirements from '#lib/components/docs/help/ImportFileRequirements.svelte';
 import LinkUnavailable from '#lib/components/docs/help/LinkUnavailable.svelte';
+import NotListed from '#lib/components/docs/help/NotListed.svelte';
 import MixedSnow from '#lib/components/docs/help/MixedSnow.svelte';
 import SavedWeatherDays from '#lib/components/docs/help/SavedWeatherDays.svelte';
 import Seasons from '#lib/components/docs/help/Seasons.svelte';
@@ -32,6 +33,11 @@ export const HELP_TOPICS = {
     title: 'Link Unavailable',
     href: '/documentation/colors-and-yarn#link-unavailable',
     content: LinkUnavailable,
+  },
+  'not-listed': {
+    title: "No Longer on the Shop's Page",
+    href: '/documentation/colors-and-yarn#not-listed',
+    content: NotListed,
   },
   'yarn-sources': {
     title: 'Yarn Sources',

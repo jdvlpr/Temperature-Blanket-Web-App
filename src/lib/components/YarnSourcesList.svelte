@@ -141,7 +141,8 @@ picker). Loads the yarn data when it shows. -->
                       >{colors.length}
                       {pluralize('colorway', colors.length)} from {source.name}</a
                     >, accessed {date(source.accessed)}{#if source.unavailable}.
-                      The webpage is no longer available.{/if}
+                      The webpage is no longer available.{:else if source.notListed}.
+                      No longer on the shop's page.{/if}
                     <!-- eslint-enable svelte/no-navigation-without-resolve -->
                   </p>
                 {/each}

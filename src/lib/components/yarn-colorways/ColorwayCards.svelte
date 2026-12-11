@@ -41,7 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SelectCheck from './SelectCheck.svelte';
   import { RangeSelect } from './range-select.svelte.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
-  import { linkUnavailableProps } from '#lib/utils/open-link-unavailable.js';
+  import { colorwayStatus } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayKey,
     iconColorOn,
@@ -94,13 +94,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
   });
   const owned = (colorway: Color) =>
     showStashBadge && STASH_ON && myStash.has(stashRef(colorway));
-  // A track for the match, "In My Stash" and "Link unavailable" only when some
+  // A track for the match, "In My Stash" and a link note only when some
   // card has one, so there's no empty track (and its gap) on every card
   let hasExtras = $derived(
     colorways.some(
       (colorway) =>
         matchPercent(colorway) !== undefined ||
         colorway.unavailable ||
+        colorway.notListed ||
         owned(colorway),
     ) || amountFor !== undefined,
   );
@@ -145,7 +146,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.brandName} · {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
-  {#if match !== undefined || colorway.unavailable || owned(colorway) || amountFor}
+  {#if match !== undefined || colorway.unavailable || colorway.notListed || owned(colorway) || amountFor}
     <span class="flex flex-col items-start gap-1 pt-1">
       {#if showStashBadge}<StashBadge {colorway} />{/if}
       {#if amountFor}
@@ -165,19 +166,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {match}% match
         </span>
       {/if}
-      {#if colorway.unavailable}
-        <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu's
-        Link Unavailable… says the same -->
+      {#if colorwayStatus(colorway)}
+        {@const status = colorwayStatus(colorway)!}
+        <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu
+        says the same -->
         <span class="{mutedText(filled)} text-xs leading-tight">
           {#if selection}
-            Link unavailable
+            {status.label}
           {:else}
             <HelpIcon
-              topic="link-unavailable"
-              props={linkUnavailableProps(colorway)}
-              title="Link unavailable: where this color came from"
+              topic={status.topic}
+              props={status.props}
+              title={status.title}
             >
-              {#snippet text()}Link unavailable{/snippet}
+              {#snippet text()}{status.label}{/snippet}
             </HelpIcon>
           {/if}
         </span>

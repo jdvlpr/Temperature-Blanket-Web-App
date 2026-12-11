@@ -39,6 +39,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     EllipsisVerticalIcon,
     ExternalLinkIcon,
     Link2OffIcon,
+    SearchXIcon,
     PackageMinusIcon,
     PackagePlusIcon,
     PaletteIcon,
@@ -68,7 +69,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
   import { openStashAmount } from '#lib/utils/open-stash-amount.js';
-  import { openLinkUnavailable } from '#lib/utils/open-link-unavailable.js';
+  import {
+    openLinkUnavailable,
+    openNotListed,
+  } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayLink,
     copyColorwayText,
@@ -187,6 +191,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'remove') onremove?.();
     else if (details.value === 'link-unavailable')
       openLinkUnavailable(colorway, trigger);
+    else if (details.value === 'not-listed') openNotListed(colorway, trigger);
   }}
 >
   <Menu.Trigger
@@ -271,6 +276,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <Menu.Item value="link-unavailable" class={menuItemClass}>
                 <Link2OffIcon aria-hidden="true" />
                 <span>Link Unavailable…</span>
+              </Menu.Item>
+            {/if}
+            {#if colorway.notListed && !colorway.unavailable}
+              <!-- After its (working) link: why it isn't on that page -->
+              <Menu.Item value="not-listed" class={menuItemClass}>
+                <SearchXIcon aria-hidden="true" />
+                <span>Not on the Shop's Page…</span>
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}

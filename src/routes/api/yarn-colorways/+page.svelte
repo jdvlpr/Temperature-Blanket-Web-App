@@ -349,6 +349,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     class="link">yarn link is no longer available</a
                   >.
                 </li>
+                <li>
+                  The <a href="#colorways" class="link">Colorways</a> and
+                  <a href="#find-yarn-by-color" class="link"
+                    >Find Yarn by Color</a
+                  >
+                  endpoints also return
+                  <span class="code px-2">notListed</span> and
+                  <span class="code px-2">notListedDate</span> for a colorway
+                  that is
+                  <a
+                    href="/documentation/colors-and-yarn#not-listed"
+                    target="_blank"
+                    class="link">no longer on its shop's page</a
+                  >, though the page still works.
+                </li>
               </ul>
             {/if}
           </section>
@@ -709,6 +724,27 @@ GET https://yarn-colorways.p.rapidapi.com/v3/match/665e3f?name=blue`}
                       >
                       <td>String</td>
                     </tr>
+                    <tr>
+                      <td>notListed</td>
+                      <td
+                        >This property is only returned if the colorway's shop
+                        page still works but no longer lists it. See <a
+                          href="/documentation/colors-and-yarn#not-listed"
+                          class="link"
+                          target="_blank">no longer on the shop's page</a
+                        > for more information.</td
+                      >
+                      <td>Boolean</td>
+                    </tr>
+                    <tr>
+                      <td>notListedDate</td>
+                      <td
+                        >This property is only returned with notListed. The
+                        YYYY-MM-DD date when the colorway was found missing from
+                        its shop's page.</td
+                      >
+                      <td>String</td>
+                    </tr>
                   {/if}
                 </tbody>
               </table>
@@ -984,6 +1020,27 @@ GET https://yarn-colorways.p.rapidapi.com/${selectedVersion.value}/colorways?nam
                           class="link"
                           target="_blank">yarn link unavailable</a
                         > for more information.</td
+                      >
+                      <td>String</td>
+                    </tr>
+                    <tr>
+                      <td>notListed</td>
+                      <td
+                        >This property is only returned if the colorway's shop
+                        page still works but no longer lists it. See <a
+                          href="/documentation/colors-and-yarn#not-listed"
+                          class="link"
+                          target="_blank">no longer on the shop's page</a
+                        > for more information.</td
+                      >
+                      <td>Boolean</td>
+                    </tr>
+                    <tr>
+                      <td>notListedDate</td>
+                      <td
+                        >This property is only returned with notListed. The
+                        YYYY-MM-DD date when the colorway was found missing from
+                        its shop's page.</td
                       >
                       <td>String</td>
                     </tr>

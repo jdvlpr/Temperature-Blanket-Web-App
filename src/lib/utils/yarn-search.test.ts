@@ -7,6 +7,7 @@ import {
   optionLabel,
   searchTerms,
   unavailableColorwaysNote,
+  colorwaysNoteTopic,
 } from './yarn-search';
 
 const colorway = (count: number, unavailable = false) => ({
@@ -101,6 +102,37 @@ describe('buildYarnOptions', () => {
     const all = buildYarnOptions(brands);
     expect(unavailableColorwaysNote(all[2])).toBeUndefined();
     expect(unavailableColorwaysNote(all[1])).toBeUndefined();
+  });
+
+  it('counts colorways no longer on a working shop page', () => {
+    const unlisted = (count: number) => ({
+      colors: Array.from({ length: count }, () => ({ hex: '#000' })),
+      source: { name: 'shop', notListed: '2026-12-11' },
+    });
+    const mixed = [
+      {
+        id: 'b',
+        name: 'B',
+        yarns: [
+          { id: 'one', name: 'One', colorways: [colorway(5), unlisted(3)] },
+          {
+            id: 'two',
+            name: 'Two',
+            colorways: [colorway(5), colorway(2, true), unlisted(1)],
+          },
+        ],
+      },
+    ] as unknown as Brand[];
+    const [, one, two] = buildYarnOptions(mixed);
+    expect(one).toMatchObject({ unavailable: false, notListedColorways: 3 });
+    expect(unavailableColorwaysNote(one)).toBe(
+      "3 no longer on the shop's page",
+    );
+    expect(colorwaysNoteTopic(one)).toBe('not-listed');
+    expect(unavailableColorwaysNote(two)).toBe(
+      "2 colorways with unavailable links · 1 no longer on the shop's page",
+    );
+    expect(colorwaysNoteTopic(two)).toBe('link-unavailable');
   });
 
   it('keeps to a yarn weight, counting within it', () => {

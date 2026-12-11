@@ -50,3 +50,52 @@ export function openLinkUnavailable(
       options: { title: 'Link Unavailable' },
     });
 }
+
+/** What No Longer on the Shop's Page shows for one colorway */
+export const notListedProps = (colorway: Color) => ({
+  ...linkUnavailableProps(colorway),
+  missing: colorway.notListedDate,
+});
+
+/**
+ * The note a colorway shows under its name, if any: "Link unavailable" (its
+ * page is gone) or "No longer on the shop's page" (the page works but doesn't
+ * list it), with the help topic its ? opens.
+ */
+export function colorwayStatus(colorway: Color) {
+  if (colorway.unavailable)
+    return {
+      label: 'Link unavailable',
+      title: 'Link unavailable: where this color came from',
+      topic: 'link-unavailable' as const,
+      props: linkUnavailableProps(colorway),
+    };
+  if (colorway.notListed)
+    return {
+      label: "No longer on the shop's page",
+      title: "No longer on the shop's page: where this color came from",
+      topic: 'not-listed' as const,
+      props: notListedProps(colorway),
+    };
+  return null;
+}
+
+/** No Longer on the Shop's Page (the help topic) for one colorway, opened the
+ * way Link Unavailable is */
+export function openNotListed(
+  colorway: Color,
+  opener: HTMLElement | null = null,
+) {
+  const props = notListedProps(colorway);
+  if (dialog.opened && dialog.type === 'component')
+    dialog.showHelp('not-listed', opener, props);
+  else
+    dialog.trigger({
+      type: 'component',
+      component: {
+        ref: HelpView,
+        props: { topic: 'not-listed', props },
+      },
+      options: { title: "No Longer on the Shop's Page" },
+    });
+}

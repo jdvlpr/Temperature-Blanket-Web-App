@@ -35,6 +35,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     optionLabel,
     searchTerms,
     unavailableColorwaysNote,
+    colorwaysNoteTopic,
     yarnValue,
     type YarnOption,
   } from '#lib/utils/yarn-search.js';
@@ -612,7 +613,7 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
           {/snippet}
         </HelpIcon>
       {:else if selectedNote}
-        <HelpIcon topic="link-unavailable">
+        <HelpIcon topic={colorwaysNoteTopic(selectedOption)}>
           {#snippet text()}
             <span class="font-normal">{selectedNote}</span>
           {/snippet}
