@@ -282,7 +282,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <!-- After its (working) link: why it isn't on that page -->
               <Menu.Item value="not-listed" class={menuItemClass}>
                 <SearchXIcon aria-hidden="true" />
-                <span>Not on the Shop's Page…</span>
+                <span>No Longer on the Shop's Page…</span>
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}

@@ -187,6 +187,12 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
       >Link Unavailable</a
     > explains why, and where to look instead.
   </p>
+  <h3 class="text-lg font-bold">A colorway isn't on the shop's page</h3>
+  <p>
+    <a href="/documentation/colors-and-yarn#not-listed" class="link"
+      >No Longer on the Shop's Page</a
+    > explains why it's still here.
+  </p>
   <h3 class="text-lg font-bold">The same yarn keeps coming up</h3>
   <p>
     That's your default yarn. Change it in
