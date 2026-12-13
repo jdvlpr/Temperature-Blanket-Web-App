@@ -255,7 +255,7 @@ const colorways: Colorway[] = [
       name: 'circulo.com',
       href: 'https://www.circulo.com.br/produtos/amigurumi/amigurumi-soft',
       accessed: '2025-07-15',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

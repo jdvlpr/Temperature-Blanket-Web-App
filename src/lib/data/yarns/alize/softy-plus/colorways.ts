@@ -139,7 +139,7 @@ const colorways: Colorway[] = [
       name: 'alize.gen.tr',
       href: 'https://alize.gen.tr/yumak/softy-plus',
       accessed: '2026-04-10',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

@@ -23,8 +23,8 @@ export type YarnOption = {
   unavailable: boolean;
   /** How many of its colorways' links are gone (0 for a brand) */
   unavailableColorways: number;
-  /** How many of its colorways are no longer on their (working) shop page */
-  notListedColorways: number;
+  /** How many of its colorways are unlisted: no longer on their (working) webpage */
+  unlistedColorways: number;
 };
 
 export const brandValue = (brandId: string) => `brand:${brandId}`;
@@ -44,11 +44,11 @@ const countUnavailable = (yarn: Brand['yarns'][number]) =>
     0,
   );
 
-const countNotListed = (yarn: Brand['yarns'][number]) =>
+const countUnlisted = (yarn: Brand['yarns'][number]) =>
   yarn.colorways.reduce(
     (sum, colorway) =>
       sum +
-      (colorway.source?.notListed && !colorway.source?.unavailable
+      (colorway.source?.unlisted && !colorway.source?.unavailable
         ? colorway.colors.length
         : 0),
     0,
@@ -82,7 +82,7 @@ export function buildYarnOptions(
         colorways: brandColorways,
         unavailable: false,
         unavailableColorways: 0,
-        notListedColorways: 0,
+        unlistedColorways: 0,
       },
       ...yarns.map((yarn) => ({
         ...common,
@@ -96,35 +96,39 @@ export function buildYarnOptions(
           (colorway) => colorway.source?.unavailable,
         ),
         unavailableColorways: countUnavailable(yarn),
-        notListedColorways: countNotListed(yarn),
+        unlistedColorways: countUnlisted(yarn),
       })),
     ];
   });
 }
 
-/** For a yarn with some (not all) colorways' links gone or no longer on their
- * shop's page: "20 colorways with unavailable links · 4 no longer on the
- * shop's page"; otherwise undefined */
+/** For a yarn with some (not all) colorways' links gone or unlisted (no
+ * longer on their webpage): "20 colorways with unavailable links · 4 unlisted
+ * colorways"; otherwise undefined */
 export function unavailableColorwaysNote(option: YarnOption) {
   if (option.unavailable) return undefined;
   const gone = option.unavailableColorways;
-  const unlisted = option.notListedColorways ?? 0;
+  const unlisted = option.unlistedColorways ?? 0;
   const notes = [
     gone === 1
       ? '1 colorway with an unavailable link'
       : gone
         ? `${gone} colorways with unavailable links`
         : '',
-    unlisted ? `${unlisted} no longer on the shop's page` : '',
+    unlisted === 1
+      ? '1 unlisted colorway'
+      : unlisted
+        ? `${unlisted} unlisted colorways`
+        : '',
   ].filter(Boolean);
   return notes.length ? notes.join(' · ') : undefined;
 }
 
 /** The help topic for a yarn's note: Link Unavailable unless its only note is
- * colorways no longer on the shop's page */
+ * unlisted colorways */
 export const colorwaysNoteTopic = (option: YarnOption) =>
-  !option.unavailableColorways && option.notListedColorways
-    ? ('not-listed' as const)
+  !option.unavailableColorways && option.unlistedColorways
+    ? ('unlisted' as const)
     : ('link-unavailable' as const);
 
 /** How an option reads in the field once picked */

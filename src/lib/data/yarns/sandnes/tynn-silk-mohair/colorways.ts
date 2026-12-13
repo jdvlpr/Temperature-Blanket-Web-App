@@ -259,7 +259,7 @@ const colorways: Colorway[] = [
       name: 'sandnes-garn.com',
       href: 'https://www.sandnes-garn.com/tynn-silk-mohair',
       accessed: '2025-10-23',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

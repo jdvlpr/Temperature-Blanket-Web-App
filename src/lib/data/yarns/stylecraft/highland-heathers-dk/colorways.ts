@@ -107,7 +107,7 @@ const colorways: Colorway[] = [
       name: 'stylecraft-yarns.co.uk',
       href: 'https://www.stylecraft-yarns.co.uk/yarns/highland-heathers-dk',
       accessed: '2026-04-09',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

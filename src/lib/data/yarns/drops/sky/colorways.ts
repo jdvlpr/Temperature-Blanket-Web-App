@@ -111,7 +111,7 @@ const colorways: Colorway[] = [
       name: 'garnstudio.com',
       href: 'https://www.garnstudio.com/yarn.php?show=drops-sky',
       accessed: '2025-04-14',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

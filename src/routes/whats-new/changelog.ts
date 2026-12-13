@@ -44,8 +44,8 @@ export const entries: ChangelogItemGroup[] = [
               {
                 IconComponent: SearchXIcon,
                 tag: 'feature',
-                text: `Some shops still have a page for a yarn but no longer show every colorway on it. Those colorways now say <span class="font-bold">No longer on the shop's page</span>, with a note on where their colors came from. They stay in the Yarn Colorway Finder, so projects that use them keep working. To leave them out, choose <span class="font-bold">Hide unavailable or unlisted</span> in the View menu.`,
-                title: "No Longer on the Shop's Page",
+                text: `Some yarn webpages still work but no longer show every colorway. Those colorways now say <span class="font-bold">Unlisted</span>, with a note on where their colors came from and a link to the webpage. They stay in the Yarn Colorway Finder, so projects that use them keep working. To leave them out, choose <span class="font-bold">Hide unavailable or unlisted</span> in the View menu.`,
+                title: 'Unlisted Colorways',
               },
               {
                 icon: ICONS.wrench,

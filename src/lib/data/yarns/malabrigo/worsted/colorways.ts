@@ -267,7 +267,7 @@ const colorways: Colorway[] = [
       name: 'malabrigoyarn.com',
       href: 'https://malabrigoyarn.com/yarns/worsted',
       accessed: '2022-03-15',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

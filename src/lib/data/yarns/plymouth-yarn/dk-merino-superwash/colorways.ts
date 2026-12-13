@@ -179,7 +179,7 @@ const colorways: Colorway[] = [
       name: 'plymouthyarn.com',
       href: 'https://www.plymouthyarn.com/yarn/dk-merino-superwash-item-563',
       accessed: '2023-01-09',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

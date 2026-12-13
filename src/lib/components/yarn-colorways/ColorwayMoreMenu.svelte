@@ -71,7 +71,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import {
     openLinkUnavailable,
-    openNotListed,
+    openUnlisted,
   } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayLink,
@@ -191,7 +191,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'remove') onremove?.();
     else if (details.value === 'link-unavailable')
       openLinkUnavailable(colorway, trigger);
-    else if (details.value === 'not-listed') openNotListed(colorway, trigger);
+    else if (details.value === 'unlisted') openUnlisted(colorway, trigger);
   }}
 >
   <Menu.Trigger
@@ -278,11 +278,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 <span>Link Unavailable…</span>
               </Menu.Item>
             {/if}
-            {#if colorway.notListed && !colorway.unavailable}
+            {#if colorway.unlisted && !colorway.unavailable}
               <!-- After its (working) link: why it isn't on that page -->
-              <Menu.Item value="not-listed" class={menuItemClass}>
+              <Menu.Item value="unlisted" class={menuItemClass}>
                 <SearchXIcon aria-hidden="true" />
-                <span>No Longer on the Shop's Page…</span>
+                <span>Unlisted…</span>
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}

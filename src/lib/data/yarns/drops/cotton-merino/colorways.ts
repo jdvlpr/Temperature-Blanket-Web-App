@@ -91,7 +91,7 @@ const colorways: Colorway[] = [
       name: 'garnstudio.com',
       href: 'https://www.garnstudio.com/yarn.php?show=drops-cotton-merino',
       accessed: '2022-03-21',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

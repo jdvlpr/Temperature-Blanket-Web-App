@@ -45,9 +45,9 @@ Gallery, which has its own page, and the Globe (opened from the Gallery). -->
     <li>Narrow it down by yarn weight and colorway name.</li>
     <li>
       <span class="font-bold">View</span> sorts the results, shows them as a list
-      or a grid, and can hide colorways with unavailable links or that are no longer
-      on the shop's page. Each colorway's ⋮ has its shop link (or, when that page
-      is gone, where its colors came from) and copies its name or hex code.
+      or a grid, and can hide colorways with unavailable links or that are unlisted.
+      Each colorway's ⋮ has its shop link (or, when that page is gone, where its colors
+      came from) and copies its name or hex code.
     </li>
   </ul>
   <DocsShot

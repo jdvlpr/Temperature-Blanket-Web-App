@@ -131,7 +131,7 @@ const colorways: Colorway[] = [
       name: 'garnstudio.com',
       href: 'https://www.garnstudio.com/yarn.php?show=drops-cotton-light',
       accessed: '2024-01-04',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

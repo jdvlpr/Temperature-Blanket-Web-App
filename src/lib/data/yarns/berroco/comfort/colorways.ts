@@ -259,7 +259,7 @@ const colorways: Colorway[] = [
       name: 'berroco.com',
       href: 'https://www.berroco.com/yarns/berroco-comfort',
       accessed: '2023-03-03',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

@@ -267,7 +267,7 @@ const colorways: Colorway[] = [
       name: 'sandnesgarn.no',
       href: 'https://www.sandnesgarn.no/peer-gynt-1865',
       accessed: '2024-12-21',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

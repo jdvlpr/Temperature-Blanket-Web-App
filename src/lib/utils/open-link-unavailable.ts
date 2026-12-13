@@ -20,12 +20,16 @@ import type { TISO8601DateString } from '#lib/types/weather-types.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
 /** What Link Unavailable shows for one colorway: where its colors came from */
-export const linkUnavailableProps = (colorway: Color) => ({
-  site: colorway.href ? linkSite(colorway.href) : undefined,
-  // A colorway's source date is always YYYY-MM-DD
-  accessed: colorway.dateAccessed as TISO8601DateString | undefined,
-  href: colorway.href,
-});
+export const linkUnavailableProps = (colorway: Color) => {
+  // The finder's colorways carry their page as variant_href, others as href
+  const href = colorway.href || colorway.variant_href || undefined;
+  return {
+    site: href ? linkSite(href) : undefined,
+    // A colorway's source date is always YYYY-MM-DD
+    accessed: colorway.dateAccessed as TISO8601DateString | undefined,
+    href,
+  };
+};
 
 /**
  * Link Unavailable (the help topic) for one colorway whose page is gone:
@@ -51,15 +55,15 @@ export function openLinkUnavailable(
     });
 }
 
-/** What No Longer on the Shop's Page shows for one colorway */
-export const notListedProps = (colorway: Color) => ({
+/** What Unlisted Colorway shows for one colorway */
+export const unlistedProps = (colorway: Color) => ({
   ...linkUnavailableProps(colorway),
-  missing: colorway.notListedDate,
+  missing: colorway.unlistedDate,
 });
 
 /**
  * The note a colorway shows under its name, if any: "Link unavailable" (its
- * page is gone) or "No longer on the shop's page" (the page works but doesn't
+ * page is gone) or "Unlisted" (the webpage works but doesn't
  * list it), with the help topic its ? opens.
  */
 export function colorwayStatus(colorway: Color) {
@@ -70,32 +74,32 @@ export function colorwayStatus(colorway: Color) {
       topic: 'link-unavailable' as const,
       props: linkUnavailableProps(colorway),
     };
-  if (colorway.notListed)
+  if (colorway.unlisted)
     return {
-      label: "No longer on the shop's page",
-      title: "No longer on the shop's page: where this color came from",
-      topic: 'not-listed' as const,
-      props: notListedProps(colorway),
+      label: 'Unlisted',
+      title: 'Unlisted: where this color came from',
+      topic: 'unlisted' as const,
+      props: unlistedProps(colorway),
     };
   return null;
 }
 
-/** No Longer on the Shop's Page (the help topic) for one colorway, opened the
+/** Unlisted Colorway (the help topic) for one colorway, opened the
  * way Link Unavailable is */
-export function openNotListed(
+export function openUnlisted(
   colorway: Color,
   opener: HTMLElement | null = null,
 ) {
-  const props = notListedProps(colorway);
+  const props = unlistedProps(colorway);
   if (dialog.opened && dialog.type === 'component')
-    dialog.showHelp('not-listed', opener, props);
+    dialog.showHelp('unlisted', opener, props);
   else
     dialog.trigger({
       type: 'component',
       component: {
         ref: HelpView,
-        props: { topic: 'not-listed', props },
+        props: { topic: 'unlisted', props },
       },
-      options: { title: "No Longer on the Shop's Page" },
+      options: { title: 'Unlisted Colorway' },
     });
 }

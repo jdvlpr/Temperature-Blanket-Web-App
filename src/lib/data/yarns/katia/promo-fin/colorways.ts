@@ -255,7 +255,7 @@ const colorways: Colorway[] = [
       name: 'katia.com',
       href: 'https://www.katia.com/EN/yarns-autumn-winter-promofin-341.html',
       accessed: '2025-01-08',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

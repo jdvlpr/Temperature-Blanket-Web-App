@@ -452,7 +452,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         (!selectedYarnId || colorway.yarnId === selectedYarnId) &&
         (!selectedYarnWeightId ||
           colorway.yarnWeightId === selectedYarnWeightId) &&
-        (!hideUnavailable || !(colorway.unavailable || colorway.notListed)) &&
+        (!hideUnavailable || !(colorway.unavailable || colorway.unlisted)) &&
         (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
         (!stashOnly || myStash.has(stashRef(colorway))),
     );

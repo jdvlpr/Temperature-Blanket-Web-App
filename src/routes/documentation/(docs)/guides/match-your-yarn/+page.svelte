@@ -187,10 +187,10 @@ Colorway Finder's photo picker, and the collections' "Only <yarn>" filter
       >Link Unavailable</a
     > explains why, and where to look instead.
   </p>
-  <h3 class="text-lg font-bold">A colorway isn't on the shop's page</h3>
+  <h3 class="text-lg font-bold">A colorway says it's unlisted</h3>
   <p>
-    <a href="/documentation/colors-and-yarn#not-listed" class="link"
-      >No Longer on the Shop's Page</a
+    <a href="/documentation/colors-and-yarn#unlisted" class="link"
+      >Unlisted Colorways</a
     > explains why it's still here.
   </p>
   <h3 class="text-lg font-bold">The same yarn keeps coming up</h3>

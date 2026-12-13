@@ -196,4 +196,40 @@ test.describe('Yarn Colorway Finder', () => {
       'true',
     );
   });
+
+  test('Link unavailable links the old webpage, and Yarn Sources opens from its help', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    // Some of this yarn's colorways moved, so it lists two pages
+    await page.goto(
+      '/yarn-colorway-finder?f=bendigo_woolen_mills-cotton_10_ply',
+    );
+    await expect(colorways(page).first()).toBeVisible();
+
+    // A colorway's help links the page its colors came from
+    await page
+      .getByRole('button', { name: 'Link unavailable', exact: true })
+      .first()
+      .click();
+    const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('link', { name: 'The webpage' }),
+    ).toHaveAttribute('href', /bendigowoollenmills\.com\.au/);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // The yarn's note opens the general help, and its Yarn Sources link
+    // shows every yarn's sources in the same dialog
+    await page
+      .getByRole('button', { name: /colorways with unavailable links/ })
+      .click();
+    await dialog.getByRole('link', { name: 'Yarn Sources' }).click();
+    // Its list, past the loading line (it's beside the dialog's title in the tree)
+    await expect(
+      page.getByText(/\d+\s+yarns\s+from\s+\d+\s+brands/),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

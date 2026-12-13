@@ -167,7 +167,7 @@ const colorways: Colorway[] = [
       name: 'garnstudio.com',
       href: 'https://www.garnstudio.com/yarn.php?show=drops-muskat',
       accessed: '2023-01-22',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

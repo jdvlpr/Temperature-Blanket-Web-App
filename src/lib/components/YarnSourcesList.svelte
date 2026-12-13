@@ -129,7 +129,8 @@ picker). Loads the yarn data when it shows. -->
                     <span class="text-surface-700-300">· Link unavailable</span>
                   {/if}
                 </p>
-                {#each yarn.colorways as { source, colors } (source.href)}
+                <!-- By place: a yarn can list one page twice (its unlisted colors apart) -->
+                {#each yarn.colorways as { source, colors }, index (index)}
                   <!-- A page that's gone still links, so its address shows -->
                   <p class="text-surface-700-300">
                     <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn makers' own pages -->
@@ -141,8 +142,8 @@ picker). Loads the yarn data when it shows. -->
                       >{colors.length}
                       {pluralize('colorway', colors.length)} from {source.name}</a
                     >, accessed {date(source.accessed)}{#if source.unavailable}.
-                      The webpage is no longer available.{:else if source.notListed}.
-                      No longer on the shop's page.{/if}
+                      The webpage is no longer available.{:else if source.unlisted}.
+                      Unlisted on the webpage.{/if}
                     <!-- eslint-enable svelte/no-navigation-without-resolve -->
                   </p>
                 {/each}

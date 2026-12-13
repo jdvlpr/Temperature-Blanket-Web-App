@@ -407,7 +407,7 @@ const colorways: Colorway[] = [
       name: 'plymouthyarn.com',
       href: 'https://www.plymouthyarn.com/yarn/encore-worsted-item-611',
       accessed: '2022-03-07',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

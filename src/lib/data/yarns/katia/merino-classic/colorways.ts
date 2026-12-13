@@ -267,7 +267,7 @@ const colorways: Colorway[] = [
       name: 'katia.com',
       href: 'https://www.katia.com/EN/yarns-autumn-winter-merinoclassic-793.html',
       accessed: '2024-07-10',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

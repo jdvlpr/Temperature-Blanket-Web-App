@@ -219,7 +219,7 @@ const colorways: Colorway[] = [
       name: 'svartafaret.se',
       href: 'https://www.svartafaret.se/ulrika-ullgarn-10000000323',
       accessed: '2024-01-13',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

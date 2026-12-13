@@ -175,7 +175,7 @@ const colorways: Colorway[] = [
       name: 'katia.com',
       href: 'https://www.katia.com/EN/yarns-autumn-winter-planet-552.html',
       accessed: '2024-07-17',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

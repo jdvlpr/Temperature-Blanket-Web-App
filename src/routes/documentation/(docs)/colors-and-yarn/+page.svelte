@@ -20,7 +20,7 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
 
 <script lang="ts">
   import LinkUnavailable from '#lib/components/docs/help/LinkUnavailable.svelte';
-  import NotListed from '#lib/components/docs/help/NotListed.svelte';
+  import Unlisted from '#lib/components/docs/help/Unlisted.svelte';
   import DocsShot from '#lib/components/docs/DocsShot.svelte';
   import RelatedGuides from '#lib/components/docs/RelatedGuides.svelte';
   import { PALETTE_SORTS } from '#lib/utils/color-utils.js';
@@ -264,10 +264,8 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
   </ol>
   <h3 id="link-unavailable" class="text-lg font-bold">Link Unavailable</h3>
   <LinkUnavailable />
-  <h3 id="not-listed" class="text-lg font-bold">
-    No Longer on the Shop's Page
-  </h3>
-  <NotListed />
+  <h3 id="unlisted" class="text-lg font-bold">Unlisted Colorways</h3>
+  <Unlisted />
 </section>
 
 <RelatedGuides slugs={['match-your-yarn', 'choose-ranges', 'plan-a-blanket']} />

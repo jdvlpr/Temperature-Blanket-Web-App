@@ -410,7 +410,7 @@ export const REFERENCE: DocsPage[] = [
       'export',
       'sort',
       'link unavailable',
-      'no longer on the shop',
+      'unlisted',
       'out of stock',
     ],
   },
@@ -581,7 +581,7 @@ export const OLD_ANCHORS: Record<string, string> = {
   'choose-yarn-colorways':
     '/documentation/colors-and-yarn#choose-yarn-colorways',
   'link-unavailable': '/documentation/colors-and-yarn#link-unavailable',
-  'not-listed': '/documentation/colors-and-yarn#not-listed',
+  unlisted: '/documentation/colors-and-yarn#unlisted',
   preview: '/documentation/preview',
   'create-a-preview': '/documentation/preview#create-a-preview',
   'assigning-seasons': '/documentation/preview#assigning-seasons',

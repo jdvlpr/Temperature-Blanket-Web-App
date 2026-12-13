@@ -135,7 +135,7 @@ const colorways: Colorway[] = [
       name: 'euroroma.com.br',
       href: 'https://euroroma.com.br/pt-br/produtos/ecoamigurumi',
       accessed: '2025-12-23',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

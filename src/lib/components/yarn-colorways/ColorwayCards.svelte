@@ -101,7 +101,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       (colorway) =>
         matchPercent(colorway) !== undefined ||
         colorway.unavailable ||
-        colorway.notListed ||
+        colorway.unlisted ||
         owned(colorway),
     ) || amountFor !== undefined,
   );
@@ -146,7 +146,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.brandName} · {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
-  {#if match !== undefined || colorway.unavailable || colorway.notListed || owned(colorway) || amountFor}
+  {#if match !== undefined || colorway.unavailable || colorway.unlisted || owned(colorway) || amountFor}
     <span class="flex flex-col items-start gap-1 pt-1">
       {#if showStashBadge}<StashBadge {colorway} />{/if}
       {#if amountFor}
@@ -170,11 +170,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {@const status = colorwayStatus(colorway)!}
         <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu
         says the same -->
-        <span class="{mutedText(filled)} text-xs leading-tight">
+        <span class="{mutedText(filled)} text-left text-xs leading-4">
           {#if selection}
             {status.label}
           {:else}
             <HelpIcon
+              small
               topic={status.topic}
               props={status.props}
               title={status.title}

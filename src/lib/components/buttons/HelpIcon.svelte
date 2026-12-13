@@ -29,12 +29,16 @@ the dialog just as it was). The same text is on its Guides & Help page. -->
     title = `Help: ${HELP_TOPICS[topic].title}`,
     text,
     props,
+    small = false,
   }: {
     topic: HelpTopicId;
     title?: string;
     text?: Snippet;
     /** For a topic that takes them (e.g. Link Unavailable: a colorway's source) */
     props?: Record<string, unknown>;
+    /** Beside small text (a colorway's note): a 16px ? on the first line, the
+     * text left-aligned when it wraps */
+    small?: boolean;
   } = $props();
 
   function open(event: MouseEvent) {
@@ -54,15 +58,29 @@ the dialog just as it was). The same text is on its Guides & Help page. -->
   }
 </script>
 
-<button
-  type="button"
-  {title}
-  aria-label={text ? undefined : title}
-  class="relative inline-flex items-end justify-start gap-1 underline"
-  class:top-[5px]={!text}
-  aria-haspopup="dialog"
-  onclick={open}
->
-  <CircleQuestionMarkIcon class="relative bottom-[2px]" />
-  {@render text?.()}
-</button>
+{#if small}
+  <button
+    type="button"
+    {title}
+    aria-label={text ? undefined : title}
+    class="inline-flex items-start justify-start gap-1 text-left leading-4 underline"
+    aria-haspopup="dialog"
+    onclick={open}
+  >
+    <CircleQuestionMarkIcon class="icon-sm shrink-0" />
+    {#if text}<span>{@render text()}</span>{/if}
+  </button>
+{:else}
+  <button
+    type="button"
+    {title}
+    aria-label={text ? undefined : title}
+    class="relative inline-flex items-end justify-start gap-1 underline"
+    class:top-[5px]={!text}
+    aria-haspopup="dialog"
+    onclick={open}
+  >
+    <CircleQuestionMarkIcon class="relative bottom-[2px]" />
+    {@render text?.()}
+  </button>
+{/if}

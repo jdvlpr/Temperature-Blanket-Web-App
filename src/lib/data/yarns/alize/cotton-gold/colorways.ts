@@ -235,7 +235,7 @@ const colorways: Colorway[] = [
       name: 'alize.gen.tr',
       href: 'https://alize.gen.tr/yumak/cotton-gold',
       accessed: '2025-01-18',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

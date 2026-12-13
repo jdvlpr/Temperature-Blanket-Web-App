@@ -171,7 +171,7 @@ const colorways: Colorway[] = [
       name: 'sandnes-garn.com',
       href: 'https://www.sandnes-garn.se/line',
       accessed: '2025-02-03',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

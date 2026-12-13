@@ -40,12 +40,13 @@ goes to Data Sources & Credits from the page. -->
 </script>
 
 <div class="flex flex-col gap-2">
-  {#if site && accessed}
+  {#if site}
     <p>
-      Colors read from {site} on {stringToDate(accessed).toLocaleDateString(
-        undefined,
-        { timeZone: 'UTC', dateStyle: 'medium' },
-      )}.
+      Colors read from {site}{#if accessed}
+        on {stringToDate(accessed).toLocaleDateString(undefined, {
+          timeZone: 'UTC',
+          dateStyle: 'medium',
+        })}{/if}.
       {#if href}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the yarn maker's own (old) page -->
         <a {href} class="link" target="_blank" rel="noopener noreferrer"
@@ -57,7 +58,7 @@ goes to Data Sources & Credits from the page. -->
     </p>
   {/if}
   <p>
-    The page these colors came from has moved or been taken down. One or more
+    The webpage these colors came from has moved or been taken down. One or more
     colorways may have been renamed, or the yarn may no longer be made.
   </p>
   <p>The colors stay here, so projects that use them keep working.</p>

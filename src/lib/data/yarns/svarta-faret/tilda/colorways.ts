@@ -287,7 +287,7 @@ const colorways: Colorway[] = [
       name: 'svartafaret.se',
       href: 'https://www.svartafaret.se/garn/bomullsgarn/tilda-bomull-och-akrylgarn-10000000304',
       accessed: '2024-01-05',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

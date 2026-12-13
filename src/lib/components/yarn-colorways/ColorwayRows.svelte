@@ -127,11 +127,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {@const status = colorwayStatus(colorway)!}
       <!-- Its ? only where the row isn't a button itself; there, the ⋮ menu
       says the same -->
-      <span class="{mutedText(filled)} text-xs leading-tight">
+      <span class="{mutedText(filled)} text-left text-xs leading-4">
         {#if selection}
           {status.label}
         {:else}
           <HelpIcon
+            small
             topic={status.topic}
             props={status.props}
             title={status.title}

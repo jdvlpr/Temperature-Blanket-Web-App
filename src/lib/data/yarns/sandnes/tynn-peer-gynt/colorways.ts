@@ -235,7 +235,7 @@ const colorways: Colorway[] = [
       name: 'sandnesgarn.no',
       href: 'https://www.sandnesgarn.no/tynn-peer-gynt',
       accessed: '2024-09-27',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

@@ -156,7 +156,7 @@ function buildColorwaysWithAffiliateLinks(
 
       return yarn.colorways.flatMap((colorway) => {
         const unavailable = !!colorway.source?.unavailable;
-        const notListed = !!colorway.source?.notListed || undefined;
+        const unlisted = !!colorway.source?.unlisted || undefined;
 
         return colorway.colors.map((color) => {
           // Resolve the specific affiliate link for this color variant
@@ -178,9 +178,11 @@ function buildColorwaysWithAffiliateLinks(
             yarnId: yarn.id,
             yarnName: yarn.name,
             yarnWeightId: yarn.weightId,
+            // For Link Unavailable and Unlisted: when its colors were read
+            dateAccessed: colorway.source.accessed,
             unavailable,
-            notListed,
-            notListedDate: colorway.source?.notListed || undefined,
+            unlisted,
+            unlistedDate: colorway.source?.unlisted || undefined,
           };
         });
       });
@@ -207,8 +209,8 @@ function buildAllColorways(brandsList: Brand[]): Color[] {
             href,
             unavailable: !!colorway.source?.unavailable || undefined,
             unavailableDate: colorway.source?.unavailable || undefined,
-            notListed: !!colorway.source?.notListed || undefined,
-            notListedDate: colorway.source?.notListed || undefined,
+            unlisted: !!colorway.source?.unlisted || undefined,
+            unlistedDate: colorway.source?.unlisted || undefined,
           };
         });
       });

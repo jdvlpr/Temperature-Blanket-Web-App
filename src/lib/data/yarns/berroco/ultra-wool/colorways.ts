@@ -347,7 +347,7 @@ const colorways: Colorway[] = [
       name: 'berroco.com',
       href: 'https://www.berroco.com/yarns/berroco-ultra-wool',
       accessed: '2023-02-13',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

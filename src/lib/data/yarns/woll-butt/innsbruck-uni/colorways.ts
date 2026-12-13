@@ -111,7 +111,7 @@ const colorways: Colorway[] = [
       name: 'basteln-de.buttinette.com',
       href: 'https://basteln-de.buttinette.com/shop/a/woll-butt-innsbruck-uni-10286',
       accessed: '2025-11-13',
-      notListed: '2026-12-11',
+      unlisted: '2026-12-11',
     },
     colors: [
       {

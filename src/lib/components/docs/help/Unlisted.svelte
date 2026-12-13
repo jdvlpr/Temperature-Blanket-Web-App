@@ -13,8 +13,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 If not, see <https://www.gnu.org/licenses/>. -->
 <!-- Help text, shown in a help dialog and on its Guides & Help page. Opened
-for one colorway (its ⋮ menu, or the ? beside its "No longer on the shop's
-page"), it takes that colorway's source and starts with where its colors came
+for one colorway (its ⋮ menu, or the ? beside its "Unlisted"), it takes that colorway's source and starts with where its colors came
 from and when it was found missing. -->
 
 <script lang="ts">
@@ -31,7 +30,7 @@ from and when it was found missing. -->
     site?: string;
     /** The day they were read (YYYY-MM-DD) */
     accessed?: TISO8601DateString;
-    /** The shop's page, still working */
+    /** The webpage, still working */
     href?: string;
     /** The day the colorway was found missing from it (YYYY-MM-DD) */
     missing?: TISO8601DateString;
@@ -45,25 +44,26 @@ from and when it was found missing. -->
 </script>
 
 <div class="flex flex-col gap-2">
-  {#if site && accessed}
+  {#if site}
     <p>
-      Colors read from {site} on {day(accessed)}.
+      Colors read from {site}{#if accessed}
+        on {day(accessed)}{/if}.
       {#if missing}
         {#if href}
-          On {day(missing)} it was no longer on
+          On {day(missing)} this colorway was no longer on
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the yarn maker's own page -->
           <a {href} class="link" target="_blank" rel="noopener noreferrer"
-            >the shop's page</a
+            >the webpage</a
           >.
         {:else}
-          On {day(missing)} it was no longer on the shop's page.
+          On {day(missing)} this colorway was no longer on the webpage.
         {/if}
       {/if}
     </p>
   {/if}
   <p>
-    The shop's page for this yarn still works, but this colorway isn't on it any
-    more. It may be sold out, renamed, or no longer made.
+    The webpage still works, but this colorway isn't on it any more. It may be
+    sold out, renamed, or no longer made.
   </p>
   <p>The color stays here, so projects that use it keep working.</p>
 </div>
