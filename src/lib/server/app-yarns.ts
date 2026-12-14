@@ -17,9 +17,10 @@
 // yarns reach it without an App Store update. The same shape the app carries
 // in TBCore/Resources/yarns.json:
 //   { version, brands: [{ id, name, yarns: [{ id, name, w?, skein?, sources: [{
-//     site, href, accessed, gone?, colors: [[name, hex, href?], …] }] }] }] }
+//     site, href, accessed, gone?, unlisted?, colors: [[name, hex, href?], …] }] }] }] }
 // "v1" in the route is this shape: a new shape gets a new route, so old apps
-// keep working.
+// keep working. (An added optional key, like unlisted, is still v1: older apps
+// skip keys they don't know.)
 
 import chroma from 'chroma-js';
 import type { Brand } from '#lib/types/yarn-types.js';
@@ -45,6 +46,8 @@ export interface AppYarnCatalog {
         href: string;
         accessed: string;
         gone?: string;
+        /** YYYY-MM-DD: the webpage works but no longer lists these colors */
+        unlisted?: string;
         colors: string[][];
       }[];
     }[];
@@ -71,6 +74,9 @@ export function buildAppYarnCatalog(
           accessed: colorway.source.accessed,
           ...(colorway.source.unavailable && {
             gone: colorway.source.unavailable,
+          }),
+          ...(colorway.source.unlisted && {
+            unlisted: colorway.source.unlisted,
           }),
           colors: colorway.colors.map((color) => {
             // Hex codes normalised the way the web app does it on load

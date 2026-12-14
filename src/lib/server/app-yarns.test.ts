@@ -39,6 +39,23 @@ describe('the iPhone app’s yarn catalog', () => {
     const json = JSON.stringify(catalog);
     expect(json).not.toContain('"w":null');
     expect(json).not.toContain('"gone":null');
+    expect(json).not.toContain('"unlisted":null');
+  });
+
+  it('marks every unavailable and unlisted group, as the app carries them', () => {
+    const catalog = buildAppYarnCatalog(brands, '7.5.0');
+    const sources = catalog.brands.flatMap((b) =>
+      b.yarns.flatMap((y) => y.sources),
+    );
+    const groups = brands.flatMap((b) => b.yarns.flatMap((y) => y.colorways));
+    const count = (list: unknown[]) => list.length;
+    expect(count(sources.filter((s) => s.gone))).toBe(
+      count(groups.filter((g) => g.source.unavailable)),
+    );
+    expect(count(sources.filter((s) => s.unlisted))).toBe(
+      count(groups.filter((g) => g.source.unlisted)),
+    );
+    expect(sources.some((s) => s.unlisted)).toBe(true);
   });
 
   it('only matches the exact key', () => {
