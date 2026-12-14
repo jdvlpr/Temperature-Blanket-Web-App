@@ -184,6 +184,7 @@ const yarnNeeded = vi.hoisted(() => ({
   state: {
     result: null as { days: number } | null,
     soFar: false,
+    yarnUnits: { weight: 'g', length: 'm' } as const,
     lineFor: (_color: unknown): { padded: number; parts: [] } | undefined =>
       undefined,
   },

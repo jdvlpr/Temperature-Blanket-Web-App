@@ -114,8 +114,15 @@ test.describe('Yarn Colorway Finder', () => {
     });
     await expect(link).toBeVisible();
 
+    // The menu acts on its highlighted item, so arrow down to the link
+    // (Add to My Stash comes first)
+    for (let i = 0; i < 10; i++) {
+      if ((await link.getAttribute('data-highlighted')) !== null) break;
+      await page.keyboard.press('ArrowDown');
+    }
+    await expect(link).toHaveAttribute('data-highlighted', '');
+
     const popup = context.waitForEvent('page');
-    await link.focus();
     await page.keyboard.press('Enter');
     await popup;
   });
@@ -197,15 +204,18 @@ test.describe('Yarn Colorway Finder', () => {
     );
   });
 
-  test('Link unavailable links the old webpage, and Yarn Sources opens from its help', async ({
+  test('Link unavailable links the old webpage, and Yarn Sources opens for the yarn', async ({
     page,
   }) => {
     const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    // Some of this yarn's colorways moved, so it lists two pages
-    await page.goto(
-      '/yarn-colorway-finder?f=bendigo_woolen_mills-cotton_10_ply',
-    );
+    page.on('pageerror', (error) => {
+      // The preview's self-signed certificate can stop the service worker
+      // registering; that's not what this checks
+      if (!/Failed to register a ServiceWorker/.test(error.message))
+        errors.push(error.message);
+    });
+    // One of this yarn's two webpages is gone, so some colorways' links are unavailable
+    await page.goto('/yarn-colorway-finder?f=katia-merino_baby');
     await expect(colorways(page).first()).toBeVisible();
 
     // A colorway's help links the page its colors came from
@@ -216,19 +226,17 @@ test.describe('Yarn Colorway Finder', () => {
     const dialog = page.getByRole('dialog');
     await expect(
       dialog.getByRole('link', { name: 'The webpage' }),
-    ).toHaveAttribute('href', /bendigowoollenmills\.com\.au/);
+    ).toHaveAttribute('href', /katia\.com\/us\/merino-baby/);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
-    // The yarn's note opens the general help, and its Yarn Sources link
-    // shows every yarn's sources in the same dialog
+    // Where these colors are from opens Yarn Sources, searched for the yarn
     await page
-      .getByRole('button', { name: /colorways with unavailable links/ })
+      .getByRole('button', { name: 'Where these colors are from' })
       .click();
-    await dialog.getByRole('link', { name: 'Yarn Sources' }).click();
     // Its list, past the loading line (it's beside the dialog's title in the tree)
     await expect(
-      page.getByText(/\d+\s+yarns\s+from\s+\d+\s+brands/),
+      page.getByText(/\d+\s+yarns?\s+from\s+\d+\s+brands?/),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });

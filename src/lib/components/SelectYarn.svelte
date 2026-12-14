@@ -35,7 +35,6 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     highlightParts,
     optionLabel,
     searchTerms,
-    unavailableColorwaysNote,
     yarnValue,
     type YarnOption,
   } from '#lib/utils/yarn-search.js';
