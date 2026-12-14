@@ -135,7 +135,7 @@ const colorways: Colorway[] = [
       name: 'bendigowoollenmills.com.au',
       href: 'https://www.bendigowoollenmills.com.au/cotton-10-ply',
       accessed: '2026-01-02',
-      unlisted: '2026-12-11',
+      unavailable: '2026-12-11',
     },
     colors: [
       {
