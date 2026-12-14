@@ -22,20 +22,31 @@ card and the App Store note (AppStoreNote.svelte) -->
   import AppShell from '#lib/components/AppShell.svelte';
   import AppStoreBadge from '#lib/components/AppStoreBadge.svelte';
   import { TESTFLIGHT_URL } from '#lib/constants/app-store.js';
+  import { PAGE, PAGE_TEXT } from '#lib/constants/class-constants.js';
   import {
-    BTN_SECONDARY,
-    PAGE,
-    PAGE_TEXT,
-  } from '#lib/constants/class-constants.js';
-  import { ExternalLinkIcon } from '@lucide/svelte';
+    BellIcon,
+    CircleCheckIcon,
+    ExternalLinkIcon,
+    SmartphoneIcon,
+  } from '@lucide/svelte';
 
-  const FEATURES = [
-    'Weather history for almost anywhere, as a chart or a table',
-    'Thousands of real yarn colorways, found by color, brand, weight or from a photo',
-    '14 patterns to preview your project before you buy yarn',
-    'Keep your place while you make it, with widgets and a Lock Screen view for today’s colors',
-    'My Stash and Yarn Needed, to know what yarn you have and what you still need',
-    'The Gallery and its globe, publishing, and posting to Ravelry',
+  // What only the app does; the rest it shares with this website
+  const ONLY_IN_APP = [
+    {
+      Icon: SmartphoneIcon,
+      title: 'Today’s colors on your Lock Screen',
+      text: 'Widgets, and a Lock Screen and Dynamic Island view while you make a project.',
+    },
+    {
+      Icon: BellIcon,
+      title: 'A daily reminder',
+      text: 'The next day’s colors and stitches, at a time you choose.',
+    },
+    {
+      Icon: CircleCheckIcon,
+      title: 'Mark a day made without opening the app',
+      text: 'From the widget or the Lock Screen, or ask Siri “What’s next?”',
+    },
   ];
 </script>
 
@@ -73,67 +84,62 @@ card and the App Store note (AppStoreNote.svelte) -->
               class="size-full"
             />
           </div>
-          <div class="flex min-w-0 flex-col gap-1">
-            <h3 id="app-title" class="text-xl font-bold">
-              Temperature Blanket
-            </h3>
-            <p class="text-surface-700-300 text-sm">
-              Free for iPhone and iPad (iOS 26.4 or later)
-            </p>
+          <div class="flex min-w-0 flex-col items-start gap-2">
+            <div>
+              <h3 id="app-title" class="text-xl font-bold">
+                Temperature Blanket
+              </h3>
+              <p class="text-surface-700-300 text-sm">
+                Free for iPhone and iPad
+              </p>
+            </div>
+            <div class="flex flex-col gap-1">
+              <AppStoreBadge />
+              <p class="text-surface-700-300 text-xs">
+                Needs iOS 26.4 or later
+              </p>
+            </div>
           </div>
         </div>
         <p>
-          Plan, preview and make temperature projects on your iPhone and iPad.
-          Sign in with the same account, and your projects, palettes, My Stash
-          and settings stay in sync between the app and this website. An account
-          is optional.
+          The app has most of what this website does: plan a project, choose
+          yarn and preview it. Sign in with the same account and your projects,
+          palettes and stash stay in sync.
         </p>
-        <AppStoreBadge />
       </section>
 
-      <section class="flex flex-col gap-3" aria-labelledby="app-features">
-        <h3 id="app-features" class="text-lg font-bold">In the App</h3>
-        <ul class="list-disc space-y-1 pl-6">
-          {#each FEATURES as feature (feature)}
-            <li>{feature}</li>
+      <section class="flex flex-col gap-4" aria-labelledby="only-in-app">
+        <h3 id="only-in-app" class="text-lg font-bold">Only in the App</h3>
+        <ul class="flex flex-col gap-4">
+          {#each ONLY_IN_APP as { Icon, title, text } (title)}
+            <li class="flex items-start gap-3">
+              <Icon class="text-surface-600-400 mt-0.5 shrink-0" />
+              <div>
+                <p class="font-bold">{title}</p>
+                <p>{text}</p>
+              </div>
+            </li>
           {/each}
         </ul>
       </section>
 
       <section
-        class="rounded-container bg-surface-100-900 flex flex-col gap-3 p-4"
+        class="border-surface-200-800 flex flex-col gap-1 border-t pt-6 text-sm"
         aria-labelledby="app-beta"
       >
-        <h3 id="app-beta" class="text-lg font-bold">Try New Versions Early</h3>
+        <h3 id="app-beta" class="font-bold">Try new versions early</h3>
         <p>
-          Want to help test what's coming next? Join the beta through
-          TestFlight, Apple's app for trying apps before they're released.
+          <a
+            href={TESTFLIGHT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link"
+            >Join the beta on TestFlight<ExternalLinkIcon
+              class="icon-sm relative -top-px ml-1 inline"
+            /><span class="sr-only"> (opens in a new tab)</span></a
+          >. A beta version replaces the App Store one, and your projects stay
+          synced.
         </p>
-        <ul class="list-disc space-y-1 pl-6">
-          <li>
-            A beta version takes the place of the App Store version on that
-            iPhone or iPad.
-          </li>
-          <li>Your account, projects and palettes stay: they sync as usual.</li>
-          <li>
-            Each beta version stops working after 90 days. To go back, install
-            the app again from the App Store.
-          </li>
-          <li>
-            To send feedback, take a screenshot in the app and choose Share Beta
-            Feedback, or <a href="/contact" class="link">contact me</a>.
-          </li>
-        </ul>
-        <a
-          href={TESTFLIGHT_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          class={[BTN_SECONDARY, 'preset-outlined-surface-500 w-fit']}
-        >
-          Join the Beta on TestFlight
-          <ExternalLinkIcon class="icon-sm" />
-          <span class="sr-only">(opens in a new tab)</span>
-        </a>
       </section>
     </main>
   {/snippet}
