@@ -13,14 +13,12 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Whether to invite the signed-in person to try the iPhone app's test version
-// (see $lib/server/testflight-invite).
+// Whether to show the signed-in person the note that the app is on the App
+// Store (see $lib/server/app-note).
 //
-//   GET ?ipad=1 → { invite: boolean, url?: string, admin?: true }
+//   GET → { note: boolean, admin?: true }
 //
-// ?ipad=1: the asking browser is an iPad that calls itself a Mac.
-//
-// The site's admins are always invited, to see it as others will.
+// The site's admins always see it, to check it as others will.
 
 import type { RequestHandler } from './$types';
 
@@ -31,26 +29,16 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 export const GET: RequestHandler = async (event) => {
   const { requireAccount } = await import('#lib/server/auth/index.js');
   const { getPlatform } = await import('#lib/server/cloudflare.js');
-  const { isTestFlightCandidate, TESTFLIGHT_URL } =
-    await import('#lib/server/testflight-invite.js');
+  const { isAppNoteCandidate } = await import('#lib/server/app-note.js');
   const { isSiteAdmin } = await import('#lib/server/site-admins.js');
 
   const account = await requireAccount(event);
   if (account instanceof Response) return account;
   const env = getPlatform()?.env;
-  if (!env?.DB) return Response.json({ invite: false }, { headers: NO_STORE });
+  if (!env?.DB) return Response.json({ note: false }, { headers: NO_STORE });
 
   if (isSiteAdmin(account.user, env.SITE_ADMINS))
-    return Response.json(
-      { invite: true, url: TESTFLIGHT_URL, admin: true },
-      { headers: NO_STORE },
-    );
-  const invite = await isTestFlightCandidate(
-    env.DB,
-    account.user.id,
-    event.url.searchParams.get('ipad') === '1',
-  );
-  return Response.json(invite ? { invite, url: TESTFLIGHT_URL } : { invite }, {
-    headers: NO_STORE,
-  });
+    return Response.json({ note: true, admin: true }, { headers: NO_STORE });
+  const note = await isAppNoteCandidate(env.DB, account.user.id);
+  return Response.json({ note }, { headers: NO_STORE });
 };

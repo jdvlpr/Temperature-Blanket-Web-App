@@ -1,0 +1,48 @@
+// Copyright (c) 2026, Thomas (https://github.com/jdvlpr)
+//
+// This file is part of Temperature-Blanket-Web-App.
+//
+// Temperature-Blanket-Web-App is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
+//
+// Temperature-Blanket-Web-App is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
+// If not, see <https://www.gnu.org/licenses/>.
+
+// The note that the iPhone and iPad app is on the App Store, for whoever the
+// server says ($lib/server/app-note): asked once per account and page load by
+// AppStoreNote.svelte, the note at the top of the page.
+
+import { preferences } from '#lib/storage/preferences.svelte.js';
+
+export type AppNote = { admin: boolean };
+
+/** Whether the signed-in person gets the note, or null when not (or not known yet) */
+export const appNote: { value: AppNote | null } = $state({ value: null });
+
+const asked: Record<string, Promise<AppNote | null>> = {};
+
+/** The note for `userId`, asked of the server once per page load */
+export function askAppNote(userId: string): Promise<AppNote | null> {
+  return (asked[userId] ??= ask());
+}
+
+async function ask(): Promise<AppNote | null> {
+  try {
+    const response = await fetch('/api/account/app-note');
+    if (!response.ok) return null;
+    const body = await response.json();
+    return body?.note === true ? { admin: body.admin === true } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The note is done with: closed, or followed. An admin's comes back next page load */
+export function closeAppNote() {
+  if (!appNote.value?.admin) preferences.value.appStoreNote = 'closed';
+}

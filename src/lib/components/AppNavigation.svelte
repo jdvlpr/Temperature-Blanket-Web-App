@@ -22,10 +22,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { SMALL_LINK } from '#lib/constants/class-constants.js';
   import { VERSION_7_POST_HREF } from '#lib/constants/version-7-post.js';
   import { alignIconInk } from '#lib/state/attachments/align-icon-ink.js';
-  import {
-    openTestFlightInvite,
-    testFlightInvite,
-  } from '#lib/accounts/testflight-invite.svelte.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { project } from '#lib/state/project-state.svelte.js';
   import {
@@ -219,29 +215,33 @@ If not, see <https://www.gnu.org/licenses/>. -->
   help as a list, then about the site as a row that wraps. The row takes the
   sidebar's width rather than setting it -->
   <div class="mt-auto flex flex-col gap-1 self-stretch">
-    <!-- The iPhone app's TestFlight invite, for whoever is invited, also after
-    the note at the top of the page is closed -->
-    {#if testFlightInvite.value}
-      <button
-        type="button"
-        class="rounded-container bg-surface-100-900 hover:bg-surface-200-800 mb-3 flex items-center gap-3 p-3 text-left font-medium transition-colors"
-        onclick={openTestFlightInvite}
+    <!-- The iPhone and iPad app, for everyone: its page (/app) has the App
+    Store badge and TestFlight for trying versions early -->
+    <a
+      href="/app"
+      class={[
+        'rounded-container bg-surface-100-900 hover:bg-surface-200-800 mb-3 flex items-center gap-3 p-3 text-left transition-colors',
+        pathname === '/app' && 'ring-secondary-500 ring-2',
+      ]}
+      aria-current={pathname === '/app' ? 'page' : undefined}
+    >
+      <!-- The app's icon as on a home screen: its mark on a white tile -->
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-[22%] bg-white p-0.5 ring-1 ring-black/10"
       >
-        <!-- The app's icon as on a home screen: its mark on a white tile -->
-        <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-[22%] bg-white p-0.5 ring-1 ring-black/10"
-        >
-          <img
-            src="/images/apple-icon-180.png"
-            alt=""
-            width="180"
-            height="180"
-            class="size-full"
-          />
-        </span>
-        Try the iPhone App
-      </button>
-    {/if}
+        <img
+          src="/images/apple-icon-180.png"
+          alt=""
+          width="180"
+          height="180"
+          class="size-full"
+        />
+      </span>
+      <span class="flex min-w-0 flex-col">
+        <span class="font-medium">iPhone & iPad App</span>
+        <span class="text-surface-700-300 text-xs">Free on the App Store</span>
+      </span>
+    </a>
     <div class={SMALL_LIST}>
       <a
         href="/documentation"

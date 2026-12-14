@@ -58,8 +58,8 @@ type LocalStatePreferencesType = {
   yarnWeightUnit?: 'g' | 'oz';
   /** Yarn Units › Length: the length yarn is shown in (skein sizes); missing or `''` until first chosen, following `units` till then (yd with imperial). Synced */
   yarnLengthUnit?: '' | 'm' | 'yd';
-  /** `'closed'` once the invite to try the iPhone app's test version (TestFlight) is closed or followed; missing until then. Synced */
-  testFlightInvite?: '' | 'closed';
+  /** `'closed'` once the note that the iPhone and iPad app is on the App Store is closed or followed; missing until then. Synced */
+  appStoreNote?: '' | 'closed';
   /** View › Yarn Details in the palette card's ranges (a project's gauge): the Yarn Needed tile before each color's days (a button opening Yarn Needed on that colorway); `false` hides it, missing until first changed (on) */
   yarnDetails?: boolean;
   /** Show Colors in every weather table (the Weather step's, Edit Weather Data, View All Changes, a range's days, the Daytime Rows stitches): a swatch and "Color 3" beside each value; missing until first changed (off) */

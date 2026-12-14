@@ -34,8 +34,8 @@ export const SYNCED_PREFERENCE_KEYS = [
   // yarn is shown in, apart from the weather's units
   'yarnWeightUnit',
   'yarnLengthUnit',
-  // 'closed' once the iPhone app's TestFlight invite is closed or followed
-  'testFlightInvite',
+  // 'closed' once the note that the app is on the App Store is closed or followed
+  'appStoreNote',
   'theme.id',
   'theme.mode',
   'theme.roundness',
@@ -61,7 +61,7 @@ export type PreferencesUpload = Partial<
 const ALLOWED: Partial<Record<SyncedPreferenceKey, readonly unknown[]>> = {
   yarnWeightUnit: ['g', 'oz'],
   yarnLengthUnit: ['', 'm', 'yd'],
-  testFlightInvite: ['', 'closed'],
+  appStoreNote: ['', 'closed'],
   'theme.id': [
     'classic',
     'crimson',

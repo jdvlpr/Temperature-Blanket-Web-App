@@ -15,7 +15,7 @@
 
 import { createTestD1 } from '#lib/server/test-d1.js';
 import { describe, expect, it } from 'vitest';
-import { isTestFlightCandidate } from './testflight-invite';
+import { isAppNoteCandidate } from './app-note';
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
@@ -34,35 +34,28 @@ function setUp() {
         `insert into "session" values (?, '0', ?, '0', '0', null, ?, 'u1')`,
       )
       .run(`s${++sessions}`, `t${sessions}`, userAgent);
-  const check = (onIPadNow = false) =>
-    isTestFlightCandidate(d1, 'u1', onIPadNow);
-  return { session, check };
+  return { session, check: () => isAppNoteCandidate(d1, 'u1') };
 }
 
-describe('isTestFlightCandidate', () => {
-  it('invites anyone who has used an iPhone browser', async () => {
+describe('isAppNoteCandidate', () => {
+  it('shows the note to someone using any browser', async () => {
     const t = setUp();
+    t.session(MAC);
+    expect(await t.check()).toBe(true);
     t.session(IPHONE);
     expect(await t.check()).toBe(true);
   });
 
-  it('needs an iPhone or iPad browser', async () => {
-    const t = setUp();
-    t.session(MAC);
-    expect(await t.check()).toBe(false);
-  });
-
-  it('invites an iPad that calls itself a Mac', async () => {
-    const t = setUp();
-    t.session(MAC);
-    expect(await t.check(true)).toBe(true);
-  });
-
-  it('skips someone already signed in to the app', async () => {
+  it('skips someone signed in to the app', async () => {
     const t = setUp();
     t.session(IPHONE);
     t.session('');
     expect(await t.check()).toBe(false);
-    expect(await t.check(true)).toBe(false);
+  });
+
+  it('counts a missing user agent as the app', async () => {
+    const t = setUp();
+    t.session(null);
+    expect(await t.check()).toBe(false);
   });
 });

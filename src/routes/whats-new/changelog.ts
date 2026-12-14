@@ -29,6 +29,7 @@ import {
   SquarePlayIcon,
   SquareTerminalIcon,
   SwatchBookIcon,
+  TabletSmartphoneIcon,
   WrenchIcon,
 } from '@lucide/svelte';
 
@@ -39,6 +40,17 @@ export const entries: ChangelogItemGroup[] = [
       {
         month: 'December',
         items: [
+          {
+            notes: [
+              {
+                IconComponent: TabletSmartphoneIcon,
+                tag: 'feature',
+                text: `Temperature Blanket is now on the App Store, free for iPhone and iPad. Sign in with the same account, and your projects, palettes, My Stash and settings stay in sync between the app and this website. To try new versions before they're released, join the beta on TestFlight. See <a href="/app" class="link">iPhone & iPad App</a>.`,
+                title: 'iPhone & iPad App',
+              },
+            ],
+            version: '7.6.0',
+          },
           {
             notes: [
               {

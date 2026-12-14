@@ -15,10 +15,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
   import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
-  import { PUBLIC_MICROSOFT_CLARITY_ID } from '$app/env/public';
+  import {
+    PUBLIC_BASE_URL,
+    PUBLIC_MICROSOFT_CLARITY_ID,
+  } from '$app/env/public';
   import DialogProvider from '#lib/components/modals/DialogProvider.svelte';
   import LegacyMigrationError from '#lib/components/modals/LegacyMigrationError.svelte';
-  import TestFlightInvite from '#lib/components/TestFlightInvite.svelte';
+  import AppStoreNote from '#lib/components/AppStoreNote.svelte';
+  import { APP_STORE_ID } from '#lib/constants/app-store.js';
+  import { browser } from '$app/env';
+  import { page } from '$app/state';
   import ToastProvider from '#lib/components/ToastProvider.svelte';
   import AccountSync from '#lib/components/sync/AccountSync.svelte';
   import {
@@ -167,6 +173,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   <meta name="theme-color" content="#f5f5f5" />
 
+  <!-- Apple's Smart App Banner: in Safari on an iPhone or iPad, a bar to get
+  the app, or to open this page in it (app-argument; the app opens
+  temperature-blanket.com addresses as universal links). Not on the pages the
+  app itself opens in a browser sheet. Prerendered pages can't read the query,
+  so it's the path until the page is running -->
+  {#if !page.url.pathname.startsWith('/app-') && !page.url.pathname.startsWith('/auth/')}
+    <meta
+      name="apple-itunes-app"
+      content="app-id={APP_STORE_ID}, app-argument={browser
+        ? page.url.href
+        : `${PUBLIC_BASE_URL}${page.url.pathname}`}"
+    />
+  {/if}
+
   {#if consentToMSClarityCookies.value && PUBLIC_MICROSOFT_CLARITY_ID}
     <script type="text/javascript" async id="clarity-script">
       (function (c, l, a, r, i, t, y) {
@@ -202,7 +222,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <DialogProvider />
 
 <AccountSync />
-<TestFlightInvite />
+<AppStoreNote />
 
 <style>
   @keyframes fade-in {
