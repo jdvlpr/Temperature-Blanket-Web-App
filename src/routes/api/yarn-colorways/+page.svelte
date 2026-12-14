@@ -303,11 +303,33 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {#if selectedVersion.value === 'v1'}
               <p>This is the original version of the API.</p>
             {:else if selectedVersion.value === 'v3'}
+              <p class="font-bold">Updates</p>
               <p>
-                This version was introduced on {new Date(
-                  '2026-04-09',
-                ).toLocaleDateString(undefined, { timeZone: 'UTC' })}. Compared
-                to the previous version, the changes are:
+                {new Date('2026-12-14').toLocaleDateString(undefined, {
+                  timeZone: 'UTC',
+                })} - added parameter:
+              </p>
+              <ul class="list-disc pl-8 text-sm">
+                <li>
+                  The <a href="#colorways" class="link">Colorways</a> and
+                  <a href="#find-yarn-by-color" class="link"
+                    >Find Yarn by Color</a
+                  >
+                  endpoints also return
+                  <span class="code px-2">unlisted</span> and
+                  <span class="code px-2">unlistedDate</span> for a colorway
+                  that is
+                  <a
+                    href="/documentation/colors-and-yarn#unlisted"
+                    target="_blank"
+                    class="link">unlisted</a
+                  > (no longer on its webpage, though the webpage still works).
+                </li>
+              </ul>
+              <p>
+                {new Date('2026-04-09').toLocaleDateString(undefined, {
+                  timeZone: 'UTC',
+                })} - v3 released. Compared to the previous version, the changes are:
               </p>
               <ul class="list-disc pl-8 text-sm">
                 <li>
@@ -348,21 +370,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     target="_blank"
                     class="link">yarn link is no longer available</a
                   >.
-                </li>
-                <li>
-                  The <a href="#colorways" class="link">Colorways</a> and
-                  <a href="#find-yarn-by-color" class="link"
-                    >Find Yarn by Color</a
-                  >
-                  endpoints also return
-                  <span class="code px-2">unlisted</span> and
-                  <span class="code px-2">unlistedDate</span> for a colorway
-                  that is
-                  <a
-                    href="/documentation/colors-and-yarn#unlisted"
-                    target="_blank"
-                    class="link">unlisted</a
-                  >: no longer on its webpage, though the webpage still works.
                 </li>
               </ul>
             {/if}

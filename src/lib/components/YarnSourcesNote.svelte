@@ -28,7 +28,6 @@ goes first, for the page's own attributions. -->
 <p>
   {@render children?.()}
   Colors on screen are approximate.
-  <span aria-hidden="true">·</span>
   <button
     type="button"
     class="link"

@@ -28,11 +28,8 @@ picker). Loads the yarn data when it shows. -->
   import type { TISO8601DateString } from '#lib/types/weather-types.js';
   import { stringToDate } from '#lib/utils/date-utils.js';
   import { pluralize } from '#lib/utils/string-utils.js';
-  import {
-    isYarnUnavailable,
-    yarnSourceGroups,
-  } from '#lib/utils/yarn-sources.js';
-  import { SearchIcon, XIcon } from '@lucide/svelte';
+  import { yarnSourceGroups } from '#lib/utils/yarn-sources.js';
+  import { Link2OffIcon, SearchIcon, SearchXIcon, XIcon } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
 
   let { search = '' }: { search?: string } = $props();
@@ -54,6 +51,14 @@ picker). Loads the yarn data when it shows. -->
   const date = (value: TISO8601DateString) =>
     stringToDate(value).toLocaleDateString(undefined, { timeZone: 'UTC' });
 </script>
+
+{#snippet colorwaysLink(source: { href: string; name: string })}
+  <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn makers' own pages -->
+  <a href={source.href} class="link" target="_blank" rel="noopener noreferrer">
+    {source.name}</a
+  >
+  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+{/snippet}
 
 <div class="flex flex-col gap-4 text-left">
   <div class={[FIELD_GROUP, 'grid-cols-[auto_1fr_auto]']}>
@@ -125,26 +130,28 @@ picker). Loads the yarn data when it shows. -->
                       >)</span
                     >
                   {/if}
-                  {#if isYarnUnavailable(yarn)}
-                    <span class="text-surface-700-300">· Link unavailable</span>
-                  {/if}
                 </p>
                 <!-- By place: a yarn can list one page twice (its unlisted colors apart) -->
                 {#each yarn.colorways as { source, colors }, index (index)}
                   <!-- A page that's gone still links, so its address shows -->
-                  <p class="text-surface-700-300">
-                    <!-- eslint-disable svelte/no-navigation-without-resolve -- yarn makers' own pages -->
-                    <a
-                      href={source.href}
-                      class="link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{colors.length}
-                      {pluralize('colorway', colors.length)} from {source.name}</a
-                    >, accessed {date(source.accessed)}{#if source.unavailable}.
-                      The webpage is no longer available.{:else if source.unlisted}.
-                      Unlisted on the webpage.{/if}
-                    <!-- eslint-enable svelte/no-navigation-without-resolve -->
+                  <p class={['text-surface-700-300']}>
+                    {#if source.unavailable}<Link2OffIcon
+                        class="icon-sm relative -top-0.5 inline"
+                      />{:else if source.unlisted}<SearchXIcon
+                        class="icon-sm relative -top-0.5 inline"
+                      />{/if}
+                    {colors.length}
+                    {pluralize('colorway', colors.length)} from {@render colorwaysLink(
+                      source,
+                    )}, accessed {date(source.accessed)}.
+                    {#if source.unavailable}
+                      The webpage was unavailable {date(source.unavailable)}.
+                    {:else if source.unlisted}
+                      The {pluralize(
+                        { singular: 'colorway was', plural: 'colorways were' },
+                        colors.length,
+                      )} unlisted from the webpage {date(source.unlisted)}.
+                    {/if}
                   </p>
                 {/each}
               </li>

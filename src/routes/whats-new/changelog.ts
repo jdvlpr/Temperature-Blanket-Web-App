@@ -48,12 +48,6 @@ export const entries: ChangelogItemGroup[] = [
                 title: 'Unlisted Colorways',
               },
               {
-                icon: ICONS.wrench,
-                tag: 'fix',
-                text: `Yarn links were checked. Links to pages that moved now go to the new page, links to pages that are gone say <span class="font-bold">Link unavailable</span>, and a few colorway names were corrected.`,
-                title: 'Yarn Links Checked',
-              },
-              {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
                 text: `4 colorways`,

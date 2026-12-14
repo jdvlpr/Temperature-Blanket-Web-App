@@ -245,7 +245,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <div
-  class="my-2 grid w-full grid-cols-12 items-end gap-2"
+  class="my-2 grid w-full grid-cols-12 items-start gap-2"
   bind:this={filtersContainer}
 >
   <div

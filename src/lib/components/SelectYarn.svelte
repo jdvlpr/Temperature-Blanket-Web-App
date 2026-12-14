@@ -25,8 +25,9 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     getBrands,
   } from '#lib/data/yarns/colorways.svelte.js';
   import { defaultYarn } from '#lib/state/page-state.svelte.js';
+  import type { Brand } from '#lib/types/yarn-types.js';
+  import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
   import { pluralize } from '#lib/utils/string-utils.js';
-  import { stringToBrandAndYarnDetails } from '#lib/utils/yarn-utils.js';
   import {
     brandValue,
     buildYarnOptions,
@@ -35,15 +36,17 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     optionLabel,
     searchTerms,
     unavailableColorwaysNote,
-    colorwaysNoteTopic,
     yarnValue,
     type YarnOption,
   } from '#lib/utils/yarn-search.js';
+  import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
+  import { stringToBrandAndYarnDetails } from '#lib/utils/yarn-utils.js';
   import { yarnBall } from '@lucide/lab';
   import {
     ArrowLeftIcon,
     CheckIcon,
     ChevronDownIcon,
+    CircleQuestionMarkIcon,
     Icon,
     SearchIcon,
     XIcon,
@@ -57,10 +60,6 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
   } from '@skeletonlabs/skeleton-svelte';
   import { onMount, tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import HelpIcon from './buttons/HelpIcon.svelte';
-  import { openYarnSources } from '#lib/utils/open-yarn-sources.js';
-  import type { Brand } from '#lib/types/yarn-types.js';
-  import { yarnSourcesSearch } from '#lib/utils/yarn-sources.js';
 
   interface Props {
     selectedBrandId?: string;
@@ -148,10 +147,6 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
   );
   let selectedLabel = $derived(
     selectedOption ? optionLabel(selectedOption) : '',
-  );
-  /** "20 colorways with unavailable links", for a yarn with some gone */
-  let selectedNote = $derived(
-    selectedOption ? unavailableColorwaysNote(selectedOption) : undefined,
   );
 
   let placeholder = $derived.by(() => {
@@ -335,15 +330,6 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
                 <span class="min-w-0 flex-1">
                   {@render marked(yarn.yarnName ?? '')}
                   {@render details(yarn)}
-                  {#if yarn.unavailable}
-                    <span class="text-sm italic opacity-60"
-                      >Link Unavailable</span
-                    >
-                  {:else if unavailableColorwaysNote(yarn)}
-                    <span class="text-sm italic opacity-60"
-                      >{unavailableColorwaysNote(yarn)}</span
-                    >
-                  {/if}
                 </span>
                 <Combobox.ItemIndicator
                   ><CheckIcon class="shrink-0" /></Combobox.ItemIndicator
@@ -604,21 +590,8 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
     </label>
   {/if}
 
-  {#if selectedOption && (selectedOption.unavailable || selectedNote || showSources)}
+  {#if selectedOption && showSources}
     <div class="flex w-fit flex-wrap items-end gap-x-3 gap-y-1">
-      {#if selectedOption.unavailable}
-        <HelpIcon topic="link-unavailable">
-          {#snippet text()}
-            <span class="font-normal">Link Unavailable</span>
-          {/snippet}
-        </HelpIcon>
-      {:else if selectedNote}
-        <HelpIcon topic={colorwaysNoteTopic(selectedOption)}>
-          {#snippet text()}
-            <span class="font-normal">{selectedNote}</span>
-          {/snippet}
-        </HelpIcon>
-      {/if}
       {#if showSources}
         <button
           type="button"
@@ -631,7 +604,9 @@ Where These Colors Are From opens Yarn Sources searched for it. -->
                 selectedOption?.yarnName,
               ),
               opener: event.currentTarget,
-            })}>Where These Colors Are From</button
+            })}
+          ><CircleQuestionMarkIcon class="icon-sm relative -top-0.5 inline" /> Where
+          these colors are from</button
         >
       {/if}
     </div>
