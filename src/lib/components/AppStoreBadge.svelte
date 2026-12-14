@@ -15,7 +15,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- Apple's "Download on the App Store" badge, linking to the app's page:
 Apple's own artwork, unchanged (black in light mode, white in dark), at least
-40px tall as Apple's badge rules ask -->
+40px tall as Apple's badge rules ask; `large` is 56px (the /app page) -->
 
 <script lang="ts">
   import { APP_STORE_URL } from '#lib/constants/app-store.js';
@@ -23,9 +23,11 @@ Apple's own artwork, unchanged (black in light mode, white in dark), at least
   interface Props {
     /** Also when it's followed (the note closes) */
     onclick?: () => void;
+    /** 56px tall instead of 40px */
+    large?: boolean;
   }
 
-  let { onclick }: Props = $props();
+  let { onclick, large = false }: Props = $props();
 </script>
 
 <a
@@ -40,14 +42,14 @@ Apple's own artwork, unchanged (black in light mode, white in dark), at least
     alt="Download on the App Store"
     width="120"
     height="40"
-    class="h-10 w-auto dark:hidden"
+    class={[large ? 'h-14' : 'h-10', 'w-auto dark:hidden']}
   />
   <img
     src="/images/app-store-badge-white.svg"
     alt="Download on the App Store"
     width="120"
     height="40"
-    class="hidden h-10 w-auto dark:block"
+    class={[large ? 'h-14' : 'h-10', 'hidden w-auto dark:block']}
   />
   <span class="sr-only"> (opens in a new tab)</span>
 </a>

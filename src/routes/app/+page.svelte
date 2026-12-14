@@ -74,7 +74,7 @@ card and the App Store note (AppStoreNote.svelte) -->
         <div class="flex items-center gap-4">
           <!-- The app's icon as on a home screen: its mark on a white tile -->
           <div
-            class="flex size-20 shrink-0 items-center justify-center rounded-[22%] bg-white p-1.5 ring-1 ring-black/10"
+            class="flex size-14 shrink-0 items-center justify-center rounded-[22%] bg-white p-1 ring-1 ring-black/10"
           >
             <img
               src="/images/apple-icon-180.png"
@@ -84,22 +84,16 @@ card and the App Store note (AppStoreNote.svelte) -->
               class="size-full"
             />
           </div>
-          <div class="flex min-w-0 flex-col items-start gap-2">
-            <div>
-              <h3 id="app-title" class="text-xl font-bold">
-                Temperature Blanket
-              </h3>
-              <p class="text-surface-700-300 text-sm">
-                Free for iPhone and iPad
-              </p>
-            </div>
-            <div class="flex flex-col gap-1">
-              <AppStoreBadge />
-              <p class="text-surface-700-300 text-xs">
-                Needs iOS 26.4 or later
-              </p>
-            </div>
+          <div class="flex min-w-0 flex-col">
+            <h3 id="app-title" class="text-xl font-bold">
+              Temperature Blanket
+            </h3>
+            <p class="text-surface-700-300 text-sm">Free for iPhone and iPad</p>
           </div>
+        </div>
+        <div class="flex flex-col items-start gap-1">
+          <AppStoreBadge large />
+          <p class="text-surface-700-300 text-xs">Needs iOS 26.4 or later</p>
         </div>
         <p>
           The app has most of what this website does: plan a project, choose
@@ -109,7 +103,7 @@ card and the App Store note (AppStoreNote.svelte) -->
       </section>
 
       <section class="flex flex-col gap-4" aria-labelledby="only-in-app">
-        <h3 id="only-in-app" class="text-lg font-bold">Only in the App</h3>
+        <h3 id="only-in-app" class="text-lg font-bold"></h3>
         <ul class="flex flex-col gap-4">
           {#each ONLY_IN_APP as { Icon, title, text } (title)}
             <li class="flex items-start gap-3">
