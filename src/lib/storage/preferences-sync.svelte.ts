@@ -94,8 +94,7 @@ function getValue(key: SyncedPreferenceKey): unknown {
   if (key === 'yarnWeightUnit') return preferences.value.yarnWeightUnit ?? 'g';
   // Not chosen stays '' (not the weather's units' length), so a change of units isn't a choice
   if (key === 'yarnLengthUnit') return preferences.value.yarnLengthUnit ?? '';
-  if (key === 'appStoreNote')
-    return preferences.value.appStoreNote ?? '';
+  if (key === 'appStoreNote') return preferences.value.appStoreNote ?? '';
   const { group, field } = groupOf(key);
   const values = preferences.value[group] as
     Record<string, unknown> | undefined;
