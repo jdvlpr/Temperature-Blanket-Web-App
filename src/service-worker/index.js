@@ -57,11 +57,14 @@ self.addEventListener('fetch', (event) => {
 
   async function respond() {
     const url = new URL(event.request.url);
-    const cache = await caches.open(CACHE);
+    // Safari can lose or break Cache Storage (e.g. after an OS update) while the
+    // worker stays registered: never let a missing cache stop the page loading
+    const cache = await caches.open(CACHE).catch(() => undefined);
 
-    // `build`/`files` can always be served from the cache
-    if (ASSETS.includes(url.pathname)) {
-      return cache.match(url.pathname);
+    // `build`/`files` are served from the cache, or the network if it lost them
+    if (cache && ASSETS.includes(url.pathname)) {
+      const cached = await cache.match(url.pathname).catch(() => undefined);
+      if (cached) return cached;
     }
 
     // for everything else, try the network first, but
@@ -70,6 +73,7 @@ self.addEventListener('fetch', (event) => {
       const response = await fetch(event.request);
 
       if (
+        cache &&
         response &&
         response.status === 200 &&
         response.type === 'basic' &&
@@ -77,12 +81,12 @@ self.addEventListener('fetch', (event) => {
         !event.request.url.includes('#') &&
         !event.request.url.includes('wp-content')
       ) {
-        cache.put(event.request, response.clone());
+        cache.put(event.request, response.clone()).catch(() => {});
       }
 
       return response;
     } catch {
-      return cache.match(event.request, {
+      return cache?.match(event.request, {
         ignoreSearch: true,
       });
     }
