@@ -45,7 +45,7 @@ card and the App Store note (AppStoreNote.svelte) -->
     {
       Icon: CircleCheckIcon,
       title: 'Mark a day made without opening the app',
-      text: 'From the widget or the Lock Screen, or ask Siri “What’s next?”',
+      text: 'From the widget or the Lock Screen, or tell Siri.',
     },
   ];
 </script>
@@ -96,14 +96,13 @@ card and the App Store note (AppStoreNote.svelte) -->
           <p class="text-surface-700-300 text-xs">Needs iOS 26.4 or later</p>
         </div>
         <p>
-          The app has most of what this website does: plan a project, choose
-          yarn and preview it. Sign in with the same account and your projects,
-          palettes and stash stay in sync.
+          The iOS app has most of what this website does, plus more. Plan a
+          project, choose yarn, and preview your project. Sign in with the same
+          account and your projects, palettes and stash stay in sync.
         </p>
       </section>
 
       <section class="flex flex-col gap-4" aria-labelledby="only-in-app">
-        <h3 id="only-in-app" class="text-lg font-bold"></h3>
         <ul class="flex flex-col gap-4">
           {#each ONLY_IN_APP as { Icon, title, text } (title)}
             <li class="flex items-start gap-3">
