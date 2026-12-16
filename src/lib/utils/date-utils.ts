@@ -278,3 +278,20 @@ export const formatDateTime = (time: number | Date): string => {
     minute: '2-digit',
   })}`;
 };
+
+/**
+ * A gallery post's day ("2026-12-09T22:15:00" → "Dec 9, 2026"), as it was
+ * published: the day written in the post, never shifted into the viewer's
+ * time zone, so every viewer (and the iOS app) sees the same day. Empty when
+ * there's no valid day.
+ */
+export function publishedDay(value?: string | null): string {
+  const day = value?.slice(0, 10);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+  const date = new Date(`${day}T00:00:00Z`);
+  if (isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  });
+}

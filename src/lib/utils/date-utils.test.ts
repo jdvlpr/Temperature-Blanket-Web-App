@@ -8,6 +8,7 @@ import {
   isDateWithinLastSevenDays,
   numberOfDays,
   stringToDate,
+  publishedDay,
 } from './date-utils';
 
 vi.mock('#lib/state/weather-state.svelte.js', () => ({
@@ -148,5 +149,25 @@ describe('formatDateTime', () => {
   it('uses the local day, not the UTC day, late in the evening', () => {
     const date = new Date(2026, 8, 30, 23, 59);
     expect(formatDateTime(date)).toContain(date.toLocaleDateString());
+  });
+});
+
+describe('publishedDay', () => {
+  const day = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    });
+
+  it('keeps the day written in the post, whatever its time', () => {
+    expect(publishedDay('2026-12-09T23:59:00')).toBe(day('2026-12-09'));
+    expect(publishedDay('2026-12-09T00:00:00')).toBe(day('2026-12-09'));
+    expect(publishedDay('2026-12-09')).toBe(day('2026-12-09'));
+  });
+
+  it('is empty without a valid day', () => {
+    expect(publishedDay(null)).toBe('');
+    expect(publishedDay('')).toBe('');
+    expect(publishedDay('not a date')).toBe('');
   });
 });

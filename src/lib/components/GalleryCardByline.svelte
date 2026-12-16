@@ -14,13 +14,17 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  Under a gallery card's name, in the same order as everywhere a published
-  page is described (its gallery page, My Library's cards): "Published
-  <date>", then "By <name>". No views on browsing cards: those show only on
-  the page itself (and on My Library's own pages). Each part only when known:
-  a name only for pages showing their owner.
+  Under a gallery card's name, as the iOS app's cards say it: "Published
+  <date> · By <name>", one line when it fits, else two, with no dot starting a
+  line (each dot sits in the space the row's negative margin hides, and
+  screen readers skip it). Each part only when known: a name only for pages
+  showing their owner. No views on cards: those show only on the page itself
+  (and on My Library's own pages). A palette card's "8 colors · yarns" line
+  sits above (PaletteCard).
 -->
 <script lang="ts">
+  import { publishedDay } from '#lib/utils/date-utils.js';
+
   interface Props {
     /** When it was published (the gallery post's date) */
     date?: string | null;
@@ -30,18 +34,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let { date, author }: Props = $props();
 
-  let dateLine = $derived(
-    date && !isNaN(new Date(date).getTime())
-      ? `Published ${new Date(date).toLocaleDateString(undefined, { dateStyle: 'medium' })}`
-      : '',
-  );
+  let day = $derived(publishedDay(date));
 </script>
 
-{#if dateLine}
-  <span class="text-surface-700-300 flex items-center gap-1 text-xs">
-    <span class="line-clamp-2">{dateLine}</span>
+{#if day || author}
+  <span class="text-surface-700-300 block overflow-hidden text-xs">
+    <span class="-ml-3 flex flex-wrap">
+      {#if day}
+        <span class="max-w-full">{@render dot()}Published {day}</span>
+      {/if}
+      {#if author}
+        <span class="max-w-full truncate">{@render dot()}By {author}</span>
+      {/if}
+    </span>
   </span>
 {/if}
-{#if author}
-  <span class="text-surface-700-300 block truncate text-xs">By {author}</span>
-{/if}
+
+{#snippet dot()}<span aria-hidden="true" class="inline-block w-3 text-center"
+    >·</span
+  >{/snippet}

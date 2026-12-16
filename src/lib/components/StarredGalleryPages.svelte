@@ -31,6 +31,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <date>", the whole row one control, with no star or menu.
 -->
 <script lang="ts">
+  import { publishedDay } from '#lib/utils/date-utils.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { galleryStars } from '#lib/accounts/gallery-stars.svelte.js';
@@ -501,22 +502,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
   </span>
 {/snippet}
 
-<!-- A row's name, then whose it is and when it was published (each only
-when known), as the saved ones' "Saved …" -->
+<!-- A row's name, then when it was published and whose it is (each only
+when known), as gallery cards say it -->
 {#snippet rowText(
   name: string,
   author: string | null | undefined,
   date: string | null | undefined,
 )}
-  {@const published =
-    date && !isNaN(new Date(date).getTime())
-      ? `Published ${new Date(date).toLocaleDateString(undefined, { dateStyle: 'medium' })}`
-      : ''}
+  {@const day = publishedDay(date)}
+  {@const published = day ? `Published ${day}` : ''}
   <span class="flex min-w-0 flex-1 flex-col">
     <span class="line-clamp-2 text-sm font-semibold break-words">{name}</span>
     {#if author || published}
       <span class="text-surface-700-300 line-clamp-1 text-xs"
-        >{[author && `By ${author}`, published]
+        >{[published, author && `By ${author}`]
           .filter(Boolean)
           .join(' · ')}</span
       >

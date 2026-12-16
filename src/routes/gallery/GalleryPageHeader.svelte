@@ -24,6 +24,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   page may be cached).
 -->
 <script lang="ts">
+  import { publishedDay } from '#lib/utils/date-utils.js';
   import { resolve } from '$app/paths';
   import ViewCount from '#lib/components/ViewCount.svelte';
   import GalleryStarButton from '#lib/components/GalleryStarButton.svelte';
@@ -93,11 +94,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const META_LINE =
     "text-surface-600-400 flex flex-wrap justify-start gap-x-1.5 text-sm [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']";
 
-  const dayOf = (value?: string | null) =>
-    value
-      ? new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' })
-      : '';
-  let sharedOn = $derived(dayOf(date));
+  let sharedOn = $derived(publishedDay(date));
 
   onMount(() => void galleryBlocks.ensure());
   let own = $derived(!!account.summary?.id && galleryStars.isOwn(postId));
@@ -129,7 +126,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Only when it's a later day than it was published on
   let updatedOn = $derived(
     modified && date && modified.slice(0, 10) > date.slice(0, 10)
-      ? dayOf(modified)
+      ? publishedDay(modified)
       : '',
   );
 </script>
