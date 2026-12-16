@@ -133,8 +133,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
       }),
     });
     if (id !== yarnPaletteGalleryState.request) return false;
-    // The gallery can't sort by Popular yet (an older plugin): say Newest
-    if (results.popularUnavailable) yarnPaletteGalleryState.orderBy = 'DESC';
+    // The gallery can't sort by Popular or Most Used yet (an older plugin): say Newest
+    if (results.popularUnavailable || results.mostUsedUnavailable)
+      yarnPaletteGalleryState.orderBy = 'DESC';
     yarnPaletteGalleryState.gallery.pageInfo = results.pageInfo;
     yarnPaletteGalleryState.projects.push(
       ...results.edges.flatMap((item) => item.node),
@@ -252,6 +253,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   if (yarnPaletteGalleryState.orderBy === 'POPULAR') search();
                 },
               },
+              { mostUsed: true },
             )}
         bind:layout={yarnPaletteGalleryState.layout}
         onchange={debouncedSearch}

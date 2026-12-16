@@ -90,8 +90,7 @@ someone's blocked. -->
       {/each}
     </ul>
     <p class="px-2 text-sm opacity-80">
-      Their pages don’t show in the Gallery, on the globe or in Popular. They
-      aren’t told.
+      Their pages don’t show in the Gallery or on the globe. They aren’t told.
     </p>
   </section>
 {/if}

@@ -130,4 +130,9 @@ describe('sortGalleryPages', () => {
     // Not known yet: newest first
     expect(ids(sortGalleryPages(pages, 'POPULAR', null))).toEqual([2, 3, 1]);
   });
+  it('reads Most Used (palettes only) as popular', () => {
+    expect(ids(sortGalleryPages(pages, 'MOST_USED', [3, 1, 2]))).toEqual([
+      3, 1, 2,
+    ]);
+  });
 });

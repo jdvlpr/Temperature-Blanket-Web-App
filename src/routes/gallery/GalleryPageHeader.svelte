@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   The top of a gallery page, the same for projects and palettes: its name, a
   line under it, then "Published <date>" and under that "By <name> · 1.2K
-  views" (the order gallery cards use too),
+  views" (a palette's adds "· Used in 3 projects"),
   then Open a Copy and, for its owner, Edit Gallery Page (the dialog its
   card's ⋮ in My Library opens). Someone else's page has a ⋮: Report Page…
   and, when it was published from an account, Block This Person…; once
@@ -27,6 +27,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { publishedDay } from '#lib/utils/date-utils.js';
   import { resolve } from '$app/paths';
   import ViewCount from '#lib/components/ViewCount.svelte';
+  import { pluralize } from '#lib/utils/string-utils.js';
   import GalleryStarButton from '#lib/components/GalleryStarButton.svelte';
   import GalleryPageEdit from '#lib/components/account/GalleryPageEdit.svelte';
   import { galleryBlocks } from '#lib/accounts/gallery-blocks.svelte.js';
@@ -56,6 +57,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     modified?: string | null;
     /** Its views, all time, as the gallery gives them (none shows nothing) */
     views?: number | null;
+    /** A palette's: how many published projects have its colors (none shows nothing) */
+    usedIn?: number | null;
     /** Its name as text, for Report and Block */
     title?: string;
     /** Published from an account, so its publisher can be blocked */
@@ -82,6 +85,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     date,
     modified,
     views,
+    usedIn,
     title = '',
     blockable = false,
     heading,
@@ -146,7 +150,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {@render details?.()}
       </p>
     {/if}
-    {#if owner || views}
+    {#if owner || views || usedIn}
       <p class={META_LINE}>
         {#if owner}
           <span data-testid="gallery-owner"
@@ -159,6 +163,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >
         {/if}
         <ViewCount {views} />
+        {#if usedIn}
+          <span
+            >Used in {usedIn.toLocaleString()}
+            {pluralize('project', usedIn)}</span
+          >
+        {/if}
       </p>
     {/if}
   </div>

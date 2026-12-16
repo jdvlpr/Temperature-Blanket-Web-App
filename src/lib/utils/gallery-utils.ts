@@ -25,8 +25,8 @@ export type GalleryPageInfo = {
   endCursor: string | null;
 };
 
-/** Fields an older gallery plugin doesn't have: `projectName` (1.6.0), `views` (1.11.0) */
-const NEWER_FIELDS = ['projectName', 'views'];
+/** Fields an older gallery plugin doesn't have: `projectName` (1.6.0), `views` (1.11.0), `usedInProjects` (1.13.0) */
+const NEWER_FIELDS = ['projectName', 'views', 'usedInProjects'];
 
 /**
  * Sends a query to the gallery's GraphQL. An older gallery plugin rejects any
@@ -96,6 +96,8 @@ export type GallerySharedPaletteNode = {
   databaseId: number;
   /** As for projects */
   views?: number | null;
+  /** How many published projects have exactly its colors (gallery plugin 1.13.0) */
+  usedInProjects?: number | null;
   /** A JSON array holding the palette's Yarn Palette Creator link */
   yarnUrls: string;
   date: string;
@@ -108,6 +110,8 @@ export type PaletteGalleryNode =
 export type FetchPaletteGalleryResult = {
   pageInfo: GalleryPageInfo;
   edges: { node: PaletteGalleryNode }[];
+  /** Asked for Most Used, but the gallery can't sort by it (a plugin before 1.13.0): Newest instead */
+  mostUsedUnavailable?: boolean;
   /** As for projects: Newest instead of Popular */
   popularUnavailable?: boolean;
 };
@@ -133,6 +137,28 @@ export const fetchPaletteGallery = async ({
   yarn?: string;
   days?: number;
 }): Promise<FetchPaletteGalleryResult> => {
+  if (order === 'MOST_USED') {
+    const mostUsed = await fetchMostUsedIds({
+      search,
+      yarn,
+      offset: Number(after) || 0,
+      limit: first,
+    });
+    if (mostUsed) {
+      const nodes = await fetchNodesByIds<PaletteGalleryNode>(
+        PALETTES_BY_IDS,
+        'contentNodes',
+        mostUsed.ids,
+      );
+      return { pageInfo: popularPageInfo(mostUsed, after), edges: nodes };
+    }
+    // Newest from the start, never as a next page of Most Used
+    if (after) throw new Error('Most Used sort unavailable');
+    return {
+      ...(await fetchPaletteGallery({ first, search, yarn, order: 'DESC' })),
+      mostUsedUnavailable: true,
+    };
+  }
   if (order === 'POPULAR') {
     const popular = await fetchPopularIds({
       type: 'palette',
@@ -226,6 +252,44 @@ type PopularIds = { ids: number[]; total: number; hasMore: boolean };
 
 /** Whether the gallery has answered that it can't sort by Popular */
 let popularMissing = false;
+/** Whether the gallery has answered that it can't sort by Most Used */
+let mostUsedMissing = false;
+
+/**
+ * The IDs of the gallery's palettes matching these filters, used in the most
+ * projects first, then newest (gallery plugin 1.13.0). Null when the gallery
+ * has no such route (an older plugin), so the caller shows Newest instead.
+ */
+async function fetchMostUsedIds({
+  search = '',
+  yarn = '',
+  offset = 0,
+  limit = 40,
+}: {
+  search?: string;
+  yarn?: string;
+  offset?: number;
+  limit?: number;
+}): Promise<PopularIds | null> {
+  if (mostUsedMissing) return null;
+  const params = new URLSearchParams({
+    offset: String(offset),
+    limit: String(limit),
+  });
+  if (search) params.set('search', search);
+  if (yarn) params.set('yarn', yarn);
+  const response = await fetch(
+    `${PUBLIC_WORDPRESS_BASE_URL}/wp-json/tbgalleryapi/v1/most-used?${params}`,
+  );
+  const result = await response.json().catch(() => null);
+  if (response.ok && Array.isArray(result?.ids)) return result;
+  if (result?.code === 'rest_no_route') {
+    // An older plugin: don't ask again this visit
+    mostUsedMissing = true;
+    return null;
+  }
+  throw new Error(`Most Used sort failed (${response.status})`);
+}
 
 /**
  * The IDs of the gallery's projects or palettes matching these filters, most
@@ -416,7 +480,8 @@ export const fetchProjects = async ({
   pattern?: string;
   days?: number;
 }): Promise<FetchProjectsResult> => {
-  if (order === 'POPULAR') {
+  // Most Used is palettes' (the sort is shared): projects show Popular
+  if (order === 'POPULAR' || order === 'MOST_USED') {
     const popular = await fetchPopularIds({
       type: 'project',
       days,
@@ -580,17 +645,28 @@ export const recordPageView = async (id: string | number) => {
 /** The orders a gallery can show in: newest first, or oldest (Newest reversed) */
 export type GalleryOrder = 'DESC' | 'ASC';
 
-/** A gallery's sorts: Popular (most viewed first) or by date */
-export type GallerySort = 'POPULAR' | GalleryOrder;
+/** A gallery's sorts: Popular (most viewed first), Most Used (palettes: in the most projects first) or by date */
+export type GallerySort = 'POPULAR' | 'MOST_USED' | GalleryOrder;
 
 /** The sorts the menu offers; oldest first is Newest with Reverse on */
 export const GALLERY_SORTS = [
   {
     value: 'POPULAR',
-    label: 'Popular',
-    details: 'Most viewed first, then newest',
+    label: 'Most Viewed',
+    details: 'Most views in the period first, then newest',
   },
   { value: 'DESC', label: 'Newest' },
+] as const;
+
+/** The palette gallery's sorts: the gallery's, with Most Used */
+export const PALETTE_GALLERY_SORTS = [
+  GALLERY_SORTS[0],
+  {
+    value: 'MOST_USED',
+    label: 'Most Used',
+    details: 'In the most projects first, then newest',
+  },
+  GALLERY_SORTS[1],
 ] as const;
 
 /** Popular's periods, in days, as the gallery's popular route takes them */
@@ -612,7 +688,10 @@ export function gallerySortMenu(
   sort: GallerySort,
   set: (sort: GallerySort) => void,
   period?: { days: number; set: (days: number) => void },
+  /** Palettes: Most Used too. Elsewhere it shows (and sorts) as Popular */
+  { mostUsed = false }: { mostUsed?: boolean } = {},
 ) {
+  const shown = !mostUsed && sort === 'MOST_USED' ? 'POPULAR' : sort;
   return {
     submenu: period && {
       option: 'POPULAR' as const,
@@ -620,16 +699,17 @@ export function gallerySortMenu(
       choices: POPULAR_PERIODS,
       onchoose: (days: string) => period.set(Number(days)),
     },
-    sortOptions: GALLERY_SORTS,
-    sort: sort === 'ASC' ? ('DESC' as const) : sort,
-    reversed: sort === 'ASC',
+    sortOptions: mostUsed ? PALETTE_GALLERY_SORTS : GALLERY_SORTS,
+    sort: shown === 'ASC' ? ('DESC' as const) : shown,
+    reversed: shown === 'ASC',
     // Taking any string, so a toolbar can swap in other sorts (the Gallery's
     // Starred); only these are offered
-    canReverse: (option: string) => option !== 'POPULAR',
-    // Newest again keeps Reverse on; Popular turns it off
+    canReverse: (option: string) =>
+      option !== 'POPULAR' && option !== 'MOST_USED',
+    // Newest again keeps Reverse on; Popular and Most Used turn it off
     onsort: (option: string) =>
       set(
-        option === 'DESC' && sort === 'ASC' ? 'ASC' : (option as GallerySort),
+        option === 'DESC' && shown === 'ASC' ? 'ASC' : (option as GallerySort),
       ),
     onreverse: (reversed: boolean) => set(reversed ? 'ASC' : 'DESC'),
   };

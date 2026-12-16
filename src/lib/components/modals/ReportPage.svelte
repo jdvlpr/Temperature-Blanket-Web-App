@@ -178,8 +178,8 @@ stays unless they blocked too. -->
       <span
         >Block this person too
         <span class="block text-sm opacity-80"
-          >You won’t see their pages in the Gallery, on the globe, or in
-          Popular. They won’t be told.</span
+          >You won’t see their pages in the Gallery or on the globe. They won’t
+          be told.</span
         ></span
       >
     </label>

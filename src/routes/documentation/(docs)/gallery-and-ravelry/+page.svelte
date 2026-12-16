@@ -40,8 +40,12 @@ Ravelry need accounts, so show only in builds with them. -->
   </p>
   <ul class="ml-6 list-disc space-y-1">
     <li>
-      <span class="font-bold">Popular</span> (the default): most viewed first, over
-      the past day, week, month or year.
+      <span class="font-bold">Most Viewed</span> (the default): most viewed first,
+      over the past day, week, month or year.
+    </li>
+    <li>
+      <span class="font-bold">Most Used</span> (yarn palettes): used in the most gallery
+      projects first.
     </li>
     <li>
       <span class="font-bold">Newest:</span> the latest first, or the oldest with
@@ -49,15 +53,16 @@ Ravelry need accounts, so show only in builds with them. -->
     </li>
   </ul>
   <p>
-    Each card shows when it was published, by whom (unless it's anonymous) and
-    how many times it's been viewed. Its ⋮ menu has:
+    Each card shows when it was published and by whom (unless it's anonymous). A
+    gallery page also shows how many times it's been viewed, and a yarn
+    palette's page how many gallery projects use it. A card's ⋮ menu has:
   </p>
   <ul class="ml-6 list-disc space-y-1">
     <li>
       <span class="font-bold">Open a Copy:</span> opens it in the Project Planner
-      or Yarn Palette Creator, as your own. The gallery page doesn't change.
-      If you've already changed a copy of that project, it asks whether to open
-      yours or a new copy.
+      or Yarn Palette Creator, as your own. The gallery page doesn't change. If you've
+      already changed a copy of that project, it asks whether to open yours or a new
+      copy.
     </li>
     <li>
       <span class="font-bold">More by</span> its maker: their gallery.

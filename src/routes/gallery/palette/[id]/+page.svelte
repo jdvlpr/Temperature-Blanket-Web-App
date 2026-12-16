@@ -206,6 +206,7 @@ with them. -->
             bind:owner
             date={galleryPalette?.date}
             views={galleryPalette?.views}
+            usedIn={galleryPalette?.usedInProjects}
             title={name}
             blockable={data.blockable}
             open={palette

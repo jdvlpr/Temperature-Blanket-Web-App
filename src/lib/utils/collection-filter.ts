@@ -17,6 +17,7 @@
 // gallery pages' (the Gallery's are answered by the server instead).
 
 import type { Color } from '#lib/types/yarn-types.js';
+import type { GallerySort } from '#lib/utils/gallery-utils.js';
 
 /** Where it is: on the gallery, not, or posted to Ravelry (projects only) */
 export type LibraryStatus = 'all' | 'published' | 'unpublished' | 'ravelry';
@@ -268,20 +269,22 @@ export function sortLibrary<T>(
 /**
  * Gallery pages in a gallery sort: Popular as `popularIds` has them (any it
  * leaves out, and all while it's not known, newest first after), or by date,
- * newest (`DESC`) or oldest (`ASC`) first.
+ * newest (`DESC`) or oldest (`ASC`) first. Most Used, offered only in the
+ * palette gallery, reads as Popular here.
  */
 export function sortGalleryPages<
   T extends { databaseId: number; date: string },
 >(
   items: readonly T[],
-  sort: 'POPULAR' | 'DESC' | 'ASC',
+  sort: GallerySort,
   popularIds: readonly number[] | null,
 ): T[] {
   const time = (item: T) => Date.parse(item.date) || 0;
   const byDate = [...items].sort((a, b) =>
     sort === 'ASC' ? time(a) - time(b) : time(b) - time(a),
   );
-  if (sort !== 'POPULAR' || !popularIds) return byDate;
+  if ((sort !== 'POPULAR' && sort !== 'MOST_USED') || !popularIds)
+    return byDate;
   const rank = new Map(popularIds.map((id, i) => [id, i]));
   const last = popularIds.length;
   // Stable, so those it leaves out stay newest first
