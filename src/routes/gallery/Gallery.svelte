@@ -162,7 +162,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     searchTimeout = setTimeout(search, 500);
   }
 
+  // Most Used is palettes' (the sort is shared): projects are Most Viewed, so
+  // the period menu and the results' key treat it as that
+  if (galleryState.orderBy === 'MOST_USED') galleryState.orderBy = 'POPULAR';
+
   async function search() {
+    if (galleryState.orderBy === 'MOST_USED') galleryState.orderBy = 'POPULAR';
     {
       const id = ++galleryState.request;
       galleryState.projects = [];
