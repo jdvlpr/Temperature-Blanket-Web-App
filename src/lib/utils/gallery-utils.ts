@@ -177,7 +177,7 @@ export const fetchPaletteGallery = async ({
       return { pageInfo: popularPageInfo(popular, after), edges: nodes };
     }
     // Newest from the start, never as a next page of Popular
-    if (after) throw new Error('Popular sort unavailable');
+    if (after) throw new Error('Most Viewed sort unavailable');
     return {
       ...(await fetchPaletteGallery({ first, search, yarn, order: 'DESC' })),
       popularUnavailable: true,
@@ -338,7 +338,7 @@ async function fetchPopularIds({
     popularMissing = true;
     return null;
   }
-  throw new Error(`Popular sort failed (${response.status})`);
+  throw new Error(`Most Viewed sort failed (${response.status})`);
 }
 
 /**
@@ -500,7 +500,7 @@ export const fetchProjects = async ({
       return { pageInfo: popularPageInfo(popular, after), edges };
     }
     // Newest from the start, never as a next page of Popular
-    if (after) throw new Error('Popular sort unavailable');
+    if (after) throw new Error('Most Viewed sort unavailable');
     return {
       ...(await fetchProjects({ first, search, yarn, pattern, order: 'DESC' })),
       popularUnavailable: true,
