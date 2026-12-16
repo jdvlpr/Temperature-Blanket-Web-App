@@ -166,10 +166,10 @@ export const defaultColorwaySort = (hasColor: boolean): ColorwaySort =>
   hasColor ? 'best-match' : 'rainbow';
 
 /** How far (deltaE) a colorway can be from the searched color and still count
- * as a close match, i.e. at least 85% match */
-export const CLOSE_MATCH_DELTA = 15;
+ * as a match, i.e. at least 70% match */
+export const CLOSE_MATCH_DELTA = 30;
 /** A rare color still gets this many of its nearest colorways */
-export const MIN_CLOSE_MATCHES = 24;
+export const MIN_CLOSE_MATCHES = 48;
 
 /** Every colorway, in the same order, with its `delta` (distance) from a
  * color; none when the color isn't valid */

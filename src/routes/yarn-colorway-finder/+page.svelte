@@ -626,7 +626,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 {/if}
                 {sorted.length.toLocaleString()}
                 {yarnColorwayFinderState.hex
-                  ? pluralize('close match', sorted.length, 'es')
+                  ? pluralize('match', sorted.length, 'es')
                   : pluralize('Colorway', sorted.length)}
               </p>
             {/if}

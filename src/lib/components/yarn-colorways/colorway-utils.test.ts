@@ -46,16 +46,16 @@ describe('linkSite', () => {
 const swatch = (hex: string, name = hex): Color => ({ hex, name });
 
 describe('closeMatches', () => {
-  // 40 colors stepping away from white: the first few are close matches
-  const grays = Array.from({ length: 40 }, (_, i) =>
-    swatch(`#${(255 - i * 6).toString(16).padStart(2, '0').repeat(3)}`),
+  // 60 colors stepping away from white: the first few are close matches
+  const grays = Array.from({ length: 60 }, (_, i) =>
+    swatch(`#${(255 - i * 4).toString(16).padStart(2, '0').repeat(3)}`),
   );
 
   it('keeps every close match, closest first, with its delta', () => {
-    const near = Array.from({ length: 30 }, () => swatch('#fefefe'));
+    const near = Array.from({ length: 60 }, () => swatch('#fefefe'));
     const matches = closeMatches([swatch('#000000'), ...near], '#ffffff');
-    expect(matches).toHaveLength(30);
-    expect(matches.every((m) => m.delta < 15)).toBe(true);
+    expect(matches).toHaveLength(60);
+    expect(matches.every((m) => m.delta < 30)).toBe(true);
   });
 
   it('gives a rare color at least its nearest few', () => {
