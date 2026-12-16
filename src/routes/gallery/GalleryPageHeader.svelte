@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   The top of a gallery page, the same for projects and palettes: its name, a
   line under it, then "Published <date>" and under that "By <name> · 1.2K
-  views" (a palette's adds "· Used in 3 projects"),
+  views" (a palette's adds "· Used in 3 projects", which can take you to them),
   then Open a Copy and, for its owner, Edit Gallery Page (the dialog its
   card's ⋮ in My Library opens). Someone else's page has a ⋮: Report Page…
   and, when it was published from an account, Block This Person…; once
@@ -59,6 +59,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     views?: number | null;
     /** A palette's: how many published projects have its colors (none shows nothing) */
     usedIn?: number | null;
+    /** Clicking "Used in 3 projects" (a palette page: down to its projects); a link-looking button then */
+    onUsedIn?: () => void;
     /** Its name as text, for Report and Block */
     title?: string;
     /** Published from an account, so its publisher can be blocked */
@@ -86,6 +88,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     modified,
     views,
     usedIn,
+    onUsedIn,
     title = '',
     blockable = false,
     heading,
@@ -163,7 +166,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >
         {/if}
         <ViewCount {views} />
-        {#if usedIn}
+        {#if usedIn && onUsedIn}
+          <span
+            ><button type="button" class="link" onclick={onUsedIn}
+              >Used in {usedIn.toLocaleString()}
+              {pluralize('project', usedIn)}</button
+            ></span
+          >
+        {:else if usedIn}
           <span
             >Used in {usedIn.toLocaleString()}
             {pluralize('project', usedIn)}</span

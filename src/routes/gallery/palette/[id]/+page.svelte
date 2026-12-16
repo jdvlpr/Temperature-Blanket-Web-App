@@ -171,6 +171,16 @@ with them. -->
         )
       : [],
   );
+
+  let projectsHeading = $state<HTMLElement>();
+  /** The byline's "Used in 3 projects": down to them, focus on their heading */
+  function showProjects() {
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    projectsHeading?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    projectsHeading?.focus({ preventScroll: true });
+  }
 </script>
 
 <svelte:head>
@@ -207,6 +217,7 @@ with them. -->
             date={galleryPalette?.date}
             views={galleryPalette?.views}
             usedIn={galleryPalette?.usedInProjects}
+            onUsedIn={projects.length ? showProjects : undefined}
             title={name}
             blockable={data.blockable}
             open={palette
@@ -288,7 +299,9 @@ with them. -->
         {#if projects.length}
           <h2
             id="projects-with-palette"
-            class="text-surface-700-300 text-xl font-semibold"
+            bind:this={projectsHeading}
+            tabindex="-1"
+            class="text-surface-700-300 scroll-mt-[76px] text-xl font-semibold focus:outline-none"
           >
             Projects with this palette
           </h2>
