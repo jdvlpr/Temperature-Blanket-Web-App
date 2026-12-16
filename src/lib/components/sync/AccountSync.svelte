@@ -22,6 +22,7 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
   import { getSession } from '#lib/accounts/client.js';
   import { getRavelryStatus } from '#lib/accounts/ravelry.js';
   import { isNewAccount } from '#lib/accounts/welcome.js';
+  import { setupChecked, setupShown } from '#lib/accounts/app-note.svelte.js';
   import {
     account,
     forgetAccountSummary,
@@ -58,6 +59,8 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
 
   onMount(async () => {
     if (!ravelryReturn) return;
+    // Still the welcome: the App Store note waits for the next page load
+    setupShown();
     const url = new URL(window.location.href);
     for (const key of ['ravelry', 'error', 'error_description'])
       url.searchParams.delete(key);
@@ -171,10 +174,16 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
     if (offeredTo === userId) return;
     if (page.url.pathname.startsWith('/auth/')) return;
     offeredTo = userId;
-    void offer(userId);
+    // The App Store note waits for this, and for a later page load if a
+    // dialog opened
+    void offer(userId).then(
+      (shown) => setupChecked(userId, shown),
+      () => setupChecked(userId, false),
+    );
   });
 
-  async function offer(userId: string) {
+  /** Whether it opened a dialog */
+  async function offer(userId: string): Promise<boolean> {
     syncModule ??= await import('#lib/sync/sync.svelte.js');
     // The project and palette being worked on when signing in (or creating
     // the account) join it without asking (join-on-sign-in.ts)
@@ -204,14 +213,15 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
       ? 0
       : await syncModule.guestStashCount().catch(() => 0);
     const welcome = await isNewAccount(userId);
-    if (!welcome && !ids.length && !paletteIds.length && !stashCount) return;
-    if (dialog.opened || account.summary?.id !== userId) return;
+    if (!welcome && !ids.length && !paletteIds.length && !stashCount)
+      return false;
+    if (dialog.opened || account.summary?.id !== userId) return false;
     if (welcome) {
       const [{ default: WelcomeDialog }, ravelry] = await Promise.all([
         import('#lib/components/account/WelcomeDialog.svelte'),
         getRavelryStatus(),
       ]);
-      if (dialog.opened || account.summary?.id !== userId) return;
+      if (dialog.opened || account.summary?.id !== userId) return false;
       dialog.trigger({
         type: 'component',
         component: {
@@ -227,7 +237,7 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
         },
         options: { showCloseButton: false },
       });
-      return;
+      return true;
     }
     const { default: SyncImportDialog } =
       await import('./SyncImportDialog.svelte');
@@ -239,5 +249,6 @@ layout, when accounts are on. The sync code loads only after someone signs in. -
       },
       options: { showCloseButton: false },
     });
+    return true;
   }
 </script>
