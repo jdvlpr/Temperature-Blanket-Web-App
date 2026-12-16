@@ -424,7 +424,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
         projectName,
         projectUrl,
         date,
-        views,
       } = node}
       {@const copyHref = onopen
         ? projectCopyHref(projectUrl, projectName, databaseId)
@@ -437,7 +436,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
         date,
         title: getTitleTextFromLocationsMeta(locations),
         author: galleryOwners.nameOf(databaseId),
-        views,
         layout,
       }}
       <li>

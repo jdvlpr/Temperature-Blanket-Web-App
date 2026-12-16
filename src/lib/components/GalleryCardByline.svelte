@@ -16,24 +16,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   Under a gallery card's name, in the same order as everywhere a published
   page is described (its gallery page, My Library's cards): "Published
-  <date>", then "By <name> · 1.2K views". That second line is one line when it
-  fits, else two, with no dot starting a line (each dot sits in the space the
-  row's negative margin hides, and screen readers skip them). Each part only
-  when known: a name only for pages showing their owner, views only once
-  viewed.
+  <date>", then "By <name>". No views on browsing cards: those show only on
+  the page itself (and on My Library's own pages). Each part only when known:
+  a name only for pages showing their owner.
 -->
 <script lang="ts">
-  import ViewCount from '#lib/components/ViewCount.svelte';
-
   interface Props {
     /** When it was published (the gallery post's date) */
     date?: string | null;
     /** Who published it, when their name shows on its gallery page */
     author?: string | null;
-    views?: number | null;
   }
 
-  let { date, author, views }: Props = $props();
+  let { date, author }: Props = $props();
 
   let dateLine = $derived(
     date && !isNaN(new Date(date).getTime())
@@ -47,21 +42,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <span class="line-clamp-2">{dateLine}</span>
   </span>
 {/if}
-{#if author || views}
-  <span class="text-surface-700-300 block overflow-hidden text-xs">
-    <span class="-ml-3 flex flex-wrap">
-      {#if author}
-        <span class="max-w-full truncate">{@render dot()}By {author}</span>
-      {/if}
-      {#if views}
-        <span class="whitespace-nowrap"
-          >{@render dot()}<ViewCount {views} /></span
-        >
-      {/if}
-    </span>
-  </span>
+{#if author}
+  <span class="text-surface-700-300 block truncate text-xs">By {author}</span>
 {/if}
-
-{#snippet dot()}<span aria-hidden="true" class="inline-block w-3 text-center"
-    >·</span
-  >{/snippet}

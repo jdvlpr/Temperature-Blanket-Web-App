@@ -277,7 +277,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             : 'grid grid-cols-1 items-start md:grid-cols-2'}"
           {@attach galleryState.layout === 'grid' ? masonry : undefined}
         >
-          {#each galleryBlocks.without(galleryState.displayedProjects) as { databaseId, featuredImage, locations, projectName, projectUrl, date, views } (databaseId)}
+          {#each galleryBlocks.without(galleryState.displayedProjects) as { databaseId, featuredImage, locations, projectName, projectUrl, date } (databaseId)}
             <GalleryProjectCard
               href={resolve('/gallery/[id]', { id: String(databaseId) })}
               image={featuredImage?.node?.mediaDetails.sizes?.[0]?.sourceUrl ||
@@ -288,7 +288,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
               {date}
               title={getTitleTextFromLocationsMeta(locations)}
               author={galleryOwners.nameOf(databaseId)}
-              {views}
               layout={galleryState.layout}
             >
               {#snippet action()}

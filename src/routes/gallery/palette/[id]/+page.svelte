@@ -292,7 +292,7 @@ with them. -->
             Projects with this palette
           </h2>
           <div class="flex flex-wrap items-start justify-center gap-2">
-            {#each projects as { databaseId, featuredImage, locations, projectName, date, views } (databaseId)}
+            {#each projects as { databaseId, featuredImage, locations, projectName, date } (databaseId)}
               <div class="w-40 sm:w-56">
                 <GalleryProjectCard
                   href={resolve('/gallery/[id]', { id: String(databaseId) })}
@@ -304,7 +304,6 @@ with them. -->
                   {date}
                   title={getTitleTextFromLocationsMeta(locations)}
                   author={galleryOwners.nameOf(databaseId)}
-                  {views}
                 >
                   {#snippet details()}
                     {#if databaseId === sourceProjectId}

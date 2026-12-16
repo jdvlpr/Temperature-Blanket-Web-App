@@ -204,7 +204,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       aria-label="Projects by {data.name}"
       {@attach ownerFilters.layout === 'grid' ? masonry : undefined}
     >
-      {#each shown as { databaseId, featuredImage, locations, projectName, projectUrl, date, views } (databaseId)}
+      {#each shown as { databaseId, featuredImage, locations, projectName, projectUrl, date } (databaseId)}
         <li>
           <GalleryProjectCard
             href={resolve('/gallery/[id]', { id: String(databaseId) })}
@@ -215,7 +215,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
               : getTitleTextFromLocationsMeta(locations)}
             {date}
             title={getTitleTextFromLocationsMeta(locations)}
-            {views}
             layout={ownerFilters.layout}
           >
             {#snippet action()}

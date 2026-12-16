@@ -33,8 +33,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   A project as a card (a raised box, as a palette's): its preview image (or a `cover` in its place), its name
-  (or its places and dates), when it was published, then who by and its
-  views (see GalleryCardByline), all one link, as on My Library. In a grid or row it
+  (or its places and dates), when it was published, then who by
+  (see GalleryCardByline), all one link, as on My Library. In a grid or row it
   stands up, the picture over the name; in a list it lies down, the picture
   beside the name.
   The gallery's cards add an `action` beside the name (star and ⋮, see
@@ -57,8 +57,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     date?: string | null;
     /** Who published it, when their name shows on its gallery page */
     author?: string | null;
-    /** Its gallery page's views, all time (none shows nothing) */
-    views?: number | null;
     layout?: 'grid' | 'list' | 'row';
     /** In place of the image, when there's none (sized with `coverClasses`) */
     cover?: Snippet;
@@ -83,7 +81,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     label = '',
     date,
     author,
-    views,
     layout = 'grid',
     cover,
     nameRow,
@@ -105,7 +102,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <span class="line-clamp-3 text-sm font-semibold break-all"
       >{label || 'Untitled Project'}</span
     >
-    <GalleryCardByline {date} {author} {views} />
+    <GalleryCardByline {date} {author} />
   </span>
 {/snippet}
 

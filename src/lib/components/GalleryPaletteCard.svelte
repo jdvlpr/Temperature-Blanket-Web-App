@@ -17,8 +17,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   A palette from the gallery, as a card. In the gallery (`mode="page"`)
   tapping it opens its gallery page. In the Yarn Palette Creator's Browse
   Palettes (`mode="use"`) tapping it uses it (`onclick`). Either way it
-  says when it was published, then who by (when their name shows on its page) and its page's
-  views. In the gallery its star (a palette page's) and ⋮ menu sit beside the
+  says when it was published, then who by (when their name shows on its page). In the gallery its star (a palette page's) and ⋮ menu sit beside the
   name (see GalleryCardMenu). In a list
   (`layout="list"`) it lies down, the colors beside the name.
 -->
@@ -79,10 +78,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
   {/snippet}
   {#snippet details()}
-    <GalleryCardByline
-      date={palette.page.date}
-      {author}
-      views={palette.page.views}
-    />
+    <GalleryCardByline date={palette.page.date} {author} />
   {/snippet}
 </PaletteCard>
