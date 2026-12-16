@@ -57,7 +57,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     PipetteIcon,
     ShuffleIcon,
     Trash2Icon,
-    WandSparklesIcon,
+    WandIcon,
     XIcon,
     type LucideIconNode,
   } from '@lucide/svelte';
@@ -647,7 +647,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   title="Pick the colors that best capture the photo"
                   disabled={palette.loading || palette.working}
                 >
-                  <WandSparklesIcon />
+                  <WandIcon />
                   <!-- Shortened on small screens, to fit the toolbar -->
                   <span class="flex items-center gap-1"
                     >Auto<span class="max-sm:hidden">&nbsp;Palette</span>
