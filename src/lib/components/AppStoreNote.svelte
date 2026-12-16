@@ -20,8 +20,8 @@ preference remembers. The site's admins always see it, and closing it hides it
 only until the next page load, so they can check it. Everyone also has the
 sidebar's card (to /app) and, in Safari on an iPhone or iPad, Apple's banner.
 It waits until signing in's own dialogs (welcome, "Add to your account?") have
-been checked and My Library's first load is done, and never shows in a page
-load that had those dialogs: it comes on a later visit.
+been checked, and never shows in a page load that had those dialogs: it
+comes on a later visit.
 Mounted once, in the root layout. -->
 
 <script lang="ts">
@@ -38,7 +38,6 @@ Mounted once, in the root layout. -->
   import { BTN_SECONDARY } from '#lib/constants/class-constants.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
-  import { firstLoadFor } from '#lib/sync/first-load.svelte.js';
   import { isThumbnailFrame } from '#lib/storage/thumbnails.js';
   import { motionDuration } from '#lib/utils/feedback.svelte.js';
   import { fly } from 'svelte/transition';
@@ -69,7 +68,6 @@ Mounted once, in the root layout. -->
       !closedHere &&
       signInSetup.checkedFor === account.summary?.id &&
       !signInSetup.shown &&
-      !firstLoadFor(account.summary?.id) &&
       preferences.value.appStoreNote !== 'closed' &&
       !dialog.opened &&
       !page.url.pathname.startsWith('/auth/') &&
