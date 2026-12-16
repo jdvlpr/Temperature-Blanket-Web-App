@@ -68,7 +68,9 @@ Mounted once, in the root layout. -->
       !closedHere &&
       signInSetup.checkedFor === account.summary?.id &&
       !signInSetup.shown &&
-      preferences.value.appStoreNote !== 'closed' &&
+      // Admins always: a test account's close, left in this browser, is
+      // taken up by the next account signed in here
+      (appNote.value.admin || preferences.value.appStoreNote !== 'closed') &&
       !dialog.opened &&
       !page.url.pathname.startsWith('/auth/') &&
       !page.url.pathname.startsWith('/app'),
