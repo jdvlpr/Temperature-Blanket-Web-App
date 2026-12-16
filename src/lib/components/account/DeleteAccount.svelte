@@ -27,6 +27,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     type SignInProvider,
   } from '#lib/accounts/client.js';
   import { safeSlide } from '#lib/features/transitions/safeSlide.js';
+  import { ProjectStorage } from '#lib/storage/projects.svelte.js';
   import { LoaderCircleIcon, Trash2Icon } from '@lucide/svelte';
   import CodeInput from './CodeInput.svelte';
   import AppleIcon from './AppleIcon.svelte';
@@ -47,6 +48,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } = $props();
 
   let galleryPages: 'keep' | 'remove' = $state('keep');
+
+  // Deleting keeps every project saved in this browser (the account's too) as
+  // the browser's own: say so only when there are some
+  let browserProjects = $state(0);
+  function countBrowserProjects() {
+    ProjectStorage.getIndex()
+      .then((index) => (browserProjects = index.length))
+      .catch(() => (browserProjects = 0));
+  }
+  countBrowserProjects();
+  let keptNote = $derived(
+    browserProjects === 1
+      ? 'The project saved in this browser stays here.'
+      : browserProjects
+        ? 'Projects saved in this browser stay here.'
+        : '',
+  );
 
   let step: 'idle' | 'confirm' | 'reconfirm' = $state('idle');
   let code = $state('');
@@ -139,13 +157,15 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <div class="flex flex-col gap-3">
   {#if step === 'idle'}
     <p class="text-sm opacity-80">
-      Permanently deletes your account and signs you out everywhere. Projects
-      saved in this browser stay here.
+      Permanently deletes your account and signs you out everywhere. {keptNote}
     </p>
     <button
       type="button"
       class="btn preset-tonal-error w-fit max-sm:w-full"
-      onclick={() => (step = 'confirm')}
+      onclick={() => {
+        countBrowserProjects();
+        step = 'confirm';
+      }}
     >
       <Trash2Icon /> Delete account
     </button>
@@ -153,7 +173,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <div class="flex flex-col gap-3" in:safeSlide>
       <p class="font-bold">Delete your account for good?</p>
       <p class="text-sm opacity-80">
-        This can’t be undone. Projects saved in this browser stay here.
+        This can’t be undone. {keptNote}
       </p>
       {#if galleryPageCount}
         <fieldset class="flex flex-col gap-2 text-sm">
