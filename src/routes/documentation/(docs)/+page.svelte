@@ -321,13 +321,15 @@ Back doesn't return to it. -->
     <div id="is-there-an-app" class="space-y-1">
       <h3 class="font-bold">Is there an app?</h3>
       <p>
-        The website is the app. It's not in the Apple or Google app store, but
-        you can
+        Yes, there's a free <a href="/app" class="link"
+          >app for iPhone and iPad</a
+        >. You can also
         <a
           href="https://support.google.com/chrome/answer/9658361"
           target="_blank"
           rel="noopener noreferrer"
-          class="link">install {PUBLIC_BASE_DOMAIN_NAME} like an app</a
+          class="link"
+          >install {PUBLIC_BASE_DOMAIN_NAME} as a Progressive Web App (PWA)</a
         > on your phone, tablet or computer.
       </p>
     </div>
