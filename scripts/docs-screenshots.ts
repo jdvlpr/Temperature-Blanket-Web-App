@@ -1329,8 +1329,7 @@ async function card(context: BrowserContext, entry: Card, theme: string) {
 
 const run = promisify(execFile);
 
-/** Where and how `record` saves a clip (the docs' defaults; the promo video
- * (scripts/promo-video.ts) records with its own) */
+/** Where and how `record` saves a clip (the docs' defaults when left out) */
 export type RecordOptions = {
   /** The video's path without its extension */
   out?: string;
@@ -1599,5 +1598,5 @@ async function main() {
   await browser.close();
 }
 
-// Only when run, not when its helpers are imported (scripts/promo-video.ts)
+// Only when run, not when its helpers are imported
 if (import.meta.main) await main();
