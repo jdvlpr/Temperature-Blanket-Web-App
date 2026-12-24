@@ -589,7 +589,8 @@ test.describe('Accounts: Google', () => {
     const options = await request.get('/api/account/sign-in-options');
     expect(await options.json()).toEqual({
       google: true,
-      apple: false,
+      // On when .dev.vars has Apple's settings
+      apple: expect.any(Boolean),
       email: true,
     });
     await page.goto('/auth/sign-in');

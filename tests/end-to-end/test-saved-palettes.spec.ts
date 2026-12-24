@@ -5,6 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 const openSavePalette = async (page: Page) => {
   const name = page.getByLabel('Name (optional)');
   await expect(async () => {
+    // Opened by the last try, only slowly
+    if (await name.isVisible()) return;
     if (!(await page.getByTestId('menu-save-palette').isVisible()))
       await page.getByTestId('palette-button').click({ timeout: 1000 });
     await page.getByTestId('menu-save-palette').click({ timeout: 1000 });

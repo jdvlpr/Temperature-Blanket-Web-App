@@ -22,6 +22,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+  savedProject,
   addFromBrowser,
   idbSet,
   signIn,
@@ -356,56 +357,6 @@ async function fakeGalleryPage(page: Page, projectId: string, title: string) {
   return { sends };
 }
 
-const day = (date: string, t: number) => ({
-  location: 0,
-  date,
-  tavg: { metric: t, imperial: t * 1.8 + 32 },
-  tmin: { metric: t - 5, imperial: (t - 5) * 1.8 + 32 },
-  tmax: { metric: t + 5, imperial: (t + 5) * 1.8 + 32 },
-  prcp: { metric: 1, imperial: 0.04 },
-  snow: { metric: 0, imperial: 0 },
-  dayt: { metric: 43_200, imperial: 43_200 },
-});
-
-/** A saved project with its weather kept (edited, so it's always loaded). */
-function savedProject(origin: string, id: string, name: string) {
-  const href = new URL(
-    `/?project=${id}#l=3652462'20250101${'20250103'}&temp=ff0000(0'15)0000ff(15'30)!mlh2t&u=m`,
-    origin,
-  ).href;
-  const title = 'Quito from 2025-01-01 to 2025-01-03';
-  return {
-    project: {
-      name,
-      createdAt: new Date().toISOString(),
-      date: 'today',
-      href,
-      isCustomWeatherData: true,
-      locations: [
-        {
-          id: 3652462,
-          label: 'Quito',
-          lat: '-0.22985',
-          lng: '-78.52495',
-          elevation: 2800,
-          from: '2025-01-01',
-          to: '2025-01-03',
-          duration: 'c',
-          source: 'Meteostat',
-        },
-      ],
-      title,
-      weatherData: [0, 1, 2].map((i) => day(`2025-01-0${i + 1}`, 12 + 2 * i)),
-      weatherSource: { name: 'Meteostat', useSecondary: false },
-    },
-    item: {
-      id,
-      meta: { date: 'today', href, title, name, isCustomWeatherData: true },
-      updatedAt: Date.now() - 60_000,
-    },
-  };
-}
-
 test.describe('Ravelry', () => {
   test('a saved project is published with Ravelry, then both are updated from one dialog', async ({
     page,
@@ -461,10 +412,11 @@ test.describe('Ravelry', () => {
     await expect(page).toHaveURL(/\/my-projects$/);
     await expect(post.getByText('By Ada')).toBeVisible();
     const alsoPost = post.getByLabel('Also post to Ravelry');
-    // Anonymous needs the name, so Ravelry isn't offered then
-    await post.getByLabel('Anonymous').check();
-    await expect(alsoPost).toHaveCount(0);
-    await post.getByLabel('Anonymous').uncheck();
+    // Ravelry needs the name, so it can't be ticked while Anonymous is
+    const anonymous = post.getByLabel('Anonymous', { exact: true });
+    await anonymous.check();
+    await expect(alsoPost).toBeDisabled();
+    await anonymous.uncheck();
     await alsoPost.check();
     // One name: the project's, on its gallery page and on Ravelry
     await expect(post.getByLabel('Project name on Ravelry')).toHaveCount(0);
@@ -538,7 +490,11 @@ test.describe('Ravelry', () => {
     await expect(
       menu.getByRole('menuitem', { name: /^View on Ravelry/ }),
     ).toHaveAccessibleName(/2 photos/);
-    await page.keyboard.press('Escape');
+    // Retried: the menu takes the key once focus has moved into it
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0, { timeout: 500 });
+    }).toPass();
 
     // Update: one dialog, with what's on Ravelry. The gallery page is up to
     // date; the only change offered is a yarn this app added that the project
@@ -550,7 +506,7 @@ test.describe('Ravelry', () => {
     await menu.getByRole('menuitem', { name: /^Edit Gallery Page/ }).click();
     const update = page.getByRole('dialog', { name: 'Edit Gallery Page' });
     await expect(
-      update.getByText('Its gallery page is up to date'),
+      update.getByText('The gallery page is up to date with the project.'),
     ).toBeVisible();
     await expect(
       update.getByRole('spinbutton', { name: 'Progress (percent)' }),

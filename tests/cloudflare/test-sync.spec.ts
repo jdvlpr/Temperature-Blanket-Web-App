@@ -29,6 +29,7 @@ import {
   addFromBrowser,
   idbSet,
   localD1,
+  savedProject,
   signIn,
   uniqueEmail,
   useTestIp,
@@ -208,7 +209,14 @@ test.describe('Sync in the browser', () => {
 
     // A quiet page: the Project Planner rewrites its own URL as it loads
     await phone.goto('/privacy');
-    const id = await saveProject(phone, 'Reykjavík 2026');
+    // With its weather, so the laptop can draw its picture: My Library waits for
+    // pictures on an account's first sync in a browser
+    const id = String(Date.now());
+    const saved = savedProject(baseURL!, id, 'Reykjavík 2026');
+    await idbSet(phone, {
+      [`p_${id}`]: saved.project,
+      projects_index: [saved.item],
+    });
 
     await signIn(phone, phone.request, email);
     await expect(addFromBrowser(phone)).toBeVisible();
@@ -223,9 +231,7 @@ test.describe('Sync in the browser', () => {
     const link = laptop.getByRole('link', { name: 'Reykjavík 2026' });
     await expect(link).toBeVisible();
     // The link points at this site
-    expect(await link.getAttribute('href')).toBe(
-      new URL(`/?project=${id}`, baseURL).href,
-    );
+    expect(await link.getAttribute('href')).toBe(saved.item.meta.href);
     await expectSynced(laptop);
     // Working sync shows no notice
     await expect(laptop.getByTestId('sync-status')).toHaveCount(0);
@@ -437,7 +443,8 @@ test.describe('Sync in the browser', () => {
     ).toBeVisible();
     const kept = await savedIndex(phone);
     expect(kept.map((i) => i.meta.title)).toEqual(['Not synced yet']);
-    expect(kept[0].sync).toBeUndefined();
+    // Still the account's, to sync when it signs in here again
+    expect(kept[0].sync).toMatchObject({ ownerUserId: userId, dirty: true });
   });
 
   test('an ended session signs out here, keeping projects that hadn’t synced', async ({
@@ -458,7 +465,7 @@ test.describe('Sync in the browser', () => {
     localD1(`delete from "session" where "userId" = '${userId}'`);
 
     // The refused sync finds the session over and signs out, as signing out
-    // does: the project that hadn't synced stays as this browser's own
+    // does: the project that hadn't synced stays, still the account's
     await openSavedProjects(phone);
     await expect(
       phone.getByText(
@@ -466,10 +473,9 @@ test.describe('Sync in the browser', () => {
       ),
     ).toBeVisible();
     await expect(phone.getByRole('link', { name: 'Still here' })).toBeVisible();
-    await expect(phone.getByTestId('sync-label')).toHaveCount(0);
     const kept = await savedIndex(phone);
     expect(kept.map((i) => i.meta.title)).toEqual(['Still here']);
-    expect(kept[0].sync).toBeUndefined();
+    expect(kept[0].sync).toMatchObject({ ownerUserId: userId, dirty: true });
 
     await phone.goto('/account');
     await expect(

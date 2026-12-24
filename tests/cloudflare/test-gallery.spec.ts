@@ -194,9 +194,12 @@ test.describe('Gallery pages from accounts', () => {
     expect(await listed.json()).toEqual({
       posts: [],
       settings: {
-        showOwnerDefault: false,
+        // Pages start by name until the owner chooses
+        showOwnerDefault: true,
         removeOnDelete: false,
         publicId: null,
+        termsAccepted: false,
+        publishingStopped: false,
       },
       publishing: false,
       // New accounts start with a made-up name
@@ -210,10 +213,10 @@ test.describe('Gallery pages from accounts', () => {
     expect((await published.json()).code).toBe('GALLERY_PAUSED');
 
     const patched = await api.patch('/api/account/gallery', {
-      data: { showOwnerDefault: true },
+      data: { showOwnerDefault: false },
     });
-    expect((await patched.json()).settings).toEqual({
-      showOwnerDefault: true,
+    expect((await patched.json()).settings).toMatchObject({
+      showOwnerDefault: false,
       removeOnDelete: false,
       publicId: null,
     });
@@ -778,18 +781,19 @@ test.describe('Gallery pages from accounts', () => {
     await page.keyboard.press('Escape');
     await expect(owner).toHaveCount(0);
 
-    // Unpublish, right from its menu: asks first, then it can be published
+    // Unpublish, in Edit Gallery Page: asks first, then it can be published
     // again
-    const unpublish = page.getByRole('dialog', { name: 'Unpublish' });
-    await openFromMenu('Second test', /^Unpublish/);
-    await unpublish.getByRole('button', { name: 'Keep Published' }).click();
-    await expect(unpublish).toHaveCount(0);
+    await openFromMenu('Second test', /^Edit Gallery Page/);
+    await owner.getByRole('button', { name: /^Unpublish…/ }).click();
+    await owner.getByRole('button', { name: 'Keep Published' }).click();
     expect(gallery.posts).toHaveLength(2);
-    await openFromMenu('Second test', /^Unpublish/);
-    await unpublish
-      .getByRole('button', { name: 'Unpublish', exact: true })
-      .click();
-    await expect(unpublish).toHaveCount(0);
+    await owner.getByRole('button', { name: /^Unpublish…/ }).click();
+    await owner.getByRole('button', { name: 'Unpublish', exact: true }).click();
+    await expect(
+      owner.getByRole('heading', { name: 'Unpublished' }),
+    ).toBeFocused();
+    await owner.getByRole('button', { name: 'Done' }).click();
+    await expect(owner).toHaveCount(0);
     expect(gallery.calls.filter((call) => call.method === 'DELETE')).toEqual([
       { method: 'DELETE', postId, body: undefined },
     ]);
@@ -967,6 +971,7 @@ test.describe('Gallery pages from accounts', () => {
       owner: { name: 'Grace Hopper', publicId },
       made: null,
       ravelry: null,
+      blockable: true,
     });
     expect((await request.get('/api/gallery/page/nope')).status()).toBe(400);
 
@@ -988,6 +993,6 @@ test.describe('Gallery pages from accounts', () => {
     // Anonymous now: no name
     expect(
       await (await request.get(`/api/gallery/page/${postId}`)).json(),
-    ).toEqual({ owner: null, made: null, ravelry: null });
+    ).toEqual({ owner: null, made: null, ravelry: null, blockable: true });
   });
 });

@@ -187,3 +187,53 @@ export async function idbSet(page: Page, entries: Record<string, unknown>) {
     db.close();
   }, entries);
 }
+
+export const day = (date: string, t: number) => ({
+  location: 0,
+  date,
+  tavg: { metric: t, imperial: t * 1.8 + 32 },
+  tmin: { metric: t - 5, imperial: (t - 5) * 1.8 + 32 },
+  tmax: { metric: t + 5, imperial: (t + 5) * 1.8 + 32 },
+  prcp: { metric: 1, imperial: 0.04 },
+  snow: { metric: 0, imperial: 0 },
+  dayt: { metric: 43_200, imperial: 43_200 },
+});
+
+/** A saved project with its weather kept (edited, so it's always loaded). */
+export function savedProject(origin: string, id: string, name: string) {
+  const href = new URL(
+    `/?project=${id}#l=3652462'20250101${'20250103'}&temp=ff0000(0'15)0000ff(15'30)!mlh2t&u=m`,
+    origin,
+  ).href;
+  const title = 'Quito from 2025-01-01 to 2025-01-03';
+  return {
+    project: {
+      name,
+      createdAt: new Date().toISOString(),
+      date: 'today',
+      href,
+      isCustomWeatherData: true,
+      locations: [
+        {
+          id: 3652462,
+          label: 'Quito',
+          lat: '-0.22985',
+          lng: '-78.52495',
+          elevation: 2800,
+          from: '2025-01-01',
+          to: '2025-01-03',
+          duration: 'c',
+          source: 'Meteostat',
+        },
+      ],
+      title,
+      weatherData: [0, 1, 2].map((i) => day(`2025-01-0${i + 1}`, 12 + 2 * i)),
+      weatherSource: { name: 'Meteostat', useSecondary: false },
+    },
+    item: {
+      id,
+      meta: { date: 'today', href, title, name, isCustomWeatherData: true },
+      updatedAt: Date.now() - 60_000,
+    },
+  };
+}
