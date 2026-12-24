@@ -151,7 +151,7 @@ test.describe('Yarn Colorway Finder', () => {
     await colorInput.fill('#FFFDD0');
     // The color is read as it's typed (on key up)
     await colorInput.press('End');
-    await expect(page.getByText(/close match/)).toBeVisible();
+    await expect(page.getByText(/of\s+[\d,]+\s+matches/)).toBeVisible();
 
     await openView(page);
     await expect(sortItem(page, 'Best match')).toHaveAttribute(
