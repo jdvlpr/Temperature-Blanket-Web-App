@@ -9,12 +9,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.537",
-    "@remotion/google-fonts": "4.0.537",
-    "@remotion/paths": "4.0.537",
+    "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "@remotion/paths": "4.0.551",
     "react": "19.1.10",
     "react-dom": "19.1.10",
-    "remotion": "4.0.537"
+    "remotion": "4.0.551"
   },
   "devDependencies": {
     "@types/react": "19.1.17",
