@@ -105,7 +105,15 @@ export interface LocalStore {
   /** Removes a project from this device only, if it's still as `seen` */
   remove(id: string, seen: Seen): Promise<boolean>;
   accountState(userId: string): Promise<AccountSyncState>;
-  setAccountState(userId: string, state: AccountSyncState): Promise<void>;
+  /**
+   * Changes the account's state from its current one and returns it. Must be
+   * atomic: a project can be deleted here while a pass runs, and writing back
+   * the state the pass started with would lose that deletion.
+   */
+  updateAccountState(
+    userId: string,
+    change: (current: AccountSyncState) => AccountSyncState,
+  ): Promise<AccountSyncState>;
 }
 
 /** The synced preferences on this device, for the sync pass (see preferences-sync). */
@@ -298,9 +306,10 @@ export async function syncAccount(
     : undefined;
 
   let state = await local.accountState(userId);
-  const saveState = async (next: AccountSyncState) => {
-    state = next;
-    await local.setAccountState(userId, next);
+  const updateState = async (
+    change: (current: AccountSyncState) => AccountSyncState,
+  ) => {
+    state = await local.updateAccountState(userId, change);
   };
 
   const owned = async () =>
@@ -423,20 +432,22 @@ export async function syncAccount(
   //    and the pull below brings it back.
   for (const pending of [...state.pendingDeletes]) {
     await server.remove(pending.id, pending.baseRev);
-    await saveState({
-      ...state,
-      pendingDeletes: state.pendingDeletes.filter((p) => p.id !== pending.id),
-    });
+    await updateState((s) => ({
+      ...s,
+      pendingDeletes: s.pendingDeletes.filter(
+        (p) => p.id !== pending.id || p.baseRev !== pending.baseRev,
+      ),
+    }));
   }
   // Deleted for good while the deletion was waiting: now it's in the account's
   // Trash, so empty it from there
   for (const id of [...(state.pendingPurges ?? [])]) {
     if (state.pendingDeletes.some((p) => p.id === id)) continue;
     await server.purgeTrashed?.(id);
-    await saveState({
-      ...state,
-      pendingPurges: (state.pendingPurges ?? []).filter((p) => p !== id),
-    });
+    await updateState((s) => ({
+      ...s,
+      pendingPurges: (s.pendingPurges ?? []).filter((p) => p !== id),
+    }));
   }
 
   // 2. Pull what changed on the server
@@ -506,7 +517,7 @@ export async function syncAccount(
       await preferences.apply(userId, page.preferences);
 
     since = page.nextSince;
-    await saveState({ ...state, since });
+    await updateState((s) => ({ ...s, since }));
     if (!page.hasMore) break;
   }
 
@@ -521,7 +532,7 @@ export async function syncAccount(
   if (fullResync) await palettes?.forgetMissing(userId, palettesOnServer);
   if (fullResync) await stash?.forgetMissing(userId, stashOnServer);
   if (pull && stash && !state.stashSynced)
-    await saveState({ ...state, stashSynced: true });
+    await updateState((s) => ({ ...s, stashSynced: true }));
 
   // 3. Push what changed here, including copies made along the way
   const queue = [...(await owned()).keys()];

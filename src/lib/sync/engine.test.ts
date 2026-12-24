@@ -28,6 +28,8 @@ class FakeServer {
   rows = new Map<string, ProjectMeta & { json: string | null }>();
   failNext: SyncHttpError | null = null;
   quotaFor = new Set<string>();
+  /** Runs while a device is asking what changed */
+  duringChanges: (() => Promise<void>) | null = null;
 
   purgeDeletions() {
     for (const [id, row] of this.rows)
@@ -54,6 +56,9 @@ class FakeServer {
     return {
       changes: async (since) => {
         check();
+        const during = this.duringChanges;
+        this.duringChanges = null;
+        await during?.();
         if (since > 0 && since < this.minValidRev)
           return { fullResyncRequired: true, rev: this.rev };
         const changes = [...this.rows.keys()]
@@ -164,10 +169,23 @@ class FakeDevice implements LocalStore {
     return true;
   }
   async accountState(userId: string) {
-    return this.states.get(userId) ?? { since: 0, pendingDeletes: [] };
+    // A copy, as IndexedDB gives
+    return structuredClone(
+      this.states.get(userId) ?? { since: 0, pendingDeletes: [] },
+    );
   }
   async setAccountState(userId: string, state: AccountSyncState) {
     this.states.set(userId, structuredClone(state));
+  }
+  async updateAccountState(
+    userId: string,
+    change: (current: AccountSyncState) => AccountSyncState,
+  ) {
+    const next = change(
+      this.states.get(userId) ?? { since: 0, pendingDeletes: [] },
+    );
+    this.states.set(userId, structuredClone(next));
+    return next;
   }
 
   /** Saves a project as the app does: changed, owned by the signed-in account. */
@@ -448,6 +466,22 @@ describe('syncAccount', () => {
     expect((await phone.accountState('u1')).pendingDeletes).toEqual([]);
     expect((await laptop.sync()).removed).toEqual(['a']);
     expect(laptop.titles()).toEqual({ b: 'Kept' });
+  });
+
+  it('sends a deletion made while a sync is running', async () => {
+    const { server, phone, laptop } = twoDevices();
+    phone.edit('a', 'Doomed');
+    await phone.sync();
+    await laptop.sync();
+
+    server.duringChanges = () => phone.delete('a');
+    await phone.sync();
+    expect((await phone.accountState('u1')).pendingDeletes).toHaveLength(1);
+
+    await phone.sync();
+    expect(server.rows.get('a')?.deleted).toBe(true);
+    expect((await phone.accountState('u1')).pendingDeletes).toEqual([]);
+    expect((await laptop.sync()).removed).toEqual(['a']);
   });
 
   it('uploads a project restored from this device’s Trash, whether or not its deletion was sent', async () => {

@@ -310,14 +310,14 @@ export class ProjectStorage {
     // Synced: tell the server on the next sync, so other devices remove it too
     const sync = removed?.sync;
     if (sync && sync.rev !== null) {
-      const state = await this.accountSyncState(sync.ownerUserId);
-      await this.setAccountSyncState(sync.ownerUserId, {
+      const deletion = { id, baseRev: sync.rev };
+      await this.updateAccountSyncState(sync.ownerUserId, (state) => ({
         ...state,
         pendingDeletes: [
           ...state.pendingDeletes.filter((p) => p.id !== id),
-          { id, baseRev: sync.rev },
+          deletion,
         ],
-      });
+      }));
     }
     this.onChange?.();
   }
@@ -374,8 +374,20 @@ export class ProjectStorage {
     return saved !== undefined;
   }
 
-  static async setAccountSyncState(userId: string, state: AccountSyncState) {
-    await set(`${SYNC_ACCOUNT_PREFIX}${userId}`, state);
+  /**
+   * Changes an account's sync state from its current one, in one transaction, so
+   * a sync pass and a change made during it never undo each other's.
+   */
+  static async updateAccountSyncState(
+    userId: string,
+    change: (current: AccountSyncState) => AccountSyncState,
+  ): Promise<AccountSyncState> {
+    let next!: AccountSyncState;
+    await update<AccountSyncState>(
+      `${SYNC_ACCOUNT_PREFIX}${userId}`,
+      (saved) => (next = change(saved ?? { since: 0, pendingDeletes: [] })),
+    );
+    return next;
   }
 
   static async clearAccountSyncState(userId: string) {
@@ -434,8 +446,8 @@ export class ProjectStorage {
         return unchanged;
       },
       accountState: (userId) => this.accountSyncState(userId),
-      setAccountState: (userId, state) =>
-        this.setAccountSyncState(userId, state),
+      updateAccountState: (userId, change) =>
+        this.updateAccountSyncState(userId, change),
     };
   }
 
@@ -517,12 +529,10 @@ export class ProjectStorage {
         restored = { ...item, sync: restoredSyncState(sync) };
         const state = await this.accountSyncState(sync.ownerUserId);
         if (state.pendingDeletes.some((p) => p.id === item.id))
-          await this.setAccountSyncState(sync.ownerUserId, {
-            ...state,
-            pendingDeletes: state.pendingDeletes.filter(
-              (p) => p.id !== item.id,
-            ),
-          });
+          await this.updateAccountSyncState(sync.ownerUserId, (s) => ({
+            ...s,
+            pendingDeletes: s.pendingDeletes.filter((p) => p.id !== item.id),
+          }));
       } else {
         // Its account isn't signed in here: it comes back to this browser only
         const { sync: _, ...rest } = item;
@@ -587,14 +597,13 @@ export class ProjectStorage {
    * copy in its Trash goes once it has (see $lib/sync/engine)
    */
   static async queuePurge(userId: string, id: string): Promise<void> {
-    const state = await this.accountSyncState(userId);
-    await this.setAccountSyncState(userId, {
+    await this.updateAccountSyncState(userId, (state) => ({
       ...state,
       pendingPurges: [
         ...(state.pendingPurges ?? []).filter((p) => p !== id),
         id,
       ],
-    });
+    }));
     this.onChange?.();
   }
 

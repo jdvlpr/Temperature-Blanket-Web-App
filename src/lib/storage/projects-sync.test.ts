@@ -208,10 +208,10 @@ describe('ProjectStorage with sync', () => {
       await syncedProject('1');
       await ProjectStorage.moveToTrash('1');
       // The sync sent the deletion
-      await ProjectStorage.setAccountSyncState('u1', {
+      await ProjectStorage.updateAccountSyncState('u1', () => ({
         since: 4,
         pendingDeletes: [],
-      });
+      }));
 
       await ProjectStorage.restoreFromTrash('1');
 

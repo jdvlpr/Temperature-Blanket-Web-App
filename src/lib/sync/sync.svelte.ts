@@ -423,11 +423,10 @@ export function stopSync() {
 
 /** Remembers that this device asked to add its projects to the account. */
 export async function markImportAsked(userId: string) {
-  const state = await ProjectStorage.accountSyncState(userId);
-  await ProjectStorage.setAccountSyncState(userId, {
+  await ProjectStorage.updateAccountSyncState(userId, (state) => ({
     ...state,
     importAsked: true,
-  });
+  }));
 }
 
 /** Projects on this device that belong to no account. */
