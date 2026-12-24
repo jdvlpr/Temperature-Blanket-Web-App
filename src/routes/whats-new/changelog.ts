@@ -63,6 +63,13 @@ export const entries: ChangelogItemGroup[] = [
                 title:
                   'Added Colorways: <a href="/yarn-colorway-finder?f=4_seasons-flinders_cotton_8_ply&v=7.7.0" class="link">4 Seasons - Flinders Cotton 8 Ply</a>',
               },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `23 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=mainstays-medium_acrylic&v=7.7.0" class="link">Mainstays - Medium Acrylic</a>',
+              },
             ],
             version: '7.7.0',
           },

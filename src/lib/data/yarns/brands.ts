@@ -45,6 +45,7 @@ import { brand as lilySugarNCream } from './lily-sugar-n-cream/yarns';
 import { brand as lindehobby } from './lindehobby/yarns';
 import { brand as lionBrand } from './lion-brand/yarns';
 import { brand as loopsAndThreads } from './loops-and-threads/yarns';
+import { brand as mainstays } from './mainstays/yarns';
 import { brand as malabrigo } from './malabrigo/yarns';
 import { brand as mauriceBrassard } from './maurice-brassard/yarns';
 import { brand as melissa } from './melissa/yarns';
@@ -133,6 +134,7 @@ export const brands: Brand[] = [
   lindehobby,
   lionBrand,
   loopsAndThreads,
+  mainstays,
   malabrigo,
   mauriceBrassard,
   melissa,
