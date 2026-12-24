@@ -645,7 +645,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {/if}
 
                   {#if dialog.contentComponent.ref}
-                    {#key dialog.contentComponent.ref}
+                    <!-- Afresh each time one opens, not only for another component:
+                    opened again as the last one closes, it'd keep its contents -->
+                    {#key dialog.contentComponent}
                       <!-- Opened from the panel, or back to it: slides in from
                     the way it went -->
                       <div
