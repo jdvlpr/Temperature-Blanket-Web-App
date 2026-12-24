@@ -42,6 +42,30 @@ function previewCloudflareWorkers(): Plugin {
   };
 }
 
+/**
+ * adapter-cloudflare 8.0.4 turns on dependency bundling for the dev server's server
+ * side. SvelteKit only leaves itself out of the browser's, so it's loaded twice and
+ * every page answers 500 ("Could not get the request store"). This turns it off again.
+ */
+function noServerDependencyBundling(): Plugin {
+  return {
+    name: 'no-server-dependency-bundling',
+    apply: 'serve',
+    enforce: 'post',
+    configEnvironment: {
+      order: 'post',
+      handler(name, config) {
+        if (name !== 'ssr') return;
+        config.optimizeDeps = {
+          ...config.optimizeDeps,
+          noDiscovery: true,
+          include: [],
+        };
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
   // Set the third parameter to '' to load all env vars instead of just those with `VITE_`.
@@ -85,6 +109,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       previewCloudflareWorkers(),
+      noServerDependencyBundling(),
       tailwindcss(),
       sveltekit({
         inspector: true,
