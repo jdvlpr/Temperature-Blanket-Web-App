@@ -269,6 +269,8 @@ test.describe('Sync in the browser', () => {
     browser,
     baseURL,
   }) => {
+    // Many page loads on two devices: near 30 s when other tests run beside it
+    test.slow();
     const { phone, laptop } = await twoDevices(browser, baseURL!);
     const email = uniqueEmail('sync-delete');
     await signIn(phone, phone.request, email);
@@ -342,8 +344,11 @@ test.describe('Sync in the browser', () => {
     // Retried: a click before the page finishes loading does nothing
     await expect(async () => {
       // Save Palette is in the Palette menu
-      await phone.getByTestId('palette-button').click();
-      await phone.getByTestId('menu-save-palette').click();
+      // Opened by the last try, only slowly
+      if (await dialog.getByLabel('Name (optional)').isVisible()) return;
+      if (!(await phone.getByTestId('menu-save-palette').isVisible()))
+        await phone.getByTestId('palette-button').click({ timeout: 1000 });
+      await phone.getByTestId('menu-save-palette').click({ timeout: 1000 });
       await expect(dialog.getByLabel('Name (optional)')).toBeVisible({
         timeout: 1000,
       });
