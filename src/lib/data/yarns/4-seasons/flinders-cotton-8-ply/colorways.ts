@@ -21,10 +21,6 @@ const colorways: Colorway[] = [
         name: 'Bark',
       },
       {
-        hex: '#506395',
-        name: 'Blue',
-      },
-      {
         hex: '#eb7c81',
         name: 'Blush',
       },
@@ -99,6 +95,35 @@ const colorways: Colorway[] = [
       {
         hex: '#db994a',
         name: 'Tumeric',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'spotlightstores.com',
+      href: 'https://www.spotlightstores.com/en-nz/p/4-seasons-8-ply-flinders-cotton-50g-yarn/BP80367040-natural',
+      accessed: '2026-12-24',
+    },
+    colors: [
+      {
+        hex: '#3389c7',
+        variant_href:
+          'https://www.spotlightstores.com/en-nz/p/4-seasons-8-ply-flinders-cotton-50g-yarn/BP80367040-blue',
+        name: 'Blue',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'spotlightstores.com',
+      href: 'https://www.spotlightstores.com/en-nz/p/4-seasons-8-ply-flinders-cotton-50g-yarn/BP80367040-natural',
+      accessed: '2026-12-11',
+      unlisted: '2026-12-24',
+    },
+    colors: [
+      {
+        hex: '#506395',
+        name: 'Blue',
       },
     ],
   },

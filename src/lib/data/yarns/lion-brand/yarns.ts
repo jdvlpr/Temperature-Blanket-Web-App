@@ -4,11 +4,13 @@ import { yarn as basicStitchAntiMicrobial } from './basic-stitch-anti-microbial/
 import { yarn as basicStitchAntiPilling } from './basic-stitch-anti-pilling/yarn';
 import { yarn as coboo } from './coboo/yarn';
 import { yarn as colorTheory } from './color-theory/yarn';
+import { yarn as cottino } from './cottino/yarn';
 import { yarn as feelsLikeButta } from './feels-like-butta/yarn';
 import { yarn as heartland } from './heartland/yarn';
 import { yarn as hometown } from './hometown/yarn';
 import { yarn as hueMe } from './hue-me/yarn';
 import { yarn as lbCollectionSuperwashMerino } from './lb-collection-superwash-merino/yarn';
+import { yarn as madeWithLoveTheCottonyOne } from './made-with-love-the-cottony-one/yarn';
 import { yarn as poundOfLove } from './pound-of-love/yarn';
 import { yarn as reSpun } from './re-spun/yarn';
 import { yarn as reUpBonusBundle } from './re-up-bonus-bundle/yarn';
@@ -28,11 +30,13 @@ export const brand: Brand = {
     basicStitchAntiPilling,
     coboo,
     colorTheory,
+    cottino,
     feelsLikeButta,
     heartland,
     hometown,
     hueMe,
     lbCollectionSuperwashMerino,
+    madeWithLoveTheCottonyOne,
     poundOfLove,
     reSpun,
     reUpBonusBundle,

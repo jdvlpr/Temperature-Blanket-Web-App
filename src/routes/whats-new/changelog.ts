@@ -43,6 +43,32 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `17 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=lion_brand-made_with_love_the_cottony_one&v=7.7.0" class="link">Lion Brand - Made With Love The Cottony One</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `24 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=lion_brand-cottino&v=7.7.0" class="link">Lion Brand - Cottino</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `1 colorway`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=4_seasons-flinders_cotton_8_ply&v=7.7.0" class="link">4 Seasons - Flinders Cotton 8 Ply</a>',
+              },
+            ],
+            version: '7.7.0',
+          },
+          {
+            notes: [
+              {
                 IconComponent: TabletSmartphoneIcon,
                 tag: 'release',
                 text: `Temperature Blanket is now on the App Store, free for iPhone and iPad. Sign in with the same account, and your projects, palettes, My Stash and settings stay in sync between the app and this website. To try new versions before they're released, join the beta on TestFlight. See <a href="/app" class="link">iPhone & iPad App</a>.`,
