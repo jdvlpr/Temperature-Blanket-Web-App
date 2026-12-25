@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && pagefind --site .svelte-kit/cloudflare --output-subdir pagefind",
+    "build": "vite build && pagefind --site .cloudflare/output/v1/workers/default/assets --output-subdir pagefind",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -18,7 +18,7 @@
     "test:integration": "node scripts/test-integration.js",
     "test:e2e": "playwright test",
     "test:e2e:cloudflare": "playwright test --config playwright.cloudflare.config.ts",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local"
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local --persist-to .wrangler/state"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.1",
@@ -40,12 +40,12 @@
     "three": "0.183.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260702.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@skeletonlabs/skeleton": "^5.0.7",
     "@skeletonlabs/skeleton-svelte": "^5.0.7",
-    "@sveltejs/adapter-cloudflare": "^8.0.2",
+    "@sveltejs/adapter-cloudflare": "^10.1.0",
     "@sveltejs/kit": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/forms": "^0.5.11",
@@ -58,6 +58,7 @@
     "@types/three": "~0.183.1",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
+    "cf": "^1.4.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-svelte": "3.23.0",
@@ -75,8 +76,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.6",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.120.0"
+    "vitest": "^4.1.12"
   },
   "browserslist": "> 0.25%",
   "type": "module",

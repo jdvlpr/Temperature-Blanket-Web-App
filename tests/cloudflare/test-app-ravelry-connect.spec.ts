@@ -14,7 +14,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Connecting Ravelry from the iPhone app (see
-// src/lib/server/ravelry/app-connect.ts), under `wrangler dev`: the app's
+// src/lib/server/ravelry/app-connect.ts), under `vite preview`: the app's
 // code, the page that asks first, and Continue going to Ravelry.
 
 import {

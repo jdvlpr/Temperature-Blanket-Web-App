@@ -4,6 +4,12 @@
     "sourceMap": true,
     "strict": true
   },
-  "include": ["src", "vite.config.ts", "playwright.config.ts", "tests"],
+  "include": [
+    "src",
+    "vite.config.ts",
+    "cloudflare.config.ts",
+    "playwright.config.ts",
+    "tests"
+  ],
   "exclude": ["src/service-worker"]
 }

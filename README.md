@@ -40,7 +40,7 @@ pnpm dev
 
 #### Local Cloudflare bindings (accounts)
 
-`wrangler.jsonc` gives local development a D1 database (`DB`) and an R2 bucket (`PROJECTS`), stored under `.wrangler/state`. It's never deployed: `pnpm dev`, `pnpm preview` and `wrangler dev` use it, and its Worker name (`temperature-blanket-local`) matches no deployed Worker. Its `main` and `assets` match production's, so `pnpm build` makes a Workers build locally too. The site, temperature-blanket.com, is the `temperature-blanket` Worker, built from `main` and configured by `wrangler.production.jsonc` (its header says where build variables, runtime vars and secrets live). Older versions are archived as `archive-vN` branches of the Pages project, at `archive-vN.temperature-blanket.com`.
+`cloudflare.config.ts` describes two Workers. The local one, which every command uses by default, gives `pnpm dev` and `pnpm preview` a D1 database (`DB`) and an R2 bucket (`PROJECTS`), stored under `.wrangler/state`; its name (`temperature-blanket-local`) matches no deployed Worker. The other is the site, temperature-blanket.com: the `temperature-blanket` Worker, built from `main` by Workers Builds, which sets `WORKERS_CI=1` (the file's header says how it's deployed, and where build variables, runtime vars and secrets live). Older versions are archived as `archive-vN` branches of the Pages project, at `archive-vN.temperature-blanket.com`.
 
 Apply database migrations (from `migrations/`) to the local database:
 
@@ -55,9 +55,9 @@ It also enables dev-only routes, which return 404 anywhere `ENABLE_DEV_ROUTES` i
 
 #### Accounts
 
-Accounts use [Better Auth](https://www.better-auth.com) (pinned to an exact version) on D1, with sign-in by Google; there are no passwords. Emailed sign-in codes exist only where `EMAIL_SIGN_IN=true` (local dev and e2e, via `wrangler.jsonc`), so production sends no email. Its API is `/api/auth/*`, loaded only for those requests.
+Accounts use [Better Auth](https://www.better-auth.com) (pinned to an exact version) on D1, with sign-in by Google; there are no passwords. Emailed sign-in codes exist only where `EMAIL_SIGN_IN=true` (local dev and e2e, via `cloudflare.config.ts`), so production sends no email. Its API is `/api/auth/*`, loaded only for those requests.
 
-Server settings, read from the Cloudflare environment (local values are in `wrangler.jsonc`):
+Server settings, read from the Cloudflare environment (local values are in `cloudflare.config.ts`):
 
 | Variable                                   | Purpose                                                                                                                                                                 |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,11 +73,11 @@ Server settings, read from the Cloudflare environment (local values are in `wran
 | `EMAIL_DAILY_LIMIT`                        | Optional: emails Resend may send per UTC day (default 95, under the free plan's 100 a day and 3,000 a month). Past it, code requests say so (503 `EMAIL_LIMIT_REACHED`) |
 | `TURNSTILE_SECRET_KEY`                     | Also checks signed-out code requests (with `PUBLIC_TURNSTILE_SITE_KEY` at build time). Without it, signed-out email sign-in is refused; Google still works              |
 
-Secrets for local development (for example real Google credentials) go in `.dev.vars`, which wrangler reads and git ignores.
+Secrets for local development (for example real Google credentials) go in `.dev.vars`, which git ignores. Only the names listed in `cloudflare.config.ts` are read from it.
 
 Saved projects, palettes, My Stash and some preferences sync to the signed-in account through `/api/sync` (metadata, palettes, My Stash and preferences in D1, gzipped project JSON in R2; see `src/lib/sync/protocol.ts`). The server needs the `PROJECTS` R2 binding; every account may sync.
 
-Accounts work in the dev server (`pnpm dev`). No real email is sent: open `/api/dev/outbox?to=<email>` to read the code. Email sign-in needs `PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` in `.env` (the test site key that pairs with the test secret in `wrangler.jsonc`). It works over HTTPS on the tailnet too (`AUTH_ALLOWED_HOSTS` allows `*.ts.net:5173`). For Google, put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.dev.vars`, add `https://<host>:5173/api/auth/callback/google` as a redirect URI on the Google client, and restart the dev server.
+Accounts work in the dev server (`pnpm dev`). No real email is sent: open `/api/dev/outbox?to=<email>` to read the code. Email sign-in needs `PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` in `.env` (the test site key that pairs with the test secret in `cloudflare.config.ts`). It works over HTTPS on the tailnet too (`AUTH_ALLOWED_HOSTS` allows `*.ts.net:5173`). For Google, put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.dev.vars`, add `https://<host>:5173/api/auth/callback/google` as a redirect URI on the Google client, and restart the dev server.
 
 After changing Better Auth plugins or options, generate the matching migration and apply it:
 
@@ -112,7 +112,7 @@ End-to-end tests (for pages and ui flows)
 pnpm test:e2e
 ```
 
-End-to-end tests against the Cloudflare build under `wrangler dev`, which serves it as the deployed Worker does (static files and `_redirects` before the Worker) with the local D1 and R2 bindings (also checks every prerendered page is served and no file stands in for an API route)
+End-to-end tests against the Cloudflare build under `vite preview`, which serves it as the deployed Worker does (static files and `_redirects` before the Worker) with the local D1 and R2 bindings (also checks every prerendered page is served and no file stands in for an API route)
 
 ```bash
 pnpm test:e2e:cloudflare

@@ -11,9 +11,10 @@ build
 node_modules
 test-results
 .wrangler
+.cloudflare
 dist
 .claude/worktrees/
-# Local secrets for wrangler (Cloudflare)
+# Local secrets (Cloudflare)
 .dev.vars*
 # One-time script output (scripts/fill-skein-sizes.mjs)
 scripts/output/

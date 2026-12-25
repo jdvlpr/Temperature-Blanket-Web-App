@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Accounts under `wrangler dev` (pnpm test:e2e:cloudflare), built with
+// Accounts under `vite preview` (pnpm test:e2e:cloudflare), built with
 // PUBLIC_ACCOUNTS_ENABLED=true. Sign-in codes are read from the dev email outbox.
 
 import {
@@ -22,7 +22,6 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
 import {
   finishWelcome,
   latestCode,
@@ -505,16 +504,9 @@ test.describe('Accounts: managing the account', () => {
     const twentyMinutesAgo = new Date(
       Date.now() - 20 * 60 * 1000,
     ).toISOString();
-    execFileSync('pnpm', [
-      'exec',
-      'wrangler',
-      'd1',
-      'execute',
-      'DB',
-      '--local',
-      '--command',
+    localD1(
       `update "session" set "createdAt" = '${twentyMinutesAgo}' where "userId" = (select "id" from "user" where "email" = '${email}')`,
-    ]);
+    );
 
     await page.getByRole('button', { name: 'Delete account' }).click();
     await page.getByRole('button', { name: 'Yes, delete my account' }).click();

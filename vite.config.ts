@@ -4,67 +4,12 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'fs';
 import fs from 'node:fs';
-import { createRequire, register } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { fileURLToPath } from 'url';
+import { defineConfig, loadEnv } from 'vite';
 
 const file = fileURLToPath(new URL('package.json', import.meta.url));
 const json = readFileSync(file, 'utf8');
 const pkg = JSON.parse(json);
-
-/**
- * adapter-cloudflare 8.0.0 points the built server's `cloudflare:workers` imports
- * back at the real module for the deployed Worker, in the same files `vite preview`
- * runs in Node, which can't load it. Under preview, they get the adapter's stand-in
- * again (bindings from wrangler.jsonc), as in dev.
- */
-function previewCloudflareWorkers(): Plugin {
-  return {
-    name: 'preview-cloudflare-workers',
-    enforce: 'pre',
-    configurePreviewServer() {
-      const adapterDir = new URL(
-        '.',
-        pathToFileURL(
-          createRequire(import.meta.url).resolve(
-            '@sveltejs/adapter-cloudflare/package.json',
-          ),
-        ),
-      );
-      const standIn = new URL('src/virtual-cloudflare-workers.js', adapterDir);
-      const hook = `export async function resolve(specifier, context, next) {
-        if (specifier === 'cloudflare:workers')
-          return { url: ${JSON.stringify(standIn.href)}, shortCircuit: true };
-        return next(specifier, context);
-      }`;
-      register(`data:text/javascript,${encodeURIComponent(hook)}`);
-    },
-  };
-}
-
-/**
- * adapter-cloudflare 8.0.4 turns on dependency bundling for the dev server's server
- * side. SvelteKit only leaves itself out of the browser's, so it's loaded twice and
- * every page answers 500 ("Could not get the request store"). This turns it off again.
- */
-function noServerDependencyBundling(): Plugin {
-  return {
-    name: 'no-server-dependency-bundling',
-    apply: 'serve',
-    enforce: 'post',
-    configEnvironment: {
-      order: 'post',
-      handler(name, config) {
-        if (name !== 'ssr') return;
-        config.optimizeDeps = {
-          ...config.optimizeDeps,
-          noDiscovery: true,
-          include: [],
-        };
-      },
-    },
-  };
-}
 
 export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
@@ -108,8 +53,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
-      previewCloudflareWorkers(),
-      noServerDependencyBundling(),
       tailwindcss(),
       sveltekit({
         inspector: true,
@@ -117,15 +60,16 @@ export default defineConfig(({ mode }) => {
         // for more information about preprocessors
         preprocess: vitePreprocess(),
 
-        // adapter-auto only supports some environments, see https://kit.svelte.dev/docs/adapter-auto for a list.
-        // If your environment is not supported or you settled on a specific environment, switch out the adapter.
-        // See https://kit.svelte.dev/docs/adapters for more information about adapters.
-        // Built for Workers: wrangler.jsonc (local) and wrangler.production.jsonc
-        // (deployed) both have `main` and `assets`. A request matching the root
+        // The Worker's settings are in cloudflare.config.ts. A request matching the root
         // _redirects or a file in the build (static files, prerendered pages) is
         // answered without running the Worker; everything else, the API included, runs it.
         // Never put a file at a path the Worker should answer (tests/cloudflare/test-routes.spec.ts).
-        adapter: adapter(),
+        // Local D1 and R2 stay in .wrangler/state, where Wrangler kept them; `cf --local`
+        // commands need --persist-to .wrangler/state to use the same data.
+        // Not under Vitest, whose own settings for Node the adapter's plugin rejects.
+        adapter: process.env.VITEST
+          ? undefined
+          : adapter({ persistState: { path: '.wrangler/state' } }),
         prerender: { entries: ['*'] },
         version: { name: pkg.version },
         // Sign in with Apple posts its answer back as a form from Apple's site
@@ -134,6 +78,11 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     test: {
+      alias: {
+        'cloudflare:workers': fileURLToPath(
+          new URL('tests/cloudflare-workers-stub.ts', import.meta.url),
+        ),
+      },
       include: [
         'src/**/*.{test,spec}.{js,ts}',
         'tests/integration/**/*.{test,spec}.{js,ts}',

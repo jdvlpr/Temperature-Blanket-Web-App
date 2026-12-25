@@ -13,8 +13,8 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Only meaningful under `wrangler dev` (pnpm test:e2e:cloudflare), which provides
-// the local D1 and R2 bindings and the dev-only vars from wrangler.jsonc.
+// Only meaningful under `vite preview` (pnpm test:e2e:cloudflare), which provides
+// the local D1 and R2 bindings and the dev-only vars from cloudflare.config.ts.
 
 import { expect, test } from '@playwright/test';
 

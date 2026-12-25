@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Dev only: checks that the D1 and R2 bindings work, for the wrangler e2e run.
+// Dev only: checks that the D1 and R2 bindings work, for the Cloudflare e2e run.
 
 import { requireDevRoutes, requireStorage } from '#lib/server/platform.js';
 import type { RequestHandler } from './$types';
@@ -28,7 +28,7 @@ export const GET: RequestHandler = async () => {
 
   const d1 = await db.prepare('SELECT 1 AS ok').first<{ ok: number }>();
 
-  // Created by `wrangler d1 migrations apply`; proves migrations reach this database
+  // Created by `pnpm db:migrate:local`; proves migrations reach this database
   let migrationsApplied: number | null;
   try {
     const row = await db

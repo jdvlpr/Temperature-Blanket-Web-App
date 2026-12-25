@@ -14,7 +14,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 // Signing the iPhone app in (see src/lib/server/auth/app-session.ts), under
-// `wrangler dev`: the confirm page's code, the exchange, and the app's
+// `vite preview`: the confirm page's code, the exchange, and the app's
 // session on the sync routes.
 
 import {

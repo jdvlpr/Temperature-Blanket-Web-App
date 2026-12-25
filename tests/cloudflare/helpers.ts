@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Shared by the wrangler e2e specs (pnpm test:e2e:cloudflare).
+// Shared by the Cloudflare e2e specs (pnpm test:e2e:cloudflare).
 
 import {
   expect,
@@ -49,7 +49,7 @@ export async function latestCode(
 }
 
 // Rate limits are per client IP, and every local request comes from the same one.
-// Locally, wrangler passes a client-sent CF-Connecting-IP through (Cloudflare's edge
+// Locally, the preview server passes a client-sent CF-Connecting-IP through (Cloudflare's edge
 // overwrites it in production), so each test gets its own address and limit.
 export const randomTestIp = () =>
   `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`;
@@ -75,7 +75,7 @@ export const uniqueEmail = (label: string) =>
 
 /**
  * A Turnstile token for signed-out code requests. Cloudflare's always-pass
- * test secret in wrangler.jsonc accepts it.
+ * test secret in cloudflare.config.ts accepts it.
  */
 export const TEST_TURNSTILE_HEADERS = {
   'CF-Turnstile-Response': 'XXXX.DUMMY.TOKEN.XXXX',
@@ -137,30 +137,33 @@ export const addFromBrowser = (page: Page) =>
     name: 'Add what’s in this browser to your account?',
   });
 
+/** Runs `cf` on the local data the preview server uses (vite.config.ts's persistState). */
+export const cfLocal = (...args: string[]) =>
+  execFileSync(
+    'pnpm',
+    ['exec', 'cf', ...args, '--local', '--persist-to', '.wrangler/state'],
+    { stdio: 'pipe' },
+  );
+
+// cloudflare.config.ts's local database
+const LOCAL_D1_ID = '00000000-0000-4000-8000-000000000000';
+
 /**
- * Runs SQL against the local D1 database that wrangler dev uses. Retried:
- * the database file can be briefly busy while the dev server writes to it.
+ * Runs SQL against the local D1 database that the preview server uses. Retried:
+ * the database file can be briefly busy while the server writes to it.
  */
 export function localD1(sql: string): Record<string, unknown>[] {
   let lastError: unknown;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      const output = execFileSync(
-        'pnpm',
-        [
-          'exec',
-          'wrangler',
-          'd1',
-          'execute',
-          'DB',
-          '--local',
-          '--json',
-          '--command',
-          sql,
-        ],
-        { stdio: 'pipe' },
-      ).toString();
-      return JSON.parse(output)[0].results;
+      const output = cfLocal('d1', 'raw', LOCAL_D1_ID, '--sql', sql).toString();
+      const { columns, rows } = JSON.parse(output)[0].results as {
+        columns: string[];
+        rows: unknown[][];
+      };
+      return rows.map((row) =>
+        Object.fromEntries(columns.map((column, i) => [column, row[i]])),
+      );
     } catch (e) {
       lastError = e;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);

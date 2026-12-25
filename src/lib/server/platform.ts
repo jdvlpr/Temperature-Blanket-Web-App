@@ -18,7 +18,7 @@ import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 
 /**
  * The /api/dev/* routes only exist where ENABLE_DEV_ROUTES is "true", which is
- * set in the local wrangler.jsonc and never in production. Fails closed.
+ * set in the local settings of cloudflare.config.ts and never in production. Fails closed.
  */
 export function devRoutesEnabled(platform: App.Platform | undefined): boolean {
   return platform?.env?.ENABLE_DEV_ROUTES === 'true';

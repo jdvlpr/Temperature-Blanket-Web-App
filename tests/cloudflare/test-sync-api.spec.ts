@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// The /api/sync routes under `wrangler dev`, against real local D1 and R2.
+// The /api/sync routes under `vite preview`, against real local D1 and R2.
 // The browser side is covered by test-sync.spec.ts.
 
 import {
@@ -22,11 +22,11 @@ import {
   test,
   type APIRequestContext,
 } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { SYNC_HEADERS } from '../../src/lib/sync/protocol';
 import {
+  cfLocal,
   latestCode,
   localD1,
   randomTestIp,
@@ -173,19 +173,13 @@ test.describe('Sync API', () => {
       `select "blobKey", "userId" from "project" where "projectId" = '${id}'`,
     );
     const r2Get = () =>
-      execFileSync(
-        'pnpm',
-        [
-          'exec',
-          'wrangler',
-          'r2',
-          'object',
-          'get',
-          `tb-projects/${blobKey}`,
-          '--local',
-          '--pipe',
-        ],
-        { stdio: 'pipe' },
+      cfLocal(
+        'r2',
+        'objects',
+        'get',
+        blobKey as string,
+        '--bucket-name',
+        'tb-projects',
       );
     expect(gunzipSync(r2Get()).toString()).toContain('Blanket');
 

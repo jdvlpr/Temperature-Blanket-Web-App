@@ -51,6 +51,6 @@ export default [
     },
   },
   {
-    ignores: ['build/', '.svelte-kit/', 'dist/', '.wrangler/'],
+    ignores: ['build/', '.svelte-kit/', 'dist/', '.wrangler/', '.cloudflare/'],
   },
 ];

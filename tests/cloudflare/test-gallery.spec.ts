@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Gallery pages from accounts under `wrangler dev`, with publishing from
+// Gallery pages from accounts under `vite preview`, with publishing from
 // accounts switched off (GALLERY_PUBLISH_ENABLED false).
 // These tests never reach WordPress: publishing itself is tested against the
 // Local WordPress site (see the plugin's dev/README.md), and the server's side

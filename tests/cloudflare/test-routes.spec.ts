@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Only meaningful under `wrangler dev` (pnpm test:e2e:cloudflare), which serves the
+// Only meaningful under `vite preview` (pnpm test:e2e:cloudflare), which serves the
 // build as the deployed Worker does: a request matching the root _redirects or a
 // file in the build is answered without running the Worker; everything else runs it.
 
@@ -21,7 +21,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
-const BUILD_DIR = '.svelte-kit/cloudflare';
+const BUILD_DIR = '.cloudflare/output/v1/workers/default/assets';
 
 // Gone, with no files: the root _redirects sends each on. A path under it to try.
 const REDIRECTED = ['/blog/some-old-post', '/changelog'];
