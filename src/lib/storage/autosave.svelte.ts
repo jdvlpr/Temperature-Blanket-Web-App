@@ -21,7 +21,9 @@
 
 import { goto } from '$app/navigation';
 import { account } from '#lib/accounts/summary.svelte.js';
+import { previews } from '#lib/state/preview-state.svelte.js';
 import { project } from '#lib/state/project-state.svelte.js';
+import { weather } from '#lib/state/weather-state.svelte.js';
 import {
   lastSavedAt,
   MAX_SAVED_PROJECT_NAME_LENGTH,
@@ -32,6 +34,7 @@ import { setOpenGuestItem } from '#lib/sync/join-on-sign-in.js';
 import { sync } from '#lib/sync/status.svelte.js';
 import { newProjectId } from '#lib/utils/project-id-utils.js';
 import {
+  captureThumbnail,
   frameDone,
   isThumbnailFrame,
   keepThumbnail as keepPicture,
@@ -319,18 +322,9 @@ export const changedElsewhereMessage = () =>
  */
 function keepThumbnail(href: string) {
   if (isThumbnailFrame()) return;
-  const id = openProjectId();
-  void Promise.all([
-    import('#lib/state/preview-state.svelte.js'),
-    import('#lib/state/weather-state.svelte.js'),
-    import('./thumbnails.js'),
-  ])
-    .then(([{ previews }, { weather }, { captureThumbnail }]) => {
-      // Not before its weather is in: the preview would be empty
-      if (previews.active && weather.data?.length)
-        captureThumbnail(id, href, previews.active);
-    })
-    .catch(() => {});
+  // Not before its weather is in: the preview would be empty
+  if (previews.active && weather.data?.length)
+    captureThumbnail(openProjectId(), href, previews.active);
 }
 
 /**
@@ -339,10 +333,6 @@ function keepThumbnail(href: string) {
  * while; My Projects moves on either way.
  */
 async function pictureForFrame(id: string, href: string) {
-  const [{ previews }, { weather }] = await Promise.all([
-    import('#lib/state/preview-state.svelte.js'),
-    import('#lib/state/weather-state.svelte.js'),
-  ]);
   const until = Date.now() + 45_000;
   while (Date.now() < until) {
     const active = previews.active;

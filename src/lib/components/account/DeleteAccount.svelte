@@ -26,6 +26,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     SIGN_IN_PROVIDERS,
     type SignInProvider,
   } from '#lib/accounts/client.js';
+  import { updateGallerySettings } from '#lib/accounts/gallery.js';
   import { safeSlide } from '#lib/features/transitions/safeSlide.js';
   import { ProjectStorage } from '#lib/storage/projects.svelte.js';
   import { LoaderCircleIcon, Trash2Icon } from '@lucide/svelte';
@@ -82,8 +83,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     try {
       if (galleryPageCount) {
         // The server removes or keeps them as the account is deleted
-        const { updateGallerySettings } =
-          await import('#lib/accounts/gallery.js');
         const removeOnDelete = galleryPages === 'remove';
         await updateGallerySettings({ removeOnDelete }).catch((e) => {
           // Keeping them needs nothing saved, unless removal was chosen before

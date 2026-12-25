@@ -72,7 +72,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     loadFromHistory,
     updateHistory,
   } from '#lib/utils/history-utils.svelte.js';
-  import { loadSavedProject } from '#lib/utils/open-saved-project.js';
+  import {
+    loadSavedProject,
+    openGalleryDialog,
+  } from '#lib/utils/open-saved-project.js';
   import { upToDate } from '#lib/utils/other-utils.js';
   import {
     FROM_GALLERY_PARAM,
@@ -81,7 +84,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     parseGalleryRequest,
     type GalleryRequest,
   } from '#lib/utils/gallery-request.js';
-  import AddToGallery from '#lib/components/modals/AddToGallery.svelte';
   import LinkHasSavedProject from '#lib/components/modals/LinkHasSavedProject.svelte';
   import { linkMatchesSaved } from '#lib/utils/link-matches-saved.js';
   import { newProjectId } from '#lib/utils/project-id-utils.js';
@@ -165,16 +167,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     if (!request || project.status.loading) return;
     untrack(() => {
       galleryRequest = null;
-      dialog.trigger({
-        type: 'component',
-        component: { ref: AddToGallery, props: { request } },
-        options: {
-          title:
-            request.action === 'replace'
-              ? 'Edit Gallery Page'
-              : 'Publish to Gallery',
-          size: 'medium',
-        },
+      openGalleryDialog(undefined, request).catch((e) => {
+        console.error('Could not open the gallery dialog', e);
+        toast.trigger({
+          message: 'It couldn’t be opened. Try again later.',
+          category: 'error',
+        });
       });
     });
   });

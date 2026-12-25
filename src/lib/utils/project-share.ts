@@ -18,9 +18,8 @@
 
 import { resolve } from '$app/paths';
 import { shareRows } from '#lib/accounts/share-rows.js';
-import AddToGallery from '#lib/components/modals/AddToGallery.svelte';
 import { locations } from '#lib/state/location-state.svelte.js';
-import { dialog } from '#lib/state/page-state.svelte.js';
+import { dialog, toast } from '#lib/state/page-state.svelte.js';
 import { project } from '#lib/state/project-state.svelte.js';
 import {
   lastSavedAt,
@@ -38,13 +37,25 @@ export function projectShareRows(
   name: string,
   item: StoredProjectIndexItem | undefined,
 ) {
-  // Returnable, so the publish dialog has Back to the menu it came from
-  const publish = (title: string) =>
-    dialog.trigger({
-      type: 'component',
-      component: { ref: AddToGallery },
-      options: { title, size: 'medium', returnable: true },
-    });
+  // Loaded when opened. Returnable, so the publish dialog has Back to the menu
+  // it came from
+  const publish = async (title: string) => {
+    try {
+      const { default: ref } =
+        await import('#lib/components/modals/AddToGallery.svelte');
+      dialog.trigger({
+        type: 'component',
+        component: { ref },
+        options: { title, size: 'medium', returnable: true },
+      });
+    } catch (e) {
+      console.error(`Could not open ${title}`, e);
+      toast.trigger({
+        message: 'It couldn’t be opened. Try again later.',
+        category: 'error',
+      });
+    }
+  };
   const here =
     typeof window === 'undefined'
       ? '/'

@@ -34,7 +34,15 @@ its weather, when that isn't kept with it). -->
   import RavelryFields, {
     type RavelryApplied,
   } from '#lib/components/account/RavelryFields.svelte';
-  import { ravelryErrorMessage } from '#lib/accounts/ravelry.js';
+  import {
+    getGalleryPages,
+    setGalleryPageMade,
+  } from '#lib/accounts/gallery.js';
+  import { galleryPages } from '#lib/accounts/gallery-pages.svelte.js';
+  import {
+    ravelryErrorMessage,
+    unlinkRavelryProject,
+  } from '#lib/accounts/ravelry.js';
   import { ravelryLinks } from '#lib/accounts/ravelry-links.svelte.js';
   import { account } from '#lib/accounts/summary.svelte.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
@@ -45,6 +53,7 @@ its weather, when that isn't kept with it). -->
   import { weather } from '#lib/state/weather-state.svelte.js';
   import { weatherDays } from '#lib/state/weather-days.svelte.js';
   import { weatherSearch } from '#lib/state/weather-search.svelte.js';
+  import { saveOpenProject } from '#lib/storage/autosave.svelte.js';
   import {
     ProjectStorage,
     type StoredProjectIndexItem,
@@ -249,7 +258,6 @@ its weather, when that isn't kept with it). -->
       blocked = 'signed-out';
       return;
     }
-    const { getGalleryPages } = await import('#lib/accounts/gallery.js');
     const gallery = await getGalleryPages();
     if (!gallery) {
       blocked = 'signed-out';
@@ -372,7 +380,6 @@ its weather, when that isn't kept with it). -->
     unlinking = true;
     unlinkError = '';
     try {
-      const { unlinkRavelryProject } = await import('#lib/accounts/ravelry.js');
       await unlinkRavelryProject(project.id);
       // The Ravelry part goes, and Also post to Ravelry is offered again
       ravelryLinks.remove(project.id);
@@ -476,8 +483,6 @@ its weather, when that isn't kept with it). -->
     try {
       if (!href) {
         // Published from the account, it's kept there too, next to its gallery page
-        const { saveOpenProject } =
-          await import('#lib/storage/autosave.svelte.js');
         await saveOpenProject();
       }
       // The name it has now, which may have just been changed here
@@ -486,8 +491,6 @@ its weather, when that isn't kept with it). -->
 
       // Anonymous or not: first, so Ravelry can link to the page under the name
       if (page && ownerChanged) {
-        const { galleryPages } =
-          await import('#lib/accounts/gallery-pages.svelte.js');
         try {
           await galleryPages.setShowOwner(page.postId, showOwner, {
             unlinkRavelry: unlinksRavelry,
@@ -546,7 +549,6 @@ its weather, when that isn't kept with it). -->
       // Progress on the page, once there's a page to show it on
       const madePostId = page?.postId ?? sentSoFar?.postId;
       if (madeChanged && madePostId) {
-        const { setGalleryPageMade } = await import('#lib/accounts/gallery.js');
         try {
           await setGalleryPageMade(madePostId, wantedMade);
           if (page) page.made = wantedMade;

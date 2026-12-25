@@ -229,9 +229,13 @@ async function loadNow(
 
 /**
  * Opens Publish to Gallery for a saved project over the current page (My
- * Projects), which loads the project behind it.
+ * Projects), which loads the project behind it. Without `href`, for the project
+ * already open in the planner.
  */
-export async function openGalleryDialog(href: string, request: GalleryRequest) {
+export async function openGalleryDialog(
+  href: string | undefined,
+  request: GalleryRequest,
+) {
   const { default: AddToGallery } =
     await import('#lib/components/modals/AddToGallery.svelte');
   dialog.trigger({

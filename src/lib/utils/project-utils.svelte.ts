@@ -14,6 +14,10 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 import { resolve } from '$app/paths';
+import {
+  GALLERY_PAGES_CHANGED,
+  publishFromAccount,
+} from '#lib/accounts/gallery.js';
 import { MOON_PHASE_NAMES } from '#lib/constants/weather-constants.js';
 import PdfOptions from '#lib/components/modals/PdfOptions.svelte';
 import {
@@ -256,8 +260,6 @@ export const sendToProjectGallery = async (
   try {
     const body = await buildGalleryRequestBody(data);
     if (!body) return { status: 'too-large' };
-    const { publishFromAccount, GALLERY_PAGES_CHANGED } =
-      await import('#lib/accounts/gallery.js');
     onStep?.('sending');
     const result = await publishFromAccount(body, {
       showOwner,
