@@ -1,0 +1,5 @@
+# Sync
+
+Part of the root `CLAUDE.md`, split out so it loads only when working here. Paths are relative to `src/lib/` or the repo root, as there.
+
+- **Sync** — `src/lib/sync/engine.ts` is a pure, fetch/IndexedDB-free sync pass (unit-tested against a fake server); `sync.svelte.ts` drives it. Server side: `src/lib/server/sync/` + `src/routes/api/sync/{changes,projects,palettes,stash,preferences,trash}`. Project bodies go to R2, metadata to D1. Rules: optimistic revisions (stale save → 409); never lose data — on conflict the device copy becomes a new "(copy from this device…)" project; an edit beats a deletion; palettes, My Stash entries and preferences are last-write-wins per item. An account's first sync in a browser (no saved sync state for it yet) makes My Library wait behind a spinner (`sync/first-load.svelte.ts`, Local Storage `tb_library_first_load`): every tab until its items are down, Projects until every project's picture is drawn too, by `AccountSync` app-wide (paused on the planner); it ends on failure, offline or sign-out.
