@@ -114,9 +114,9 @@ picker). Loads the yarn data when it shows. -->
           <h3 class="text-base font-bold">{brand.name}</h3>
           <ul class="flex flex-col gap-2">
             {#each brand.yarns as yarn (yarn.id)}
-              {@const weight = ALL_YARN_WEIGHTS.find(
-                (n) => n.id === yarn.weightId,
-              )?.name}
+              {const weight = $derived(
+                ALL_YARN_WEIGHTS.find((n) => n.id === yarn.weightId)?.name,
+              )}
               <li>
                 <p>
                   <span class="font-semibold">{yarn.name}</span>

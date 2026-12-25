@@ -95,7 +95,7 @@ Back doesn't return to it. -->
 
 {#snippet picture(page: DocsPage, edge = '')}
   <!-- Light and dark, like DocsShot: only the shown one loads -->
-  {@const image = docsCardImage(page)}
+  {const image = $derived(docsCardImage(page))}
   {#each [{ src: image.light, show: 'dark:hidden' }, { src: image.dark, show: 'hidden dark:block' }] as { src, show } (show)}
     <img
       {src}
@@ -222,7 +222,7 @@ Back doesn't return to it. -->
     <p class="opacity-80">Every part of the site, and what each option does.</p>
     <ul class="grid gap-x-4 gap-y-1 md:grid-cols-2">
       {#each REFERENCE as page (page.slug)}
-        {@const icon = REFERENCE_ICONS[page.slug]}
+        {const icon = $derived(REFERENCE_ICONS[page.slug])}
         <li class="flex">
           <a
             href={docsHref(page)}

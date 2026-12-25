@@ -111,6 +111,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     SOURCES,
     TRIGGERS,
   } from 'svelte-dnd-action';
+  import { fromAction } from 'svelte/attachments';
   import { tick, untrack } from 'svelte';
   import { flip } from 'svelte/animate';
 
@@ -225,9 +226,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // Tiles after the range (the yarn needed, then the days): a row's own
   // columns where there's room, so every row has the same ones
   let showTiles = $derived(
-    showDays || gauge.colors.some(
-      (color: Color, index: number) => !!needLineFor(color, index),
-    ),
+    showDays ||
+      gauge.colors.some(
+        (color: Color, index: number) => !!needLineFor(color, index),
+      ),
   );
   // View › Fill with color: each color's card or row takes its color
   let filled = $derived(fillWithColor.on);
@@ -836,7 +838,7 @@ and glows on undo or redo. -->
     style:--pop-scale="1.12"
     data-sheet-no-drag
     data-fill-origin="fallback"
-    use:dragHandle
+    {@attach fromAction(dragHandle)}
   >
     <GripVerticalIcon aria-hidden="true" />
     <span aria-hidden="true" class="tracking-tighter">{index + 1}</span>
@@ -893,7 +895,7 @@ needs, a tile just before its days in each range and wrapping with them (a
 button can't hold the button opening Yarn Needed on that colorway). `card`: a
 grid card's, a row like the days while the card is narrow. -->
 {#snippet yarnLines(color: Color, index: number, card: boolean)}
-  {@const needLine = needLineFor(color, index)}
+  {const needLine = $derived(needLineFor(color, index))}
   {#if needLine}
     <YarnLines line={needLine} gaugeId={gauge.id} {index} {filled} {card} />
   {/if}
@@ -909,23 +911,26 @@ to keep its room, and the field sits right over it: nothing beside it moves -->
   edge: 'from' | 'to',
   column: boolean,
 )}
-  {@const isEditingThis = editing?.index === index && editing?.edge === edge}
-  {@const shown = isEditingThis
-    ? ((gauge.ranges?.[index] as GaugeRange | undefined)?.[edge] ?? r[edge])
-    : r[edge]}
+  {const isEditingThis = $derived(
+    editing?.index === index && editing?.edge === edge,
+  )}
+  {const shown = $derived(
+    isEditingThis
+      ? ((gauge.ranges?.[index] as GaugeRange | undefined)?.[edge] ?? r[edge])
+      : r[edge],
+  )}
   <span
     class="relative flex {edge === 'from' ? 'justify-end' : ''}"
     style:width={column ? `calc(${rangeChars[edge]}ch + 1rem)` : undefined}
   >
     <button
       type="button"
-      class="range-{edge} btn rounded-tile {hoverTint} min-w-8 gap-0 px-2 font-semibold whitespace-nowrap tabular-nums {movedValue(
-        index,
-        edge,
-      )
-        ? changedText
-        : ''}"
-      class:invisible={isEditingThis}
+      class={[
+        `range-${edge} btn rounded-tile min-w-8 gap-0 px-2 font-semibold whitespace-nowrap tabular-nums`,
+        hoverTint,
+        movedValue(index, edge) && changedText,
+        isEditingThis && 'invisible',
+      ]}
       title="Edit {edge === 'from' ? 'From' : 'To'}"
       aria-label="Color {index + 1} {edge} {r[edge]} {unitLabel}{movedValue(
         index,
@@ -1017,12 +1022,12 @@ float under it. -->
 {/snippet}
 
 {#snippet range(index: number, column: boolean)}
-  {@const r = isCategory ? gauge.ranges?.[index] : draft.ranges[index]}
+  {const r = $derived(isCategory ? gauge.ranges?.[index] : draft.ranges[index])}
   {#if r}
     {#if isCategory}
       <span class="truncate px-2 text-sm">{r.label}</span>
     {:else}
-      {@const isEditing = editing?.index === index}
+      {const isEditing = $derived(editing?.index === index)}
       <!-- From and To are each a button, just around the number. In the
       list, each sits in a slot as wide as the widest, so they line up.
       Tapping one turns just it into a field, in its place, with ✕ and
@@ -1032,9 +1037,12 @@ float under it. -->
       scrolling doesn't. -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <span
-        class="flex flex-wrap items-center gap-x-0.5 gap-y-2 rounded-[inherit]"
-        class:history-flash={historyChange.gaugeId === gauge.id &&
-          historyChange.indices.includes(index)}
+        class={[
+          'flex flex-wrap items-center gap-x-0.5 gap-y-2 rounded-[inherit]',
+          historyChange.gaugeId === gauge.id &&
+            historyChange.indices.includes(index) &&
+            'history-flash',
+        ]}
         onfocusout={(e) => {
           if (!isEditing) return;
           // Tabbing away puts it back. Focus going nowhere is left to the
@@ -1073,9 +1081,11 @@ float under it. -->
 lists them. In a narrow card (`fill`), each is a row instead: label, then days and share. -->
 {#snippet daysCells(index: number, fill: boolean)}
   {#each gauge.targets as target, t (target.id)}
-    {@const list = days[index]?.[t] ?? []}
-    {@const count = `${list.length} ${pluralize(weather.grouping, list.length)}`}
-    {@const percent = `${getDaysPercent(list.length)}%`}
+    {const list = $derived(days[index]?.[t] ?? [])}
+    {const count = $derived(
+      `${list.length} ${pluralize(weather.grouping, list.length)}`,
+    )}
+    {const percent = $derived(`${getDaysPercent(list.length)}%`)}
     <button
       type="button"
       class="rounded-tile {hoverTint} flex flex-col px-1.5 py-1 text-left tabular-nums disabled:opacity-50 {fill
@@ -1281,12 +1291,12 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
     isSpaced,
   )}"
   bind:this={listElement}
-  use:dragHandleZone={{
+  {@attach fromAction(dragHandleZone, () => ({
     items: sortableColors,
     flipDurationMs,
     type: 'gaugeCustomizer',
     transformDraggedElement: liftDraggedElement,
-  }}
+  }))}
   onconsider={handleConsider}
   onfinalize={handleFinalize}
 >
@@ -1295,15 +1305,15 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       data-color-id={id}
-      class="color relative isolate overflow-hidden {paletteItemClass(
-        preferences.value.layout,
-        isSpaced,
-      )}"
+      class={[
+        'color relative isolate overflow-hidden',
+        paletteItemClass(preferences.value.layout, isSpaced),
+        keyboardDragId === id && 'dnd-keyboard-lifted',
+      ]}
       style:color={filled ? iconColorOn(color.hex ?? '#fff') : undefined}
       data-fillable
       data-filled={filled || undefined}
-      use:fillFromSwatch={filled}
-      class:dnd-keyboard-lifted={keyboardDragId === id}
+      {@attach fillFromSwatch(() => filled)}
       onpointerenter={(e) => {
         // A tap isn't a hover; it would only flash
         if (e.pointerType !== 'touch') highlightIndex = index;

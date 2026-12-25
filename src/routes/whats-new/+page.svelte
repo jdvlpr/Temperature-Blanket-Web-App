@@ -175,7 +175,7 @@ release post's item is also #v<major>, where the posts link back. Once /blog and
         <nav aria-label="Kinds of change">
           <ul class="flex flex-wrap gap-2">
             {#each [{ tag: undefined, label: 'All' }, ...CHANGELOG_TAGS] as { tag, label } (label)}
-              {@const current = show === tag}
+              {const current = $derived(show === tag)}
               <li class="flex">
                 <a
                   href={changelogHref(tag)}

@@ -132,8 +132,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <img
               src={img[theme as 'light' | 'dark']}
               alt={name}
-              class="size-[48px] opacity-40"
-              class:!opacity-100={id === previews.activeId}
+              class={[
+                'size-[48px] opacity-40',
+                id === previews.activeId && '!opacity-100',
+              ]}
             />
           </button>
         {/key}

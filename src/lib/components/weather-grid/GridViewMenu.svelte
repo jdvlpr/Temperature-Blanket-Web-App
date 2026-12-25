@@ -91,7 +91,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               Also in the chart and summary
             </p>
             {#each values as id (id)}
-              {@const on = !!weather.table.showParameters[id]}
+              {const on = $derived(!!weather.table.showParameters[id])}
               <Menu.OptionItem
                 type="checkbox"
                 value={id}

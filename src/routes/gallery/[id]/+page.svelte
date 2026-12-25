@@ -485,11 +485,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 {#if gauges?.length}
                   {#key gauges}
                     {#each gauges as { colors, ranges, id, rangeOptions, unit }, gaugeIndex (gaugeIndex)}
-                      {@const attributes = allGaugesAttributes.find(
-                        (item) => item.id === id,
+                      {const attributes = $derived(
+                        allGaugesAttributes.find((item) => item.id === id),
                       )}
-                      {@const gaugeName = attributes?.label ?? ''}
-                      {@const palettePage = gaugePalettePages[gaugeIndex]}
+                      {const gaugeName = $derived(attributes?.label ?? '')}
+                      {const palettePage = $derived(
+                        gaugePalettePages[gaugeIndex],
+                      )}
                       <GaugeRanges
                         heading={gaugeName}
                         items={(ranges ?? []).map(

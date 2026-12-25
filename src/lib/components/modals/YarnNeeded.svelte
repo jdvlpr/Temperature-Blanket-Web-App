@@ -627,17 +627,19 @@ else Done -->
 {/if}
 
 {#snippet row(line: NeedLineWithStash)}
-  {@const need = needOf(line)}
-  {@const held = line.entry
-    ? formatInStash(line.entry, line.inStash, units)
-    : null}
-  {@const marked = line.key === markedKey}
-  {@const bar = needBar({
-    padded: line.padded,
-    made: need.made,
-    have: stashColumn && need.hasAmount ? need.have : null,
-    started: true,
-  })}
+  {const need = $derived(needOf(line))}
+  {const held = $derived(
+    line.entry ? formatInStash(line.entry, line.inStash, units) : null,
+  )}
+  {const marked = $derived(line.key === markedKey)}
+  {const bar = $derived(
+    needBar({
+      padded: line.padded,
+      made: need.made,
+      have: stashColumn && need.hasAmount ? need.have : null,
+      started: true,
+    }),
+  )}
   <li
     class={[
       COLUMNS,
@@ -787,7 +789,7 @@ else Done -->
     </span>
   {/if}
   <!-- A colorway in several gauge colors: where, since its figure adds them up -->
-  {@const where = usedIn(line, (id) => yarnNeededState.gaugeName(id))}
+  {const where = $derived(usedIn(line, (id) => yarnNeededState.gaugeName(id)))}
   {#if where}
     <span class="text-surface-700-300 text-xs text-pretty">{where}</span>
   {/if}

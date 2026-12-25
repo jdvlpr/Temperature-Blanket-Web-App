@@ -273,7 +273,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     lead={{ width: '3.5rem', header: rowHeader, cell: rowNumber }}
   >
     {#snippet day(row)}
-      {@const made = progress.rowOf(row.key)}
+      {const made = $derived(progress.rowOf(row.key))}
       <DayCell
         date={row.date}
         location={several ? locationName(row.location) : ''}
@@ -284,7 +284,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {#snippet cell(row, column)}
       <div role="cell" class={CELL}>
         {#if column.id === 'dayt'}
-          {@const value = daytime(row)}
+          {const value = $derived(daytime(row))}
           <ValueCell
             text={value === null
               ? ''

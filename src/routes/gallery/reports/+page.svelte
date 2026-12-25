@@ -264,8 +264,10 @@ counts pages with new reports. -->
           {/if}
 
           {#each pages as item (item.postId)}
-            {@const info = found.get(item.postId)}
-            {@const name = item.title || info?.name || `Page ${item.postId}`}
+            {const info = $derived(found.get(item.postId))}
+            {const name = $derived(
+              item.title || info?.name || `Page ${item.postId}`,
+            )}
             <article
               class={[
                 'card preset-outlined-surface-200-800 flex flex-col gap-3 p-4',

@@ -183,9 +183,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
             }}
           >
             <p
-              class="aspect-square text-lg sm:text-3xl"
-              class:!text-sm={squareSize > 10}
-              class:!text-xs={squareSize > 14}
+              class={[
+                'aspect-square text-lg sm:text-3xl',
+                squareSize > 10 && '!text-sm',
+                squareSize > 14 && '!text-xs',
+              ]}
             >
               {icon}
             </p>

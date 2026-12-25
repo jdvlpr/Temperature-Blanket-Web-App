@@ -189,8 +189,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 >Choose again to reverse</span
               >
               {#each sorts as option (option.value)}
-                {@const current = option.value === sort}
-                {@const reversible = !!onreverse && canReverse(option.value)}
+                {const current = $derived(option.value === sort)}
+                {const reversible = $derived(
+                  !!onreverse && canReverse(option.value),
+                )}
                 {#if submenu?.option === option.value}
                   <!-- A check where the other sorts have theirs -->
                   <MenuSubmenu
@@ -200,8 +202,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     iconClass={current ? '' : 'invisible'}
                   >
                     {#each submenu.choices as choice (choice.value)}
-                      {@const checked =
-                        current && choice.value === submenu.current}
+                      {const checked = $derived(
+                        current && choice.value === submenu.current,
+                      )}
                       <Menu.OptionItem
                         type="radio"
                         value="sort-{option.value}-{choice.value}"
@@ -344,7 +347,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                     )?.label ?? ''}
                   >
                     {#each filter.choices as choice (choice.value)}
-                      {@const checked = choice.value === filter.current}
+                      {const checked = $derived(
+                        choice.value === filter.current,
+                      )}
                       <Menu.OptionItem
                         type="radio"
                         value="{filter.label}-{choice.value}"

@@ -228,7 +228,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       </p>
       <div class="flex flex-wrap gap-2">
         {#each confirmWith as provider (provider.id)}
-          {@const Icon = ICONS[provider.id]}
+          {const Icon = $derived(ICONS[provider.id])}
           <button
             type="button"
             class="btn preset-outlined-surface-300-700 hover:preset-tonal-surface max-sm:w-full"

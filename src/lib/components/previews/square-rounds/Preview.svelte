@@ -167,16 +167,20 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
     {#if squareRoundsPreview.settings.layoutBorder > 0}
       {#each Array(squareRoundsPreview.settings.layoutBorder), i}
-        {@const increment = i + 1}
-        {@const weatherIndex = weather.data.length - increment}
-        {@const value = weather.getWeatherValue({
-          dayIndex: weatherIndex,
-          param: squareRoundsPreview.settings.selectedTarget,
-        })}
-        {@const color = getColorInfo({
-          param: squareRoundsPreview.settings.selectedTarget,
-          value,
-        }).hex}
+        {const increment = $derived(i + 1)}
+        {const weatherIndex = $derived(weather.data.length - increment)}
+        {const value = $derived(
+          weather.getWeatherValue({
+            dayIndex: weatherIndex,
+            param: squareRoundsPreview.settings.selectedTarget,
+          }),
+        )}
+        {const color = $derived(
+          getColorInfo({
+            param: squareRoundsPreview.settings.selectedTarget,
+            value,
+          }).hex,
+        )}
         <rect
           width={width -
             increment * squareRoundsPreview.STITCH_SIZE * 2 +

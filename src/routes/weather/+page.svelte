@@ -400,7 +400,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           bind:this={weatherState.weatherDataElement}
         >
           {#key project.status.loading || weatherState.activeLocationID}
-            <div class:opacity-50={project.status.loading} in:fade>
+            <div class={[project.status.loading && 'opacity-50']} in:fade>
               <div
                 class="mx-auto mb-4 flex w-fit flex-col items-center gap-2 p-2"
               >
@@ -505,11 +505,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   class="relative mx-auto mt-4 flex w-full snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-4 md:gap-8"
                 >
                   {#each hourlyForcastData as { isNow, time, is_day, temperature_2m, precipitation_probability, weathercode }, keyIndex (keyIndex)}
-                    {@const details = getWeatherCodeDetails({
-                      weathercode,
-                      is_day,
-                      precipitation_probability,
-                    })}
+                    {const details = $derived(
+                      getWeatherCodeDetails({
+                        weathercode,
+                        is_day,
+                        precipitation_probability,
+                      }),
+                    )}
                     <div
                       class="flex min-h-[100px] shrink-0 snap-start flex-col items-center justify-between gap-1"
                     >
@@ -551,19 +553,21 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   class="relative mx-auto mt-4 flex w-full flex-col items-start justify-center gap-2"
                 >
                   {#each dailyWeatherData as { time, temperature_2m_max, temperature_2m_min, precipitation_probability_max, weathercode }, index (index)}
-                    {@const date = new Date(time).toLocaleString(
-                      window.navigator.language,
-                      {
+                    {const date = $derived(
+                      new Date(time).toLocaleString(window.navigator.language, {
                         // A day ("YYYY-MM-DD") parses as UTC midnight
                         timeZone: 'UTC',
                         weekday: 'short',
-                      },
+                      }),
                     )}
-                    {@const details = getWeatherCodeDetails({
-                      weathercode,
-                      is_day: 1,
-                      precipitation_probability: precipitation_probability_max,
-                    })}
+                    {const details = $derived(
+                      getWeatherCodeDetails({
+                        weathercode,
+                        is_day: 1,
+                        precipitation_probability:
+                          precipitation_probability_max,
+                      }),
+                    )}
                     <div
                       class="rounded-container bg-surface-50 dark:bg-surface-950 card-border mx-auto grid w-full flex-1 grid-cols-3 items-center gap-2 p-2 shadow"
                     >

@@ -91,7 +91,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <p class="mb-2 text-sm font-medium">Select a preset to apply</p>
     <div class="flex flex-col gap-2">
       {#each presetsList as preset, keyIndex (keyIndex)}
-        {@const selected = isPresetSelected(preset)}
+        {const selected = $derived(isPresetSelected(preset))}
         <button
           class={[
             'btn flex h-auto gap-2 py-2 text-left',
@@ -124,8 +124,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <p class="mb-2 text-sm font-medium">Custom Date Ranges</p>
     <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2">
       {#each editingSeasons as season, seasonIndex (seasonIndex)}
-        {@const startParsed = parseDateString(season.startDate)}
-        {@const endParsed = parseDateString(season.endDate)}
+        {const startParsed = $derived(parseDateString(season.startDate))}
+        {const endParsed = $derived(parseDateString(season.endDate))}
         <div class="preset-outlined-surface-300-700 space-y-3 rounded-lg p-4">
           <div>
             <p class="text-lg font-semibold">{season.label}</p>

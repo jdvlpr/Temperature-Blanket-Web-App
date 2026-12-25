@@ -179,29 +179,37 @@ If not, see <https://www.gnu.org/licenses/>. -->
   >
     {#if hexagonRoundsPreview.borderHexagons.length}
       {#each Array(hexagonRoundsPreview.settings.layoutBorder) as _, i (i)}
-        {@const reverseI = hexagonRoundsPreview.settings.layoutBorder - 1 - i}
+        {const reverseI = $derived(
+          hexagonRoundsPreview.settings.layoutBorder - 1 - i,
+        )}
         {#each hexagonRoundsPreview.borderHexagons as { size, x, y }, keyIndex (keyIndex)}
-          {@const roundSize =
+          {const roundSize = $derived(
             size +
-            (reverseI + 1) * hexagonRoundsPreview.STITCH_SIZE +
-            hexagonRoundsPreview.settings.hexagonBorder *
-              1.15 *
-              hexagonRoundsPreview.STITCH_SIZE}
+              (reverseI + 1) * hexagonRoundsPreview.STITCH_SIZE +
+              hexagonRoundsPreview.settings.hexagonBorder *
+                1.15 *
+                hexagonRoundsPreview.STITCH_SIZE,
+          )}
 
-          {@const dayIndex =
+          {const dayIndex = $derived(
             weather.data.length -
-            hexagonRoundsPreview.settings.layoutBorder +
-            reverseI}
+              hexagonRoundsPreview.settings.layoutBorder +
+              reverseI,
+          )}
 
-          {@const value = weather.getWeatherValue({
-            dayIndex,
-            param: hexagonRoundsPreview.settings.selectedTarget,
-          })}
+          {const value = $derived(
+            weather.getWeatherValue({
+              dayIndex,
+              param: hexagonRoundsPreview.settings.selectedTarget,
+            }),
+          )}
 
-          {@const color = getColorInfo({
-            param: hexagonRoundsPreview.settings.selectedTarget,
-            value,
-          }).hex}
+          {const color = $derived(
+            getColorInfo({
+              param: hexagonRoundsPreview.settings.selectedTarget,
+              value,
+            }).hex,
+          )}
 
           <polygon
             points={getHexagonPoints(x, y, roundSize)}

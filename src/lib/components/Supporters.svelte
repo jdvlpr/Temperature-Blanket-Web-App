@@ -26,10 +26,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <div class="grid w-full grid-cols-1 gap-4 rounded-none md:grid-cols-2">
       {#if SUPPORTERS?.gold?.length}
         {#each SUPPORTERS?.gold as { name, href, linkText, imageSrc, date }, keyIndex (keyIndex)}
-          {@const monthAndYear = new Date(date).toLocaleString('default', {
-            month: 'long',
-            year: 'numeric',
-          })}
+          {const monthAndYear = $derived(
+            new Date(date).toLocaleString('default', {
+              month: 'long',
+              year: 'numeric',
+            }),
+          )}
           <div
             class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex w-full flex-col justify-center px-2 py-4"
           >
@@ -63,10 +65,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
       {#if SUPPORTERS?.silver?.length}
         {#each SUPPORTERS.silver as { name, href, linkText, date }, keyIndex (keyIndex)}
-          {@const monthAndYear = new Date(date).toLocaleString('default', {
-            month: 'long',
-            year: 'numeric',
-          })}
+          {const monthAndYear = $derived(
+            new Date(date).toLocaleString('default', {
+              month: 'long',
+              year: 'numeric',
+            }),
+          )}
 
           <div
             class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex h-fit flex-col items-center p-4"
@@ -86,10 +90,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
       {#if SUPPORTERS?.bronze?.length}
         {#each SUPPORTERS?.bronze as { name, date }, keyIndex (keyIndex)}
-          {@const monthAndYear = new Date(date).toLocaleString('default', {
-            month: 'long',
-            year: 'numeric',
-          })}
+          {const monthAndYear = $derived(
+            new Date(date).toLocaleString('default', {
+              month: 'long',
+              year: 'numeric',
+            }),
+          )}
           <div
             class="bg-surface-50 dark:bg-surface-950 rounded-container card-border flex h-fit flex-col items-center p-4"
           >

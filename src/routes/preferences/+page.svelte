@@ -125,7 +125,7 @@ current choice's icon beside it -->
   fallback: string;
   icon: Snippet<[string]>;
 })}
-  {@const current = preferences.value.theme[key] ?? fallback}
+  {const current = $derived(preferences.value.theme[key] ?? fallback)}
   <label class="label">
     <span class="label-text">{label}</span>
     <div class="relative flex items-center">
@@ -164,13 +164,13 @@ doesn't fit -->
   fallback: string;
   thumb: Snippet<[string]>;
 })}
-  {@const current = preferences.value.theme[key] ?? fallback}
-  {@const labelId = `preferences-${key}`}
+  {const current = $derived(preferences.value.theme[key] ?? fallback)}
+  {const labelId = $derived(`preferences-${key}`)}
   <div role="group" aria-labelledby={labelId} class="flex flex-col gap-1">
     <span id={labelId} class="label-text">{label}</span>
     <div class="flex max-w-full snap-x gap-1 overflow-x-auto pb-2">
       {#each options as option (option.id)}
-        {@const selected = current === option.id}
+        {const selected = $derived(current === option.id)}
         <button
           type="button"
           class={[
@@ -205,7 +205,7 @@ site does -->
 {/snippet}
 
 {#snippet headingsThumb(id: string)}
-  {@const style = HEADING_STYLE.find((heading) => heading.id === id)}
+  {const style = $derived(HEADING_STYLE.find((heading) => heading.id === id))}
   {#if style}
     <span
       class="flex h-8 w-12 items-center justify-center text-3xl leading-none"
@@ -216,12 +216,16 @@ site does -->
 {/snippet}
 
 {#snippet textSizeIcon(id: string)}
-  {@const Icon = TEXT_SCALE.find((option) => option.id === id)?.IconComponent}
+  {const Icon = $derived(
+    TEXT_SCALE.find((option) => option.id === id)?.IconComponent,
+  )}
   {#if Icon}<Icon />{/if}
 {/snippet}
 
 {#snippet spacingIcon(id: string)}
-  {@const Icon = SPACING.find((option) => option.id === id)?.IconComponent}
+  {const Icon = $derived(
+    SPACING.find((option) => option.id === id)?.IconComponent,
+  )}
   {#if Icon}<Icon />{/if}
 {/snippet}
 

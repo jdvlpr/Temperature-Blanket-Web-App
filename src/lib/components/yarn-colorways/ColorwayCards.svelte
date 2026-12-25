@@ -138,7 +138,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- One per track: name, yarn, then match and "Link unavailable" -->
 {#snippet details(colorway: Color & { delta?: number })}
-  {@const match = matchPercent(colorway)}
+  {const match = $derived(matchPercent(colorway))}
   <span class="leading-tight font-semibold text-pretty">
     {colorway.name}
   </span>
@@ -150,7 +150,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <span class="flex flex-col items-start gap-1 pt-1">
       {#if showStashBadge}<StashBadge {colorway} />{/if}
       {#if amountFor}
-        {@const amount = amountFor(colorway)}
+        {const amount = $derived(amountFor(colorway))}
         {#if amount}
           <StashAmountButton
             text={amount.text}
@@ -167,7 +167,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         </span>
       {/if}
       {#if colorwayStatus(colorway)}
-        {@const status = colorwayStatus(colorway)!}
+        {const status = $derived(colorwayStatus(colorway)!)}
         <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu
         says the same -->
         <span class="{mutedText(filled)} text-left text-xs leading-4">
@@ -196,7 +196,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 >
   {#each colorways as colorway (colorwayKey(colorway))}
     {#if selection}
-      {@const selected = selection.isSelected(colorway)}
+      {const selected = $derived(selection.isSelected(colorway))}
       <!-- Selected on a color: the ring stands off the card, so it shows
       even on a yarn close to the ring's own color. Joined, there's no room
       beside it, so it's inside: on a color, an outline in the text's color,
@@ -208,7 +208,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         style:color={filled ? iconColorOn(colorway.hex) : undefined}
         data-fillable
         data-filled={filled || undefined}
-        use:fillFromSwatch={filled}
+        {@attach fillFromSwatch(() => filled)}
       >
         {@render fillLayer(colorway)}
         <!-- The button fills the card and takes its corners, so its focus
@@ -259,7 +259,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         style:color={filled ? iconColorOn(colorway.hex) : undefined}
         data-fillable
         data-filled={filled || undefined}
-        use:fillFromSwatch={filled}
+        {@attach fillFromSwatch(() => filled)}
       >
         {@render fillLayer(colorway)}
         <div class="mb-1 flex h-12 items-center gap-1">

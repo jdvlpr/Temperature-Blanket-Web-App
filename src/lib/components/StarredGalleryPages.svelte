@@ -331,12 +331,19 @@ If not, see <https://www.gnu.org/licenses/>. -->
   >
     {#if kind === 'project' && projectCards}
       {#each projectCards.shown as { node, label } (node.databaseId)}
-        {@const image =
+        {const image = $derived(
           node.featuredImage?.node?.mediaDetails.sizes?.[0]?.sourceUrl ||
-          node.featuredImage?.node?.mediaItemUrl}
-        {@const copyHref = onopen
-          ? projectCopyHref(node.projectUrl, node.projectName, node.databaseId)
-          : null}
+            node.featuredImage?.node?.mediaItemUrl,
+        )}
+        {const copyHref = $derived(
+          onopen
+            ? projectCopyHref(
+                node.projectUrl,
+                node.projectName,
+                node.databaseId,
+              )
+            : null,
+        )}
         <li>
           <!-- eslint-disable svelte/no-navigation-without-resolve -- a copy's address -->
           <a
@@ -372,7 +379,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/each}
     {:else if paletteCards}
       {#each paletteCards.shown as palette (palette.postId)}
-        {@const text = palette.page.title || 'Untitled Palette'}
+        {const text = $derived(palette.page.title || 'Untitled Palette')}
         <li>
           {#if onuse}
             <button
@@ -418,18 +425,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {@attach layout === 'grid' ? masonry : undefined}
   >
     {#each projectCards.shown as { node, label } (node.databaseId)}
-      {@const {
+      {const {
         databaseId,
         featuredImage,
         locations,
         projectName,
         projectUrl,
         date,
-      } = node}
-      {@const copyHref = onopen
-        ? projectCopyHref(projectUrl, projectName, databaseId)
-        : null}
-      {@const card = {
+      } = $derived(node)}
+      {const copyHref = $derived(
+        onopen ? projectCopyHref(projectUrl, projectName, databaseId) : null,
+      )}
+      {const card = $derived({
         image:
           featuredImage?.node?.mediaDetails.sizes?.[0]?.sourceUrl ||
           featuredImage?.node?.mediaItemUrl,
@@ -438,7 +445,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         title: getTitleTextFromLocationsMeta(locations),
         author: galleryOwners.nameOf(databaseId),
         layout,
-      }}
+      })}
       <li>
         {#if copyHref}
           <!-- A copy, opened by onopen, with no menu -->
@@ -509,8 +516,8 @@ when known), as gallery cards say it -->
   author: string | null | undefined,
   date: string | null | undefined,
 )}
-  {@const day = publishedDay(date)}
-  {@const published = day ? `Published ${day}` : ''}
+  {const day = $derived(publishedDay(date))}
+  {const published = $derived(day ? `Published ${day}` : '')}
   <span class="flex min-w-0 flex-1 flex-col">
     <span class="line-clamp-2 text-sm font-semibold break-words">{name}</span>
     {#if author || published}

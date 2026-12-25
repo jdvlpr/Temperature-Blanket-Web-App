@@ -33,9 +33,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <footer
-  class={[PAGE, width, 'grid grid-cols-12 gap-4 py-4 text-left']}
-  class:bg-transparent={subtleBackground}
-  class:dark:bg-transparent={subtleBackground}
+  class={[
+    PAGE,
+    width,
+    'grid grid-cols-12 gap-4 py-4 text-left',
+    subtleBackground && 'bg-transparent dark:bg-transparent',
+  ]}
 >
   {#if about}
     <div class="card preset-tonal-surface col-span-full h-fit p-4 shadow-xl">

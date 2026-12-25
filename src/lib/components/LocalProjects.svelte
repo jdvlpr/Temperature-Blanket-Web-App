@@ -303,13 +303,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {/snippet}
 
 {#snippet projectCard(project: StoredProjectIndexItem)}
-  {@const page = showSharing
-    ? galleryPages.grouped.byProject.get(project.id)
-    : undefined}
-  {@const ravelry =
+  {const page = $derived(
+    showSharing ? galleryPages.grouped.byProject.get(project.id) : undefined,
+  )}
+  {const ravelry = $derived(
     signedIn && ravelryLinks.connected
       ? ravelryLinks.links.get(project.id)
-      : undefined}
+      : undefined,
+  )}
   <SavedProjectCard
     item={project}
     picturesVersion={pictures.version}
@@ -352,7 +353,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <p class="text-surface-700-300 mb-2 text-sm">Stored in this browser</p>
     {/if}
     {#if onMyProjectsPage}
-      {@const grid = layout === 'grid'}
+      {const grid = $derived(layout === 'grid')}
       <div
         class={grid
           ? 'grid w-full grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4'
@@ -360,7 +361,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {@attach grid ? masonry : undefined}
       >
         {#each cards as card (card.key)}
-          {@const project = card.project}
+          {const project = $derived(card.project)}
           {@render undoAt(card.key, true)}
           <div class="w-full" {@attach slots.track(card.key)}>
             {@render projectCard(project)}

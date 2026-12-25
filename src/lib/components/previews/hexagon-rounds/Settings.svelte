@@ -121,7 +121,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         bind:value={hexagonRoundsPreview.settings.columns}
       >
         {#each Array(weather.data.length), i}
-          {@const number = i + 1}
+          {const number = $derived(i + 1)}
           <option value={number}>
             {number}
             {pluralize('hexagon', number)}

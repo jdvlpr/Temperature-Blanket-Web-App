@@ -91,14 +91,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ]}
   >
     {#each items as { key, href, text, count } (key)}
-      {@const isCurrent = key === current}
+      {const isCurrent = $derived(key === current)}
       <!-- Two: the smallest phones, where a count in the thousands takes the
       icon's room. Three: no icons until a wide screen. -->
-      {@const iconClass = three
-        ? 'max-lg:hidden'
-        : typeof count === 'number' && count >= 1000
-          ? 'max-[22.5rem]:hidden'
-          : ''}
+      {const iconClass = $derived(
+        three
+          ? 'max-lg:hidden'
+          : typeof count === 'number' && count >= 1000
+            ? 'max-[22.5rem]:hidden'
+            : '',
+      )}
       <li class="flex min-w-0">
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the page -->
         <a

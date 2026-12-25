@@ -414,8 +414,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
         >
           <canvas
             bind:this={imageCanvas}
-            class="absolute inset-0 h-full w-full shadow-lg"
-            class:invisible={!pixels}
+            class={[
+              'absolute inset-0 h-full w-full shadow-lg',
+              !pixels && 'invisible',
+            ]}
           ></canvas>
           {#if pixels && hex}
             <button

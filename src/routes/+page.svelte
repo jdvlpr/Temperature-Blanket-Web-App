@@ -382,8 +382,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {/if}
       <div
         id="page-section-location"
-        class="scroll-mt-[76px]"
-        class:hidden={pageSections.items[1].active === false}
+        class={[
+          'scroll-mt-[76px]',
+          pageSections.items[1].active === false && 'hidden',
+        ]}
       >
         <!-- The planner's front door: one centered column; the other steps
         use the page's whole width, their content centered too -->
@@ -417,8 +419,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {#if weather.data.length}
         <div
           id="page-section-weather-data"
-          class="w-full scroll-mt-[76px]"
-          class:hidden={pageSections.items[2].active === false}
+          class={[
+            'w-full scroll-mt-[76px]',
+            pageSections.items[2].active === false && 'hidden',
+          ]}
         >
           <WeatherSection />
           {#if weather.data.length}
@@ -428,8 +432,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
         <div
           id="page-section-gauges"
-          class="w-full scroll-mt-[76px]"
-          class:hidden={pageSections.items[3].active === false}
+          class={[
+            'w-full scroll-mt-[76px]',
+            pageSections.items[3].active === false && 'hidden',
+          ]}
         >
           <!-- Rebuilt when a gauge is added or removed, not on every edit:
           rebuilding the colors under a drop made iOS jump the page -->
@@ -448,8 +454,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
         <div
           id="page-section-preview"
-          class="w-full scroll-mt-[76px]"
-          class:hidden={pageSections.items[4].active === false}
+          class={[
+            'w-full scroll-mt-[76px]',
+            pageSections.items[4].active === false && 'hidden',
+          ]}
         >
           <div class={[PAGE_TEXT, 'mx-auto text-center']}>
             <p class="my-2">

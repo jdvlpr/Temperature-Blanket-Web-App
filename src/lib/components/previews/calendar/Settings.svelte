@@ -76,7 +76,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:value={calendarPreview.settings.dimensions}
     >
       {#each calendarPreview.possibleDimensions as value, keyIndex (keyIndex)}
-        {@const [width, height] = value.split('x')}
+        {const [width, height] = $derived(value.split('x'))}
         <option {value}
           >{width}
           {pluralize('month', +width)} x {height}

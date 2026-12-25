@@ -46,7 +46,7 @@ that follow the card's (its radius less its padding) -->
   </div>
   <div class="flex flex-wrap gap-2">
     {#each notes as { icon, text, title, instructions, IconComponent, tag }, i (i)}
-      {@const chip = CHANGELOG_TAGS.find((t) => t.tag === tag)?.chip}
+      {const chip = $derived(CHANGELOG_TAGS.find((t) => t.tag === tag)?.chip)}
       <div
         class="bg-surface-50 dark:bg-surface-950 flex-auto rounded-[max(0px,calc(var(--radius-container)-var(--spacing)*4))] p-4"
       >

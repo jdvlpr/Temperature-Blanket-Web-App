@@ -349,7 +349,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {:else if shown.length}
     <ul class="flex w-full flex-col gap-2" aria-label="Yarn in My Stash">
       {#each shown as yarn (stashYarnKey(yarn.brandId, yarn.yarnId))}
-        {@const count = yarn.colorways.length}
+        {const count = $derived(yarn.colorways.length)}
         <li id={stashRowId(yarn.brandId, yarn.yarnId)} class="scroll-mt-24">
           {#if onopen}
             <button

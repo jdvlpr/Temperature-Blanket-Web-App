@@ -624,11 +624,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <ul class="flex w-full flex-col gap-2">
           {#each notListed as colorway (colorway.entryId)}
             {#if selection}
-              {@const color = asColor(colorway)}
-              {@const checked = selection.isSelected(color)}
-              {@const number = checked
-                ? selection.pickNumber?.(color)
-                : undefined}
+              {const color = $derived(asColor(colorway))}
+              {const checked = $derived(selection.isSelected(color))}
+              {const number = $derived(
+                checked ? selection.pickNumber?.(color) : undefined,
+              )}
               <li>
                 <button
                   type="button"

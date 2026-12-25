@@ -729,8 +729,10 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
         />
       {/snippet}
       {#snippet cell(row, column)}
-        {@const param = column.id as ComparedParam}
-        {@const changed = row.change.changes.some((v) => v.param === param)}
+        {const param = $derived(column.id as ComparedParam)}
+        {const changed = $derived(
+          row.change.changes.some((v) => v.param === param),
+        )}
         <div role="cell" class={[CELL, column.dimmed && 'opacity-60']}>
           <ValueCell
             text={show(changed ? row.got : row.saved, param)}
@@ -782,7 +784,7 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
 {/snippet}
 
 {#snippet pickOne(row: Row)}
-  {@const key = row.change.key}
+  {const key = $derived(row.change.key)}
   <input
     id={checkboxId(row)}
     type="checkbox"

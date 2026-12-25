@@ -251,7 +251,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 {#snippet headerCell(column: GridColumn)}
-  {@const sorted = sort?.id === column.id ? sort.direction : null}
+  {const sorted = $derived(sort?.id === column.id ? sort.direction : null)}
   <div
     role="columnheader"
     aria-sort={sorted ?? (column.sortable ? 'none' : undefined)}
@@ -397,8 +397,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       style:height="{rows.length * rowHeight}px"
     >
       {#each virtual.visible as index (key(rows[index], index))}
-        {@const row = rows[index]}
-        {@const tint = rowTint?.(row, index)}
+        {const row = $derived(rows[index])}
+        {const tint = $derived(rowTint?.(row, index))}
         <div
           role="row"
           aria-rowindex={index + 2}

@@ -89,7 +89,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:value={hexagonsPreview.settings.columns}
     >
       {#each Array(300), i}
-        {@const number = i + 1}
+        {const number = $derived(i + 1)}
         <option value={number}>
           {number}
           {pluralize('hexagon', number)}

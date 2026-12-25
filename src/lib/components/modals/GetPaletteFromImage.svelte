@@ -703,9 +703,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {/snippet}
 
           {#snippet yarnChoices(index: number)}
-            {@const point = palette.points[index]}
+            {const point = $derived(palette.points[index])}
             {#if point?.yarn && palette.mode === 'yarn'}
-              {@const yarn = previewYarn ?? point.yarn}
+              {const yarn = $derived(previewYarn ?? point.yarn)}
               <div
                 class="border-surface-300-700 mt-1 flex flex-col gap-1.5 border-t pt-2"
               >
@@ -716,8 +716,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 {#if closeYarns.length > 1}
                   <div class="flex flex-wrap gap-2 p-0.5">
                     {#each closeYarns as option (colorwayKey(option))}
-                      {@const current =
-                        colorwayKey(option) === colorwayKey(point.yarn)}
+                      {const current = $derived(
+                        colorwayKey(option) === colorwayKey(point.yarn),
+                      )}
                       <button
                         type="button"
                         class={[

@@ -59,4 +59,12 @@ declare global {
   }
 }
 
+// svelte-dnd-action's events, which it only types for `use:`
+declare module 'svelte/elements' {
+  interface DOMAttributes<T extends EventTarget> {
+    onconsider?: EventHandler<Event, T> | undefined | null;
+    onfinalize?: EventHandler<Event, T> | undefined | null;
+  }
+}
+
 export {};

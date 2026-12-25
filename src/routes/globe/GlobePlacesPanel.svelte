@@ -187,9 +187,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {:else}
       <ul>
         {#each inView as { region } (regionKey(region))}
-          {@const key = regionKey(region)}
-          {@const expanded = key === selectedKey}
-          {@const count = region.projects?.length ?? 0}
+          {const key = $derived(regionKey(region))}
+          {const expanded = $derived(key === selectedKey)}
+          {const count = $derived(region.projects?.length ?? 0)}
           <li data-region-key={key} class="border-surface-300-700/50 border-b">
             <button
               onclick={() => onSelect(region)}

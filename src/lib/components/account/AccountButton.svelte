@@ -112,7 +112,7 @@ AppShell can measure it (data-account-label) -->
 {/snippet}
 
 {#if account.summary}
-  {@const summary = account.summary}
+  {const summary = $derived(account.summary)}
   <Popover
     {open}
     positioning={menuPositioning('bottom-end')}

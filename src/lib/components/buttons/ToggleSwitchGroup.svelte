@@ -22,7 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <div class="mb-1 text-xs">{groupLabel}</div>
   <div class="flex flex-col gap-2">
     {#each targets as { id, label, icon }, keyIndex (keyIndex)}
-      {@const containsId = value.includes(id)}
+      {const containsId = $derived(value.includes(id))}
       <ToggleSwitch
         label={`${icon} ${label}`}
         checked={value.includes(id)}

@@ -144,7 +144,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:value={twelvePointStarPreview.settings.centerSize}
     >
       {#each Array(11), i}
-        {@const value = i}
+        {const value = $derived(i)}
         <option {value}>
           {value}
         </option>
@@ -200,7 +200,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         bind:value={twelvePointStarPreview.settings.borderThickness}
       >
         {#each Array(10), i}
-          {@const value = i + 1}
+          {const value = $derived(i + 1)}
           <option {value}>
             {value}
             {pluralize('round', value)}

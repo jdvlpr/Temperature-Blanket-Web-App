@@ -104,7 +104,7 @@ Only the page's content (data-pagefind-body) goes into the search index. -->
         {#if current.kind === 'guide' && !current.video}
           <!-- Its index card's picture, unless a video opens the page: light
           and dark, only the shown one loads. Decorative, like the card. -->
-          {@const hero = docsCardImage(current)}
+          {const hero = $derived(docsCardImage(current))}
           <div data-on-this-page-ignore>
             {#each [{ src: hero.light, show: 'dark:hidden' }, { src: hero.dark, show: 'hidden dark:block' }] as { src, show } (show)}
               <img

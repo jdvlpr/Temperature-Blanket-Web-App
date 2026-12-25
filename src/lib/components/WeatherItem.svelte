@@ -59,9 +59,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <div class="flex flex-col items-center justify-start p-2 text-center">
   <div
-    class={['flex', isRecentDate && '!bg-warning-500/20']}
-    class:rounded-container={isRecentDate}
-    class:p-1={isRecentDate}
+    class={['flex', isRecentDate && 'rounded-container !bg-warning-500/20 p-1']}
   >
     <p class="text-xl font-semibold tracking-wide whitespace-nowrap">
       <span style="color:{colors[id]}" class="mr-1">{icon}</span>{displayValue}

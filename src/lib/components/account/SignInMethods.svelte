@@ -182,7 +182,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </div>
   {:else}
     {#each SIGN_IN_PROVIDERS.filter((p) => available[p.id]) as provider (provider.id)}
-      {@const Icon = ICONS[provider.id]}
+      {const Icon = $derived(ICONS[provider.id])}
       <div
         class="flex min-h-14 items-center gap-3 px-4 py-3"
         data-testid={`provider-${provider.id}`}
@@ -220,7 +220,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/each}
   {/if}
   {#if reconfirming && confirmWith}
-    {@const Icon = ICONS[confirmWith.id]}
+    {const Icon = $derived(ICONS[confirmWith.id])}
     <div class="flex flex-col gap-3 px-4 py-3" in:safeSlide>
       <p>
         To unlink {reconfirming.name}, confirm it’s you with {confirmWith.name},

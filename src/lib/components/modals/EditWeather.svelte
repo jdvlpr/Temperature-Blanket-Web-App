@@ -1087,11 +1087,11 @@ fills from each day's neighbors whether shown or not. -->
       />
     {/snippet}
     {#snippet cell(row, column, at, c)}
-      {@const param = column.id as EditableParam}
-      {@const value = valueAt(row, param)}
-      {@const changed = edits.has(keyOf(row, param))}
-      {@const selected = isSelected(at, c)}
-      {@const isCursor = cursor.row === at && cursor.column === c}
+      {const param = $derived(column.id as EditableParam)}
+      {const value = $derived(valueAt(row, param))}
+      {const changed = $derived(edits.has(keyOf(row, param)))}
+      {const selected = $derived(isSelected(at, c))}
+      {const isCursor = $derived(cursor.row === at && cursor.column === c)}
       <!-- svelte-ignore a11y_interactive_supports_focus -->
       <div
         role="gridcell"

@@ -104,7 +104,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {/snippet}
 
 {#snippet row(colorway: Color & { delta?: number })}
-  {@const match = matchPercent(colorway)}
+  {const match = $derived(matchPercent(colorway))}
   <!-- Filled, the swatch's room closes (and its gap with it), so the text
   takes its place. The swatch inside keeps its size, so the fill grows from
   and shrinks into the same spot, open or closed. -->
@@ -124,7 +124,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {colorway.brandName} · {colorway.yarnName}
     </span>
     {#if colorwayStatus(colorway)}
-      {@const status = colorwayStatus(colorway)!}
+      {const status = $derived(colorwayStatus(colorway)!)}
       <!-- Its ? only where the row isn't a button itself; there, the ⋮ menu
       says the same -->
       <span class="{mutedText(filled)} text-left text-xs leading-4">
@@ -144,7 +144,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {/if}
     {#if showStashBadge}<StashBadge {colorway} class="mt-0.5" />{/if}
     {#if amountFor}
-      {@const amount = amountFor(colorway)}
+      {const amount = $derived(amountFor(colorway))}
       {#if amount}
         <StashAmountButton
           text={amount.text}
@@ -173,7 +173,7 @@ toggle button) rounds like a card. -->
 >
   {#each colorways as colorway (colorwayKey(colorway))}
     {#if selection}
-      {@const selected = selection.isSelected(colorway)}
+      {const selected = $derived(selection.isSelected(colorway))}
       <!-- Selected on a color: an outline in the text's color, which
       stands out on any yarn -->
       <li
@@ -185,7 +185,7 @@ toggle button) rounds like a card. -->
         style:color={filled ? iconColorOn(colorway.hex) : undefined}
         data-fillable
         data-filled={filled || undefined}
-        use:fillFromSwatch={filled}
+        {@attach fillFromSwatch(() => filled)}
       >
         {@render fillLayer(colorway)}
         <button
@@ -227,7 +227,7 @@ toggle button) rounds like a card. -->
         style:color={filled ? iconColorOn(colorway.hex) : undefined}
         data-fillable
         data-filled={filled || undefined}
-        use:fillFromSwatch={filled}
+        {@attach fillFromSwatch(() => filled)}
       >
         {@render fillLayer(colorway)}
         {@render row(colorway)}

@@ -13,7 +13,7 @@
 import { preferences } from '#lib/storage/preferences.svelte.js';
 import { motion } from '#lib/utils/feedback.svelte.js';
 import { tick } from 'svelte';
-import type { Action } from 'svelte/action';
+import { fromAction, type Attachment } from 'svelte/attachments';
 
 /** Whether cards and rows are filled with their color (View › Fill with color) */
 export const fillWithColor = {
@@ -69,13 +69,18 @@ const swatchCircle = (item: HTMLElement) => {
 };
 
 /** On a card or row (`relative`, with a `.fill-layer` first): plays the
- * fill growing from or shrinking into its swatch when `filled` changes */
-export const fillFromSwatch: Action<HTMLElement, boolean> = (item, filled) => {
+ * fill growing from or shrinking into its swatch when `filled` changes.
+ * `fromAction` for its timing: `update` runs while the swatch is as it was. */
+export const fillFromSwatch = (
+  filled: () => boolean,
+): Attachment<HTMLElement> => fromAction(playFill, filled);
+
+const playFill = (item: HTMLElement, filled: boolean) => {
   let current = filled;
   getObserver().observe(item);
 
   return {
-    update(next) {
+    update(next: boolean) {
       if (next === current) return;
       current = next;
       if (motion.reduced || !inView.has(item)) {

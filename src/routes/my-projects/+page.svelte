@@ -80,12 +80,13 @@ and sort once there are a few. -->
       {#if browser}
         <!-- Nothing to sort, filter or show as a list while there are none:
         then only New Project -->
-        {@const showFilters =
+        {const showFilters = $derived(
           !!total &&
-          (total > FILTERS_FROM ||
-            libraryFilters.activeFor('projects') ||
-            libraryFilters.sort !== 'recent' ||
-            libraryFilters.reversed)}
+            (total > FILTERS_FROM ||
+              libraryFilters.activeFor('projects') ||
+              libraryFilters.sort !== 'recent' ||
+              libraryFilters.reversed),
+        )}
         <CollectionToolbar
           kind="project"
           searchIcon="search"

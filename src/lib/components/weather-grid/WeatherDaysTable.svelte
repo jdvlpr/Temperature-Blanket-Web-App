@@ -298,7 +298,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     rowTint={(row) => getIsRecentDate(row.date) && TINT.recent}
   >
     {#snippet day(row)}
-      {@const made = madeOf(row)}
+      {const made = $derived(madeOf(row))}
       <DayCell
         date={row.date}
         location={several ? locationName(row.location) : ''}
@@ -315,8 +315,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       />
     {/snippet}
     {#snippet cell(row, column)}
-      {@const param = column.id as WeatherParam['id']}
-      {@const text = textAt(row, param)}
+      {const param = $derived(column.id as WeatherParam['id'])}
+      {const text = $derived(textAt(row, param))}
       <div role="cell" class={CELL}>
         {#if editable(param)}
           <button

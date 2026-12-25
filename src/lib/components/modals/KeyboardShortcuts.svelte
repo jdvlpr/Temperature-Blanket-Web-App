@@ -43,8 +43,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
             >
               {#each keys as keys, index (index)}
                 {#if index > 0}<span class="-my-2">or</span>{/if}
-                {@const shortcut =
-                  typeof keys === 'object' ? keys.join(' + ') : keys}
+                {const shortcut = $derived(
+                  typeof keys === 'object' ? keys.join(' + ') : keys,
+                )}
                 <kbd class="kbd my-2">{shortcut}</kbd>
               {/each}
             </td>

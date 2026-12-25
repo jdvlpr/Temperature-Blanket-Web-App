@@ -78,8 +78,10 @@ not a link. -->
 {/snippet}
 
 {#snippet mine(search: string)}
-  {@const shown = (all ?? []).filter((item) =>
-    matchesSearch(search, [item.meta.name, item.meta.title]),
+  {const shown = $derived(
+    (all ?? []).filter((item) =>
+      matchesSearch(search, [item.meta.name, item.meta.title]),
+    ),
   )}
   {#if !all}
     <p class="text-surface-700-300 text-sm" role="status">Loading…</p>

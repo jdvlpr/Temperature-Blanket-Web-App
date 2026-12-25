@@ -100,15 +100,17 @@ first. The open one is marked, not a button. -->
 {/snippet}
 
 {#snippet mine(search: string)}
-  {@const shown = (all ?? []).filter((item) =>
-    matchesSearch(search, [
-      item.label,
-      ...item.colors.flatMap((color) => [
-        color.name,
-        color.brandName,
-        color.yarnName,
+  {const shown = $derived(
+    (all ?? []).filter((item) =>
+      matchesSearch(search, [
+        item.label,
+        ...item.colors.flatMap((color) => [
+          color.name,
+          color.brandName,
+          color.yarnName,
+        ]),
       ]),
-    ]),
+    ),
   )}
   {#if !all}
     <p class="text-surface-700-300 text-sm" role="status">Loading…</p>

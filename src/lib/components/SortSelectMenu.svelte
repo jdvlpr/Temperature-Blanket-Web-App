@@ -135,8 +135,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {#if submenu?.option === option.value}
             <MenuSubmenu label={option.label} current={submenuLabel}>
               {#each submenu.choices as choice (choice.value)}
-                {@const checked =
-                  current === option.value && choice.value === submenu.current}
+                {const checked = $derived(
+                  current === option.value && choice.value === submenu.current,
+                )}
                 <Menu.OptionItem
                   type="radio"
                   value="{option.value}-{choice.value}"

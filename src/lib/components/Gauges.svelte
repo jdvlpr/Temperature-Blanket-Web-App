@@ -142,9 +142,9 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
     class="bg-surface-100 dark:bg-surface-900 rounded-container flex min-w-0 gap-0.5 p-1"
   >
     {#each gauges.allCreated as { id, label } (id)}
-      {@const isActive = gauges.activeGaugeId === id}
-      {@const named = isActive || showNames}
-      {@const Icon = GAUGE_ICONS[id]}
+      {const isActive = $derived(gauges.activeGaugeId === id)}
+      {const named = $derived(isActive || showNames)}
+      {const Icon = $derived(GAUGE_ICONS[id])}
       <div
         class={[
           'rounded-base flex items-center',
@@ -228,7 +228,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
         <Menu.Positioner>
           <Menu.Content class={menuContentClass}>
             {#each addable as { id, label } (id)}
-              {@const Icon = GAUGE_ICONS[id]}
+              {const Icon = $derived(GAUGE_ICONS[id])}
               <Menu.Item value={id} class={menuItemClass}>
                 <Icon class="shrink-0" aria-hidden="true" />
                 {label}
@@ -249,7 +249,7 @@ gauges it could add, centered. All five fit a phone's width without scrolling. -
     <div class="flex w-max items-center gap-2" bind:offsetWidth={namedWidth}>
       <div class="flex gap-0.5 p-1">
         {#each gauges.allCreated as { id, label } (id)}
-          {@const Icon = GAUGE_ICONS[id]}
+          {const Icon = $derived(GAUGE_ICONS[id])}
           <span class="btn gap-1.5 px-3"><Icon />{shortLabel(label)}</span>
         {/each}
         <span class="btn-icon -ml-2"></span>

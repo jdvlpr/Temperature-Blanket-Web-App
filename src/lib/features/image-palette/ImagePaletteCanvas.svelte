@@ -359,8 +359,10 @@ make the magnifier's fixed position relative to the photo, not the screen -->
   >
     <canvas
       bind:this={imageCanvas}
-      class="absolute inset-0 h-full w-full shadow-lg"
-      class:invisible={!palette.hasImage}
+      class={[
+        'absolute inset-0 h-full w-full shadow-lg',
+        !palette.hasImage && 'invisible',
+      ]}
     ></canvas>
 
     <!-- Picking surface: tap or click to add a color, drag to draw a line -->
@@ -403,15 +405,18 @@ make the magnifier's fixed position relative to the photo, not the screen -->
 
     {#if drag?.kind !== 'line'}
       {#each palette.points as point, i (point.id)}
-        {@const color =
+        {const color = $derived(
           (palette.selectedId === point.id && preview) ||
-          palette.colorOf(point)}
-        {@const raised =
-          palette.selectedId === point.id || palette.hoveredId === point.id}
-        {@const lineEnd =
+            palette.colorOf(point),
+        )}
+        {const raised = $derived(
+          palette.selectedId === point.id || palette.hoveredId === point.id,
+        )}
+        {const lineEnd = $derived(
           !!palette.line &&
-          (palette.line.pointIds[0] === point.id ||
-            palette.line.pointIds.at(-1) === point.id)}
+            (palette.line.pointIds[0] === point.id ||
+              palette.line.pointIds.at(-1) === point.id),
+        )}
         <button
           type="button"
           class={[
@@ -462,7 +467,7 @@ make the magnifier's fixed position relative to the photo, not the screen -->
     {/if}
 
     {#if hover && !drag}
-      {@const hex = hover.yarn?.hex ?? hover.hex}
+      {const hex = $derived(hover.yarn?.hex ?? hover.hex)}
       <div
         class="rounded-container pointer-events-none absolute z-30 flex max-w-[220px] flex-col p-2 text-left text-xs shadow-lg"
         style="{hover.px > size.width - 236

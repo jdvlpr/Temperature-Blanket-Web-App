@@ -75,8 +75,10 @@ the dialog just as it was). The same text is on its Guides & Help page. -->
     type="button"
     {title}
     aria-label={text ? undefined : title}
-    class="relative inline-flex items-end justify-start gap-1 underline"
-    class:top-[5px]={!text}
+    class={[
+      'relative inline-flex items-end justify-start gap-1 underline',
+      !text && 'top-[5px]',
+    ]}
     aria-haspopup="dialog"
     onclick={open}
   >

@@ -166,8 +166,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   {/if}
 
   <div
-    class:hidden={weather.isUserEdited}
-    class="divide-surface-300 dark:divide-surface-600 divide-y divide-solid"
+    class={[
+      'divide-surface-300 dark:divide-surface-600 divide-y divide-solid',
+      weather.isUserEdited && 'hidden',
+    ]}
   >
     {#each locations.all, index}
       <Location location={locations.all[index]} {index} />

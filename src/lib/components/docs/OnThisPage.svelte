@@ -30,7 +30,7 @@ beside the page on wide screens, and at the top of the Contents sheet. -->
     <h2 class="px-3 font-bold opacity-80">{heading}</h2>
     <ul class="border-surface-200-800 flex flex-col border-l-2">
       {#each onThisPage.sections as section (section.id)}
-        {@const current = onThisPage.current === section.id}
+        {const current = $derived(onThisPage.current === section.id)}
         <li>
           <a
             href="#{section.id}"

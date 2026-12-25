@@ -119,7 +119,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   <!-- Made or not (the project's progress); the Progress dialog sets it -->
   {#if progress.lastDayAt(weather.currentIndex)}
-    {@const made = progress.isMadeAt(weather.currentIndex)}
+    {const made = $derived(progress.isMadeAt(weather.currentIndex))}
     <button
       type="button"
       class={[
@@ -186,13 +186,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <div class="weather-details">
       <div class="my-2 flex flex-wrap items-start justify-center gap-x-4">
         {#each currentWeatherTargets as { id, label, icon, type }, keyIndex (keyIndex)}
-          {@const colorData = colorInfo(id, day)}
-          {@const { name, hex, index, gaugeLength, brandName, yarnName } =
-            colorData ?? {}}
-          {@const value =
+          {const colorData = $derived(colorInfo(id, day))}
+          {const { name, hex, index, gaugeLength, brandName, yarnName } =
+            $derived(colorData ?? ({} as Partial<ColorInfo>))}
+          {const value = $derived(
             id === 'moon'
               ? day?.[id]
-              : day?.[id]?.[preferences.value.units ?? 'metric']}
+              : day?.[id]?.[preferences.value.units ?? 'metric'],
+          )}
           {#if exists(day) && value !== null}
             {#if id === 'dayt'}
               <WeatherItem

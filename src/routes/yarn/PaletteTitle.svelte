@@ -153,8 +153,10 @@ given). -->
     <input
       type="text"
       size={1}
-      class="rounded-base hover:border-surface-300-700 focus:border-surface-300-700 focus:bg-surface-50-950 col-start-1 row-start-1 h-10 w-full min-w-0 truncate border border-transparent bg-transparent px-2 outline-none placeholder:text-current"
-      class:placeholder:opacity-70={!paletteAutosave.id}
+      class={[
+        'rounded-base hover:border-surface-300-700 focus:border-surface-300-700 focus:bg-surface-50-950 col-start-1 row-start-1 h-10 w-full min-w-0 truncate border border-transparent bg-transparent px-2 outline-none placeholder:text-current',
+        !paletteAutosave.id && 'placeholder:opacity-70',
+      ]}
       aria-label="Palette name"
       {title}
       autocomplete="off"

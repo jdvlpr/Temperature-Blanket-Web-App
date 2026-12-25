@@ -177,7 +177,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     >
       <!-- Rounds are drawn from the outside in, so each one covers the center of the previous -->
       {#each [...rounds].reverse() as { targetId }, reversedRound (reversedRound)}
-        {@const round = rounds.length - 1 - reversedRound}
+        {const round = $derived(rounds.length - 1 - reversedRound)}
         <polygon
           points={getPoints((95 * (round + 1)) / rounds.length)}
           fill={colors[targetId]}

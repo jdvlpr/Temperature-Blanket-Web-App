@@ -309,7 +309,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       aria-label="Saved palettes"
     >
       {#each cards as card (card.key)}
-        {@const { palette, colors, label } = card}
+        {const { palette, colors, label } = $derived(card)}
         {@render undoAt(card.key, true)}
         <li class="flex w-full min-w-0" {@attach slots.track(card.key)}>
           {#if updateGauge}
@@ -330,7 +330,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               {/snippet}
             </PaletteCard>
           {:else}
-            {@const shared = gallery?.({ palette, colors, label })}
+            {const shared = $derived(gallery?.({ palette, colors, label }))}
             <PaletteCard
               {colors}
               {layout}

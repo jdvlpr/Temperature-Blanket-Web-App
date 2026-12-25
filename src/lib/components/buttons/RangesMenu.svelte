@@ -261,7 +261,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- One way to generate ranges: in the Auto ranges submenu, or Manual steps beside it -->
 {#snippet choice(item: (typeof generations)[number])}
-  {@const checked = generatedAs === item.value}
+  {const checked = $derived(generatedAs === item.value)}
   <Menu.OptionItem
     type="radio"
     value="generate-{item.value}"
@@ -358,7 +358,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
             <Menu.ItemGroup>
               <MenuSectionLabel text="Direction" />
               {#each directions as direction (direction.value)}
-                {@const checked = options.direction === direction.value}
+                {const checked = $derived(
+                  options.direction === direction.value,
+                )}
                 <Menu.OptionItem
                   type="radio"
                   value={direction.value}
@@ -404,9 +406,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
               current={included?.label ?? ''}
             >
               {#each includes as include (include.label)}
-                {@const checked =
+                {const checked = $derived(
                   options.includeFromValue === include.from &&
-                  options.includeToValue === include.to}
+                    options.includeToValue === include.to,
+                )}
                 <Menu.OptionItem
                   type="radio"
                   value="{include.from}-{include.to}"

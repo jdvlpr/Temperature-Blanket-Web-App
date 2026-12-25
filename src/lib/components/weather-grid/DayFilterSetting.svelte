@@ -92,7 +92,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           aria-labelledby="color-filter-value"
         >
           {#each ['any', ...params] as param (param)}
-            {@const on = setting.param === param}
+            {const on = $derived(setting.param === param)}
             <button
               type="button"
               role="radio"
@@ -120,7 +120,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           aria-labelledby="color-filter-color"
         >
           {#each gauge.colors as color, index (index)}
-            {@const on = setting.index === index}
+            {const on = $derived(setting.index === index)}
             <button
               type="button"
               role="radio"

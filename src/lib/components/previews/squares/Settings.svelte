@@ -98,7 +98,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       bind:value={squaresPreview.settings.columns}
     >
       {#each Array(300) as _, i (i)}
-        {@const number = i + 1}
+        {const number = $derived(i + 1)}
         <option value={number}>
           {number}
           {pluralize('square', number)}

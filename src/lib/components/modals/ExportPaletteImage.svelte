@@ -327,7 +327,7 @@ choice's icon beside it, and what it's for below -->
   current: string;
   onchoose: (value: string) => void;
 })}
-  {@const chosen = choices.find((choice) => choice.value === current)}
+  {const chosen = $derived(choices.find((choice) => choice.value === current))}
   <div class="flex flex-col gap-1">
     <label class="label">
       <span class="label-text">{label}</span>

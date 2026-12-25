@@ -199,7 +199,7 @@ device, restored everywhere (see $lib/storage/account-trash). -->
   {:else}
     <ul class="flex w-full flex-col gap-4" aria-label="Trash">
       {#each entries as entry (`${entry.kind}:${entry.id}`)}
-        {@const key = `${entry.kind}:${entry.id}`}
+        {const key = $derived(`${entry.kind}:${entry.id}`)}
         <!-- As on My Library's list: its picture (a palette, its colors)
         beside its name and when it was deleted, what to do below -->
         <li

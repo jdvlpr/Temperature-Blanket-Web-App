@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 import type { WeatherParam } from './gauge-types';
 
 export type PreviewCategories =
@@ -40,8 +40,8 @@ export interface Preview {
   };
   wpTagId: number; // In a Wordpress installation, this is the id of the taxonomy
   wpTagSlug: string; // In a Wordpress installation, this is the slug of the taxonomy
-  settings: ComponentType;
-  preview: ComponentType;
+  settings: Component;
+  preview: Component;
 }
 
 export interface BasePreviewSettings {

@@ -259,8 +259,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
     <!-- With My Stash on, the yarn and weight list only what it holds -->
     <div
-      class="order-1 col-span-full w-full md:col-span-9"
-      class:md:col-span-full={!!selectedBrandId && !!selectedYarnId}
+      class={[
+        'order-1 col-span-full w-full md:col-span-9',
+        !!selectedBrandId && !!selectedYarnId && 'md:col-span-full',
+      ]}
     >
       <SelectYarn
         bind:selectedBrandId
@@ -283,8 +285,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {#key stashBrandList}
         {#key selectedBrandId}
           <div
-            class="order-3 col-span-full w-full md:order-2 md:col-span-3"
-            class:hidden={!!selectedBrandId && !!selectedYarnId}
+            class={[
+              'order-3 col-span-full w-full md:order-2 md:col-span-3',
+              !!selectedBrandId && !!selectedYarnId && 'hidden',
+            ]}
           >
             <SelectYarnWeight
               {selectedBrandId}

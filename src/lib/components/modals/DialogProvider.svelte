@@ -404,13 +404,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     sheet.addEventListener('touchmove', move, options);
     sheet.addEventListener('touchend', end);
     sheet.addEventListener('touchcancel', end);
-    return {
-      destroy() {
-        sheet.removeEventListener('touchstart', start);
-        sheet.removeEventListener('touchmove', move);
-        sheet.removeEventListener('touchend', end);
-        sheet.removeEventListener('touchcancel', end);
-      },
+    return () => {
+      sheet.removeEventListener('touchstart', start);
+      sheet.removeEventListener('touchmove', move);
+      sheet.removeEventListener('touchend', end);
+      sheet.removeEventListener('touchcancel', end);
     };
   }
 
@@ -531,7 +529,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               in:openIn
               out:closeOut
               onoutroend={resetDrag}
-              use:sheetTouch
+              {@attach sheetTouch}
               style:transform={dragOffset
                 ? `translateY(${dragOffset}px)`
                 : undefined}

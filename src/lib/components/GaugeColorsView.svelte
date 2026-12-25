@@ -130,7 +130,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       style:color={filled ? iconColorOn(item.color.hex ?? '#fff') : undefined}
       data-fillable
       data-filled={filled || undefined}
-      use:fillFromSwatch={filled}
+      {@attach fillFromSwatch(() => filled)}
     >
       <span
         class="fill-layer"

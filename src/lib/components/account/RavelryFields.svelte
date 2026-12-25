@@ -850,8 +850,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           aria-describedby="ravelry-photos-hint"
         >
           {#each photos as photo, i (photo.photoId)}
-            {@const isRemoved = removed.has(photo.photoId)}
-            {@const replaced = photo.isPicture && pictureState === 'changed'}
+            {const isRemoved = $derived(removed.has(photo.photoId))}
+            {const replaced = $derived(
+              photo.isPicture && pictureState === 'changed',
+            )}
             <li class="flex min-w-0 flex-col gap-1">
               <div class="relative">
                 <img

@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <script lang="ts">
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import { BTN_SECONDARY } from '#lib/constants/class-constants.js';
+  import type { Attachment } from 'svelte/attachments';
 
   interface Props {
     /** What the changes are to, e.g. "Raspberry's amount" */
@@ -33,7 +34,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let { what, onkeep, ondiscard, class: className }: Props = $props();
 
-  const focus = (node: HTMLElement) => node.focus();
+  const takeFocus: Attachment<HTMLButtonElement> = (button) => {
+    button.focus();
+  };
 </script>
 
 <DialogFooter class={className}>
@@ -42,7 +45,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       Discard your changes to {what}?
     </p>
   {/snippet}
-  <button type="button" class={BTN_SECONDARY} onclick={onkeep} use:focus>
+  <button
+    type="button"
+    class={BTN_SECONDARY}
+    onclick={onkeep}
+    {@attach takeFocus}
+  >
     Keep Editing
   </button>
   <button type="button" class="btn preset-filled-error-500" onclick={ondiscard}>

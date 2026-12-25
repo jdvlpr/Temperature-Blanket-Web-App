@@ -30,9 +30,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <div
-  class="mb-2 flex w-[calc(100vw-1rem)] max-w-[calc(1024px-1rem)] flex-col items-start justify-start gap-4"
-  class:!max-w-full={maxWFull}
-  class:!w-full={wFull}
+  class={[
+    'mb-2 flex w-[calc(100vw-1rem)] max-w-[calc(1024px-1rem)] flex-col items-start justify-start gap-4',
+    maxWFull && '!max-w-full',
+    wFull && '!w-full',
+  ]}
 >
   {#each Array(items) as _, _index (_index)}
     <div
