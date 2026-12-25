@@ -136,6 +136,12 @@ Temperature-blanket.com gets data from several APIs:
 
 - **[Meteostat](https://meteostat.net)** for weather data
 
+## ⚖️ License
+
+The code is licensed under the [GNU General Public License v3.0 or later](LICENSE).
+
+The yarn colorway data in [`src/lib/data/yarns`](src/lib/data/yarns) is also available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the same as the data from the [Yarn Colorways API](https://temperature-blanket.com/api/yarn-colorways#terms-and-license).
+
 # 📚 Documentation & Notes
 
 ### 🗄️ Database

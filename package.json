@@ -85,7 +85,7 @@
     "url": "https://github.com/jdvlpr/Temperature-Blanket-Web-App.git"
   },
   "author": "",
-  "license": "LGPL-3.0-or-later",
+  "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/jdvlpr/Temperature-Blanket-Web-App.git",
   "imports": {
     "#lib": "./src/lib/index.js",
