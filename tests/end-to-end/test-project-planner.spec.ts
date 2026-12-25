@@ -238,4 +238,36 @@ test.describe('Project Planner', () => {
 
     await restoredPage.close();
   });
+
+  // Designs opened before once kept redrawing on a shared timer, cancelling the
+  // new one's drawing, so it could stay on the loader
+  test('Every pattern draws when switching between them', async ({ page }) => {
+    await page.getByPlaceholder('Enter a place').click();
+    await page.getByPlaceholder('Enter a place').fill('Austin');
+    await page
+      .getByRole('option', { name: 'Austin, Texas, United States' })
+      .click();
+    await page
+      .getByRole('button', { name: 'Get Weather Data', exact: true })
+      .click();
+    await expect(page.getByRole('button', { name: /^Units: / })).toBeVisible();
+    const tabBar = page.locator('#bottom-section-nav');
+    await tabBar.getByRole('button', { name: 'Colors', exact: true }).click();
+    await tabBar.getByRole('button', { name: 'Preview', exact: true }).click();
+    const select = page.locator('#select-pattern-type');
+    const preview = page.locator('#preview-svg-image');
+    await expect(preview).toBeVisible();
+
+    const ids = await select
+      .locator('option')
+      .evaluateAll((options) =>
+        options.map((o) => (o as HTMLOptionElement).value),
+      );
+    expect(ids.length).toBeGreaterThan(10);
+    for (const id of ids) {
+      await select.selectOption(id);
+      await expect(select).toHaveValue(id);
+      await expect.soft(preview, id).toBeVisible();
+    }
+  });
 });

@@ -21,24 +21,18 @@ export const delay = (delayInms: number) => {
   return new Promise((resolve) => setTimeout(resolve, delayInms));
 };
 
-let debounceTimerPreviewEffect: number | undefined;
-const debouncePreviewEffect = (callback: () => void, time: number) => {
-  if (!window) return;
-  window.clearTimeout(debounceTimerPreviewEffect);
-  debounceTimerPreviewEffect = window.setTimeout(callback, time);
-};
-
+/**
+ * Redraws a preview when the project changes, for as long as its component is
+ * shown (call it while the component is being set up). Each has its own timer, so
+ * one can't cancel another's drawing.
+ */
 export const runPreview = (callback: () => void) => {
-  if (!window) return;
-  $effect.root(() => {
-    $effect(() => {
-      void project.url.href;
-      void weather.editCount; // values edited in place (Edit Weather Data, Undo)
-      if (!weather.data.length || !gauges.allCreated.length) return;
+  $effect(() => {
+    void project.url.href;
+    void weather.editCount; // values edited in place (Edit Weather Data, Undo)
+    if (!weather.data.length || !gauges.allCreated.length) return;
 
-      debouncePreviewEffect(() => {
-        callback();
-      }, 0);
-    });
+    const timer = window.setTimeout(callback, 0);
+    return () => window.clearTimeout(timer);
   });
 };
