@@ -45,6 +45,25 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
+                text: `5 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=hobby_lobby-yarn_bee_soft_and_sleek&v=7.8.0" class="link">Hobby Lobby - Yarn Bee Soft & Sleek</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `9 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=red_heart-super_saver_solids&v=7.8.0" class="link">Red Heart - Super Saver Solids</a>',
+              },
+            ],
+            version: '7.8.0',
+          },
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
                 text: `17 colorways`,
                 title:
                   'Added New Yarn: <a href="/yarn-colorway-finder?f=lion_brand-made_with_love_the_cottony_one&v=7.7.0" class="link">Lion Brand - Made With Love The Cottony One</a>',

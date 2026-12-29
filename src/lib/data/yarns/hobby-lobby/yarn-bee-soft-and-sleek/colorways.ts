@@ -41,10 +41,6 @@ const colorways: Colorway[] = [
         name: 'Light Gray',
       },
       {
-        hex: '#79cac6',
-        name: 'Aqua',
-      },
-      {
         hex: '#a0a390',
         name: 'Sage',
       },
@@ -157,10 +153,6 @@ const colorways: Colorway[] = [
         name: 'Pale Yellow',
       },
       {
-        hex: '#b39465',
-        name: 'Wheat',
-      },
-      {
         hex: '#c6903e',
         name: 'Mustard',
       },
@@ -181,12 +173,69 @@ const colorways: Colorway[] = [
         name: 'Berry Mix',
       },
       {
-        hex: '#5e3b38',
-        name: 'Blushy',
-      },
-      {
         hex: '#82665f',
         name: 'Auburn Delight',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbylobby.com',
+      href: 'https://www.hobbylobby.com/Yarn-Needle-Art/Yarn/Yarn-Bee-Soft-Sleek-Yarn/p/SS42114',
+      accessed: '2026-12-29',
+    },
+    colors: [
+      {
+        hex: '#e8e6df',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-sleek-yarn/p/81286615',
+        name: 'Ivory Tweed',
+      },
+      {
+        hex: '#12aeb5',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-sleek-yarn/p/81234965',
+        name: 'Turquoise',
+      },
+      {
+        hex: '#263651',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-sleek-yarn/p/81235133',
+        name: 'Dark Country Blue',
+      },
+      {
+        hex: '#082519',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-sleek-yarn/p/81234968',
+        name: 'Forest',
+      },
+      {
+        hex: '#2b170c',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-sleek-yarn/p/81234970',
+        name: 'Brown',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbylobby.com',
+      href: 'https://www.hobbylobby.com/Yarn-Needle-Art/Yarn/Yarn-Bee-Soft-Sleek-Yarn/p/SS42114',
+      accessed: '2023-02-13',
+      unlisted: '2026-12-29',
+    },
+    colors: [
+      {
+        hex: '#79cac6',
+        name: 'Aqua',
+      },
+      {
+        hex: '#b39465',
+        name: 'Wheat',
+      },
+      {
+        hex: '#5e3b38',
+        name: 'Blushy',
       },
     ],
   },

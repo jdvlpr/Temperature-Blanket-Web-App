@@ -33,20 +33,12 @@ const colorways: Colorway[] = [
         name: 'Light Raspberry',
       },
       {
-        hex: '#bd2d60',
-        name: 'Grenadine',
-      },
-      {
         hex: '#ea7c81',
         name: 'Persimmon',
       },
       {
         hex: '#eb7d9f',
         name: "Pretty N' Pink",
-      },
-      {
-        hex: '#d29c9d',
-        name: 'Rosy',
       },
       {
         hex: '#d9a6b3',
@@ -77,16 +69,8 @@ const colorways: Colorway[] = [
         name: 'Carrot',
       },
       {
-        hex: '#d75840',
-        name: 'Flame',
-      },
-      {
         hex: '#bd6d57',
         name: 'Coral',
-      },
-      {
-        hex: '#e5676c',
-        name: 'Flamingo',
       },
       {
         hex: '#d8824f',
@@ -257,16 +241,105 @@ const colorways: Colorway[] = [
         name: 'Oatmeal',
       },
       {
-        hex: '#c2c4cc',
-        name: 'Gray',
-      },
-      {
         hex: '#7a7e83',
         name: 'Gray Heather',
       },
       {
         hex: '#0e0e12',
         name: 'Black',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'yarnspirations.com',
+      href: 'https://www.yarnspirations.com/products/red-heart-super-saver-yarn',
+      accessed: '2026-12-29',
+    },
+    colors: [
+      {
+        hex: '#f6c3c7',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=47071452692795',
+        name: 'Petal Pink',
+      },
+      {
+        hex: '#f7b796',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477474107',
+        name: 'Apricot',
+      },
+      {
+        hex: '#f1615e',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477506875',
+        name: 'Papaya',
+      },
+      {
+        hex: '#a2553c',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=49597184704827',
+        name: 'Sienna',
+      },
+      {
+        hex: '#d89961',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477441339',
+        name: 'Caramel',
+      },
+      {
+        hex: '#bbab39',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477539643',
+        name: 'Kiwi',
+      },
+      {
+        hex: '#5d9d53',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477572411',
+        name: 'Clover',
+      },
+      {
+        hex: '#3c6590',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=49607386169659',
+        name: 'Blue Wave',
+      },
+      {
+        hex: '#654e44',
+        variant_href:
+          'https://www.yarnspirations.com/products/red-heart-super-saver-yarn?variant=51554477408571',
+        name: 'Chocolate',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'yarnspirations.com',
+      href: 'https://www.yarnspirations.com/products/red-heart-super-saver-yarn',
+      accessed: '2022-03-07',
+      unlisted: '2026-12-29',
+    },
+    colors: [
+      {
+        hex: '#bd2d60',
+        name: 'Grenadine',
+      },
+      {
+        hex: '#d29c9d',
+        name: 'Rosy',
+      },
+      {
+        hex: '#d75840',
+        name: 'Flame',
+      },
+      {
+        hex: '#e5676c',
+        name: 'Flamingo',
+      },
+      {
+        hex: '#c2c4cc',
+        name: 'Gray',
       },
     ],
   },
