@@ -120,8 +120,10 @@ HELP_TOPICS). -->
     <li>
       <span class="font-bold">Auto ranges</span> don't change. When your weather
       no longer matches them, the gauge says so, with
-      <span class="font-bold">Update Ranges</span>. If the project has a gallery
-      page, you can update it right after.
+      <span class="font-bold">Update Ranges</span> and
+      <span class="font-bold">Keep These Ranges</span>, which hides the note
+      until the weather changes again. If the project has a gallery page, you
+      can update it right after.
     </li>
   </ul>
   <h3 id="project-includes" class="text-lg font-bold">

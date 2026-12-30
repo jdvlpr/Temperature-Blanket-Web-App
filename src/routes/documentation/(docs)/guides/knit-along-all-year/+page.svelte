@@ -62,10 +62,10 @@ them, asking before changing saved ones
     Fix Your Ranges at the Start
   </h2>
   <p>
-    Auto ranges are made from the weather you have so far, and remade as more
-    comes in. So in March, your ranges would only cover winter and would keep
-    changing, which means rows you've already made could end up a different
-    color. It's better to set ranges that won't move:
+    Auto ranges are made from the weather you have so far. So in March, your
+    ranges would only cover winter, and updating them as more weather comes in
+    could change the color of rows you've already made. It's better to set
+    ranges that cover the whole year from the start:
   </p>
   <ol class="ml-6 list-decimal space-y-1">
     <li>

@@ -64,6 +64,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
     showDaysInRange,
   } from '#lib/state/gauges-state.svelte.js';
   import { weather } from '#lib/state/weather-state.svelte.js';
+  import { project } from '#lib/state/project-state.svelte.js';
+  import {
+    keptRanges,
+    weatherFingerprint,
+  } from '#lib/storage/kept-ranges.svelte.js';
   import { preferences } from '#lib/storage/preferences.svelte.js';
   import type { GaugeRange } from '#lib/types/gauge-types.js';
   import type { Color } from '#lib/types/yarn-types.js';
@@ -595,6 +600,35 @@ If not, see <https://www.gnu.org/licenses/>. -->
       )
     );
   });
+
+  // Not offered again once kept, until the weather changes again
+  let offersRangesUpdate = $derived(
+    autoRangesBehind &&
+      !keptRanges.isKept(
+        project.id,
+        gauge.id,
+        weatherFingerprint(gauge.targets, weather.data),
+      ),
+  );
+
+  function keepRanges() {
+    keptRanges.keep(
+      project.id,
+      gauge.id,
+      weatherFingerprint(gauge.targets, weather.data),
+    );
+    announcement = 'Ranges kept';
+    leaveRangesNote();
+  }
+
+  // The note goes away with its buttons, so the keyboard goes to the Ranges menu
+  function leaveRangesNote() {
+    tick().then(() =>
+      document
+        .querySelector<HTMLElement>('[data-ranges-menu-trigger]')
+        ?.focus({ preventScroll: true }),
+    );
+  }
 
   function updateAutoRanges() {
     const before = gaugeChangeState(gauge);
@@ -1252,14 +1286,22 @@ lists them. In a narrow card (`fill`), each is a row instead: label, then days a
         ? ' Editing a range number also automatically updates the next or previous one.'
         : ''}
     </p>
-    {#if autoRangesBehind}
+    {#if offersRangesUpdate}
       <p
-        class="text-surface-700-300 mt-2 flex flex-wrap items-center justify-center gap-x-1 text-center text-xs"
+        class="text-surface-700-300 mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs"
         data-testid="auto-ranges-behind"
       >
         Your weather changed since these Auto ranges were made.
-        <button type="button" class="anchor" onclick={updateAutoRanges}
-          >Update Ranges</button
+        <button
+          type="button"
+          class="anchor"
+          onclick={() => {
+            updateAutoRanges();
+            leaveRangesNote();
+          }}>Update Ranges</button
+        >
+        <button type="button" class="anchor" onclick={keepRanges}
+          >Keep These Ranges</button
         >
       </p>
     {/if}

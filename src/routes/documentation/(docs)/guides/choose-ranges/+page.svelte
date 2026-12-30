@@ -154,8 +154,10 @@ RangesMenu's; Gauges & Ranges has every option. -->
   </h2>
   <h3 class="text-lg font-bold">My ranges changed by themselves</h3>
   <p>
-    Auto ranges are remade when the weather or the number of colors changes. To
-    keep them, edit one range (the button says
+    Auto ranges are remade when the number of colors changes. (When the weather
+    changes, they stay until you press
+    <span class="font-bold">Update Ranges</span>.) To keep them, edit one range
+    (the button says
     <span class="font-bold">Edited</span>), or use Manual steps.
   </p>
   <h3 class="text-lg font-bold">A day is in two ranges</h3>
