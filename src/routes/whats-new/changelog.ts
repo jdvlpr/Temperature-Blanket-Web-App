@@ -45,6 +45,32 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
+                text: `65 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=paintbox_yarns-simply_aran&v=7.9.0" class="link">Paintbox Yarns - Simply Aran</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `18 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=big_twist-living&v=7.9.0" class="link">Big Twist - Living</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `9 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=hobby_lobby-i_love_this_cotton_yarn&v=7.9.0" class="link">Hobby Lobby - I Love This Cotton Yarn</a>',
+              },
+            ],
+            version: '7.9.0',
+          },
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
                 text: `5 colorways`,
                 title:
                   'Added Colorways: <a href="/yarn-colorway-finder?f=hobby_lobby-yarn_bee_soft_and_sleek&v=7.8.0" class="link">Hobby Lobby - Yarn Bee Soft & Sleek</a>',

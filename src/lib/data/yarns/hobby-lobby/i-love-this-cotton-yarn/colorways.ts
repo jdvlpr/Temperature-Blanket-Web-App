@@ -113,10 +113,6 @@ const colorways: Colorway[] = [
         hex: '#223b70',
       },
       {
-        name: 'White Sparkle',
-        hex: '#e5e5e4',
-      },
-      {
         name: 'Deep Teal',
         hex: '#2e6673',
       },
@@ -167,6 +163,83 @@ const colorways: Colorway[] = [
       {
         name: 'Monkey Red',
         hex: '#c2666d',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbylobby.com',
+      href: 'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235004',
+      accessed: '2026-12-31',
+    },
+    colors: [
+      {
+        hex: '#b81126',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81234959',
+        name: 'True Red',
+      },
+      {
+        hex: '#eca6b3',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235006',
+        name: 'Pink',
+      },
+      {
+        hex: '#121d33',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235008',
+        name: 'Navy',
+      },
+      {
+        hex: '#d8653e',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81234956',
+        name: 'Orange',
+      },
+      {
+        hex: '#e03979',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235004',
+        name: 'Hot Rose',
+      },
+      {
+        hex: '#0f356b',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235001',
+        name: 'Royal',
+      },
+      {
+        hex: '#9eb9cc',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81234998',
+        name: 'Soft Blue',
+      },
+      {
+        hex: '#c2aec3',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81235005',
+        name: 'Orchid',
+      },
+      {
+        hex: '#b8cbb8',
+        variant_href:
+          'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/i-love-this-cotton-yarn/p/81286127',
+        name: 'Mint',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbylobby.com',
+      href: 'https://www.hobbylobby.com/Yarn-Needle-Art/Yarn-Tools/Yarn/I-Love-This-Cotton-Yarn/p/YN20330',
+      accessed: '2024-01-22',
+      unlisted: '2026-12-31',
+    },
+    colors: [
+      {
+        name: 'White Sparkle',
+        hex: '#e5e5e4',
       },
     ],
   },
