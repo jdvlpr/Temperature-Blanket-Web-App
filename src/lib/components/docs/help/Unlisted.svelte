@@ -24,6 +24,7 @@ from and when it was found missing. -->
     site,
     accessed,
     href,
+    added,
     missing,
   }: {
     /** The site the colors were read from, e.g. "svartafaret.se" */
@@ -32,6 +33,8 @@ from and when it was found missing. -->
     accessed?: TISO8601DateString;
     /** The webpage, still working */
     href?: string;
+    /** The day it was added (YYYY-MM-DD), if not read with the page's other colors */
+    added?: TISO8601DateString;
     /** The day the colorway was found missing from it (YYYY-MM-DD) */
     missing?: TISO8601DateString;
   } = $props();
@@ -46,8 +49,13 @@ from and when it was found missing. -->
 <div class="flex flex-col gap-2">
   {#if site}
     <p>
-      Colors read from {site}{#if accessed}
-        on {day(accessed)}{/if}.
+      {#if added}
+        Color added on {day(added)}.
+      {:else if accessed}
+        Colors read from {site} on {day(accessed)}.
+      {:else}
+        Colors read from {site}.
+      {/if}
       {#if missing}
         {#if href}
           On {day(missing)} this colorway was no longer on

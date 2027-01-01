@@ -20,6 +20,7 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
 
 <script lang="ts">
   import LinkUnavailable from '#lib/components/docs/help/LinkUnavailable.svelte';
+  import MultipleVersions from '#lib/components/docs/help/MultipleVersions.svelte';
   import Unlisted from '#lib/components/docs/help/Unlisted.svelte';
   import DocsShot from '#lib/components/docs/DocsShot.svelte';
   import RelatedGuides from '#lib/components/docs/RelatedGuides.svelte';
@@ -266,6 +267,8 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
   <LinkUnavailable />
   <h3 id="unlisted" class="text-lg font-bold">Unlisted Colorways</h3>
   <Unlisted />
+  <h3 id="multiple-versions" class="text-lg font-bold">Multiple Versions</h3>
+  <MultipleVersions />
 </section>
 
 <RelatedGuides slugs={['match-your-yarn', 'choose-ranges', 'plan-a-blanket']} />

@@ -29,6 +29,7 @@ goes to Data Sources & Credits from the page. -->
     site,
     accessed,
     href,
+    added,
   }: {
     /** The site the colors were read from, e.g. "cascadeyarns.com" */
     site?: string;
@@ -36,17 +37,27 @@ goes to Data Sources & Credits from the page. -->
     accessed?: TISO8601DateString;
     /** The page they came from, gone now */
     href?: string;
+    /** The day it was added (YYYY-MM-DD), if not read with the page's other colors */
+    added?: TISO8601DateString;
   } = $props();
+
+  const day = (date: TISO8601DateString) =>
+    stringToDate(date).toLocaleDateString(undefined, {
+      timeZone: 'UTC',
+      dateStyle: 'medium',
+    });
 </script>
 
 <div class="flex flex-col gap-2">
   {#if site}
     <p>
-      Colors read from {site}{#if accessed}
-        on {stringToDate(accessed).toLocaleDateString(undefined, {
-          timeZone: 'UTC',
-          dateStyle: 'medium',
-        })}{/if}.
+      {#if added}
+        Color added on {day(added)}.
+      {:else if accessed}
+        Colors read from {site} on {day(accessed)}.
+      {:else}
+        Colors read from {site}.
+      {/if}
       {#if href}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the yarn maker's own (old) page -->
         <a {href} class="link" target="_blank" rel="noopener noreferrer"

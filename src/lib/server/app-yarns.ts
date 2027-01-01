@@ -17,13 +17,13 @@
 // yarns reach it without an App Store update. The same shape the app carries
 // in TBCore/Resources/yarns.json:
 //   { version, brands: [{ id, name, yarns: [{ id, name, w?, skein?, sources: [{
-//     site, href, accessed, gone?, unlisted?, colors: [[name, hex, href?], …] }] }] }] }
+//     site, href, accessed, gone?, unlisted?, multipleVersions?, added?, colors: [[name, hex, href?], …] }] }] }] }
 // "v1" in the route is this shape: a new shape gets a new route, so old apps
 // keep working. (An added optional key, like unlisted, is still v1: older apps
 // skip keys they don't know.)
 
 import chroma from 'chroma-js';
-import type { Brand } from '#lib/types/yarn-types.js';
+import type { Brand, Color } from '#lib/types/yarn-types.js';
 
 /** The header the app sends its key in (APP_YARNS_KEY, a Worker secret). */
 export const APP_KEY_HEADER = 'x-app-key';
@@ -48,10 +48,28 @@ export interface AppYarnCatalog {
         gone?: string;
         /** YYYY-MM-DD: the webpage works but no longer lists these colors */
         unlisted?: string;
+        /** Hexes of these colors that are in the yarn more than once (the same name, another hex) */
+        multipleVersions?: string[];
+        /** Hex → YYYY-MM-DD, for colors added apart from the others: when each was */
+        added?: Record<string, string>;
         colors: string[][];
       }[];
     }[];
   }[];
+}
+
+/** Hex codes normalised the way the web app does it on load */
+const appHex = (color: Color) =>
+  color.hex ? chroma(color.hex).hex() : '#ffffff';
+
+/** A group's optional keys for colors with multiple versions, by hex */
+function versionKeys(colors: Color[]) {
+  const versions = colors.filter((c) => c.multipleVersions).map(appHex);
+  const added = colors.flatMap((c) => (c.added ? [[appHex(c), c.added]] : []));
+  return {
+    ...(versions.length && { multipleVersions: versions }),
+    ...(added.length && { added: Object.fromEntries(added) }),
+  };
 }
 
 export function buildAppYarnCatalog(
@@ -78,9 +96,9 @@ export function buildAppYarnCatalog(
           ...(colorway.source.unlisted && {
             unlisted: colorway.source.unlisted,
           }),
+          ...versionKeys(colorway.colors),
           colors: colorway.colors.map((color) => {
-            // Hex codes normalised the way the web app does it on load
-            const hex = color.hex ? chroma(color.hex).hex() : '#ffffff';
+            const hex = appHex(color);
             const entry = [color.name ?? '', hex];
             if (color.variant_href) entry.push(color.variant_href);
             return entry;

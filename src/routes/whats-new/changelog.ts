@@ -19,6 +19,7 @@ import {
   CloudCogIcon,
   CloudOffIcon,
   CogIcon,
+  CopyPlusIcon,
   EarthIcon,
   ImageIcon,
   LandmarkIcon,
@@ -34,6 +35,62 @@ import {
 } from '@lucide/svelte';
 
 export const entries: ChangelogItemGroup[] = [
+  {
+    year: 2027,
+    months: [
+      {
+        month: 'January',
+        items: [
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `15 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=red_heart-super_easy&v=7.10.0" class="link">Red Heart - Super Easy</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `23 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=bernat-blanket_extra&v=7.10.0" class="link">Bernat - Blanket Extra</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `20 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=lion_brand-pound_of_love&v=7.10.0" class="link">Lion Brand - Pound of Love</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `29 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=premier-parfait_chunky&v=7.10.0" class="link">Premier - Parfait Chunky</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `45 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=hobby_lobby-yarn_bee_soft_secret&v=7.10.0" class="link">Hobby Lobby - Yarn Bee Soft Secret</a>',
+              },
+              {
+                IconComponent: CopyPlusIcon,
+                tag: 'feature',
+                text: `A colorway whose color looks different in photos can now be listed in more than one version. Each one says <span class="font-bold">Multiple Versions</span>, so you can choose the closest to your yarn.`,
+                title: 'Multiple Versions of a Colorway',
+              },
+            ],
+            version: '7.10.0',
+          },
+        ],
+      },
+    ],
+  },
   {
     year: 2026,
     months: [

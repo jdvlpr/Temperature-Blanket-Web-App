@@ -20,6 +20,7 @@ import GroupingWeather from '#lib/components/docs/help/GroupingWeather.svelte';
 import ImportFileRequirements from '#lib/components/docs/help/ImportFileRequirements.svelte';
 import LinkUnavailable from '#lib/components/docs/help/LinkUnavailable.svelte';
 import Unlisted from '#lib/components/docs/help/Unlisted.svelte';
+import MultipleVersions from '#lib/components/docs/help/MultipleVersions.svelte';
 import MixedSnow from '#lib/components/docs/help/MixedSnow.svelte';
 import SavedWeatherDays from '#lib/components/docs/help/SavedWeatherDays.svelte';
 import Seasons from '#lib/components/docs/help/Seasons.svelte';
@@ -38,6 +39,11 @@ export const HELP_TOPICS = {
     title: 'Unlisted Colorway',
     href: '/documentation/colors-and-yarn#unlisted',
     content: Unlisted,
+  },
+  'multiple-versions': {
+    title: 'Multiple Versions',
+    href: '/documentation/colors-and-yarn#multiple-versions',
+    content: MultipleVersions,
   },
   'yarn-sources': {
     title: 'Yarn Sources',

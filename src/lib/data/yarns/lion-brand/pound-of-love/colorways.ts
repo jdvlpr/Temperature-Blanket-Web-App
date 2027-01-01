@@ -138,5 +138,134 @@ const colorways: Colorway[] = [
       },
     ],
   },
+  {
+    source: {
+      name: 'lionbrand.com',
+      href: 'https://www.lionbrand.com/products/pound-of-love-yarn',
+      accessed: '2027-01-01',
+    },
+    colors: [
+      {
+        hex: '#7086a2',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772766752861',
+        name: 'Stone',
+      },
+      {
+        hex: '#3d2b1e',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772767735901',
+        name: 'Chocolate',
+      },
+      {
+        hex: '#412635',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772768587869',
+        name: 'Huckleberry',
+      },
+      {
+        hex: '#ad7988',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772769767517',
+        name: 'Heather Rose',
+      },
+      {
+        hex: '#f8d144',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772771307613',
+        name: 'Sunflower',
+      },
+      {
+        hex: '#b0b6b6',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=42772772225117',
+        name: 'Sleet',
+      },
+      {
+        hex: '#0a7485',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32420977541213',
+        name: 'Aquamarine',
+      },
+      {
+        hex: '#262445',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32420977573981',
+        name: 'Navy',
+      },
+      {
+        hex: '#6dabb6',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32420977672285',
+        name: 'Succulent',
+      },
+      {
+        hex: '#91746b',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32420977705053',
+        name: 'Taupe',
+      },
+      {
+        hex: '#b1a7e0',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32420977836125',
+        name: 'Lavender',
+      },
+      {
+        hex: '#fa94bd',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32582741033053',
+        name: 'Bubblegum',
+      },
+      {
+        hex: '#fac3a9',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32582741590109',
+        name: 'Creamsicle',
+      },
+      {
+        hex: '#0ec9ed',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32582742147165',
+        name: 'Turquoise',
+      },
+      {
+        hex: '#314a71',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32630129197149',
+        name: 'Cornflower',
+      },
+      {
+        hex: '#bab8af',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32630129721437',
+        name: 'Barley',
+      },
+      {
+        hex: '#65390f',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32630130344029',
+        name: 'Umber',
+      },
+      {
+        hex: '#1e2228',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32630131294301',
+        name: 'Sumac',
+      },
+      {
+        hex: '#ac870e',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32630131818589',
+        name: 'Maize',
+      },
+      {
+        hex: '#e1cb9e',
+        variant_href:
+          'https://www.lionbrand.com/products/pound-of-love-yarn?variant=32645548703837',
+        name: 'Pastel Yellow',
+      },
+    ],
+  },
 ];
 export default colorways;

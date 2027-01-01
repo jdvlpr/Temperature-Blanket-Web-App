@@ -37,7 +37,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SelectCheck from './SelectCheck.svelte';
   import { RangeSelect } from './range-select.svelte.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
-  import { colorwayStatus } from '#lib/utils/open-link-unavailable.js';
+  import { colorwayStatuses } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayKey,
     iconColorOn,
@@ -123,8 +123,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <span class="{mutedText(filled)} text-xs text-pretty">
       {colorway.brandName} · {colorway.yarnName}
     </span>
-    {#if colorwayStatus(colorway)}
-      {const status = $derived(colorwayStatus(colorway)!)}
+    {#each colorwayStatuses(colorway) as status (status.topic)}
       <!-- Its ? only where the row isn't a button itself; there, the ⋮ menu
       says the same -->
       <span class="{mutedText(filled)} text-left text-xs leading-4">
@@ -141,7 +140,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </HelpIcon>
         {/if}
       </span>
-    {/if}
+    {/each}
     {#if showStashBadge}<StashBadge {colorway} class="mt-0.5" />{/if}
     {#if amountFor}
       {const amount = $derived(amountFor(colorway))}

@@ -41,7 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import SelectCheck from './SelectCheck.svelte';
   import { RangeSelect } from './range-select.svelte.js';
   import HelpIcon from '#lib/components/buttons/HelpIcon.svelte';
-  import { colorwayStatus } from '#lib/utils/open-link-unavailable.js';
+  import { colorwayStatuses } from '#lib/utils/open-link-unavailable.js';
   import {
     colorwayKey,
     iconColorOn,
@@ -102,6 +102,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         matchPercent(colorway) !== undefined ||
         colorway.unavailable ||
         colorway.unlisted ||
+        colorway.multipleVersions ||
         owned(colorway),
     ) || amountFor !== undefined,
   );
@@ -136,7 +137,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   ></span>
 {/snippet}
 
-<!-- One per track: name, yarn, then match and "Link unavailable" -->
+<!-- One per track: name, yarn, then match and notes ("Link unavailable") -->
 {#snippet details(colorway: Color & { delta?: number })}
   {const match = $derived(matchPercent(colorway))}
   <span class="leading-tight font-semibold text-pretty">
@@ -146,7 +147,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.brandName} · {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
-  {#if match !== undefined || colorway.unavailable || colorway.unlisted || owned(colorway) || amountFor}
+  {#if match !== undefined || colorway.unavailable || colorway.unlisted || colorway.multipleVersions || owned(colorway) || amountFor}
     <span class="flex flex-col items-start gap-1 pt-1">
       {#if showStashBadge}<StashBadge {colorway} />{/if}
       {#if amountFor}
@@ -166,8 +167,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {match}% match
         </span>
       {/if}
-      {#if colorwayStatus(colorway)}
-        {const status = $derived(colorwayStatus(colorway)!)}
+      {#each colorwayStatuses(colorway) as status (status.topic)}
         <!-- Its ? only where the card isn't a button itself; there, the ⋮ menu
         says the same -->
         <span class="{mutedText(filled)} text-left text-xs leading-4">
@@ -184,7 +184,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </HelpIcon>
           {/if}
         </span>
-      {/if}
+      {/each}
     </span>
   {/if}
 {/snippet}

@@ -153,6 +153,11 @@ export interface Color {
   /** Unlisted: no longer on its webpage, though the page works */
   unlisted?: boolean;
   unlistedDate?: TISO8601DateString;
+  /** In its yarn more than once (the same name, another hex), for people to
+   * pick the closer one: every copy has it. Only for a color reported as wrong */
+  multipleVersions?: boolean;
+  /** The YYYY-MM-DD date it was added, if not read with its source's other colors */
+  added?: TISO8601DateString;
   //* Id used for draggable sorting */
   id?: number;
   locked?: boolean;

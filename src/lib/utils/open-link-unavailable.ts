@@ -17,6 +17,7 @@ import HelpView from '#lib/components/docs/HelpView.svelte';
 import { linkSite } from '#lib/components/yarn-colorways/colorway-utils.js';
 import { dialog } from '#lib/state/page-state.svelte.js';
 import type { TISO8601DateString } from '#lib/types/weather-types.js';
+import type { HelpTopicId } from '#lib/docs/help-topics.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
 /** What Link Unavailable shows for one colorway: where its colors came from */
@@ -28,6 +29,7 @@ export const linkUnavailableProps = (colorway: Color) => {
     // A colorway's source date is always YYYY-MM-DD
     accessed: colorway.dateAccessed as TISO8601DateString | undefined,
     href,
+    added: colorway.added,
   };
 };
 
@@ -62,26 +64,51 @@ export const unlistedProps = (colorway: Color) => ({
 });
 
 /**
- * The note a colorway shows under its name, if any: "Link unavailable" (its
- * page is gone) or "Unlisted" (the webpage works but doesn't
- * list it), with the help topic its ? opens.
+ * The notes a colorway shows under its name, if any, with the help topic each
+ * one's ? opens: "Link unavailable" (its page is gone) or "Unlisted" (the
+ * webpage works but doesn't list it), then "Multiple Versions" (it's in the
+ * yarn more than once, with another color).
  */
-export function colorwayStatus(colorway: Color) {
+export function colorwayStatuses(colorway: Color) {
+  const statuses: {
+    label: string;
+    title: string;
+    topic: HelpTopicId;
+    props?: Record<string, unknown>;
+  }[] = [];
   if (colorway.unavailable)
-    return {
+    statuses.push({
       label: 'Link unavailable',
       title: 'Link unavailable: where this color came from',
-      topic: 'link-unavailable' as const,
+      topic: 'link-unavailable',
       props: linkUnavailableProps(colorway),
-    };
-  if (colorway.unlisted)
-    return {
+    });
+  else if (colorway.unlisted)
+    statuses.push({
       label: 'Unlisted',
       title: 'Unlisted: where this color came from',
-      topic: 'unlisted' as const,
+      topic: 'unlisted',
       props: unlistedProps(colorway),
-    };
-  return null;
+    });
+  if (colorway.multipleVersions)
+    statuses.push({
+      label: 'Multiple Versions',
+      title: 'Multiple Versions: why this colorway is here more than once',
+      topic: 'multiple-versions',
+    });
+  return statuses;
+}
+
+/** Multiple Versions (the help topic), opened the way Link Unavailable is */
+export function openMultipleVersions(opener: HTMLElement | null = null) {
+  if (dialog.opened && dialog.type === 'component')
+    dialog.showHelp('multiple-versions', opener);
+  else
+    dialog.trigger({
+      type: 'component',
+      component: { ref: HelpView, props: { topic: 'multiple-versions' } },
+      options: { title: 'Multiple Versions' },
+    });
 }
 
 /** Unlisted Colorway (the help topic) for one colorway, opened the

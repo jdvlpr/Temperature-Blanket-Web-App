@@ -305,6 +305,30 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {:else if selectedVersion.value === 'v3'}
               <p class="font-bold">Updates</p>
               <p>
+                {new Date('2027-01-01').toLocaleDateString(undefined, {
+                  timeZone: 'UTC',
+                })} - added parameters:
+              </p>
+              <ul class="list-disc pl-8 text-sm">
+                <li>
+                  The <a href="#colorways" class="link">Colorways</a> and
+                  <a href="#find-yarn-by-color" class="link"
+                    >Find Yarn by Color</a
+                  >
+                  endpoints also return
+                  <span class="code px-2">multipleVersions</span> for a colorway
+                  that has
+                  <a
+                    href="/documentation/colors-and-yarn#multiple-versions"
+                    target="_blank"
+                    class="link">multiple versions</a
+                  >
+                  (the same name with another hex), and
+                  <span class="code px-2">added</span> for one added apart from its
+                  source's other colorways.
+                </li>
+              </ul>
+              <p>
                 {new Date('2026-12-14').toLocaleDateString(undefined, {
                   timeZone: 'UTC',
                 })} - added parameter:
@@ -752,6 +776,28 @@ GET https://yarn-colorways.p.rapidapi.com/v3/match/665e3f?name=blue`}
                       >
                       <td>String</td>
                     </tr>
+                    <tr>
+                      <td>multipleVersions</td>
+                      <td
+                        >This property is only returned if the yarn has this
+                        colorway more than once, with the same name and another
+                        hex. See <a
+                          href="/documentation/colors-and-yarn#multiple-versions"
+                          class="link"
+                          target="_blank">multiple versions</a
+                        > for more information.</td
+                      >
+                      <td>Boolean</td>
+                    </tr>
+                    <tr>
+                      <td>added</td>
+                      <td
+                        >This property is only returned if the colorway was
+                        added apart from its source's other colorways. The
+                        YYYY-MM-DD date when it was added.</td
+                      >
+                      <td>String</td>
+                    </tr>
                   {/if}
                 </tbody>
               </table>
@@ -1048,6 +1094,28 @@ GET https://yarn-colorways.p.rapidapi.com/${selectedVersion.value}/colorways?nam
                         >This property is only returned with unlisted. The
                         YYYY-MM-DD date when the colorway was found missing from
                         its webpage.</td
+                      >
+                      <td>String</td>
+                    </tr>
+                    <tr>
+                      <td>multipleVersions</td>
+                      <td
+                        >This property is only returned if the yarn has this
+                        colorway more than once, with the same name and another
+                        hex. See <a
+                          href="/documentation/colors-and-yarn#multiple-versions"
+                          class="link"
+                          target="_blank">multiple versions</a
+                        > for more information.</td
+                      >
+                      <td>Boolean</td>
+                    </tr>
+                    <tr>
+                      <td>added</td>
+                      <td
+                        >This property is only returned if the colorway was
+                        added apart from its source's other colorways. The
+                        YYYY-MM-DD date when it was added.</td
                       >
                       <td>String</td>
                     </tr>

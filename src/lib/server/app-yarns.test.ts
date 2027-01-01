@@ -58,6 +58,52 @@ describe('the iPhone app’s yarn catalog', () => {
     expect(sources.some((s) => s.unlisted)).toBe(true);
   });
 
+  it('marks every copy of a colorway with multiple versions', () => {
+    for (const yarn of brands.flatMap((b) => b.yarns)) {
+      const colors = yarn.colorways.flatMap((g) => g.colors);
+      for (const { name } of colors.filter((c) => c.multipleVersions)) {
+        const copies = colors.filter((c) => c.name === name);
+        const label = `${yarn.id} ${name}`;
+        expect(copies.length, label).toBeGreaterThan(1);
+        expect(
+          copies.every((c) => c.multipleVersions),
+          label,
+        ).toBe(true);
+        expect(new Set(copies.map((c) => c.hex)).size, label).toBe(
+          copies.length,
+        );
+      }
+    }
+  });
+
+  it('gives the app the colors with multiple versions by hex', () => {
+    const source = {
+      name: 'a.com',
+      href: 'https://a.com',
+      accessed: '2025-04-27',
+    } as const;
+    const colors = [
+      { hex: '#290612', name: 'Plum', multipleVersions: true },
+      {
+        hex: '#78194F',
+        name: 'Plum',
+        multipleVersions: true,
+        added: '2027-01-01' as const,
+      },
+      { hex: '#1a1010', name: 'Espresso' },
+    ];
+    const brand = {
+      id: 'b',
+      name: 'B',
+      yarns: [{ id: 'y', name: 'Y', colorways: [{ source, colors }] }],
+    };
+    const [sent] = buildAppYarnCatalog([brand as never], '7.10.0').brands[0]
+      .yarns[0].sources;
+    expect(sent.multipleVersions).toEqual(['#290612', '#78194f']);
+    expect(sent.added).toEqual({ '#78194f': '2027-01-01' });
+    expect(sent.colors[1]).toEqual(['Plum', '#78194f']);
+  });
+
   it('only matches the exact key', () => {
     expect(appKeyMatches('abc', 'abc')).toBe(true);
     expect(appKeyMatches('abd', 'abc')).toBe(false);

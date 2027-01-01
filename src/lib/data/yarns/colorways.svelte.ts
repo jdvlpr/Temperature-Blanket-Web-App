@@ -211,6 +211,8 @@ function buildAllColorways(brandsList: Brand[]): Color[] {
             unavailableDate: colorway.source?.unavailable || undefined,
             unlisted: !!colorway.source?.unlisted || undefined,
             unlistedDate: colorway.source?.unlisted || undefined,
+            multipleVersions: color.multipleVersions,
+            added: color.added,
           };
         });
       });

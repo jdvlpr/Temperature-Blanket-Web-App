@@ -36,6 +36,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     ContrastIcon,
     CopyIcon,
+    CopyPlusIcon,
     EllipsisVerticalIcon,
     ExternalLinkIcon,
     Link2OffIcon,
@@ -71,6 +72,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import {
     openLinkUnavailable,
+    openMultipleVersions,
     openUnlisted,
   } from '#lib/utils/open-link-unavailable.js';
   import {
@@ -192,6 +194,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'link-unavailable')
       openLinkUnavailable(colorway, trigger);
     else if (details.value === 'unlisted') openUnlisted(colorway, trigger);
+    else if (details.value === 'multiple-versions')
+      openMultipleVersions(trigger);
   }}
 >
   <Menu.Trigger
@@ -283,6 +287,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <Menu.Item value="unlisted" class={menuItemClass}>
                 <SearchXIcon aria-hidden="true" />
                 <span>Unlisted…</span>
+              </Menu.Item>
+            {/if}
+            {#if colorway.multipleVersions}
+              <Menu.Item value="multiple-versions" class={menuItemClass}>
+                <CopyPlusIcon aria-hidden="true" />
+                <span>Multiple Versions…</span>
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}
