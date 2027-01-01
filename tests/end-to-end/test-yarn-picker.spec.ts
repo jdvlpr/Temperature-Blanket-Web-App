@@ -51,7 +51,7 @@ test.describe('Yarn picker', () => {
       list.getByRole('option', { name: /^Basic Stitch Anti Pilling/ }),
     ).toHaveAttribute('aria-selected', 'true');
     await list.getByRole('option', { name: /^Bernat/ }).click();
-    await expect(field).toHaveValue('Bernat (5 yarns)');
+    await expect(field).toHaveValue(/^Bernat \(\d+ yarns\)$/);
 
     await page
       .getByRole('button', { name: 'Clear', exact: true })

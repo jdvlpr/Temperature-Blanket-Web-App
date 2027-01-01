@@ -238,6 +238,12 @@ beforeAll(() => {
   });
 });
 
+// Loaded before the tests: on a busy computer loading it takes longer than
+// making the PDFs, and would use up the first test's time
+beforeAll(async () => {
+  await import('./create');
+}, 180_000);
+
 const base: PdfSettings = {
   layout: 'list',
   fill: false,
