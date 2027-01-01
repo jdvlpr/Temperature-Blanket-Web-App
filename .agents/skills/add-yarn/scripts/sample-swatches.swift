@@ -66,6 +66,11 @@ func firstMatch(_ pattern: String, in text: String) -> String? {
   return String(text[r])
 }
 
+/// The `name:` value in `text`, in single quotes or, as Prettier writes names with an apostrophe, double quotes.
+func nameValue(in text: String) -> String? {
+  firstMatch("\\bname:\\s*'([^']*)'", in: text) ?? firstMatch("\\bname:\\s*\"([^\"]*)\"", in: text)
+}
+
 /// What the yarn will be in the web app, read from the repo's own files so it is never typed by hand:
 /// <yarn-dir>/yarn.ts (id, name, weightId), <yarn-dir>/../yarns.ts (brand name and id),
 /// src/lib/constants/color-constants.ts (weight names) and <yarn-dir>/colorways.ts (count).
@@ -82,12 +87,12 @@ func yarnDetails(_ dir: String) -> [(String, String)] {
   let colorwaysTs = read(base.appendingPathComponent("colorways.ts"))
 
   let missing = "⚠ not found"
-  let yarnName = firstMatch("name:\\s*'([^']*)'", in: yarnTs)
+  let yarnName = nameValue(in: yarnTs)
   let yarnId = firstMatch("\\bid:\\s*'([^']*)'", in: yarnTs)
   let weightId = firstMatch("weightId:\\s*'([^']*)'", in: yarnTs)
   let weightName = weightId.flatMap { firstMatch("\\{\\s*name:\\s*'([^']*)',\\s*id:\\s*'\($0)'\\s*\\}", in: constants) }
   let brandBlock = firstMatch("Brand\\s*=\\s*\\{(.*?)yarns:", in: brandTs) ?? ""
-  let brandName = firstMatch("name:\\s*'([^']*)'", in: brandBlock)
+  let brandName = nameValue(in: brandBlock)
   let brandId = firstMatch("\\bid:\\s*'([^']*)'", in: brandBlock)
   let inRepo = colorwaysTs.components(separatedBy: "hex:").count - 1
   var finder = missing
