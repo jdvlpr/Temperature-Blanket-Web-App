@@ -327,7 +327,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
           If you send a <a href="/yarn-search-request" class="link"
             >Yarn Search Request</a
           > and include an optional email address, it is used to contact you about
-          your form submission. The request is sent through a third-party form service.
+          your form submission. The request is saved on this site’s server and emailed
+          to the developer, both with Cloudflare, and the saved copy is deleted about
+          six months after it’s emailed. Suggest a Correction and Weather Data Feedback
+          work the same way.
         </p>
       </div>
 

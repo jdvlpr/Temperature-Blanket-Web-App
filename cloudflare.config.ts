@@ -28,6 +28,10 @@ import { parseEnv } from 'node:util';
 const compatibilityDate = '2026-08-01';
 const compatibilityFlags = ['nodejs_compat'];
 
+// The forms' emails: the owner's inbox (verified in Cloudflare), and who they're from
+const FORMS_TO = 'hello@temperature-blanket.com';
+const FORMS_FROM = 'forms@temperature-blanket.com';
+
 const production = {
   name: 'temperature-blanket',
   compatibilityDate,
@@ -46,7 +50,16 @@ const production = {
     // ACCOUNTS_SIGNUP_LIMIT unset: no limit. A number caps accounts (0 closes sign-ups)
     AUTH_ALLOWED_HOSTS: bindings.text('temperature-blanket.com'),
     AUTH_PROTOCOL: bindings.text('https'),
-    // Google is the only sign-in (EMAIL_SIGN_IN unset), so nothing is emailed
+    // What the forms send (/api/forms), emailed to the owner with Cloudflare Email
+    // Sending. Free to an address verified in the account; the domain needs Email
+    // Sending on (never Email Routing, which takes over its incoming mail).
+    FORM_EMAIL: bindings.sendEmail({
+      destinationAddress: FORMS_TO,
+      allowedSenderAddresses: [FORMS_FROM],
+    }),
+    FORMS_TO: bindings.text(FORMS_TO),
+    FORMS_FROM: bindings.text(FORMS_FROM),
+    // Google is the only sign-in (EMAIL_SIGN_IN unset), so no codes are emailed
     GOOGLE_CLIENT_ID: bindings.text(
       '791075822244-d58b98jg0iah5t0e0a9c6oup319r6hvg.apps.googleusercontent.com',
     ),
@@ -63,6 +76,9 @@ const production = {
     SITE_ADMINS: bindings.secret(),
     // The iPhone app's key for /api/app/yarns-v1, the same as in the app
     APP_YARNS_KEY: bindings.secret(),
+    // Checks the forms' Turnstile tokens (/api/forms). Its site key is
+    // PUBLIC_TURNSTILE_SITE_KEY, a build variable: the forms need both
+    TURNSTILE_SECRET_KEY: bindings.secret(),
   },
 };
 
@@ -139,6 +155,8 @@ const local = {
     // Enables the /api/dev/* routes and the dev email outbox. Never set in production.
     ENABLE_DEV_ROUTES: bindings.text('true'),
     EMAIL_SENDER: bindings.text('dev-outbox'),
+    FORMS_TO: bindings.text(FORMS_TO),
+    FORMS_FROM: bindings.text(FORMS_FROM),
     // Emailed sign-in codes, for local dev and e2e (Google can't be driven there).
     // Production leaves this unset: Google is then the only sign-in and no email is sent,
     // so it needs GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET and no EMAIL_SENDER/RESEND_*.

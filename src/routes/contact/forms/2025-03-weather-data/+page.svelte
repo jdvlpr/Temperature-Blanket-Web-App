@@ -21,14 +21,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   } from '#lib/constants/class-constants.js';
   import { browser, version } from '$app/env';
   import { page } from '$app/state';
-  import {
-    PUBLIC_BASE_URL,
-    PUBLIC_YARN_SEARCH_REQUEST_FORM_LINK,
-  } from '$app/env/public';
+  import { PUBLIC_BASE_DOMAIN_NAME, PUBLIC_BASE_URL } from '$app/env/public';
   import AppShell from '#lib/components/AppShell.svelte';
   import ToggleSwitch from '#lib/components/buttons/ToggleSwitch.svelte';
   import Expand from '#lib/components/Expand.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
+  import Turnstile from '#lib/components/Turnstile.svelte';
+  import { sendForm } from '#lib/forms/send-form.js';
   import { safeSlide } from '#lib/features/transitions/safeSlide.js';
   import { locations } from '#lib/state/location-state.svelte.js';
   import { project } from '#lib/state/project-state.svelte.js';
@@ -72,6 +71,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
 
   let submitting = $state(false);
+  let turnstile = $state<Turnstile>();
+  /** Why it couldn't be sent, until it's tried again */
+  let problem = $state<string | null>(null);
 
   function getProjectLinkURL(projectLink: string): URL | null {
     try {
@@ -84,34 +86,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
   async function submitForm(event: SubmitEvent): Promise<void> {
     if (event.cancelable) event.preventDefault();
     submitting = true;
+    problem = null;
 
-    const formData = new FormData(event.target as HTMLFormElement);
-
-    // Convert FormData to a JSON object
-    const jsonObject = Object.fromEntries(formData.entries());
-
-    const res = await fetch(PUBLIC_YARN_SEARCH_REQUEST_FORM_LINK, {
-      method: 'POST',
-      body: JSON.stringify(jsonObject),
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-    });
+    const { _honey, ...answers } = Object.fromEntries(
+      new FormData(event.target as HTMLFormElement),
+    );
+    const failed = await sendForm(
+      { form: 'weather-feedback', answers, _honey },
+      turnstile,
+    );
 
     submitting = false;
-
-    if (res.ok) {
+    problem = failed;
+    if (!failed)
       toast.trigger({
         message: 'Thanks, feedback sent successfully!',
         category: 'success',
       });
-    } else {
-      toast.trigger({
-        message: 'Sending failed, please try again later.',
-        category: 'error',
-      });
-    }
   }
 
   $effect(() => {
@@ -499,11 +490,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         All fields are optional, but I would appreciate as much information as
         you are willing to provide.
       </p>
-      <form
-        onsubmit={submitForm}
-        enctype="multipart/form-data"
-        class="m-2 mb-4 flex flex-col gap-6"
-      >
+      <form onsubmit={submitForm} class="m-2 mb-4 flex flex-col gap-6">
         <div>
           <label for="projectLink" class="label">
             <span class="label-text">Link to your project</span>
@@ -670,19 +657,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
           ></textarea>
         </label>
 
-        <!-- File Input -->
-        <label class="label">
-          <span class="label-text"
-            >Attach any relevant images or screenshots (5MB max)</span
-          >
-          <input
-            type="file"
-            class="input"
-            name="attachment"
-            accept="image/png, image/jpeg"
-          />
-        </label>
-
         <div>
           <ToggleSwitch
             bind:checked={includeDebugInfo}
@@ -716,6 +690,18 @@ If not, see <https://www.gnu.org/licenses/>. -->
           />
         </label>
 
+        <Turnstile bind:this={turnstile} />
+
+        {#if problem}
+          <p class="text-error-700-300" role="alert">
+            {problem} You can also email
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- mailto -->
+            <a href="mailto:hello@{PUBLIC_BASE_DOMAIN_NAME}" class="link"
+              >hello@{PUBLIC_BASE_DOMAIN_NAME}</a
+            >.
+          </p>
+        {/if}
+
         <button
           disabled={submitting}
           class={[
@@ -732,8 +718,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
             Send Report
           {/if}
         </button>
-
-        <input type="hidden" name="_captcha" value="false" />
 
         <input type="text" name="_honey" style="display:none" />
 

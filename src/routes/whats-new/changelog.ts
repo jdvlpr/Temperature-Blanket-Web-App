@@ -23,6 +23,7 @@ import {
   EarthIcon,
   ImageIcon,
   LandmarkIcon,
+  MessageCircleWarningIcon,
   MoonStarIcon,
   PackageIcon,
   SaveIcon,
@@ -41,6 +42,23 @@ export const entries: ChangelogItemGroup[] = [
       {
         month: 'January',
         items: [
+          {
+            notes: [
+              {
+                IconComponent: MessageCircleWarningIcon,
+                tag: 'feature',
+                text: `If a yarn colorway's color, name or link is wrong, choose <span class="font-bold">Suggest a Correction</span> in its More menu. The <a href="/yarn-search-request" class="link">yarn request form</a> also has a place for the colorway you need.`,
+                title: 'Suggest a Correction',
+              },
+              {
+                IconComponent: WrenchIcon,
+                tag: 'fix',
+                text: `Yarn requests and weather data feedback couldn't be sent after December 30, because the service behind the forms went offline. They now go through this site. If you sent a yarn request since then, please send it again.`,
+                title: 'Yarn Requests Are Working Again',
+              },
+            ],
+            version: '7.12.0',
+          },
           {
             notes: [
               {

@@ -19,7 +19,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   browser's own) and, under Remove, Add Amount… or Edit Amount… (with the
   amount) for one in My Stash, outside an open dialog, Find Similar Colors (`onfindsimilar`, in a list with a
   color search) and Start a Palette with It (`onstartpalette`), View at its site (or, when that page is gone, Link
-  Unavailable: where its colors came from), then Copy Name and Copy Color
+  Unavailable: where its colors came from) and Suggest a Correction (the
+  request form, in a new tab so an open dialog stays), then Copy Name and Copy Color
   Code, each showing what it copies. For a color in a palette (`oninsert` or
   `onremove` given): Add a Color Before / After first, then the site, the
   copies and My Stash, and Remove last. `stash={false}` leaves My Stash out
@@ -40,6 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     EllipsisVerticalIcon,
     ExternalLinkIcon,
     Link2OffIcon,
+    MessageCircleWarningIcon,
     SearchXIcon,
     PackageMinusIcon,
     PackagePlusIcon,
@@ -66,6 +68,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     removeFromStash,
     stashRef,
   } from '#lib/utils/stash-actions.js';
+  import { correctionHref } from '#lib/forms/yarn-request.js';
   import { formatAmount } from '#lib/stash/amounts.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
@@ -145,7 +148,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // A color in a palette: Add Before / After first and Remove last
   let inPalette = $derived(Boolean(oninsert || onremove));
-  let hasLink = $derived(Boolean(link || colorway.unavailable));
+  // Corrections are for catalog colorways only
+  let correctable = $derived(isStashable(colorway));
+  let hasLink = $derived(Boolean(link || colorway.unavailable || correctable));
 
   // The menu's groups in order, with a line between each
   let groups = $derived.by(() => {
@@ -275,7 +280,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   <!-- eslint-enable svelte/no-navigation-without-resolve -->
                 {/snippet}
               </Menu.Item>
-            {:else}
+            {:else if colorway.unavailable}
               <!-- In its link's place: where its colors came from, and why the page is gone -->
               <Menu.Item value="link-unavailable" class={menuItemClass}>
                 <Link2OffIcon aria-hidden="true" />
@@ -293,6 +298,23 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <Menu.Item value="multiple-versions" class={menuItemClass}>
                 <CopyPlusIcon aria-hidden="true" />
                 <span>Multiple Versions…</span>
+              </Menu.Item>
+            {/if}
+            {#if correctable}
+              <Menu.Item value="correction" class={menuItemClass}>
+                {#snippet element(attributes)}
+                  <!-- eslint-disable svelte/no-navigation-without-resolve -- the address is built by correctionHref -->
+                  <a
+                    {...attributes as HTMLAnchorAttributes}
+                    href={correctionHref(colorway)}
+                    target="_blank"
+                  >
+                    <MessageCircleWarningIcon aria-hidden="true" />
+                    <span>Suggest a Correction</span>
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+                {/snippet}
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}

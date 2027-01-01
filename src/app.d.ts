@@ -2,6 +2,7 @@ import type {
   CacheStorage,
   D1Database,
   R2Bucket,
+  SendEmail,
 } from '@cloudflare/workers-types';
 
 // See https://kit.svelte.dev/docs/types#app
@@ -27,6 +28,11 @@ declare global {
         AUTH_PROTOCOL?: string;
         RESEND_API_KEY?: string;
         EMAIL_FROM?: string;
+        // What the forms send (/api/forms): Cloudflare Email Sending, to the owner's
+        // verified address and from one on the site's domain. Locally, the dev outbox.
+        FORM_EMAIL?: SendEmail;
+        FORMS_TO?: string;
+        FORMS_FROM?: string;
         GOOGLE_CLIENT_ID?: string;
         GOOGLE_CLIENT_SECRET?: string;
         // Linking a Ravelry account (never a way to sign in); secrets in .dev.vars / the dashboard

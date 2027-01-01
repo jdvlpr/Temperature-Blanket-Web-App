@@ -18,6 +18,8 @@ export type EmailMessage = {
   subject: string;
   text: string;
   html?: string;
+  /** Where a reply goes, when not to the sender */
+  replyTo?: string;
 };
 
 /** Sends email. The provider (Resend, Brevo or Cloudflare) is chosen by EMAIL_SENDER. */

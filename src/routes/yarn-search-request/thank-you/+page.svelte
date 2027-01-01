@@ -47,8 +47,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -- the app's own icon -->
         <span class="text-success-700-300">{@html ICONS.checkCircle}</span> Success!
       </h2>
-      <p class="">Your yarn search request has been received, thank you!</p>
-      <p class="">Expect up to a few weeks for your request to be processed.</p>
+      <p class="">Your message has been received, thank you!</p>
+      <p class="">Expect up to a few weeks for it to be processed.</p>
     </main>
   {/snippet}
 </AppShell>

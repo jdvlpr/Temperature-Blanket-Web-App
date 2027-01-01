@@ -4,7 +4,6 @@ export const variables = defineEnvVars({
   PUBLIC_MICROSOFT_CLARITY_ID: { public: true, static: true },
   PUBLIC_BASE_URL: { public: true, static: true },
   PUBLIC_SITE_TITLE: { public: true, static: true },
-  PUBLIC_YARN_SEARCH_REQUEST_FORM_LINK: { public: true, static: true },
   PUBLIC_KOFI_LINK: { public: true, static: true },
   PUBLIC_WORDPRESS_BASE_URL: { public: true, static: true },
   PUBLIC_BASE_DOMAIN_NAME: { public: true, static: true },

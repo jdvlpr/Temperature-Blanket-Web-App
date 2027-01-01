@@ -791,8 +791,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
                       used to obtain colorway information is described here: <a
                         href="/documentation/colors-and-yarn#getting-yarn-colorway-data"
                         class="link">Getting Yarn Colorway Data</a
-                      >. If you find an inaccuracy, send an email to
-                      hello@temperature-blanket.com.
+                      >. If you find an inaccuracy, choose Suggest a Correction
+                      in the colorway's More menu (⋮).
                     </div>
                   {/if}
                 {/snippet}

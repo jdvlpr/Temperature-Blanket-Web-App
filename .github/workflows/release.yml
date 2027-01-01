@@ -81,7 +81,6 @@ jobs:
           PUBLIC_MICROSOFT_CLARITY_ID: ci
           PUBLIC_BASE_URL: https://temperature-blanket.com
           PUBLIC_SITE_TITLE: Temperature Blanket
-          PUBLIC_YARN_SEARCH_REQUEST_FORM_LINK: https://example.com
           PUBLIC_KOFI_LINK: https://example.com
           PUBLIC_WORDPRESS_BASE_URL: https://example.com
           PUBLIC_BASE_DOMAIN_NAME: temperature-blanket.com
