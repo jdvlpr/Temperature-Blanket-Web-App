@@ -46,6 +46,18 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
+                text: `11 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=the_womens_institute-premium_acrylic&v=7.11.0" class="link">The Women\'s Institute - Premium Acrylic</a>',
+              },
+            ],
+            version: '7.11.0',
+          },
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
                 text: `15 colorways`,
                 title:
                   'Added New Yarn: <a href="/yarn-colorway-finder?f=red_heart-super_easy&v=7.10.0" class="link">Red Heart - Super Easy</a>',
