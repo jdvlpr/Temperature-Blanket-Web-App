@@ -34,12 +34,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <TriangleAlertIcon class="icon-sm relative -top-[2px] inline" />
 </button>
 
+<!-- In the browser's top layer (`popover`): a weather table's day cells are
+sticky, each its own stacking context, so the rows below would cover it -->
 {#if popover.isOpen()}
   <div
     id="weather-delay-tooltip"
     data-floating
+    popover="manual"
+    {@attach (node) => node.showPopover?.()}
     {...popover.floating()}
-    class="preset-filled-warning-200-800 rounded-container max-w-[290px] p-2"
+    class="preset-filled-warning-200-800 rounded-container m-0 max-w-[290px] overflow-visible border-0 p-2"
     role="tooltip"
   >
     <p class="text-left">
