@@ -585,7 +585,7 @@ Changes, where they can be picked, with a note that the blanket won't match). Sa
         <ToggleSwitch
           bare
           label={`Add ${added} new ${pluralize('day', added)}`}
-          details={`${newSources} · ${newRange}`}
+          details={`${newSources}, ${newRange}`}
           bind:checked={add}
         />
       </div>

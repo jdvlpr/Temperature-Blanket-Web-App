@@ -458,7 +458,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {/if}
                   <!-- Only what the title, gauges and preview don't say -->
                   <p
-                    class="text-surface-600-400 mt-2 flex flex-wrap justify-center gap-x-1.5 px-2 text-sm empty:hidden [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']"
+                    class="text-surface-600-400 mt-2 flex flex-wrap justify-center gap-x-1.5 px-2 text-sm empty:hidden [&>*:not(:last-child)]:after:content-[',']"
                   >
                     {#if pattern?.name}<span>{pattern.name}</span>{/if}
                     {#if project.missingDays}
@@ -467,13 +467,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
                         {pluralize('day', project.missingDays)} without weather data</span
                       >
                     {/if}
-                    {#if inProgress}
-                      <span
-                        >In progress when published · a copy can get the days
-                        since</span
-                      >
-                    {/if}
                   </p>
+                  {#if inProgress}
+                    <p
+                      class="text-surface-600-400 mt-1 px-2 text-center text-sm"
+                    >
+                      In progress when published. A copy can get the days since.
+                    </p>
+                  {/if}
                 {:else if project === undefined}
                   <div
                     class="placeholder rounded-container m-auto h-[50vh] w-full animate-pulse"

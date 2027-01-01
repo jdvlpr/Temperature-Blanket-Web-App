@@ -170,7 +170,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <Menu.Trigger class={menuTriggerClass} {disabled}>
       <ListFilterIcon aria-hidden="true" />
       <span
-        >{label}{#if count}<span aria-hidden="true"> · {count}</span><span
+        >{label}{#if count}<span aria-hidden="true"> ({count})</span><span
             class="sr-only"
             >, {count} {count === 1 ? 'filter' : 'filters'} on</span
           >{/if}</span

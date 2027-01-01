@@ -46,18 +46,18 @@ describe('messageForAddedWithAmount', () => {
         label: 'Teal',
         amount: '2 skeins',
       }),
-    ).toBe('Added Teal to My Stash · 2 skeins');
+    ).toBe('Added 2 skeins of Teal to My Stash');
     expect(messageForAddedWithAmount({ count: 3, amount: '200 g' })).toBe(
-      'Added 3 to My Stash · 200 g each',
+      'Added 3 to My Stash, 200 g each',
     );
     expect(
       messageForAddedWithAmount({
         count: 1,
         label: 'Teal',
         amount: null,
-        yarnName: 'Malabrigo · Rios',
+        yarnName: 'Malabrigo - Rios',
       }),
-    ).toBe('Added Teal to My Stash. Skein size set for Malabrigo · Rios');
+    ).toBe('Added Teal to My Stash. Skein size set for Malabrigo - Rios');
   });
 });
 
@@ -75,11 +75,11 @@ describe('messageForApply', () => {
 describe('messageForAddAll', () => {
   it('says what was added and what was not catalog yarn', () => {
     expect(messageForAddAll(counts({ added: 8, notCatalog: 2 }))).toBe(
-      'Added 8 · 2 aren’t catalog yarn',
+      'Added 8, but 2 aren’t catalog yarn',
     );
     expect(messageForAddAll(counts({ added: 8 }))).toBe('Added 8');
     expect(messageForAddAll(counts({ added: 1, notCatalog: 1 }))).toBe(
-      'Added 1 · 1 isn’t catalog yarn',
+      'Added 1, but 1 isn’t catalog yarn',
     );
   });
   it('says so when everything is already there', () => {
@@ -92,10 +92,10 @@ describe('messageForAddAll', () => {
   });
   it('starts with Nothing added when only other parts apply', () => {
     expect(messageForAddAll(counts({ alreadyThere: 3, notCatalog: 2 }))).toBe(
-      'Nothing added · 3 already in My Stash · 2 aren’t catalog yarn',
+      'Nothing added: 3 were already in My Stash and 2 aren’t catalog yarn',
     );
     expect(messageForAddAll(counts({ notCatalog: 4 }))).toBe(
-      'Nothing added · 4 aren’t catalog yarn',
+      'Nothing added: 4 aren’t catalog yarn',
     );
   });
   it('leaves a limit-only result to the limit message', () => {
@@ -160,8 +160,8 @@ describe('messageForBatchAmount', () => {
 
 describe('messageForYarnSkein', () => {
   it('says set or reset, with the yarn’s name escaped', () => {
-    expect(messageForYarnSkein('Cascade · 220', false)).toBe(
-      'Skein size set for Cascade · 220',
+    expect(messageForYarnSkein('Cascade - 220', false)).toBe(
+      'Skein size set for Cascade - 220',
     );
     expect(messageForYarnSkein('A <b>', true)).toBe(
       'Skein size reset for A &lt;b&gt;',
@@ -171,11 +171,11 @@ describe('messageForYarnSkein', () => {
 
 describe('messageWithYarnSkein', () => {
   it('joins an amount message with the yarn’s part, or says just the yarn’s', () => {
-    expect(messageWithYarnSkein('Saved amount for Rose', 'A · B')).toBe(
-      'Saved amount for Rose · Skein size set for A · B',
+    expect(messageWithYarnSkein('Saved amount for Rose', 'A - B')).toBe(
+      'Saved amount for Rose. Skein size set for A - B',
     );
-    expect(messageWithYarnSkein(null, 'A · B')).toBe(
-      'Skein size set for A · B',
+    expect(messageWithYarnSkein(null, 'A - B')).toBe(
+      'Skein size set for A - B',
     );
   });
 });

@@ -79,7 +79,7 @@ Back (the header's) returns to the search and drops the picks. -->
   const info = $derived(
     target && !loading ? catalogYarnInfo(target.brandId, target.yarnId) : null,
   );
-  const name = $derived(info ? `${info.brandName} · ${info.yarnName}` : '');
+  const name = $derived(info ? `${info.brandName} - ${info.yarnName}` : '');
   const summary = $derived(
     selectSummary(picks.adding.length, picks.removing.length),
   );

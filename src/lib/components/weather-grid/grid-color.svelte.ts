@@ -71,13 +71,13 @@ export const showColors = {
 };
 
 // ***************
-// A swatch's details (brand · yarn · name · Color 3 of 8), one popover per grid
+// A swatch's details (Color 3 of 8, name, brand - yarn), one popover per grid
 // ***************
 
 export class SwatchDetails {
   anchor = $state<HTMLElement | null>(null);
   color = $state<ColorInfo | null>(null);
-  /** What the value is, for the popover's heading ("Jan 4 · High") */
+  /** What the value is, for the popover's heading ("Jan 4: High") */
   title = $state('');
   /** Opened by hovering (closes on leaving), not by a press */
   byHover = $state(false);

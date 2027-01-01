@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// The views of the account's own gallery pages, for "Published · 12 views" on
+// The views of the account's own gallery pages, for "Published" and "12 views" on
 // My Library's cards: read from the gallery once per page while the app is
 // open (views change slowly), in one request for all of a kind's pages.
 

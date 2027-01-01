@@ -249,10 +249,9 @@ with them. -->
                 {pluralize(
                   'color',
                   palette.colors.length,
-                )}{#if palette.colors.some((color) => color?.brandName && color?.yarnName)}<span
-                    class="mx-1"
-                    aria-hidden="true">·</span
-                  ><GalleryYarnLines colors={palette.colors} />{/if}
+                )}{#if palette.colors.some((color) => color?.brandName && color?.yarnName)}&#32;in&#32;<GalleryYarnLines
+                    colors={palette.colors}
+                  />{/if}
               {:else}
                 &nbsp;
               {/if}

@@ -115,7 +115,7 @@ centered as blocks so their first items never clip -->
             year: 'numeric',
             timeZone: 'UTC',
           },
-        )} · {weather.groupedByWeek.length}
+        )}. That's {weather.groupedByWeek.length}
         {pluralize('week', weather.groupedByWeek.length)}, which can make a
         shorter project.
       {:else}

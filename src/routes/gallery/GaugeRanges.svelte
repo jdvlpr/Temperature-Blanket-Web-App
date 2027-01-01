@@ -139,7 +139,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             </span>
             {#if mixedYarns && color.brandName && color.yarnName}
               <span class="text-surface-700-300 text-xs text-pretty">
-                {color.brandName} · {color.yarnName}
+                {color.brandName} - {color.yarnName}
               </span>
             {/if}
           </span>

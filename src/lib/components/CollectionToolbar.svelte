@@ -22,7 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   one View menu (ListOptions): Sort (Popular's period as a submenu, `submenu`),
   Display (Show as list), then Filter: Show (`statuses`) and Pattern Type as
   submenus, the page's own (`pageFilters`, `pageChips`), and Clear Filters. Those filters show as removable chips under
-  the row while on, and count on the button ("View · 2"). With `starred`
+  the row while on, and count on the button ("View (2)"). With `starred`
   bound (the Gallery, signed in), a Starred toggle comes first: only the
   pages starred, apart from the filters (no chip, not counted, nor cleared:
   the toggle shows it's on). With `showFilters` off, only Display and the

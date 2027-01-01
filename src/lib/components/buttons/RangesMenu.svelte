@@ -119,7 +119,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           continue;
         list.push({
           value: target.id,
-          label: `Equal days · ${target.label}`,
+          label: `Equal days: ${target.label}`,
           icon: target.icon,
           note: `About the same number of ${target.label.toLowerCase()} days in each range`,
           generation: { mode: 'auto', optimization: target.id },
@@ -132,7 +132,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       // Its numbers are set under the menu, so it says they can be changed
       note:
         options.mode === 'manual' && !options.isCustomRanges
-          ? `Every ${options.manual.increment} ${unitLabel} from ${options.manual.start} ${unitLabel} · tap to change`
+          ? `Every ${options.manual.increment} ${unitLabel} from ${options.manual.start} ${unitLabel}. Tap to change.`
           : options.isCustomRanges
             ? 'Choose the step size and starting value. Saving replaces your edited ranges.'
             : 'Choose the step size and starting value',

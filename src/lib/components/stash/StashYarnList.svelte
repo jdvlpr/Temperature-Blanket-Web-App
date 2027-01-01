@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  My Stash's list: one card per yarn (brand · yarn, its weight and how many
+  My Stash's list: one card per yarn (brand - yarn, its weight and how many
   colorways, then a strip of round swatches, +N past a few), each a link to
   that yarn's screen. Sorted by name (brand, then yarn) or by what was added
   last; the search finds a brand, yarn or colorway. + Add Yarn opens a dialog:
@@ -206,7 +206,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const PHONE_SWATCHES = 7;
   const SWATCHES = 10;
 
-  const title = (yarn: StashYarn) => `${yarn.brandName} · ${yarn.yarnName}`;
+  const title = (yarn: StashYarn) => `${yarn.brandName} - ${yarn.yarnName}`;
   const summary = (yarn: StashYarn) => {
     const text = stashYarnSummary({
       weightName: catalogYarnInfo(yarn.brandId, yarn.yarnId)?.weightName,
@@ -214,7 +214,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       notListed: yarn.colorways.filter((colorway) => !colorway.listed).length,
     });
     const count = picked?.(yarn) ?? 0;
-    return count ? `${text} · ${count} picked` : text;
+    return count ? `${text}, ${count} picked` : text;
   };
 
   function addYarn() {
@@ -236,7 +236,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         // Nothing of it left in My Stash
         const info = catalogYarnInfo(brandId, yarnId);
         onannounce(
-          `Back in My Stash. ${info ? `${info.brandName} · ${info.yarnName} has` : 'That yarn has'} no colorways in My Stash.`,
+          `Back in My Stash. ${info ? `${info.brandName} - ${info.yarnName} has` : 'That yarn has'} no colorways in My Stash.`,
         );
         return;
       }

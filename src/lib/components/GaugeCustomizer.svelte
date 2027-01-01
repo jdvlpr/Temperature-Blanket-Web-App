@@ -890,7 +890,7 @@ and glows on undo or redo. -->
   />
 {/snippet}
 
-<!-- The yarn: its name and "Brand · Yarn", or its hex code; opens Change Color -->
+<!-- The yarn: its name and "Brand - Yarn", or its hex code; opens Change Color -->
 {#snippet yarn(index: number, color: Color, swatch: boolean)}
   <button
     type="button"
@@ -915,7 +915,7 @@ and glows on undo or redo. -->
           : 'text-pretty'}"
       >
         {#if color.brandName && color.yarnName}
-          {color.brandName} · {color.yarnName}
+          {color.brandName} - {color.yarnName}
         {:else}
           <SearchIcon class="inline size-3" aria-hidden="true" /> Find matching yarn
         {/if}

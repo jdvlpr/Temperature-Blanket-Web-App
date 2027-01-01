@@ -16,7 +16,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 <!-- @component
   A palette as a card (a raised box, its colors' corners following the
   box's), wherever palettes are listed: its colors and name are
-  one link (`href`) or button (`onclick`), "8 colors · Brand Yarn" under the
+  one link (`href`) or button (`onclick`), "8 colors in Brand - Yarn" under the
   name, and one `action` button beside it. My Projects gives its own
   `nameRow` (with a rename pencil, outside the link) and a `footer`.
   In a list (from small screens up) it lies down, as a project's card does:
@@ -43,14 +43,14 @@ If not, see <https://www.gnu.org/licenses/>. -->
     /** What tapping it does, e.g. "Open Palette Page" */
     title: string;
     reload?: boolean;
-    /** "8 colors · yarns" under the name; off when the name already says that */
+    /** "8 colors in yarns" under the name; off when the name already says that */
     summary?: boolean;
     /** One button beside the name, e.g. Open a Copy */
     action?: Snippet;
     /** In place of the name, outside the link; it has the link or button
     for screen readers and the keyboard then (the colors' is for the mouse) */
     nameRow?: Snippet;
-    /** After "8 colors · yarns", e.g. "Saved Oct 13" */
+    /** After "8 colors in yarns", e.g. "Saved Oct 13" */
     details?: Snippet;
     footer?: Snippet;
     layout?: 'grid' | 'list';
@@ -81,7 +81,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ...new Set(
       colors
         .filter((color) => color?.brandName && color?.yarnName)
-        .map((color) => `${color.brandName} ${color.yarnName}`),
+        .map((color) => `${color.brandName} - ${color.yarnName}`),
     ),
   ]);
   // The name beside the colors (a list, or the page's own `nameRow`): the
@@ -107,7 +107,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {pluralize(
       'color',
       colors.length,
-    )}{#if yarns.length}{` · ${yarns.join(', ')}`}{/if}
+    )}{#if yarns.length}{` in ${yarns.join(', ')}`}{/if}
   </span>
 {/snippet}
 

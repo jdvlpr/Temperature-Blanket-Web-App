@@ -108,7 +108,7 @@ describe('labels', () => {
     expect(atLeastLabel('Rain/snow changed', 0.04, 'in')).toBe(
       'Rain/snow changed ≥ 0.04 in',
     );
-    expect(colorChipLabel('High', 2)).toBe('High · Color 3');
+    expect(colorChipLabel('High', 2)).toBe('High: Color 3');
     expect(colorChipLabel(null, 0)).toBe('Color 1');
   });
 });

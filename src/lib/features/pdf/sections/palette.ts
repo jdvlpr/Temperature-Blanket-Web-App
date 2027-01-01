@@ -44,7 +44,7 @@ export type PaletteItem = {
   role?: string;
   /** Its colorway name, or its hex code */
   name: string;
-  /** "Brand · Yarn" */
+  /** "Brand - Yarn" */
   yarn?: string;
   /** Its hex code, when asked for and not already its name */
   hexLabel?: string;
@@ -72,7 +72,7 @@ const colorsFor = (item: PaletteItem, filled: boolean) =>
 
 type Block = { lines: string[]; size: number; bold?: boolean; muted?: boolean };
 
-/** The yarn's lines (role, name, "Brand · Yarn", hex code) wrapped to a width */
+/** The yarn's lines (role, name, "Brand - Yarn", hex code) wrapped to a width */
 function yarnBlocks(pdf: Pdf, item: PaletteItem, width: number): Block[] {
   const blocks: Block[] = [];
   if (item.role)
@@ -546,7 +546,7 @@ function drawGrid(
         });
         text(
           pdf,
-          `${day.count} · ${day.percent}`,
+          `${day.count} (${day.percent})`,
           x + inner,
           baseline,
           { size: SIZE.small, bold: true, color: ink.text },

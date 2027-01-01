@@ -14,7 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
-  The yarns in some colors, inline: "Himalaya Everyday · Aran", several
+  The yarns in some colors, inline: "Himalaya - Everyday (Aran)", several
   yarns separated by commas.
 -->
 <script lang="ts">
@@ -30,7 +30,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       found[
         `${color.brandId ?? color.brandName}/${color.yarnId ?? color.yarnName}`
       ] ??= {
-        name: `${color.brandName} ${color.yarnName}`,
+        name: `${color.brandName} - ${color.yarnName}`,
         weight: ALL_YARN_WEIGHTS.find((w) => w.id === color.yarnWeightId)?.name,
       };
     }
@@ -40,6 +40,5 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 {#each yarns as { name, weight }, i (name)}{#if i}<span class="mr-1">,</span
     >{/if}<span
-    >{name}{#if weight}<span class="mx-1" aria-hidden="true">·</span
-      >{weight}{/if}</span
+    >{name}{#if weight}{` (${weight})`}{/if}</span
   >{/each}

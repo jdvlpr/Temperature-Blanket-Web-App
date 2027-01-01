@@ -89,7 +89,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   />
 {/snippet}
 
-<!-- The yarn: its role if it has one, its name and "Brand · Yarn", or its hex code -->
+<!-- The yarn: its role if it has one, its name and "Brand - Yarn", or its hex code -->
 {#snippet yarn({ color, label }: Item)}
   <span class="flex min-w-0 flex-col">
     {#if typeof label === 'string'}
@@ -100,7 +100,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </span>
     {#if color.brandName && color.yarnName}
       <span class="{mutedText(filled)} text-xs text-pretty">
-        {color.brandName} · {color.yarnName}
+        {color.brandName} - {color.yarnName}
       </span>
     {/if}
   </span>

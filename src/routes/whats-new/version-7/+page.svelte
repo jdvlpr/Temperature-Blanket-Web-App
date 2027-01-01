@@ -161,7 +161,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             static/images/docs/version-7/ravelry-photos-{light,dark}.png with
             its size in docs-shots.json; then
             <DocsShot src="version-7/ravelry-photos" alt="A gallery page:
-            the project's name, By <name> · views, its preview, and its
+            the project's name, By <name>, views, its preview, and its
             Ravelry photos in a row, with On Ravelry beside them." /> -->
 
             <h3 id="stars" class="font-bold">Stars</h3>

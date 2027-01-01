@@ -105,7 +105,7 @@ Blanket's #yarn-needed points here. My Stash parts work signed out too (the brow
     <li>
       A colorway used for more than one color, in one gauge or several, is added
       up into one line, which says where it's used: "Colors 1 and 2", or
-      "Temperature color 3 · Rain color 2".
+      "Temperature color 3, Rain color 2".
     </li>
     <li>
       Days that are bigger in your design count for more, like the later rounds

@@ -317,10 +317,10 @@ counts pages with new reports. -->
                   <li class="border-surface-200-800 border-l-2 pl-3">
                     <p class="text-sm">
                       <span class="font-bold">{reasonLabel(report.reason)}</span
+                      ><span class="opacity-70">, {date(report.createdAt)}</span
                       >
-                      <span class="opacity-70">· {date(report.createdAt)}</span>
                       {#if report.status !== 'new'}
-                        <span class="opacity-70">· {report.status}</span>
+                        <span class="opacity-70">({report.status})</span>
                       {/if}
                     </p>
                     {#if report.message}

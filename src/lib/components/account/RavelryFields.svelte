@@ -524,13 +524,27 @@ If not, see <https://www.gnu.org/licenses/>. -->
     )?.focus({ preventScroll: true });
   }
 
+  // "Malabrigo - Rios (Worsted, discontinued)"
+  const ravelryYarnLabel = (match: {
+    company?: string | null;
+    name: string;
+    weight?: string | null;
+    discontinued?: boolean;
+  }) => {
+    const notes = [match.weight, match.discontinued && 'discontinued']
+      .filter(Boolean)
+      .join(', ');
+    const name = [match.company, match.name].filter(Boolean).join(' - ');
+    return notes ? `${name} (${notes})` : name;
+  };
+
   const captionOf = (photo: RavelryPhoto, i: number) =>
     [
       i === mainIndex && 'Main',
       photo.isPicture ? 'This picture' : `Photo ${i + 1}`,
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join(': ');
 
   // ---- Changes
   const fieldChanges = $derived.by<RavelryProjectRequest>(() => {
@@ -811,12 +825,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <select class="select min-w-0" bind:value={choice.chosen}>
         <option value={0}>Name only (not linked)</option>
         {#each choice.matches as match (match.id)}
-          <option value={match.id}
-            >{match.company}
-            {match.name}{match.weight
-              ? ` · ${match.weight}`
-              : ''}{match.discontinued ? ' · discontinued' : ''}</option
-          >
+          <option value={match.id}>{ravelryYarnLabel(match)}</option>
         {/each}
       </select>
     {/if}
@@ -926,7 +935,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
               >
                 <previews.active.previewComponent />
               </div>
-              <p class="truncate text-xs">New · This picture</p>
+              <p class="truncate text-xs">New: This picture</p>
             </li>
           {/if}
           {#each added as item (item.id)}
@@ -954,7 +963,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 >
               </div>
               <p class="truncate text-xs" title={item.file.name}>
-                New · {item.file.name}
+                New: {item.file.name}
               </p>
             </li>
           {/each}

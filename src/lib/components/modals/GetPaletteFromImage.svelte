@@ -710,8 +710,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                 class="border-surface-300-700 mt-1 flex flex-col gap-1.5 border-t pt-2"
               >
                 <p class="text-surface-700-300 text-xs">
-                  {percent(yarn)}{#if closeYarns.length > 1}
-                    · Other close yarns{/if}
+                  {percent(yarn)}{#if closeYarns.length > 1}. Other close yarns:{/if}
                 </p>
                 {#if closeYarns.length > 1}
                   <div class="flex flex-wrap gap-2 p-0.5">

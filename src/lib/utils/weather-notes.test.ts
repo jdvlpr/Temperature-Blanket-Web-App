@@ -40,7 +40,7 @@ describe('missingLines', () => {
 describe('noticeLabel', () => {
   it('names both, either alone', () => {
     expect(noticeLabel({ missing: 3, recent: 5 })).toBe(
-      '3 days missing values · 5 recent days may still change',
+      '3 days missing values. 5 recent days may still change.',
     );
     expect(noticeLabel({ missing: 1, recent: 0, unit: 'week' })).toBe(
       '1 week missing values',

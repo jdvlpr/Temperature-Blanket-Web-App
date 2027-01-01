@@ -80,7 +80,7 @@ share-to-gallery lands here. -->
   </ol>
   <DocsClip
     src="publish-and-share/publish"
-    alt="On the Preview step, the pointer opens Share: Download Image, Copy Link and, under Gallery Page, Publish to Gallery…. Copy Link is pressed, and the message says Link copied. Share is opened again and Publish to Gallery… pressed. The Publish to Gallery dialog shows the project's preview and name with Anonymous checked; Anonymous is unchecked, and it says By Robin Ellis · in your gallery. The pointer rests on Publish."
+    alt="On the Preview step, the pointer opens Share: Download Image, Copy Link and, under Gallery Page, Publish to Gallery…. Copy Link is pressed, and the message says Link copied. Share is opened again and Publish to Gallery… pressed. The Publish to Gallery dialog shows the project's preview and name with Anonymous checked; Anonymous is unchecked, and it says By Robin Ellis, in your gallery. The pointer rests on Publish."
     caption="Copy Link, then Publish to Gallery."
   />
   <p>

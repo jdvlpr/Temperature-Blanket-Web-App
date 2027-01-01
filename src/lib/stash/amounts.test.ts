@@ -209,10 +209,10 @@ describe('formatting', () => {
     expect(formatLength(364, IMPERIAL)).toBe('364 yd');
     expect(formatLength(364, METRIC)).toBe('333 m');
     expect(formatSkein({ grams: 100, yards: 200 }, METRIC)).toBe(
-      '100 g · 183 m',
+      '100 g / 183 m',
     );
     expect(formatSkein({ grams: 198.447, yards: 364 }, IMPERIAL)).toBe(
-      '7 oz · 364 yd',
+      '7 oz / 364 yd',
     );
   });
 });
@@ -273,9 +273,9 @@ describe('batchAmountSummary', () => {
 describe('skein size in remembered units', () => {
   it('says it in the units it was typed in, else the preference', () => {
     const skein = { grams: 100, yards: 210 };
-    expect(formatSkein(skein, IMPERIAL)).toBe('3.5 oz · 210 yd');
+    expect(formatSkein(skein, IMPERIAL)).toBe('3.5 oz / 210 yd');
     expect(formatSkein(skein, METRIC, { weight: 'g', length: 'm' })).toBe(
-      '100 g · 192 m',
+      '100 g / 192 m',
     );
     expect(
       formatSkein(
@@ -283,7 +283,7 @@ describe('skein size in remembered units', () => {
         METRIC,
         skeinUnitsFor({ skeinLengthUnit: 'yd' }, METRIC),
       ),
-    ).toBe('100 g · 210 yd');
+    ).toBe('100 g / 210 yd');
     expect(skeinUnitsFor({}, IMPERIAL)).toEqual({
       weight: 'oz',
       length: 'yd',
@@ -388,7 +388,7 @@ describe('the person’s skein size for a yarn', () => {
         weight: 'oz',
         length: 'yd',
       }),
-    ).toBe('1.8 oz · 105 yd');
+    ).toBe('1.8 oz / 105 yd');
   });
 });
 
@@ -403,18 +403,18 @@ describe('skeinLineFor', () => {
 
   it('says the catalog default in the units preference, marked default', () => {
     expect(skeinLineFor(skeins, yarn, null, METRIC)).toEqual({
-      text: '100 g · 183 m',
+      text: '100 g / 183 m',
       source: 'default',
     });
     expect(skeinLineFor(skeins, yarn, null, IMPERIAL)).toEqual({
-      text: '3.5 oz · 200 yd',
+      text: '3.5 oz / 200 yd',
       source: 'default',
     });
   });
 
   it('says the person’s size in the units it was typed in, marked this yarn', () => {
     expect(skeinLineFor(skeins, yarn, mine, METRIC)).toEqual({
-      text: '1.8 oz · 96 m',
+      text: '1.8 oz / 96 m',
       source: 'yarn',
     });
   });
@@ -433,7 +433,7 @@ describe('skeinLineFor', () => {
         mine,
         METRIC,
       ),
-    ).toEqual({ text: '100 g · 200 yd', source: 'own' });
+    ).toEqual({ text: '100 g / 200 yd', source: 'own' });
   });
 
   it('is marked by the least specific part used', () => {
@@ -444,7 +444,7 @@ describe('skeinLineFor', () => {
         null,
         IMPERIAL,
       ),
-    ).toEqual({ text: '90 g · 200 yd', source: 'default' });
+    ).toEqual({ text: '90 g / 200 yd', source: 'default' });
     expect(
       skeinLineFor(
         { ...skeins, skeinGrams: 90, skeinWeightUnit: 'g' },
@@ -452,7 +452,7 @@ describe('skeinLineFor', () => {
         mine,
         IMPERIAL,
       ),
-    ).toEqual({ text: '90 g · 96 m', source: 'yarn' });
+    ).toEqual({ text: '90 g / 96 m', source: 'yarn' });
   });
 
   it('is null for weights, no amount or no known size; lengths work too', () => {
@@ -484,7 +484,7 @@ describe('yarnUnitsFrom', () => {
   it('mixes grams and yards', () => {
     const units: YarnUnits = { weight: 'g', length: 'yd' };
     expect(formatSkein({ grams: 100, yards: 200 }, units)).toBe(
-      '100 g · 200 yd',
+      '100 g / 200 yd',
     );
     expect(skeinUnitsFor({}, units)).toEqual(units);
   });

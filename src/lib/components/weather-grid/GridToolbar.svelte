@@ -158,8 +158,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <p class="text-sm" role="status">
     {shown === total
       ? `${total} ${pluralize(noun, total)}`
-      : `Showing ${shown} of ${total} ${pluralize(noun, total)}`}{#if picked !== undefined}
-      · {picked} picked{/if}
+      : `Showing ${shown} of ${total} ${pluralize(noun, total)}`}{#if picked !== undefined},
+      {picked} picked{/if}
   </p>
 
   {#if pick}

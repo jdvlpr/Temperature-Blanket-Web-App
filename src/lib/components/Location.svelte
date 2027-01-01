@@ -613,9 +613,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {pluralize('Day', location.days)}
         <!-- A year still going is fine: those days come in as they pass -->
         {#if location.daysInFuture}
-          <span aria-hidden="true">·</span>
           <span class="opacity-80" data-testid="days-to-come"
-            >{location.daysInFuture} still to come</span
+            >({location.daysInFuture} still to come)</span
           >
         {/if}
       </p>

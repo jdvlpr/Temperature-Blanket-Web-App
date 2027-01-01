@@ -153,7 +153,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       .map((colorway) => colorway.colorway as Color),
   );
   const notListed = $derived(sorted.filter((c) => !c.listed));
-  const name = $derived(info ? `${info.brandName} · ${info.yarnName}` : '');
+  const name = $derived(info ? `${info.brandName} - ${info.yarnName}` : '');
 
   /** A colorway the catalog no longer lists, as a color to pick: its saved name and hex */
   const asColor = (colorway: StashColorway): Color => ({
@@ -468,8 +468,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
             notListed: notListed.length,
           })}
         {:else}
-          {info.weightName ? `${info.weightName} · ` : ''}No colorways in My
-          Stash
+          {info.weightName ? `${info.weightName}. ` : ''}No colorways in My
+          Stash.
         {/if}
       </p>
       {#if !pick}
@@ -480,7 +480,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span
             >Skein size: {skeinLine?.text ?? 'not set'}{skeinLine?.isDefault
               ? ' (default)'
-              : ''} ·</span
+              : ''}</span
           >
           <button
             bind:this={skeinButton}

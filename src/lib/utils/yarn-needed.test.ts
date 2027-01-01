@@ -112,7 +112,7 @@ describe('yarnNeeded', () => {
     expect(isCombined(red_)).toBe(true);
     const names: Record<string, string> = { temp: 'Temperature', prcp: 'Rain' };
     expect(usedIn(red_, (id) => names[id])).toBe(
-      'Temperature colors 3 and 7 · Rain color 2',
+      'Temperature colors 3 and 7, Rain color 2',
     );
   });
 

@@ -198,7 +198,7 @@ const planABlanket = () => {
     yearBars({ x: M, w: split - M - 60, y: 150, h: 360 }) +
     LUCIDE(['M5 12h14', 'm12 5 7 7-7 7'], split - 32, 298, 64) +
     project(split + 40, 130, W - M - split - 40, 400, DAYS, { radius: 16 }) +
-    chip(W - M, 54, `365 days · ${TEMP.length} colors`, { align: 'end' })
+    chip(W - M, 54, `365 days, ${TEMP.length} colors`, { align: 'end' })
   );
 };
 
@@ -208,7 +208,7 @@ const chooseRanges = () => {
     bg +
     year() +
     yearBars({ y: 160, h: 350, lit: (i) => rangeOf(high[i]) === 0 }) +
-    chip(W - M, 54, `${r.from}° → ${r.to}° · ${r.days} days`, {
+    chip(W - M, 54, `${r.from}° → ${r.to}°: ${r.days} days`, {
       swatch: r.color,
       align: 'end',
     })
@@ -257,7 +257,7 @@ const weatherDoesntMatch = () => {
     year() +
     yearBars({ x, w, y, h, lit: (n) => n === i }) +
     `<rect x="${bx - 6}" y="${(y + h - bar(yours)).toFixed(1)}" width="${(bw * 0.62 + 12).toFixed(1)}" height="${bar(yours).toFixed(1)}" rx="3" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5"/>` +
-    chip(bx, 54, `${dateLabel(i)} · ${theirs}° here, ${yours}° yours`, {
+    chip(bx, 54, `${dateLabel(i)}: ${theirs}° here, ${yours}° yours`, {
       swatch: tempColor(high[i]),
       align: 'center',
     })
@@ -339,7 +339,7 @@ const printAndTrack = () => {
   return (
     s +
     text(M, 300, `Row ${done}`, { size: 96, cls: 'h', fill: 'var(--ink)' }) +
-    text(M + 4, 356, `of ${DAYS} · checked off`, { size: 30 })
+    text(M + 4, 356, `of ${DAYS}, checked off`, { size: 30 })
   );
 };
 
@@ -355,7 +355,7 @@ const knitAlongAllYear = () => {
     project(x, y, w, h, made) +
     `<line x1="${x - 24}" x2="${x + w + 24}" y1="${edge}" y2="${edge}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 6" opacity=".6"/>` +
     text(M, 300, `Row ${made}`, { size: 96, cls: 'h', fill: 'var(--ink)' }) +
-    text(M + 4, 356, `of ${DAYS} · ${dateLabel(made - 1)}`, { size: 30 })
+    text(M + 4, 356, `of ${DAYS}, ${dateLabel(made - 1)}`, { size: 30 })
   );
 };
 
@@ -383,7 +383,7 @@ const ravelrySync = () => {
   frames.forEach(({ x, y, r }) => {
     s += `<g transform="rotate(${r} ${x + 150} ${y + 120})"><rect x="${x}" y="${y + 6}" width="300" height="240" rx="14" fill="var(--shadow)"/><rect x="${x}" y="${y}" width="300" height="240" rx="14" fill="var(--card)" stroke="var(--edge)" stroke-width="1.5"/>${project(x + 14, y + 14, 272, 212, DAYS, { radius: 8 })}</g>`;
   });
-  return s + chip(W - M, 520, 'On Ravelry · 3 photos', { align: 'end' });
+  return s + chip(W - M, 520, 'On Ravelry (3 photos)', { align: 'end' });
 };
 
 const moveOrBackUp = () => {

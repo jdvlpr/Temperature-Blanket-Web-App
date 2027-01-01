@@ -20,8 +20,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   Opened from a day (a table circle, a day's details), Set Progress to that
   day leads (it saves and closes), until the day shown changes at all. Then
   the day shown: Made through, big between ‹ and › (a day back or on; tapping
-  the day opens the date picker to jump), the bar, and "62% made · 226 of 365
-  days". Changes are a draft until Save; Cancel (or closing) keeps progress
+  the day opens the date picker to jump), the bar, and "62% made (226 of 365
+  days)". Changes are a draft until Save; Cancel (or closing) keeps progress
   as it was. Clear Progress, Cancel and Save at the foot. Also shown inside
   Update Weather Data (`ondone` back to it).
 -->
@@ -213,12 +213,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <ProgressBar percent={shown.percent} />
       <p class="text-sm">
         {#if !made}
-          Nothing made yet · {shown.total} days
+          Nothing made yet ({shown.total} days)
         {:else if shown.finished}
-          <strong>Finished</strong> · every day is made
+          <strong>Finished</strong>. Every day is made.
         {:else}
-          <strong>{shown.percent}% made</strong> · {shown.made} of {shown.total}
-          days
+          <strong>{shown.percent}% made</strong> ({shown.made} of {shown.total}
+          days)
         {/if}
       </p>
     </div>

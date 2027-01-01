@@ -33,7 +33,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       : '',
   );
   const yarn = $derived(
-    [info?.brandName, info?.yarnName].filter(Boolean).join(' '),
+    [info?.brandName, info?.yarnName].filter(Boolean).join(' - '),
   );
 </script>
 
@@ -46,7 +46,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
         aria-hidden="true"
       ></span>
       <span class="truncate">
-        {[place, info.name, yarn].filter(Boolean).join(' · ')}
+        {[place, [info.name, yarn].filter(Boolean).join(', ')]
+          .filter(Boolean)
+          .join(': ')}
       </span>
     {:else if color === 'outside'}
       <span

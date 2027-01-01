@@ -60,8 +60,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
               <span>Edit Progress…</span>
               <span class="text-surface-700-300 text-xs"
                 >{progress.progress.finished
-                  ? `Finished · through ${shortDay(progress.madeThrough)}`
-                  : `${progress.progress.percent}% made · through ${shortDay(progress.madeThrough)}`}</span
+                  ? `Finished, through ${shortDay(progress.madeThrough)}`
+                  : `${progress.progress.percent}% made, through ${shortDay(progress.madeThrough)}`}</span
               >
             </span>
           </Menu.Item>

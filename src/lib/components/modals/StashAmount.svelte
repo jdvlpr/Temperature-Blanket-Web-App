@@ -97,7 +97,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     beforeSave?: () => Promise<string | null>;
     /** The colorway's name, as the toast says it */
     name: string;
-    /** "Brand · Yarn" */
+    /** "Brand - Yarn" */
     yarnName: string;
     hex: string;
     /** What is saved now (null: not entered) */
@@ -342,7 +342,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     skeinLengthUnit: skeinYardsToSave === null ? null : lengthUnit,
   });
 
-  // The skein size as one line ("Skein size: 100 g · 210 yd (default)  Change"),
+  // The skein size as one line ("Skein size: 100 g / 210 yd (default)  Change"),
   // its fields shown in place by Change; always open where it's all the form
   // is about (Set Skein Size, a yarn's size), and by themselves when there's a
   // problem with them, or the amount needs a size and none is known

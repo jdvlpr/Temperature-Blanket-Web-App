@@ -768,7 +768,7 @@ in the Project menu's side panel, its width, so nothing scrolls sideways -->
               {#if !showOwner}
                 No name; not in {@render yourGallery()}
               {:else if ownerName}
-                By {ownerName} · in {@render yourGallery()}
+                By {ownerName}, in {@render yourGallery()}
               {:else}
                 <span class="text-warning-700-300"
                   >Add a display name to be credited</span
@@ -818,13 +818,12 @@ in the Project menu's side panel, its width, so nothing scrolls sideways -->
                     </div>
                   </div>
                 {:else}
-                  <p class="flex flex-wrap items-center gap-x-1.5 text-sm">
+                  <p class="flex flex-wrap items-center gap-x-3 text-sm">
                     <span
                       >On Ravelry{ravelryLink.photos.length
-                        ? ` · ${ravelryLink.photos.length} ${ravelryLink.photos.length === 1 ? 'photo' : 'photos'}`
+                        ? ` (${ravelryLink.photos.length} ${ravelryLink.photos.length === 1 ? 'photo' : 'photos'})`
                         : ''}</span
                     >
-                    <span aria-hidden="true">·</span>
                     <!-- eslint-disable svelte/no-navigation-without-resolve -- Ravelry's site -->
                     <a
                       class="anchor"
@@ -839,7 +838,6 @@ in the Project menu's side panel, its width, so nothing scrolls sideways -->
                       ></a
                     >
                     <!-- eslint-enable svelte/no-navigation-without-resolve -->
-                    <span aria-hidden="true">·</span>
                     <button
                       type="button"
                       class="anchor"

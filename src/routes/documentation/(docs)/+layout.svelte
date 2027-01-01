@@ -54,7 +54,7 @@ Only the page's content (data-pagefind-body) goes into the search index. -->
   );
 
   const title = $derived(
-    current ? `${current.title} · ${DOCS_TITLE}` : DOCS_TITLE,
+    current ? `${DOCS_TITLE}: ${current.title}` : DOCS_TITLE,
   );
   const description = $derived(
     current?.summary ??

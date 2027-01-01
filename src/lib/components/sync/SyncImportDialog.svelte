@@ -338,8 +338,11 @@ someone asks to add them from My Library (`later`). -->
                 stashSummary?.colorways ?? stashCount,
                 'colorway',
                 'colorways',
-              )}{#if stashSummary}
-                · {count(stashSummary.yarns, 'yarn', 'yarns')}{/if}
+              )}{#if stashSummary}, {count(
+                  stashSummary.yarns,
+                  'yarn',
+                  'yarns',
+                )}{/if}
             </span>
             <span role="status">
               {#if clashes === 'checking'}

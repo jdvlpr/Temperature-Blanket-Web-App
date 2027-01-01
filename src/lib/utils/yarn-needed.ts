@@ -290,7 +290,7 @@ export const isCombined = (line: Pick<NeedLine, 'parts'>) =>
 
 /**
  * Where a combined colorway is used, as its Yarn Needed row says it: "Colors 3
- * and 7", or with several gauges "Temperature colors 3 and 7 · Rain color 2".
+ * and 7", or with several gauges "Temperature colors 3 and 7, Rain color 2".
  * Empty when it's in one gauge color (or none placed).
  */
 export function usedIn(
@@ -316,7 +316,7 @@ export function usedIn(
   }
   return [...byGauge]
     .map(([id, numbers]) => `${gaugeName(id)} ${colors(numbers)}`)
-    .join(' · ');
+    .join(', ');
 }
 
 /**

@@ -14,9 +14,9 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- A quiet line about where the open project or palette is saved, as in the
-iOS app, with one action: "Saved in this browser · Sign in to sync" (a link
-to sign in, back here after), "Saved in this browser · Add to Account", or,
-for another account's project changed here signed out, "Changes not saved ·
+iOS app, with one action: "Saved in this browser. Sign in to sync" (a link
+to sign in, back here after), "Saved in this browser. Add to Account", or,
+for another account's project changed here signed out, "Changes not saved.
 Save". It can't be hidden; the action is what changes it. A link to look at,
 with a tap area of 44px you can't see. Done in place, focus goes to
 `focusAfter` (the top bar's Project button), as the line is gone. -->
@@ -72,8 +72,7 @@ with a tap area of 44px you can't see. Done in place, focus goes to
   class="flex flex-wrap items-center justify-center gap-x-1 text-sm"
   data-testid={testid}
 >
-  <span class="opacity-70">{message}</span>
-  <span class="opacity-70" aria-hidden="true">·</span>
+  <span class="opacity-70">{message}.</span>
   {#if href}
     <a {href} class={ACTION} aria-label={actionLabel} onclick={backHereOnClick}
       >{action}</a

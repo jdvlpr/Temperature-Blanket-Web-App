@@ -37,7 +37,7 @@ a link closes it (onNavigate). -->
 </script>
 
 <div class="flex flex-col gap-4 px-2 pb-6">
-  <OnThisPage heading={`On this page · ${title}`} {onNavigate} />
+  <OnThisPage heading={`On this page: ${title}`} {onNavigate} />
   <a
     href={backHref}
     class="rounded-base hover:bg-surface-200-800 flex items-center gap-2 px-3 py-1.5 text-sm transition-colors"

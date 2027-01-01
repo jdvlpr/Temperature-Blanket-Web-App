@@ -109,7 +109,7 @@ Ravelry need accounts, so show only in builds with them. -->
   </ul>
   <DocsShot
     src="publish-and-share/publish-dialog"
-    alt="The Publish to Gallery dialog: the project's preview beside its name, London, England, United Kingdom from 1/1/2025 to 12/31/2025, with a pencil to rename it; By Robin Ellis · in your gallery, with Anonymous unchecked; Connect Ravelry in your Account to post there too; then Publishes it, as it is now, to the public Project Gallery, and Publish."
+    alt="The Publish to Gallery dialog: the project's preview beside its name, London, England, United Kingdom from 1/1/2025 to 12/31/2025, with a pencil to rename it; By Robin Ellis, in your gallery, with Anonymous unchecked; Connect Ravelry in your Account to post there too; then Publishes it, as it is now, to the public Project Gallery, and Publish."
     caption="Publishing a project."
   />
   <h3 id="gallery-page-rules" class="text-lg font-bold">

@@ -113,7 +113,7 @@ export function askAddedAmount(
   if (!prompt) return false;
   const first = prompt.kind === 'one' ? prompt.entry : prompt.entries[0];
   const info = catalogYarnInfo(first.brandId, first.yarnId);
-  const yarnName = info ? `${info.brandName} · ${info.yarnName}` : '';
+  const yarnName = info ? `${info.brandName} - ${info.yarnName}` : '';
   if (prompt.kind === 'one')
     openStashAmount(prompt.entry, yarnName, finalFocus, true);
   else
@@ -144,7 +144,7 @@ export function openStashAmounts({
   added = false,
 }: {
   colorways: StashAmountTarget[];
-  /** "Brand · Yarn" */
+  /** "Brand - Yarn" */
   yarnName: string;
   kind: 'amount' | 'skein';
   defaultSkein?: Skein;
@@ -207,7 +207,7 @@ export function openYarnSkeinSize({
 }: {
   brandId: string;
   yarnId: string;
-  /** "Brand · Yarn" */
+  /** "Brand - Yarn" */
   yarnName: string;
   colorways: (StashAmountFields & { entryId: string })[];
   finalFocus?: () => HTMLElement | null;

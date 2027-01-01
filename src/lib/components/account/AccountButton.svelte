@@ -129,7 +129,7 @@ AppShell can measure it (data-account-label) -->
       class={[BUTTON, (open || current) && 'preset-tonal-secondary']}
       aria-label="Account"
       title="Account: {summary.name || summary.email}{newReports
-        ? ` · ${newReports} new gallery ${newReports === 1 ? 'report' : 'reports'}`
+        ? `, ${newReports} new gallery ${newReports === 1 ? 'report' : 'reports'}`
         : ''}"
       data-testid="account-button"
     >

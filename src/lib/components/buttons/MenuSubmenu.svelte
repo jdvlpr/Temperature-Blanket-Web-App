@@ -15,7 +15,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   A menu row that opens a submenu of choices, with the current one shown
-  under its label, e.g. "Each range includes · From, not To ›". For settings
+  under its label, e.g. "Each range includes" over "From, not To". For settings
   with more than two choices, so the menu around them stays short. It opens
   beside the row; on a phone, in the menu's place, with Back to return (the
   menu calls provideMenuDrill and hides its other items while

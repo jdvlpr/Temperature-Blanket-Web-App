@@ -100,7 +100,7 @@ export type StashChange = StashDone & { undo: () => Promise<StashDone> };
 
 /**
  * The add whose amount dialog is open. Its Save says both in one toast
- * ("Added Teal to My Stash · 2 skeins") with one Undo that takes back both,
+ * ("Added 2 skeins of Teal to My Stash") with one Undo that takes back both,
  * and the add's own toast is then left out.
  */
 let justAdded: { ids: string[]; undo: () => Promise<unknown> } | null = null;
@@ -271,7 +271,7 @@ export const applyToStash = (
 export type YarnSizeChange = {
   brandId: string;
   yarnId: string;
-  /** "Brand · Yarn" */
+  /** "Brand - Yarn" */
   yarnName: string;
   size: YarnSkeinSize;
   clearOwn: string[];

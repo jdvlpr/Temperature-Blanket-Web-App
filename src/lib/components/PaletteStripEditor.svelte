@@ -205,7 +205,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           </span>
           {#if shown.brandName && shown.yarnName}
             <span class="text-surface-700-300 truncate text-xs">
-              {shown.brandName} · {shown.yarnName}
+              {shown.brandName} - {shown.yarnName}
             </span>
           {/if}
         </span>

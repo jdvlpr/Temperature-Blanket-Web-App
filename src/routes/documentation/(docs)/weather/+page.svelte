@@ -197,7 +197,7 @@ HELP_TOPICS). -->
   <GroupingWeather />
   <DocsClip
     src="weather/grouping"
-    alt="Above the weather, the pointer opens Grouping: Daily and chooses Weekly. The chart redraws with one point a week, and a note says Weekly: starts Wed, Jan 1, 2025 · 53 weeks, which can make a shorter project."
+    alt="Above the weather, the pointer opens Grouping: Daily and chooses Weekly. The chart redraws with one point a week, and a note says Weekly: starts Wed, Jan 1, 2025. That's 53 weeks, which can make a shorter project."
     caption="Grouping the weather by week."
   />
   <p>

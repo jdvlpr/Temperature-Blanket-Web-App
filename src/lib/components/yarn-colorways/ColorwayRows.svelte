@@ -121,7 +121,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
     <span class="leading-tight font-semibold text-pretty">{colorway.name}</span>
     <span class="{mutedText(filled)} text-xs text-pretty">
-      {colorway.brandName} · {colorway.yarnName}
+      {colorway.brandName} - {colorway.yarnName}
     </span>
     {#each colorwayStatuses(colorway) as status (status.topic)}
       <!-- Its ? only where the row isn't a button itself; there, the ⋮ menu

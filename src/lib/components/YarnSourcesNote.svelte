@@ -35,6 +35,5 @@ goes first, for the page's own attributions. -->
     onclick={(event) => openYarnSources({ opener: event.currentTarget })}
     >Yarn Sources</button
   >
-  <span aria-hidden="true">·</span>
-  <a href="/documentation/credits" class="link">Data Sources & Credits</a>
+  <a href="/documentation/credits" class="link ml-2">Data Sources & Credits</a>
 </p>

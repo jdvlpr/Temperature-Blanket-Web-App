@@ -51,7 +51,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 >
   <FunnelIcon aria-hidden="true" />
   <span
-    >Filters{#if count}<span aria-hidden="true"> · {count}</span><span
+    >Filters{#if count}<span aria-hidden="true"> ({count})</span><span
         class="sr-only">, {count} on</span
       >{/if}</span
   >

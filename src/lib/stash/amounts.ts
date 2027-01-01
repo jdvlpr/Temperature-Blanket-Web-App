@@ -217,8 +217,8 @@ export function formatInStash(
 }
 
 /**
- * A skein's size in the Yarn Units: "198 g · 333 m" or "7 oz · 364 yd". `shown`
- * says it in a colorway's remembered units instead ("100 g · 192 m" for a size
+ * A skein's size in the Yarn Units: "198 g / 333 m" or "7 oz / 364 yd". `shown`
+ * says it in a colorway's remembered units instead ("100 g / 192 m" for a size
  * typed in grams and meters, whatever the Yarn Units). A part that isn't
  * known (null) is left out ("100 g").
  */
@@ -239,12 +239,12 @@ export function formatSkein(
       : shown
         ? `${plainNumber(yardsTo(skein.yards, shown.length), 0)} ${shown.length}`
         : formatLength(skein.yards, units);
-  return [weight, length].filter(Boolean).join(' · ');
+  return [weight, length].filter(Boolean).join(' / ');
 }
 
 /**
  * The skein size line under a colorway whose amount is in skeins, m or yd
- * ("Skein size: 100 g · 210 yd (default)"): the size the grams rest on, each
+ * ("Skein size: 100 g / 210 yd (default)"): the size the grams rest on, each
  * part in the units it came with (the colorway's own remembered units, the
  * person's size for the yarn's, the Yarn Units for the catalog's), and
  * where it came from: 'default' when the catalog fills any part, else 'yarn'

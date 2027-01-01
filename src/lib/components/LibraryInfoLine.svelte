@@ -19,7 +19,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   out-of-sync icon's color) when it changed since its page was published or
   updated, then a globe and "Published <date>", then a line with its views.
   Not published: "Saved <date>". A project whose progress is set adds
-  "· 62% made" (or "· Finished"). The marks aren't buttons: each says what it
+  ", 62% made" (or ", Finished"). The marks aren't buttons: each says what it
   means to screen readers and on hover.
 -->
 <script lang="ts">
@@ -88,8 +88,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     </span>
   {/if}
   <span class="clamp-2"
-    >{publishedOn || saved}{#if madeText}<span data-testid="library-made">
-        · {madeText}</span
+    >{publishedOn || saved}{#if madeText}<span data-testid="library-made"
+        >, {madeText}</span
       >{/if}</span
   >
 </span>

@@ -15,12 +15,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   Under a gallery card's name, as the iOS app's cards say it: "Published
-  <date> · By <name>", one line when it fits, else two, with no dot starting a
-  line (each dot sits in the space the row's negative margin hides, and
-  screen readers skip it). Each part only when known: a name only for pages
-  showing their owner. No views on cards: those show only on the page itself
-  (and on My Library's own pages). A palette card's "8 colors · yarns" line
-  sits above (PaletteCard).
+  <date> by <name>", one line when it fits, else two. Each part only when
+  known: a name only for pages showing their owner. No views on cards: those
+  show only on the page itself (and on My Library's own pages). A palette
+  card's "8 colors in yarns" line sits above (PaletteCard).
 -->
 <script lang="ts">
   import { publishedDay } from '#lib/utils/date-utils.js';
@@ -35,21 +33,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let { date, author }: Props = $props();
 
   let day = $derived(publishedDay(date));
+  let text = $derived(
+    [day && `Published ${day}`, author && `${day ? 'by' : 'By'} ${author}`]
+      .filter(Boolean)
+      .join(' '),
+  );
 </script>
 
 {#if day || author}
-  <span class="text-surface-700-300 block overflow-hidden text-xs">
-    <span class="-ml-3 flex flex-wrap">
-      {#if day}
-        <span class="max-w-full">{@render dot()}Published {day}</span>
-      {/if}
-      {#if author}
-        <span class="max-w-full truncate">{@render dot()}By {author}</span>
-      {/if}
-    </span>
-  </span>
+  <span class="text-surface-700-300 line-clamp-2 text-xs">{text}</span>
 {/if}
-
-{#snippet dot()}<span aria-hidden="true" class="inline-block w-3 text-center"
-    >·</span
-  >{/snippet}

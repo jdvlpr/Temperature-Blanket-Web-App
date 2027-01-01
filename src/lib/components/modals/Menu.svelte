@@ -418,8 +418,8 @@ the same color) says it's waiting here -->
                 >{!progress.madeThrough
                   ? 'Not started'
                   : progress.progress.finished
-                    ? `Finished · through ${shortDay(progress.madeThrough)}`
-                    : `${progress.progress.percent}% made · through ${shortDay(progress.madeThrough)}`}</span
+                    ? `Finished, through ${shortDay(progress.madeThrough)}`
+                    : `${progress.progress.percent}% made, through ${shortDay(progress.madeThrough)}`}</span
               >
             </span>
             <ChevronRightIcon class="icon-sm shrink-0 opacity-50" />
@@ -467,7 +467,7 @@ the same color) says it's waiting here -->
               <span>{WEATHER_ACTIONS.again.label}</span>
               <span class="text-xs opacity-70"
                 >{weatherDays.newDaysCount
-                  ? `${weatherDays.newDaysCount} new ${pluralize('day', weatherDays.newDaysCount)} · `
+                  ? `${weatherDays.newDaysCount} new ${pluralize('day', weatherDays.newDaysCount)}. `
                   : ''}{WEATHER_ACTIONS.again.description}</span
               >
             </span>

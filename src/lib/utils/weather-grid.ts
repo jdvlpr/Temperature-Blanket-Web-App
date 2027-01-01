@@ -143,9 +143,9 @@ export const inDateRange = (date: string, from: string, to: string) =>
 export const atLeastLabel = (name: string, amount: number, unit: string) =>
   `${name} ≥ ${amount}${unit.startsWith('°') ? '' : ' '}${unit}`;
 
-/** A color chip's words: "High · Color 3", "Color 3" when it's any value */
+/** A color chip's words: "High: Color 3", "Color 3" when it's any value */
 export const colorChipLabel = (valueLabel: string | null, index: number) =>
-  `${valueLabel ? `${valueLabel} · ` : ''}Color ${index + 1}`;
+  `${valueLabel ? `${valueLabel}: ` : ''}Color ${index + 1}`;
 
 // ***************
 // Under a value

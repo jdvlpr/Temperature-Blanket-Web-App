@@ -85,8 +85,8 @@ export function missingLines(
 }
 
 /**
- * The notice line's words: "3 days missing values · 5 recent days may still
- * change", either half alone when only one applies
+ * The notice line's words: "3 days missing values. 5 recent days may still
+ * change.", either half alone when only one applies
  */
 export function noticeLabel({
   missing,
@@ -102,6 +102,6 @@ export function noticeLabel({
   const parts: string[] = [];
   if (missing) parts.push(`${plural(unit, missing)} missing values`);
   if (recent) parts.push(`${plural('recent day', recent)} may still change`);
-  const text = parts.join(' · ');
+  const text = parts.length > 1 ? `${parts.join('. ')}.` : parts.join('');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

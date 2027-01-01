@@ -431,7 +431,7 @@ test.describe('Ravelry', () => {
     await post
       .locator('input[type=file]')
       .setInputFiles(photoFile('blanket.png'));
-    await expect(post.getByText('New · blanket.png')).toBeVisible();
+    await expect(post.getByText('New: blanket.png')).toBeVisible();
     await post
       .getByRole('button', { name: 'Publish and Post to Ravelry' })
       .click();
@@ -529,9 +529,9 @@ test.describe('Ravelry', () => {
     await removeOld.check();
 
     // Move the photo earlier, add another
-    await expect(update.getByText('Main · This picture')).toBeVisible();
+    await expect(update.getByText('Main: This picture')).toBeVisible();
     await update.getByRole('button', { name: 'Move photo 2 earlier' }).click();
-    await expect(update.getByText('Main · Photo 1')).toBeVisible();
+    await expect(update.getByText('Main: Photo 1')).toBeVisible();
     // The moved photo's button keeps the focus; at the start, the other one gets it
     await expect(
       update.getByRole('button', { name: 'Move photo 1 later' }),

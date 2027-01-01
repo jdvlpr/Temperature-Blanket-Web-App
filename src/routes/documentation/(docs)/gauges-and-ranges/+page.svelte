@@ -190,7 +190,7 @@ RangesMenu, range-format. Section ids are the old single page's
   </p>
   <DocsShot
     src="gauges-and-ranges/ranges-menu"
-    alt="The Ranges menu: Auto ranges (now Equal days · High Temperature), Manual steps…, Direction with High to low checked and Low to high, Linked ranges turned on, and Each range includes (From, not To)."
+    alt="The Ranges menu: Auto ranges (now Equal days: High Temperature), Manual steps…, Direction with High to low checked and Low to high, Linked ranges turned on, and Each range includes (From, not To)."
     caption="The Ranges menu."
   />
 </section>

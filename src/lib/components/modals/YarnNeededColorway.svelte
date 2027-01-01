@@ -97,7 +97,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   );
   const name = $derived(line?.name || line?.hex || 'This color');
   const yarnName = $derived(
-    [line?.brandName, line?.yarnName].filter(Boolean).join(' · '),
+    [line?.brandName, line?.yarnName].filter(Boolean).join(' - '),
   );
 
   $effect(() => loadStash());

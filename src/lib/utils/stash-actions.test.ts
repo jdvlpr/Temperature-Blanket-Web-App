@@ -58,7 +58,7 @@ const size = {
 const yarn = {
   brandId: 'b',
   yarnId: 'y',
-  yarnName: 'Brand · Yarn',
+  yarnName: 'Brand - Yarn',
   size,
   clearOwn: [] as string[],
 };
@@ -96,7 +96,7 @@ describe('saveStashAmount with the skein size for the whole yarn', () => {
       'b/y': size,
     });
     expect(lastToast().message).toBe(
-      'Saved amount for Rose · Skein size set for Brand · Yarn',
+      'Saved amount for Rose. Skein size set for Brand - Yarn',
     );
   });
 
@@ -104,7 +104,7 @@ describe('saveStashAmount with the skein size for the whole yarn', () => {
     h.setAmount.mockResolvedValue({ ok: true, undo: undo() });
     h.yarnColorways = [{ entryId: 'e1', amount: null }];
     await saveStashAmount('e1', { ...input, amount: null }, 'Rose', yarn);
-    expect(lastToast().message).toBe('Skein size set for Brand · Yarn');
+    expect(lastToast().message).toBe('Skein size set for Brand - Yarn');
   });
 
   it('says cleared when an amount is removed', async () => {
@@ -112,7 +112,7 @@ describe('saveStashAmount with the skein size for the whole yarn', () => {
     h.yarnColorways = [{ entryId: 'e1', amount: 3 }];
     await saveStashAmount('e1', { ...input, amount: null }, 'Rose', yarn);
     expect(lastToast().message).toBe(
-      'Cleared amount for Rose · Skein size set for Brand · Yarn',
+      'Cleared amount for Rose. Skein size set for Brand - Yarn',
     );
   });
 
@@ -174,7 +174,7 @@ describe('saveStashAmounts with the skein size for the whole yarn', () => {
     expect(h.setAmounts).toHaveBeenCalledTimes(1);
     expect(h.setAmounts).toHaveBeenCalledWith(['e1', 'e2', 'e3'], CLEARED);
     expect(h.prefs.value.skeinSizes).toMatchObject({ 'b/y': size });
-    expect(lastToast().message).toBe('Skein size set for Brand · Yarn');
+    expect(lastToast().message).toBe('Skein size set for Brand - Yarn');
   });
 
   it('an amount keeps its amount and is said with the yarn’s part', async () => {
@@ -191,7 +191,7 @@ describe('saveStashAmounts with the skein size for the whole yarn', () => {
       ...CLEARED,
     });
     expect(lastToast().message).toBe(
-      'Set amount for 2 colorways · Skein size set for Brand · Yarn',
+      'Set amount for 2 colorways. Skein size set for Brand - Yarn',
     );
   });
 

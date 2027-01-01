@@ -144,7 +144,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     {colorway.name}
   </span>
   <span class="{mutedText(filled)} text-xs text-pretty">
-    {colorway.brandName} · {colorway.yarnName}
+    {colorway.brandName} - {colorway.yarnName}
   </span>
   <!-- Its track stays when this card has neither, if another has one -->
   {#if match !== undefined || colorway.unavailable || colorway.unlisted || colorway.multipleVersions || owned(colorway) || amountFor}

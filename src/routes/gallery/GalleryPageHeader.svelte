@@ -15,8 +15,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
 <!-- @component
   The top of a gallery page, the same for projects and palettes: its name, a
-  line under it, then "Published <date>" and under that "By <name> · 1.2K
-  views" (a palette's adds "· Used in 3 projects", which can take you to them),
+  line under it, then "Published <date>" and under that "By <name>, 1.2K
+  views" (a palette's adds ", used in 3 projects", which can take you to them),
   then Open a Copy and, for its owner, Edit Gallery Page (the dialog its
   card's ⋮ in My Library opens). Someone else's page has a ⋮: Report Page…
   and, when it was published from an account, Block This Person…; once
@@ -69,7 +69,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     heading: Snippet;
     /** A line under the name */
     subtitle?: Snippet;
-    /** More on the "By · Published" line, each its own element (a dot goes between) */
+    /** More on the "Published" line, each its own element (a comma goes between) */
     details?: Snippet;
     /** Open a Copy: where, its icon, and its tooltip */
     open?: {
@@ -97,9 +97,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     open,
   }: Props = $props();
 
-  // Items on a line, a dot between
+  // Items on a line, a comma between
   const META_LINE =
-    "text-surface-600-400 flex flex-wrap justify-start gap-x-1.5 text-sm [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']";
+    "text-surface-600-400 flex flex-wrap justify-start gap-x-1.5 text-sm [&>*:not(:last-child)]:after:content-[',']";
 
   let sharedOn = $derived(publishedDay(date));
 
@@ -146,10 +146,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <div class="flex flex-col gap-0.5 empty:hidden">
     {#if sharedOn || details}
       <p class={META_LINE}>
-        {#if sharedOn}<span class="inline-flex items-center gap-1"
-            >Published {sharedOn}</span
+        {#if sharedOn}<span>Published {sharedOn}</span>{/if}
+        {#if updatedOn}<span
+            >{sharedOn ? 'updated' : 'Updated'} {updatedOn}</span
           >{/if}
-        {#if updatedOn}<span>Updated {updatedOn}</span>{/if}
         {@render details?.()}
       </p>
     {/if}
@@ -169,13 +169,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {#if usedIn && onUsedIn}
           <span
             ><button type="button" class="link" onclick={onUsedIn}
-              >Used in {usedIn.toLocaleString()}
+              >{owner || views ? 'used' : 'Used'} in {usedIn.toLocaleString()}
               {pluralize('project', usedIn)}</button
             ></span
           >
         {:else if usedIn}
           <span
-            >Used in {usedIn.toLocaleString()}
+            >{owner || views ? 'used' : 'Used'} in {usedIn.toLocaleString()}
             {pluralize('project', usedIn)}</span
           >
         {/if}
@@ -217,8 +217,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       class="preset-tonal-surface rounded-container mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 p-2 text-sm"
       data-testid="gallery-blocked"
     >
-      <span>You blocked this person</span>
-      <span aria-hidden="true">·</span>
+      <span>You blocked this person.</span>
       <button
         type="button"
         class="btn btn-sm hover:preset-tonal-surface"

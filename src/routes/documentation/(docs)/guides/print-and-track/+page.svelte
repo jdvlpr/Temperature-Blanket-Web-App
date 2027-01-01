@@ -74,7 +74,7 @@ spreadsheet. -->
     <li>
       Choose the last day you've made with ‹ and › (or tap the day to pick it
       from a calendar), and press <span class="font-bold">Save</span>. Below it,
-      it says how much is made, like 62% made · 226 of 365 days.
+      it says how much is made, like 62% made (226 of 365 days).
     </li>
     <li>
       From then on, the button is a <span class="font-bold">Progress</span>

@@ -136,10 +136,10 @@ describe('stashYarnSummary', () => {
   it('names the weight, the colorways and ones no longer listed', () => {
     expect(
       stashYarnSummary({ weightName: 'Worsted', colorways: 6, notListed: 0 }),
-    ).toBe('Worsted · 6 colorways');
+    ).toBe('Worsted, 6 colorways');
     expect(
       stashYarnSummary({ weightName: 'Worsted', colorways: 1, notListed: 1 }),
-    ).toBe('Worsted · 1 colorway · 1 no longer listed');
+    ).toBe('Worsted, 1 colorway, 1 no longer listed');
   });
   it('leaves out an unknown weight', () => {
     expect(stashYarnSummary({ colorways: 2, notListed: 0 })).toBe(

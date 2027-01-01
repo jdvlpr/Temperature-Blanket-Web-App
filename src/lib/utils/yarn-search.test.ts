@@ -128,7 +128,7 @@ describe('buildYarnOptions', () => {
     expect(unavailableColorwaysNote(one)).toBe('3 unlisted colorways');
     expect(colorwaysNoteTopic(one)).toBe('unlisted');
     expect(unavailableColorwaysNote(two)).toBe(
-      '2 colorways with unavailable links · 1 unlisted colorway',
+      '2 colorways with unavailable links, 1 unlisted colorway',
     );
     expect(colorwaysNoteTopic(two)).toBe('link-unavailable');
   });

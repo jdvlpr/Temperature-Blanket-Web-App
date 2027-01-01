@@ -137,7 +137,7 @@ export async function drawSummary(
 
   // Each place and its dates
   for (const location of locations.all) {
-    const line = `${location.label ?? ''} · ${formatDate(location.from)} – ${formatDate(location.to)}`;
+    const line = `${location.label ? `${location.label}: ` : ''}${formatDate(location.from)} – ${formatDate(location.to)}`;
     flow.y += paragraph(
       pdf,
       wrap(pdf, line, width, { size: SIZE.body }),
@@ -148,15 +148,15 @@ export async function drawSummary(
   }
 
   const count = weather.data.length;
-  const facts = [
-    count && `${count} ${pluralize(weather.grouping, count)}`,
-    preferences.value.units === 'imperial'
+  const imperial = preferences.value.units === 'imperial';
+  const facts = count
+    ? `${count} ${pluralize(weather.grouping, count)}, ${imperial ? 'imperial units (°F, inches)' : 'metric units (°C, millimeters)'}`
+    : imperial
       ? 'Imperial units (°F, inches)'
-      : 'Metric units (°C, millimeters)',
-  ].filter(Boolean) as string[];
+      : 'Metric units (°C, millimeters)';
   const temperatureLine = temperatures();
   const factLines = [
-    ...wrap(pdf, facts.join('  ·  '), width, { size: SIZE.small }),
+    ...wrap(pdf, facts, width, { size: SIZE.small }),
     ...(temperatureLine
       ? wrap(pdf, temperatureLine, width, { size: SIZE.small })
       : []),

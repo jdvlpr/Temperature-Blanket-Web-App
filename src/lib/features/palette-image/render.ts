@@ -206,7 +206,7 @@ function getLines({
   if (labels.colorway && color.name) add(color.name, primary, 600);
   // Without a range or name, the first of the rest takes their place
   const lead = () => (lines.length ? secondary : primary);
-  const yarn = [color.brandName, color.yarnName].filter(Boolean).join(' · ');
+  const yarn = [color.brandName, color.yarnName].filter(Boolean).join(' - ');
   if (labels.yarn && yarn) add(yarn, lead(), 400, lines.length > 0);
   if (labels.hex) add(color.hex.toUpperCase(), lead(), 400, lines.length > 0);
   return lines;

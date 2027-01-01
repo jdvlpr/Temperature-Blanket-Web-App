@@ -70,11 +70,11 @@ yarn, or one yarn's screen (`?yarn=<brandId>-<yarnId>`). Signed out, this browse
           const info =
             myStash.yarn(yarn.brandId, yarn.yarnId) ??
             catalogYarnInfo(yarn.brandId, yarn.yarnId);
-          return info ? `${info.brandName} · ${info.yarnName}` : '';
+          return info ? `${info.brandName} - ${info.yarnName}` : '';
         })()
       : '',
   );
-  const title = $derived(name ? `${name} · My Stash` : 'My Stash');
+  const title = $derived(name ? `My Stash: ${name}` : 'My Stash');
 </script>
 
 <svelte:head>

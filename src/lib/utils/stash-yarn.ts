@@ -52,7 +52,7 @@ export function catalogYarnInfo(
   };
 }
 
-/** "Worsted · 6 colorways · 2 no longer listed" */
+/** "Worsted, 6 colorways, 2 no longer listed" */
 export function stashYarnSummary({
   weightName,
   colorways,
@@ -68,7 +68,7 @@ export function stashYarnSummary({
     notListed ? `${notListed.toLocaleString()} no longer listed` : '',
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
 }
 
 /**

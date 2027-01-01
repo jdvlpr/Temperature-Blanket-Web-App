@@ -56,7 +56,7 @@ function yarnFields(color: Color, settings: PdfSettings) {
     hex,
     name,
     yarn:
-      [color.brandName, color.yarnName].filter(Boolean).join(' · ') ||
+      [color.brandName, color.yarnName].filter(Boolean).join(' - ') ||
       undefined,
     hexLabel: settings.hex && name !== hex ? hex.toUpperCase() : undefined,
   };

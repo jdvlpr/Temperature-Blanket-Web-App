@@ -100,8 +100,7 @@ picker). Loads the yarn data when it shows. -->
       {pluralize('yarn', yarnCount)} from {groups.length}
       {pluralize('brand', groups.length)}
       {#if query}
-        <span aria-hidden="true">·</span>
-        <button type="button" class="link" onclick={() => (query = '')}
+        <button type="button" class="link ml-2" onclick={() => (query = '')}
           >Show All Yarns</button
         >
       {/if}

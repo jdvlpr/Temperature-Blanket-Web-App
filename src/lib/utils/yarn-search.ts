@@ -103,7 +103,7 @@ export function buildYarnOptions(
 }
 
 /** For a yarn with some (not all) colorways' links gone or unlisted (no
- * longer on their webpage): "20 colorways with unavailable links · 4 unlisted
+ * longer on their webpage): "20 colorways with unavailable links, 4 unlisted
  * colorways"; otherwise undefined */
 export function unavailableColorwaysNote(option: YarnOption) {
   if (option.unavailable) return undefined;
@@ -121,7 +121,7 @@ export function unavailableColorwaysNote(option: YarnOption) {
         ? `${unlisted} unlisted colorways`
         : '',
   ].filter(Boolean);
-  return notes.length ? notes.join(' · ') : undefined;
+  return notes.length ? notes.join(', ') : undefined;
 }
 
 /** The help topic for a yarn's note: Link Unavailable unless its only note is

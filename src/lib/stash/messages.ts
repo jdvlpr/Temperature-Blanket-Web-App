@@ -61,24 +61,24 @@ export function messageForAmount(label: string, cleared: boolean): string {
   return `${cleared ? 'Cleared' : 'Saved'} amount for ${escapeHtml(label)}`;
 }
 
-/** A person's skein size for a yarn saved: "Skein size set for Brand · Yarn"; "Skein size reset for …" when it goes back to the default */
+/** A person's skein size for a yarn saved: "Skein size set for Brand - Yarn"; "Skein size reset for …" when it goes back to the default */
 export function messageForYarnSkein(yarnName: string, reset: boolean): string {
   return `Skein size ${reset ? 'reset' : 'set'} for ${escapeHtml(yarnName)}`;
 }
 
-/** An amount saved together with the skein size for the yarn: "Saved amount for Rose · Skein size set for Brand · Yarn"; just the yarn's part when there is no amount message */
+/** An amount saved together with the skein size for the yarn: "Saved amount for Rose. Skein size set for Brand - Yarn"; just the yarn's part when there is no amount message */
 export function messageWithYarnSkein(
   first: string | null,
   yarnName: string,
 ): string {
   const yarn = messageForYarnSkein(yarnName, false);
-  return first ? `${first} · ${yarn}` : yarn;
+  return first ? `${first}. ${yarn}` : yarn;
 }
 
 /**
  * Colorways just added, saved with their amount in the dialog that followed,
- * as one: "Added Teal to My Stash · 2 skeins", "Added 3 to My Stash · 2
- * skeins each", then ". Skein size set for Brand · Yarn" when the yarn's size
+ * as one: "Added 2 skeins of Teal to My Stash", "Added 3 to My Stash, 2
+ * skeins each", then ". Skein size set for Brand - Yarn" when the yarn's size
  * was set too. No amount: just the add.
  */
 export function messageForAddedWithAmount({
@@ -97,9 +97,12 @@ export function messageForAddedWithAmount({
 }): string {
   const added =
     count === 1 && label
-      ? `Added ${escapeHtml(label)} to My Stash`
+      ? `Added ${amount ? `${amount} of ` : ''}${escapeHtml(label)} to My Stash`
       : `Added ${count.toLocaleString()} to My Stash`;
-  const each = amount ? ` · ${amount}${count === 1 ? '' : ' each'}` : '';
+  const each =
+    amount && !(count === 1 && label)
+      ? `, ${amount}${count === 1 ? '' : ' each'}`
+      : '';
   const yarn = yarnName ? `. ${messageForYarnSkein(yarnName, false)}` : '';
   return `${added}${each}${yarn}`;
 }
@@ -114,7 +117,7 @@ export function messageForBatchAmount(
 }
 
 /**
- * Add All to My Stash: "Added 8 · 2 aren't catalog yarn". Parts that are zero
+ * Add All to My Stash: "Added 8, but 2 aren't catalog yarn". Parts that are zero
  * are left out. Nothing to say (everything refused for the limit, which has its
  * own message) is null.
  */
@@ -127,15 +130,18 @@ export function messageForAddAll({
     return alreadyThere === 1
       ? 'That colorway is already in My Stash'
       : `All ${alreadyThere.toLocaleString()} colorways are already in My Stash`;
-  const parts = [
-    added ? `Added ${added.toLocaleString()}` : '',
-    alreadyThere ? `${alreadyThere.toLocaleString()} already in My Stash` : '',
+  const rest = [
+    alreadyThere
+      ? `${alreadyThere.toLocaleString()} ${alreadyThere === 1 ? 'was' : 'were'} already in My Stash`
+      : '',
     notCatalog
       ? `${notCatalog.toLocaleString()} ${notCatalog === 1 ? 'isn’t' : 'aren’t'} catalog yarn`
       : '',
-  ].filter(Boolean);
-  if (!parts.length) return null;
-  return (added ? parts : ['Nothing added', ...parts]).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' and ');
+  if (!added) return rest ? `Nothing added: ${rest}` : null;
+  return `Added ${added.toLocaleString()}${rest ? `, but ${rest}` : ''}`;
 }
 
 /** Remove from My Stash for several picks: "Removed 2" */

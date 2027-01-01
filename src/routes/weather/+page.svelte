@@ -644,7 +644,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
             rel="noopener noreferrer"
             class="link">CC BY 2.0</a
           >).
-          <span aria-hidden="true">·</span>
           <a href="/documentation/credits" class="link"
             >Data Sources & Credits</a
           >

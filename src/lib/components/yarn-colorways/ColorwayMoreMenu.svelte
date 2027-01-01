@@ -184,7 +184,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       if (entry)
         openStashAmount(
           entry,
-          [colorway.brandName, colorway.yarnName].filter(Boolean).join(' · '),
+          [colorway.brandName, colorway.yarnName].filter(Boolean).join(' - '),
         );
     } else if (details.value === 'find-similar') onfindsimilar?.();
     else if (details.value === 'start-palette') onstartpalette?.();

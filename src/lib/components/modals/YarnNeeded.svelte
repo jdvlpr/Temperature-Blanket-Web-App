@@ -374,12 +374,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
           >Test swatch: {shown(measure.grams)}
           {weightUnit} for {savedFor}</span
         >
-        <span aria-hidden="true">·</span>
-        <button type="button" class="link" onclick={() => edit(measure.units)}
-          >Edit</button
+        <button
+          type="button"
+          class="link ml-2"
+          onclick={() => edit(measure.units)}>Edit</button
         >
-        <span aria-hidden="true">·</span>
-        <button type="button" class="link" onclick={remove}>Remove</button>
+        <button type="button" class="link ml-2" onclick={remove}>Remove</button>
       </p>
       {#if reweigh}
         <p class="text-surface-700-300 text-sm text-pretty">
@@ -743,7 +743,7 @@ else Done -->
           <span class="text-surface-950-50 font-semibold whitespace-nowrap"
             >{@render key('bg-warning-500/50 dark:bg-warning-500/40')}Still need <ApproxFigure
               figure={need.stillNeedSkeins
-                ? `${need.stillNeed} · ${need.stillNeedSkeins}`
+                ? `${need.stillNeed} (${need.stillNeedSkeins})`
                 : need.stillNeed}
             /></span
           >
@@ -785,7 +785,7 @@ else Done -->
   </span>
   {#if line.brandName && line.yarnName}
     <span class="text-surface-700-300 text-xs text-pretty">
-      {line.brandName} · {line.yarnName}
+      {line.brandName} - {line.yarnName}
     </span>
   {/if}
   <!-- A colorway in several gauge colors: where, since its figure adds them up -->

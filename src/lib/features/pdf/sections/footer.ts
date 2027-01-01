@@ -30,7 +30,7 @@ const SOURCES: Record<WeatherSource, { name: string; url: string }> = {
 
 type Piece = { text: string; url?: string };
 
-/** "Weather from meteostat.net · temperature-blanket.com", links and all */
+/** "Weather from meteostat.net. Made with temperature-blanket.com.", links and all */
 function credits(): Piece[] {
   // Each place may say where its weather came from; if none do, the project's source
   const named = locations.all
@@ -42,8 +42,9 @@ function credits(): Piece[] {
     if (i) pieces.push({ text: ', ' });
     pieces.push({ text: SOURCES[source].name, url: SOURCES[source].url });
   });
-  pieces.push({ text: '  \u00b7  ' });
+  pieces.push({ text: '. Made with ' });
   pieces.push({ text: PUBLIC_BASE_DOMAIN_NAME, url: PUBLIC_BASE_URL });
+  pieces.push({ text: '.' });
   return pieces;
 }
 

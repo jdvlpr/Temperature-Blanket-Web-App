@@ -27,8 +27,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   `onopen` (the Project menu's Open, projects), a project's card links to a
   copy of it, opened by `onopen`, and has no ⋮ menu. With `layout="rows"`
   (the Open dialogs) they're compact rows, as the saved ones beside them: a
-  small picture or color strip, the name, then "By <name> · Published
-  <date>", the whole row one control, with no star or menu.
+  small picture or color strip, the name, then "Published <date> by
+  <name>", the whole row one control, with no star or menu.
 -->
 <script lang="ts">
   import { publishedDay } from '#lib/utils/date-utils.js';
@@ -522,9 +522,9 @@ when known), as gallery cards say it -->
     <span class="line-clamp-2 text-sm font-semibold break-words">{name}</span>
     {#if author || published}
       <span class="text-surface-700-300 line-clamp-1 text-xs"
-        >{[published, author && `By ${author}`]
+        >{[published, author && `${published ? 'by' : 'By'} ${author}`]
           .filter(Boolean)
-          .join(' · ')}</span
+          .join(' ')}</span
       >
     {/if}
   </span>
