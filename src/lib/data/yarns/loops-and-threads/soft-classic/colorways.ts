@@ -195,7 +195,7 @@ const colorways: Colorway[] = [
       name: 'michaels.com',
       href: 'https://www.michaels.com/product/soft-classic-solid-yarn-by-loops-threads-10661814',
       accessed: '2024-01-02',
-      unavailable: '2027-01-02',
+      unlisted: '2027-01-02',
     },
     colors: [
       {

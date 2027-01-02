@@ -48,6 +48,18 @@ export const entries: ChangelogItemGroup[] = [
               {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
+                text: `74 colorways now show Hobbii's shade numbers`,
+                title:
+                  'Added Shade Numbers: <a href="/yarn-colorway-finder?f=hobbii-friends_cotton_8_8&v=7.15.1" class="link">Hobbii - Friends Cotton 8/8</a>',
+              },
+            ],
+            version: '7.15.1',
+          },
+          {
+            notes: [
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
                 text: `24 colorways`,
                 title:
                   'Added New Yarn: <a href="/yarn-colorway-finder?f=holst-lucia&v=7.15.0" class="link">Holst - Lucia</a>',
