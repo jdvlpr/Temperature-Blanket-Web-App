@@ -45,12 +45,6 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
-                IconComponent: MessageCircleWarningIcon,
-                tag: 'feature',
-                text: `<span class="font-bold">Suggest a Correction</span>, in a yarn colorway's More menu, now opens over the page you're on, so you don't lose your place.`,
-                title: 'Suggest a Correction Without Leaving the Page',
-              },
-              {
                 icon: ICONS.checkCircle,
                 tag: 'yarn',
                 text: `34 colorways`,
