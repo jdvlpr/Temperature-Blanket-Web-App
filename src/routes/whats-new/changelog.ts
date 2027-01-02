@@ -50,6 +50,76 @@ export const entries: ChangelogItemGroup[] = [
                 text: `<span class="font-bold">Suggest a Correction</span>, in a yarn colorway's More menu, now opens over the page you're on, so you don't lose your place.`,
                 title: 'Suggest a Correction Without Leaving the Page',
               },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `34 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=hobbii-toucan&v=7.13.0" class="link">Hobbii - Toucan</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `52 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=hobbii-friends_extra_fine_merino&v=7.13.0" class="link">Hobbii - Friends Extra Fine Merino</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `40 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=premier-elle_by_me_charlotte&v=7.13.0" class="link">Premier - ELLE by Me Charlotte</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `20 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=premier-anti_pilling_everyday_super_fine&v=7.13.0" class="link">Premier - Anti-Pilling Everyday Super Fine</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `22 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=lion_brand-cover_story_posh_twist&v=7.13.0" class="link">Lion Brand - Cover Story Posh Twist</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `28 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=quince_and_co-owl&v=7.13.0" class="link">Quince & Co. - Owl</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `76 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=plainjane_yarn-kalors_dk&v=7.13.0" class="link">Plainjane Yarn - Kalors DK</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `83 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=woolcraft-new_fashion_dk&v=7.13.0" class="link">Woolcraft - New Fashion DK</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `2 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=loops_and_threads-impeccable&v=7.13.0" class="link">Loops & Threads - Impeccable</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `12 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=loops_and_threads-heathered_bamboo&v=7.13.0" class="link">Loops & Threads - Heathered Bamboo</a>',
+              },
             ],
             version: '7.13.0',
           },

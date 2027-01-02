@@ -177,10 +177,6 @@ const colorways: Colorway[] = [
         name: 'Putty',
       },
       {
-        hex: '#c41a2e',
-        name: 'Rouge',
-      },
-      {
         hex: '#725269',
         name: 'Plum',
       },
@@ -227,10 +223,6 @@ const colorways: Colorway[] = [
       {
         hex: '#85637f',
         name: 'Violet',
-      },
-      {
-        hex: '#c73c34',
-        name: 'Fire Red',
       },
       {
         hex: '#60539b',
@@ -316,6 +308,41 @@ const colorways: Colorway[] = [
       {
         hex: '#b2b6b7',
         name: 'White Smoke',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'michaels.com',
+      href: 'https://www.michaels.com/product/impeccable-solid-yarn-by-loops-threads-10697189',
+      accessed: '2027-01-02',
+    },
+    colors: [
+      {
+        hex: '#4f3828',
+        name: 'Walnut',
+      },
+      {
+        hex: '#c60d50',
+        name: 'Fuchsia Blooms',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'michaels.com',
+      href: 'https://www.michaels.com/product/impeccable-solid-yarn-by-loops-threads-10108919',
+      accessed: '2024-02-22',
+      unlisted: '2027-01-02',
+    },
+    colors: [
+      {
+        hex: '#c41a2e',
+        name: 'Rouge',
+      },
+      {
+        hex: '#c73c34',
+        name: 'Fire Red',
       },
     ],
   },

@@ -110,6 +110,8 @@ const colorways: Colorway[] = [
         variant_href:
           'https://www.spotlightstores.com/en-nz/p/4-seasons-8-ply-flinders-cotton-50g-yarn/BP80367040-blue',
         name: 'Blue',
+        multipleVersions: true,
+        added: '2026-12-24',
       },
     ],
   },
@@ -124,6 +126,7 @@ const colorways: Colorway[] = [
       {
         hex: '#506395',
         name: 'Blue',
+        multipleVersions: true,
       },
     ],
   },

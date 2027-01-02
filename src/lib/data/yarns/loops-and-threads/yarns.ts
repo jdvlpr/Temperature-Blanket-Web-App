@@ -2,6 +2,7 @@ import type { Brand } from '#lib/types/yarn-types.js';
 import { yarn as classicCotton } from './classic-cotton/yarn';
 import { yarn as colorCraft } from './color-craft/yarn';
 import { yarn as demiPurl } from './demi-purl/yarn';
+import { yarn as heatheredBamboo } from './heathered-bamboo/yarn';
 import { yarn as impeccable } from './impeccable/yarn';
 import { yarn as silkySoft } from './silky-soft/yarn';
 import { yarn as softAndShinySolid } from './soft-and-shiny/yarn';
@@ -18,6 +19,7 @@ export const brand: Brand = {
     classicCotton,
     colorCraft,
     demiPurl,
+    heatheredBamboo,
     impeccable,
     luxeMerino,
     silkySoft,

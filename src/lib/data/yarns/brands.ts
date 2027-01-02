@@ -54,9 +54,11 @@ import { brand as nako } from './nako/yarns';
 import { brand as paintboxYarns } from './paintbox-yarns/yarns';
 import { brand as patons } from './patons/yarns';
 import { brand as pingouin } from './pingouin/yarns';
+import { brand as plainjaneYarn } from './plainjane-yarn/yarns';
 import { brand as plymouthYarn } from './plymouth-yarn/yarns';
 import { brand as premier } from './premier/yarns';
 import { brand as purlSoho } from './purl-soho/yarns';
+import { brand as quinceAndCo } from './quince-and-co/yarns';
 import { brand as rauma } from './rauma/yarns';
 import { brand as redHeart } from './red-heart/yarns';
 import { brand as rosarios4 } from './rosarios-4/yarns';
@@ -82,6 +84,7 @@ import { brand as westYorkshireSpinners } from './west-yorkshire-spinners/yarns'
 import { brand as wendy } from './wendy/yarns';
 import { brand as willowYarns } from './willow-yarns/yarns';
 import { brand as wollButt } from './woll-butt/yarns';
+import { brand as woolcraft } from './woolcraft/yarns';
 import { brand as yarnAndColors } from './yarn-and-colors/yarns';
 import { brand as yarnalia } from './yarnalia/yarns';
 import { brand as yarnart } from './yarnart/yarns';
@@ -143,10 +146,12 @@ export const brands: Brand[] = [
   paintboxYarns,
   patons,
   pingouin,
+  plainjaneYarn,
   plymouthYarn,
   rauma,
   premier,
   purlSoho,
+  quinceAndCo,
   redHeart,
   rosarios4,
   rowan,
@@ -171,6 +176,7 @@ export const brands: Brand[] = [
   wendy,
   willowYarns,
   wollButt,
+  woolcraft,
   yarnAndColors,
   yarnalia,
   yarnart,

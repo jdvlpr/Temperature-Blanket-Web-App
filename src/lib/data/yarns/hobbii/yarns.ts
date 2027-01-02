@@ -10,6 +10,7 @@ import { yarn as embroideryYarn } from './embroidery-yarn/yarn';
 import { yarn as friendsCottonEightFour } from './friends-cotton-8-4/yarn';
 import { yarn as friendsCottonEightEight } from './friends-cotton-8-8/yarn';
 import { yarn as friendsCottonSilk } from './friends-cotton-silk/yarn';
+import { yarn as friendsExtraFineMerino } from './friends-extra-fine-merino/yarn';
 import { yarn as friendsWheel } from './friends-wheel/yarn';
 import { yarn as friendsWool } from './friends-wool/yarn';
 import { yarn as happyPlaceSolid } from './happy-place-solid/yarn';
@@ -19,6 +20,7 @@ import { yarn as kindFeather } from './kind-feather/yarn';
 import { yarn as rainbowCottonEightFour } from './rainbow-cotton-8-4/yarn';
 import { yarn as rainbowCottonEightEight } from './rainbow-cotton-8-8/yarn';
 import { yarn as rainbowDeluxeEightFour } from './rainbow-deluxe-8-4/yarn';
+import { yarn as toucan } from './toucan/yarn';
 import { yarn as tweedDreams } from './tweed-dreams/yarn';
 import { yarn as twisterSolid } from './twister-solid/yarn';
 import { yarn as udon } from './udon/yarn';
@@ -40,6 +42,7 @@ export const brand: Brand = {
     friendsCottonEightFour,
     friendsCottonEightEight,
     friendsCottonSilk,
+    friendsExtraFineMerino,
     friendsWheel,
     friendsWool,
     happyPlaceSolid,
@@ -49,6 +52,7 @@ export const brand: Brand = {
     rainbowCottonEightFour,
     rainbowCottonEightEight,
     rainbowDeluxeEightFour,
+    toucan,
     tweedDreams,
     twisterSolid,
     udon,

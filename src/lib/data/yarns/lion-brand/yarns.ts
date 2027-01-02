@@ -5,6 +5,7 @@ import { yarn as basicStitchAntiPilling } from './basic-stitch-anti-pilling/yarn
 import { yarn as coboo } from './coboo/yarn';
 import { yarn as colorTheory } from './color-theory/yarn';
 import { yarn as cottino } from './cottino/yarn';
+import { yarn as coverStoryPoshTwist } from './cover-story-posh-twist/yarn';
 import { yarn as feelsLikeButta } from './feels-like-butta/yarn';
 import { yarn as heartland } from './heartland/yarn';
 import { yarn as hometown } from './hometown/yarn';
@@ -31,6 +32,7 @@ export const brand: Brand = {
     coboo,
     colorTheory,
     cottino,
+    coverStoryPoshTwist,
     feelsLikeButta,
     heartland,
     hometown,
