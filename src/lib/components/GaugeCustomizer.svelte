@@ -741,7 +741,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName,
     yarnName,
     variant_href,
-    affiliate_variant_href,
   }: {
     index: number;
     hex?: string;
@@ -751,7 +750,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName?: string;
     yarnName?: string;
     variant_href?: string;
-    affiliate_variant_href?: string | null;
   }) {
     gauge.schemeId = 'Custom';
 
@@ -766,7 +764,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
           brandName,
           yarnName,
           variant_href,
-          affiliate_variant_href,
         });
       } else {
         _colors.push(color);

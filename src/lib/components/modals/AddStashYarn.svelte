@@ -32,7 +32,7 @@ Back (the header's) returns to the search and drops the picks. -->
   } from '#lib/constants/class-constants.js';
   import {
     ensureYarnData,
-    getColorwaysWithAffiliateLinks,
+    getColorwaysWithLinks,
   } from '#lib/data/yarns/colorways.svelte.js';
   import { selectSummary } from '#lib/stash/messages.js';
   import { StashPicks } from '#lib/stash/stash-picks.svelte.js';
@@ -134,7 +134,7 @@ Back (the header's) returns to the search and drops the picks. -->
       loading = false;
       return;
     }
-    colorways = getColorwaysWithAffiliateLinks().filter(
+    colorways = getColorwaysWithLinks().filter(
       (colorway) =>
         colorway.brandId === chosen.brandId &&
         colorway.yarnId === chosen.yarnId,

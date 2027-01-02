@@ -113,7 +113,7 @@ export const linkSite = (href: string): string | undefined => {
 };
 
 /** Where a colorway can be viewed, and the site that is, or null when its
- * page is gone or it has no link of its own. Affiliate links aren't used. */
+ * page is gone or it has no link of its own. */
 export const colorwayLink = (
   colorway: Color,
 ): { href: string; site?: string } | null => {

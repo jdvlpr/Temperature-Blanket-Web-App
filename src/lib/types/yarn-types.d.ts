@@ -105,36 +105,6 @@ export interface Colorway {
   colors: Color[];
 }
 
-export interface AffiliateYarn {
-  affiliate_variant_base_href: string; // affiliate_base_href (base for each colorway)
-  brand_id: string; // brand_id
-  yarn_id: string; // yarn_id
-  colors?: AffiliateColor[]; // optional colors, in case each colorway has a unique variant suffix
-}
-
-export interface AffiliateColor {
-  name: string; // name
-  affiliate_variant_href?: string; // optional variant suffix for the affiliate_base_href
-}
-
-export interface AffiliateYarnCompressed {
-  a: {
-    us?: string; // affiliate_variant_base_href (US)
-    other?: string; // affiliate_variant_base_href (other countries)
-  };
-  b: string; // brand_id
-  y: string; // yarn_id
-  c?: AffiliateColorCompressed[]; // optional colors, in case each colorway has a unique variant suffix
-}
-
-export interface AffiliateColorCompressed {
-  n: string; // name
-  v?: {
-    us?: string;
-    other?: string;
-  }; // optional variant suffix for the affiliate_base_href
-}
-
 export interface Color {
   name?: string;
   /** HTML hex code */
@@ -147,7 +117,6 @@ export interface Color {
   dateAccessed?: string;
   href?: string;
   variant_href?: string;
-  affiliate_variant_href?: string | null;
   unavailable?: boolean;
   unavailableDate?: TISO8601DateString;
   /** Unlisted: no longer on its webpage, though the page works */

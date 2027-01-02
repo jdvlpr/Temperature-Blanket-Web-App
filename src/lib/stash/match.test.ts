@@ -69,7 +69,7 @@ describe('stashPoolAvailability', () => {
 
 describe('stashPool', () => {
   it('keeps the owned colorways of the list given, once each, in its order', () => {
-    const withLink = { ...BLUE, affiliateHref: 'https://example.com' } as Color;
+    const withLink = { ...BLUE, variant_href: 'https://example.com' } as Color;
     const pool = stashPool(
       [
         {

@@ -15,7 +15,7 @@
 
 import {
   ensureYarnData,
-  getColorwaysWithAffiliateLinks,
+  getColorwaysWithLinks,
 } from '#lib/data/yarns/colorways.svelte.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
@@ -36,7 +36,7 @@ export async function findCatalogColorway({
   name?: string;
 }): Promise<Color | null> {
   await ensureYarnData();
-  const matches = getColorwaysWithAffiliateLinks().filter(
+  const matches = getColorwaysWithLinks().filter(
     (c) =>
       c.brandId === brandId &&
       c.yarnId === yarnId &&

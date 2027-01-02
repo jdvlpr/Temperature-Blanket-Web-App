@@ -15,7 +15,7 @@
 
 import {
   getBrands,
-  getColorwaysWithAffiliateLinks,
+  getColorwaysWithLinks,
 } from '#lib/data/yarns/colorways.svelte.js';
 import {
   currentYarnId,
@@ -40,7 +40,7 @@ export const getColorPropertiesFromYarnStringAndHex = ({
 }): Color | null => {
   const { brandId, yarnId } = stringToBrandAndYarnDetails(yarnString);
 
-  const matchingColor = getColorwaysWithAffiliateLinks().find(
+  const matchingColor = getColorwaysWithLinks().find(
     (color) =>
       color.brandId === brandId && color.yarnId === yarnId && color.hex === hex,
   );
@@ -121,7 +121,7 @@ export const getColorways = ({
   selectedYarnId?: string;
   selectedYarnWeightId?: string;
 }): Color[] => {
-  return getColorwaysWithAffiliateLinks()
+  return getColorwaysWithLinks()
     .filter((colorway) => {
       if (!selectedBrandId) return true;
       return colorway.brandId === selectedBrandId;

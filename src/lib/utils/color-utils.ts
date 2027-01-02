@@ -1098,7 +1098,6 @@ export function sameColorList(a: Color[], b: Color[]) {
     'brandId',
     'yarnId',
     'variant_href',
-    'affiliate_variant_href',
     'locked',
   ] as const;
   return (

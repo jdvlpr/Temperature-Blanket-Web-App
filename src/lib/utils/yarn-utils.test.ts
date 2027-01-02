@@ -53,7 +53,7 @@ vi.mock('#lib/data/yarns/colorways.svelte.js', () => ({
       ],
     },
   ],
-  getColorwaysWithAffiliateLinks: () => [
+  getColorwaysWithLinks: () => [
     {
       brandId: 'brand1',
       yarnId: 'yarn1',

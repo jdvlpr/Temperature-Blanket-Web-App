@@ -220,7 +220,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
       brandName,
       yarnName,
       variant_href,
-      affiliate_variant_href,
     } = colorway;
     const id = selectionId(colorway);
 
@@ -235,7 +234,6 @@ If not, see <https://www.gnu.org/licenses/>. -->
         brandName,
         yarnName,
         variant_href,
-        affiliate_variant_href,
       };
       selectedColors = limit ? [color] : [...selectedColors, color];
     }

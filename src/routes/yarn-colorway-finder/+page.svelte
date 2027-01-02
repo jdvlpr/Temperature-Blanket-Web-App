@@ -93,7 +93,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   import {
     ensureYarnData,
     getBrands,
-    getColorwaysWithAffiliateLinks,
+    getColorwaysWithLinks,
   } from '#lib/data/yarns/colorways.svelte.js';
   import { safeSlide } from '#lib/features/transitions/safeSlide.js';
   import type { Color, YarnWeight } from '#lib/types/yarn-types.js';
@@ -446,7 +446,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       hideUnavailable,
     } = yarnColorwayFinderState;
     const find = yarnColorwayFinderState.search.toLowerCase();
-    return getColorwaysWithAffiliateLinks().filter(
+    return getColorwaysWithLinks().filter(
       (colorway) =>
         (!selectedBrandId || colorway.brandId === selectedBrandId) &&
         (!selectedYarnId || colorway.yarnId === selectedYarnId) &&

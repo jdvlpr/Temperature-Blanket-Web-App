@@ -18,7 +18,7 @@ import {
   ensureYarnData,
   getAllColorways,
   getBrands,
-  getColorwaysWithAffiliateLinks,
+  getColorwaysWithLinks,
   isYarnDataLoaded,
 } from './colorways.svelte';
 import { getColorName } from '#lib/utils/color-utils.js';
@@ -28,7 +28,7 @@ import {
   stringToBrandAndYarnDetails,
 } from '#lib/utils/yarn-utils.js';
 
-// Regression coverage for the B1 lazy-load split: `getBrands`/`getColorwaysWithAffiliateLinks`/
+// Regression coverage for the B1 lazy-load split: `getBrands`/`getColorwaysWithLinks`/
 // `getAllColorways` must start empty (nothing has warmed the module-level cache yet) and only
 // resolve to the real dataset once `ensureYarnData()` has been awaited -- and downstream
 // consumers (`yarn-utils.ts`) must resolve the same values against that warmed cache as they
@@ -41,7 +41,7 @@ import {
 describe('colorways.svelte', () => {
   it('getters are empty before ensureYarnData() resolves', () => {
     expect(getBrands()).toEqual([]);
-    expect(getColorwaysWithAffiliateLinks()).toEqual([]);
+    expect(getColorwaysWithLinks()).toEqual([]);
     expect(getAllColorways()).toEqual([]);
     expect(isYarnDataLoaded()).toBe(false);
   });
@@ -57,15 +57,15 @@ describe('colorways.svelte', () => {
     await ensureYarnData();
 
     const brands = getBrands();
-    const withAffiliateLinks = getColorwaysWithAffiliateLinks();
+    const withLinks = getColorwaysWithLinks();
     const all = getAllColorways();
 
     expect(brands.length).toBeGreaterThan(0);
-    expect(withAffiliateLinks.length).toBeGreaterThan(0);
+    expect(withLinks.length).toBeGreaterThan(0);
     expect(all.length).toBeGreaterThan(0);
     // Both derived lists flatMap the same brand -> yarn -> colorway -> color
     // tree, just with different fields attached, so they must stay the same length.
-    expect(all.length).toBe(withAffiliateLinks.length);
+    expect(all.length).toBe(withLinks.length);
     expect(isYarnDataLoaded()).toBe(true);
   });
 
