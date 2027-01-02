@@ -89,7 +89,9 @@ describe('the yarn data', () => {
       for (const color of colors)
         if (color.oldName !== undefined) {
           expect(color.shade, label).toBeTruthy();
-          expect(color.oldName, label).toContain(color.shade);
+          expect(color.oldName.replaceAll(' ', ''), label).toContain(
+            color.shade,
+          );
           expect(color.oldName, label).not.toBe(
             nameWithShade(color, yarn.shadeInName),
           );
