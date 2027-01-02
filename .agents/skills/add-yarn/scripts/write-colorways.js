@@ -6,8 +6,8 @@
 //   node .agents/skills/add-yarn/scripts/write-colorways.js <brand> <yarn> <colors.json> <sourceHref>
 //
 //   brand, yarn: the folder names under src/lib/data/yarns (e.g. premier cotton-fair-worsted)
-//   colors.json: [{ "name": "White", "hex": "#eeeef0", "variant_href": "https://..." }, ...]
-//                (variant_href is optional)
+//   colors.json: [{ "name": "White", "shade": "01", "hex": "#eeeef0", "variant_href": "https://..." }, ...]
+//                (shade and variant_href are optional)
 //   sourceHref:  the page the colorways came from
 
 import { execFileSync } from 'child_process';
@@ -54,7 +54,7 @@ const colorEntries = colors
         hex: ${q(c.hex.toLowerCase())},${
           c.variant_href ? `\n        variant_href: ${q(c.variant_href)},` : ''
         }
-        name: ${q(c.name)},
+        name: ${q(c.name)},${c.shade ? `\n        shade: ${q(c.shade)},` : ''}
       },`,
   )
   .join('\n');

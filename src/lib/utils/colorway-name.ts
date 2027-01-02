@@ -48,6 +48,13 @@ export function nameWithShade(
   );
 }
 
+/** A colorway's name as it was with the number in it: in its yarn's style, or
+ * its own `oldName` when it was written another way */
+export const oldColorwayName = (
+  color: Pick<Color, 'name' | 'shade' | 'oldName'>,
+  style: ShadeStyle | undefined,
+): string => color.oldName ?? nameWithShade(color, style);
+
 /** Whether a colorway has the words typed in its name or number ("violet", "25", "violet 25", "25 violet") */
 export function colorwayMatches(color: Named, text: string): boolean {
   const find = text.trim().toLowerCase();

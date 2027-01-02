@@ -118,8 +118,9 @@ export interface Color {
   /** The maker's (or shop's) number for the color, as text ("09", "2178-01").
    * Shown after the name ("Violet 25", see `colorway-name.ts`). */
   shade?: string;
-  /** Filled in from the yarn's `shadeInName`, never in the yarn data: the name
-   * as it was with the number in it ("White 1001") */
+  /** The name as it was with the number in it ("White 1001"). Filled in from
+   * the yarn's `shadeInName`; in the yarn data only for a name that was
+   * written another way than its yarn's others. */
   oldName?: string;
   /** HTML hex code */
   hex?: string;

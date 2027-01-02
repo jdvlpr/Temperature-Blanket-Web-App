@@ -5,8 +5,9 @@
 // Usage:
 //   swift sample-swatches.swift <manifest.json> <outDir> [--box x,y,w,h] [--source <url>] [--title <text>] [--yarn-dir <dir>] [--info <json>]
 //
-// manifest.json: [{ "name": "White", "image": "img/01.jpg", "variant_href": "...", "hex": "#eeeef0" }, ...]
+// manifest.json: [{ "name": "White", "shade": "01", "image": "img/01.jpg", "variant_href": "...", "hex": "#eeeef0" }, ...]
 //   - image: path relative to the manifest (the photo to sample)
+//   - shade: optional shade number, as text; shown on the sheet and passed through to colors.json
 //   - variant_href: optional, passed through to colors.json
 //   - hex: optional "current" value, shown next to the sampled one for comparison
 //
@@ -30,7 +31,7 @@
 // brightest 5%, which are specular highlights). Light shades still reflect the lighting
 // in the photo, so treat near-white results as approximate.
 //
-// Outputs: <outDir>/colors.json (name, hex, variant_href) and <outDir>/contact-sheet.html
+// Outputs: <outDir>/colors.json (name, shade, hex, variant_href) and <outDir>/contact-sheet.html
 
 import CoreGraphics
 import Foundation
@@ -111,6 +112,7 @@ func yarnDetails(_ dir: String) -> [(String, String)] {
 
 struct Entry {
   let name: String
+  let shade: String?
   let image: URL
   let variantHref: String?
   let currentHex: String?
@@ -121,6 +123,7 @@ let baseDir = manifestURL.deletingLastPathComponent()
 let entries: [Entry] = manifest.map {
   Entry(
     name: $0["name"] as! String,
+    shade: $0["shade"] as? String,
     image: URL(fileURLWithPath: $0["image"] as! String, relativeTo: baseDir).standardizedFileURL,
     variantHref: $0["variant_href"] as? String,
     currentHex: $0["hex"] as? String)
@@ -193,6 +196,7 @@ for (i, e) in entries.enumerated() {
     continue
   }
   var r = ["name": e.name, "hex": hex]
+  if let s = e.shade { r["shade"] = s }
   if let v = e.variantHref { r["variant_href"] = v }
   results.append(r)
 
@@ -212,7 +216,7 @@ for (i, e) in entries.enumerated() {
         </div>
       </div>
       <figcaption>
-        <strong>\(i + 1). \(esc(e.name))</strong>
+        <strong>\(i + 1). \(esc(e.name))\(e.shade.map { " <small>" + esc($0) + "</small>" } ?? "")</strong>
         <div class="big" style="background:\(hex);color:\(isDark(hex) ? "#fff" : "#000")">\(hex)</div>
         \(current)
       </figcaption>
@@ -313,7 +317,7 @@ if let dir = yarnDir {
     flags.append("The brand's page lists \(site) colorways, this sheet has \(results.count).")
   }
   let names = results.map { ($0["name"] ?? "").replacingOccurrences(of: "^[0-9-]+\\s+", with: "", options: .regularExpression).lowercased() }
-  let nums = results.map { ($0["name"] ?? "").split(separator: " ").first.map(String.init) ?? "" }
+  let nums = results.map { $0["shade"] ?? ($0["name"] ?? "").split(separator: " ").first.map(String.init) ?? "" }
   var seen: [String: [String]] = [:]
   for (i, n) in names.enumerated() { seen[n, default: []].append(nums[i]) }
   for (n, ids) in seen.sorted(by: { $0.key < $1.key }) where ids.count > 1 {

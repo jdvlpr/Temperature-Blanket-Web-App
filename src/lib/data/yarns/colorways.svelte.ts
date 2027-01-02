@@ -14,7 +14,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 import type { Brand, Color, Yarn } from '#lib/types/yarn-types.js';
-import { nameWithShade } from '#lib/utils/colorway-name.js';
+import { oldColorwayName } from '#lib/utils/colorway-name.js';
 import chroma from 'chroma-js';
 
 // The yarn brand dataset (~1.2MB) is heavy, so it's kept out of every
@@ -60,8 +60,8 @@ export function isYarnDataLoaded(): boolean {
 
 /** A colorway's name from when its number was part of it, if it ever was */
 const oldNameOf = (color: Color, yarn: Yarn): string | undefined =>
-  color.shade && yarn.shadeInName
-    ? nameWithShade(color, yarn.shadeInName)
+  color.oldName || (color.shade && yarn.shadeInName)
+    ? oldColorwayName(color, yarn.shadeInName)
     : undefined;
 
 /** Every colorway with its link (`variant_href`: its own page, or its source's) */

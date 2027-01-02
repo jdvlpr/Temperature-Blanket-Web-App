@@ -43,7 +43,7 @@ Goal: for every colorway, a **name**, a **hex** color, and ideally a **`variant_
 
 **A. Shopify store (most yarn brands).** Look for `cdn.shopify.com` or `/products/` in the URL or page. Fetch `<store>/products/<handle>.js` (strip any `/collections/...` and query string). It returns JSON: `variants[]` with `id`, `title`, and `featured_image.src`. Then:
 
-- name = variant `title`. If it starts with a catalog/shade number (`2178-01 White`, `001 Silver Grey`), **ask the user whether to keep the numbers** (`2178-01 White`) **or strip them** (`White`) before writing names, and apply the answer to every colorway. Don't decide this yourself. See "Shade numbers in names" below.
+- name = variant `title`, without its catalog/shade number (`2178-01 White`, `001 Silver Grey`), which goes in `shade`. See "Shade numbers" below.
 - `variant_href` = `<product page URL>?variant=<id>`
 - photo = `featured_image.src`; append `?width=400` to download a small version
 - Check `variants.length` against the count the page claims ("30 shades"). If they differ (discontinued, bundle or sizes as options, a variant with no image), work out why before continuing.
@@ -51,7 +51,18 @@ Goal: for every colorway, a **name**, a **hex** color, and ideally a **`variant_
 
 **B. Not Shopify.** Try, in order: JSON-LD (`<script type="application/ld+json">`), other embedded JSON (`__NEXT_DATA__`, `window.__INITIAL_STATE__`, a "variants" or "swatches" array), a swatch grid in the HTML (`<img alt="...">`, `data-color`, `title=` attributes), then a color-chart page or PDF. WebFetch/curl with a normal browser User-Agent; if the page needs JavaScript to render, use the Chrome tools to read it. If nothing gives per-color names and images, **stop and ask the user** instead of guessing.
 
-**Shade numbers in names.** Many brands (e.g. Holst: `001 Silver Grey`) put a catalog number in front of the colorway name, on any kind of site, not just Shopify. Whenever names from the source appear to carry one (a leading number or code on most or all of them, or the same pattern in the page, feed, image alt text or filenames), ask the user whether to keep it in the name. Existing precedent: Holst Supersoft (`001 Silver Grey`) and Premier Cotton Fair Worsted (`2178-01 White`) both keep the numbers. If the user wants them kept, also put the number into the `name` in `manifest.json` so the contact sheet and `colors.json` carry it into `write-colorways.js`. If the numbers are only a handful of stray cases or clearly not shade numbers (e.g. a size like `100g`), use your judgment and mention it.
+**Shade numbers.** Many brands give each colorway a number (Holst: `001 Silver Grey`), in the title, the page, the feed, the image alt text or the filename. Always look for one, and store it apart from the name, without asking: `name: 'Silver Grey', shade: '001'`. The app shows it after the name ("Silver Grey 001").
+
+- `shade` is text, exactly as the shop writes it: keep leading zeros (`09`) and two-part numbers (`2178-01`).
+- If the only number is a shop's stock code (`fnt2-82313`), use its digits only (`82313`).
+- Use one kind of number for the whole yarn. Leave `shade` out for a colorway that has none; never make one up.
+- When the number is all a color is called (`90001`), it stays as the `name`, with no `shade`.
+- Two colorways with the same name and different numbers are different shades, not Multiple Versions.
+- If a photo and its title give different numbers, or a number looks wrong, ask the user.
+- Never set `shadeInName` or `oldName` on a new yarn: they're for yarns whose names once had the numbers in them.
+- If the numbers are clearly not shades (a size like `100g`), use your judgment and mention it.
+
+Put it into `manifest.json` as `"shade"` so the contact sheet and `colors.json` carry it into `write-colorways.js`.
 
 **C. Where hex codes come from.** Order of trust:
 
@@ -66,7 +77,7 @@ The helper is macOS-only (CoreGraphics), no dependencies:
 
 ```bash
 # 1. Download the photos (parallel is fine) into <workdir>/img/, where <workdir> is .dev/yarn-work/<brand>-<yarn>/ (create it; it's gitignored)
-# 2. Write manifest.json next to it: [{ "name": "White", "image": "img/01.jpg", "variant_href": "..." }, ...]
+# 2. Write manifest.json next to it: [{ "name": "White", "shade": "01", "image": "img/01.jpg", "variant_href": "..." }, ...]
 # 3. Sample + build the contact sheet
 swift .agents/skills/add-yarn/scripts/sample-swatches.swift <workdir>/manifest.json <workdir>/sheet [--box x,y,w,h] --title "<Brand Yarn>" --source "<sourceHref>" --yarn-dir src/lib/data/yarns/<brand>/<yarn-folder>
 open <workdir>/sheet/contact-sheet.html
@@ -96,7 +107,7 @@ Known limits to mention to the user when you report: hex values from photos are 
 node .agents/skills/add-yarn/scripts/write-colorways.js <brand> <yarn-folder> <workdir>/sheet/colors.json "<sourceHref>"
 ```
 
-This replaces the placeholders in `colorways.ts` (with `source` and today's `accessed` date, `variant_href` where you have it), sets the real count in the changelog note, and runs Prettier. Colorway objects look like `{ hex, variant_href?, name }`; see `src/lib/data/yarns/premier/cotton-fair-worsted/colorways.ts` for a real example.
+This replaces the placeholders in `colorways.ts` (with `source` and today's `accessed` date, `variant_href` where you have it), sets the real count in the changelog note, and runs Prettier. Colorway objects look like `{ hex, variant_href?, name, shade? }`; see `src/lib/data/yarns/premier/cotton-fair-worsted/colorways.ts` for a real example.
 
 If the brand has multiple distinct product pages for one yarn (e.g. different sizes or color sets), use a separate `{ source, colors }` group for each page. Keep the group order the site uses.
 
@@ -105,7 +116,7 @@ If the brand has multiple distinct product pages for one yarn (e.g. different si
 - Confirm the changelog item reads right (version, link, `N colorways`) and that the version in `package.json` matches.
 - Run the formatter/type check the project normally uses and the relevant tests, and report anything that fails, including failures that were already there.
 - If you can, look at the yarn in the app (`/yarn-colorway-finder`) to confirm it appears.
-- Tell the user: which source you used for names and for hex codes (published values or sampled from photos), the sampling box, anything you adjusted by hand, and any colorways you are unsure of.
+- Tell the user: which source you used for names, for shade numbers (or that it has none) and for hex codes (published values or sampled from photos), the sampling box, anything you adjusted by hand, and any colorways you are unsure of.
 
 ## Troubleshooting
 

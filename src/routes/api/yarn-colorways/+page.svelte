@@ -305,6 +305,22 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {:else if selectedVersion.value === 'v3'}
               <p class="font-bold">Updates</p>
               <p>
+                {new Date('2027-01-02').toLocaleDateString(undefined, {
+                  timeZone: 'UTC',
+                })} - added parameter:
+              </p>
+              <ul class="list-disc pl-8 text-sm">
+                <li>
+                  The <a href="#colorways" class="link">Colorways</a> and
+                  <a href="#find-yarn-by-color" class="link"
+                    >Find Yarn by Color</a
+                  >
+                  endpoints also return <span class="code px-2">shade</span>,
+                  the colorway's shade number, when it's known. Names are
+                  unchanged.
+                </li>
+              </ul>
+              <p>
                 {new Date('2027-01-01').toLocaleDateString(undefined, {
                   timeZone: 'UTC',
                 })} - added parameters:
@@ -773,6 +789,16 @@ GET https://yarn-colorways.p.rapidapi.com/v3/match/665e3f?name=blue`}
                         >This property is only returned with unlisted. The
                         YYYY-MM-DD date when the colorway was found missing from
                         its webpage.</td
+                      >
+                      <td>String</td>
+                    </tr>
+                    <tr>
+                      <td>shade</td>
+                      <td
+                        >This property is only returned if it's known. The shade
+                        number the maker or shop gives the colorway, as text
+                        ("09", "2178-01"). Some names have the number in them
+                        too.</td
                       >
                       <td>String</td>
                     </tr>

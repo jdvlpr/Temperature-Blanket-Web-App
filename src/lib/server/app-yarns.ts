@@ -20,19 +20,19 @@
 //     site, href, accessed, gone?, unlisted?, multipleVersions?, added?, colors: [[name, hex, href?], …] }] }] }] }
 // "v1" in the route is this shape: a new shape gets a new route, so old apps
 // keep working. Apps through 1.0.6 read it, and know nothing of shade numbers,
-// so its names are as they were with the numbers in them (`nameWithShade`).
+// so its names are as they were with the numbers in them (`oldColorwayName`).
 //
 // v2 (GET /api/app/yarns-v2) gives each color as an object, with its shade
 // number and its own flags on it:
 //   yarns: [{ …, shadeInName?, sources: [{ site, href, accessed, gone?, unlisted?,
-//     colors: [{ name, hex, shade?, href?, multipleVersions?, added? }, …] }] }]
+//     colors: [{ name, hex, shade?, oldName?, href?, multipleVersions?, added? }, …] }] }]
 // (`shadeInName` is where the number was in the yarn's old names, for finding
 // a My Stash entry saved with one.) (An added optional key, like unlisted, is still v1: older apps
 // skip keys they don't know.)
 
 import chroma from 'chroma-js';
 import type { Brand, Color } from '#lib/types/yarn-types.js';
-import { nameWithShade } from '#lib/utils/colorway-name.js';
+import { oldColorwayName } from '#lib/utils/colorway-name.js';
 
 /** The header the app sends its key in (APP_YARNS_KEY, a Worker secret). */
 export const APP_KEY_HEADER = 'x-app-key';
@@ -108,7 +108,7 @@ export function buildAppYarnCatalog(
           ...versionKeys(colorway.colors),
           colors: colorway.colors.map((color) => {
             const hex = appHex(color);
-            const entry = [nameWithShade(color, yarn.shadeInName), hex];
+            const entry = [oldColorwayName(color, yarn.shadeInName), hex];
             if (color.variant_href) entry.push(color.variant_href);
             return entry;
           }),
@@ -122,6 +122,8 @@ export interface AppYarnColor {
   name: string;
   hex: string;
   shade?: string;
+  /** Its name with the number in it, when not in its yarn's `shadeInName` style */
+  oldName?: string;
   href?: string;
   multipleVersions?: true;
   /** YYYY-MM-DD: when it was added, apart from the others */
@@ -151,6 +153,7 @@ export function buildAppYarnCatalogV2(brands: Brand[], version: string) {
             name: color.name ?? '',
             hex: appHex(color),
             ...(color.shade && { shade: color.shade }),
+            ...(color.oldName && { oldName: color.oldName }),
             ...(color.variant_href && { href: color.variant_href }),
             ...(color.multipleVersions && { multipleVersions: true }),
             ...(color.added && { added: color.added }),

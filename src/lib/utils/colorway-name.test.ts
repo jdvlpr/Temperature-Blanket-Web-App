@@ -19,6 +19,7 @@ import {
   colorwayMatches,
   colorwayTitle,
   nameWithShade,
+  oldColorwayName,
 } from './colorway-name.js';
 
 const violet = { name: 'Violet', shade: '25' };
@@ -42,6 +43,16 @@ describe('nameWithShade', () => {
     expect(nameWithShade(white, 'name (number)')).toBe('White (01)');
     expect(nameWithShade(white, undefined)).toBe('White');
     expect(nameWithShade({ name: 'White' }, 'name number')).toBe('White');
+  });
+});
+
+describe('oldColorwayName', () => {
+  it("is in the yarn's style, unless the color has its own", () => {
+    const color = { name: 'Scarlet Red', shade: '4018' };
+    expect(oldColorwayName(color, 'name number')).toBe('Scarlet Red 4018');
+    expect(
+      oldColorwayName({ ...color, oldName: 'Scarlet Red4018' }, 'name number'),
+    ).toBe('Scarlet Red4018');
   });
 });
 
@@ -73,12 +84,16 @@ describe('the yarn data', () => {
       }
   });
 
-  it('never fills in oldName itself, and has shadeInName only with numbers', () => {
+  it('has old names only where a number was in one', () => {
     for (const { label, yarn, colors } of yarns) {
-      expect(
-        colors.some((color) => color.oldName !== undefined),
-        label,
-      ).toBe(false);
+      for (const color of colors)
+        if (color.oldName !== undefined) {
+          expect(color.shade, label).toBeTruthy();
+          expect(color.oldName, label).toContain(color.shade);
+          expect(color.oldName, label).not.toBe(
+            nameWithShade(color, yarn.shadeInName),
+          );
+        }
       if (yarn.shadeInName)
         expect(
           colors.some((color) => color.shade),
