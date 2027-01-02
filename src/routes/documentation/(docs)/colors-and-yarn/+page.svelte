@@ -263,6 +263,13 @@ are the old single page's (OLD_ANCHORS, HELP_TOPICS). -->
       site to show.
     </li>
   </ol>
+  <h3 id="shade-numbers" class="text-lg font-bold">Shade Numbers</h3>
+  <p>
+    Many makers give each colorway a number. When it's known, it's after the
+    colorway's name, like "Violet 25". It tells apart colorways with the same
+    name, and it's what to look for when you buy the yarn. You can also search
+    for a colorway by its number. Not every yarn has shade numbers here yet.
+  </p>
   <h3 id="link-unavailable" class="text-lg font-bold">Link Unavailable</h3>
   <LinkUnavailable />
   <h3 id="unlisted" class="text-lg font-bold">Unlisted Colorways</h3>

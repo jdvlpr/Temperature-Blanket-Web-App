@@ -21,6 +21,7 @@ import {
   CogIcon,
   CopyPlusIcon,
   EarthIcon,
+  HashIcon,
   ImageIcon,
   LandmarkIcon,
   MessageCircleWarningIcon,
@@ -42,6 +43,23 @@ export const entries: ChangelogItemGroup[] = [
       {
         month: 'January',
         items: [
+          {
+            notes: [
+              {
+                IconComponent: HashIcon,
+                tag: 'feature',
+                text: `Some yarns use one name for more than one color. Their colorways now show the maker's <span class="font-bold">shade number</span> after the name, like "Violet 25", so you can tell them apart and buy the right one. You can search for a colorway by its number, too. The first yarns to have them are Ella Rae Superwash Classic, Hobby Lobby I Love This Cotton, Ice Yarns Lorena Worsted, Katia Merino Classic and Planet, LindeHobby Cotton 8/8 and Velvet Lux, and Scheepjes Colour Crafter.`,
+                title: 'Shade Numbers',
+              },
+              {
+                IconComponent: WrenchIcon,
+                tag: 'fix',
+                text: `Yarn Needed added up two different colorways when they had the same name. Each one now has its own amount.`,
+                title: 'Yarn Needed for Colorways with the Same Name',
+              },
+            ],
+            version: '7.14.0',
+          },
           {
             notes: [
               {
