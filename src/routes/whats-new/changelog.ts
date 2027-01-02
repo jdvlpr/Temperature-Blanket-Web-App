@@ -46,6 +46,32 @@ export const entries: ChangelogItemGroup[] = [
           {
             notes: [
               {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `24 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=holst-lucia&v=7.15.0" class="link">Holst - Lucia</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `25 colorways`,
+                title:
+                  'Added New Yarn: <a href="/yarn-colorway-finder?f=4_seasons-pure_merino_8_ply&v=7.15.0" class="link">4 Seasons - Pure Merino 8 Ply</a>',
+              },
+              {
+                icon: ICONS.checkCircle,
+                tag: 'yarn',
+                text: `6 colorways`,
+                title:
+                  'Added Colorways: <a href="/yarn-colorway-finder?f=hobbii-friends_cotton_8_8&v=7.15.0" class="link">Hobbii - Friends Cotton 8/8</a>',
+              },
+            ],
+            version: '7.15.0',
+          },
+          {
+            notes: [
+              {
                 IconComponent: HashIcon,
                 tag: 'feature',
                 text: `Many colorways now show the maker's <span class="font-bold">shade number</span> after the name, like "Violet 25". You can search by it, too.`,

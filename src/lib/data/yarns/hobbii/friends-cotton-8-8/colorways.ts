@@ -245,10 +245,6 @@ const colorways: Colorway[] = [
         name: 'Cappuccino',
       },
       {
-        hex: '#9a6b31',
-        name: 'Warm Shades',
-      },
-      {
         hex: '#773f23',
         name: 'Caramel',
       },
@@ -307,6 +303,71 @@ const colorways: Colorway[] = [
       {
         hex: '#1b1d20',
         name: 'Black',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbii.com',
+      href: 'https://hobbii.com/products/hp-1005539-friends-cotton-8-8',
+      accessed: '2027-01-02',
+    },
+    colors: [
+      {
+        hex: '#967f69',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222294086007',
+        name: 'Ash Brown',
+        shade: '08',
+      },
+      {
+        hex: '#a26621',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222293627255',
+        name: 'Ochre',
+        shade: '13',
+      },
+      {
+        hex: '#f54f84',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222294118775',
+        name: 'Hot Pink',
+        shade: '46',
+      },
+      {
+        hex: '#d39ea4',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222294151543',
+        name: 'Mauve',
+        shade: '59',
+      },
+      {
+        hex: '#dfdcee',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222294184311',
+        name: 'Misty Violet',
+        shade: '67',
+      },
+      {
+        hex: '#395f78',
+        variant_href:
+          'https://hobbii.com/products/hp-1005539-friends-cotton-8-8?variant=55222294217079',
+        name: 'Prussian Blue',
+        shade: '82',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'hobbii.com',
+      href: 'https://hobbii.com/products/hp-1005539-friends-cotton-8-8',
+      accessed: '2024-12-14',
+      unavailable: '2027-01-02',
+    },
+    colors: [
+      {
+        hex: '#9a6b31',
+        name: 'Warm Shades',
       },
     ],
   },

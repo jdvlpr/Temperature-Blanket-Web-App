@@ -25,10 +25,6 @@ const colorways: Colorway[] = [
         hex: '#aaae93',
       },
       {
-        name: 'Coral',
-        hex: '#efa58c',
-      },
-      {
         name: 'Light Coral',
         hex: '#eeba9d',
       },
@@ -51,10 +47,6 @@ const colorways: Colorway[] = [
       {
         name: 'Light Gray',
         hex: '#afb5b6',
-      },
-      {
-        name: 'Tomato',
-        hex: '#c02a1c',
       },
       {
         name: 'Periwinkle',
@@ -93,16 +85,8 @@ const colorways: Colorway[] = [
         hex: '#e4d2c1',
       },
       {
-        name: 'Dark Almond',
-        hex: '#4d3127',
-      },
-      {
         name: 'Mocha',
         hex: '#37211b',
-      },
-      {
-        name: 'Toasted Almond',
-        hex: '#784f3b',
       },
       {
         name: 'Ivy',
@@ -203,6 +187,32 @@ const colorways: Colorway[] = [
       {
         name: 'Coffee',
         hex: '#a07565',
+      },
+    ],
+  },
+  {
+    source: {
+      name: 'michaels.com',
+      href: 'https://www.michaels.com/product/soft-classic-solid-yarn-by-loops-threads-10661814',
+      accessed: '2024-01-02',
+      unavailable: '2027-01-02',
+    },
+    colors: [
+      {
+        name: 'Coral',
+        hex: '#efa58c',
+      },
+      {
+        name: 'Toasted Almond',
+        hex: '#784f3b',
+      },
+      {
+        name: 'Tomato',
+        hex: '#c02a1c',
+      },
+      {
+        name: 'Dark Almond',
+        hex: '#4d3127',
       },
     ],
   },
