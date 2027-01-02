@@ -17,6 +17,7 @@
 // the store's counts, so the wording is tested without the page. The text is
 // shown as HTML by the toast, so any colorway name in it is escaped.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { escapeHtml } from '#lib/utils/string-utils.js';
 
 /** Said when a change comes just as someone signs in, before it's known whose My Stash it is */
@@ -181,5 +182,8 @@ export const changedAny = ({ added, removed }: StashCounts) =>
   added > 0 || removed > 0;
 
 /** A colorway's short name for a message: its name, else its hex */
-export const colorwayLabel = (colorway: { name?: string; hex?: string }) =>
-  colorway.name || colorway.hex || 'This color';
+export const colorwayLabel = (colorway: {
+  name?: string;
+  shade?: string;
+  hex?: string;
+}) => colorwayTitle(colorway) || colorway.hex || 'This color';

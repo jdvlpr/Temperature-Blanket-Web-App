@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { MONTHS, MOON_PHASE_NAMES } from '#lib/constants/weather-constants.js';
 import { gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
@@ -464,8 +465,8 @@ function createGaugeLegendData(
     const color = gauge.colors[i];
     const yarnInfo = [
       color?.brandName && color?.yarnName
-        ? `${color.brandName} - ${color.yarnName}\n${color.name || ''}`
-        : color?.name || '',
+        ? `${color.brandName} - ${color.yarnName}\n${colorwayTitle(color)}`
+        : colorwayTitle(color),
       options.includeYarnNeeded ? yarnNeededOf(color) : '',
     ]
       .filter(Boolean)

@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import { PALETTE_LIST } from '#lib/constants/class-constants.js';
   import { escapeHtml } from '#lib/utils/string-utils.js';
   import { TrashSlots, TrashUndos } from '#lib/utils/trash-undo.svelte.js';
@@ -146,7 +147,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         matchesSearch(filters.search, [
           card.label,
           ...card.colors.flatMap((color) => [
-            color.name,
+            colorwayTitle(color),
             color.brandName,
             color.yarnName,
           ]),

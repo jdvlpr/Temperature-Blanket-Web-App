@@ -74,6 +74,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         brandName,
         yarnName,
         variant_href,
+        shade,
+        multipleVersions,
       } = colorway;
       selectedColors = [
         ...selectedColors,
@@ -85,6 +87,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
           brandName,
           yarnName,
           variant_href,
+          shade,
+          multipleVersions,
         },
       ];
     }

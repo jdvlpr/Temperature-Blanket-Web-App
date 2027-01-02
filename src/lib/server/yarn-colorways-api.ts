@@ -17,6 +17,7 @@
 // response can hold (/colorways and /match, v1 and v3). The plans on RapidAPI
 // promise this maximum, and the API docs (/api/yarn-colorways) state it.
 
+import type { Color } from '#lib/types/yarn-types.js';
 import { error } from '@sveltejs/kit';
 
 export const DEFAULT_LIMIT = 50;
@@ -35,3 +36,10 @@ export function readLimit(searchParams: URLSearchParams): number {
     );
   return limit;
 }
+
+/** A colorway as the API gives it: its name as it always was (with its number in
+ * it, for a yarn whose names had them), and its shade number apart */
+export const apiColorway = ({ oldName, ...colorway }: Color): Color => ({
+  ...colorway,
+  name: oldName ?? colorway.name,
+});

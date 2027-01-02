@@ -35,6 +35,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   ring follows the block's corner rather than being cut off by it.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import { ROW_FOCUS } from '#lib/constants/class-constants.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
@@ -141,7 +143,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 {#snippet details(colorway: Color & { delta?: number })}
   {const match = $derived(matchPercent(colorway))}
   <span class="leading-tight font-semibold text-pretty">
-    {colorway.name}
+    <ColorwayName color={colorway} />
   </span>
   <span class="{mutedText(filled)} text-xs text-pretty">
     {colorway.brandName} - {colorway.yarnName}
@@ -155,7 +157,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         {#if amount}
           <StashAmountButton
             text={amount.text}
-            label={colorway.name || colorway.hex || 'colorway'}
+            label={colorwayTitle(colorway) || colorway.hex || 'colorway'}
             onedit={selection ? undefined : amount.onedit}
           />
         {/if}

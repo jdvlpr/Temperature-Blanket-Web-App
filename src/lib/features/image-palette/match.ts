@@ -80,7 +80,7 @@ export function deltaE2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
 }
 
 export const colorwayKey = (color: Color) =>
-  `${color.brandId}${color.yarnId}${color.name}${color.hex}`;
+  `${color.brandId}${color.yarnId}${color.name}${color.shade ?? ''}${color.hex}`;
 
 /** Precompute Lab values for a list of colorways (do this once per yarn filter) */
 export function indexColorways(colorways: Color[]): ColorwayIndex {

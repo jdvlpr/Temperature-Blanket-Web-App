@@ -1,3 +1,4 @@
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import type { Color } from '#lib/types/yarn-types.js';
 import { copyToClipboard } from '#lib/utils/clipboard-utils.js';
 import { getSortedPalette, getTextColor } from '#lib/utils/color-utils.js';
@@ -6,7 +7,7 @@ import chroma from 'chroma-js';
 
 /** A key that tells colorways apart, even ones that share a hex code */
 export const colorwayKey = (colorway: Color) =>
-  `${colorway.hex ?? ''}${colorway.name ?? ''}${colorway.brandName ?? ''}${colorway.yarnName ?? ''}`;
+  `${colorway.hex ?? ''}${colorway.name ?? ''}${colorway.shade ?? ''}${colorway.brandName ?? ''}${colorway.yarnName ?? ''}`;
 
 /** For choosing colorways from a list: which are chosen, and choosing one */
 export type ColorwaySelection = {
@@ -57,7 +58,7 @@ export function rangeToggles<T extends Color>(
 
 /** A checkbox card's name: "Teal, Malabrigo Rios", and ", picked 2" when it's the second pick */
 export const checkboxLabel = (colorway: Color, pickNumber?: number) =>
-  `${colorway.name || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim() +
+  `${colorwayTitle(colorway) || colorway.hex}, ${colorway.brandName ?? ''} ${colorway.yarnName ?? ''}`.trim() +
   (pickNumber ? `, picked ${pickNumber}` : '');
 
 /** A selectable card's button attributes: a checkbox's role and state, or a toggle button's */

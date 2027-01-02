@@ -19,7 +19,8 @@
 // colorway like this, in order:
 //
 //   1. its yarn id, moved to the current one if the yarn was renamed (legacy ids)
-//   2. the colorway with the same hex and name: unchanged
+//   2. the colorway with the same hex and name, or the name it had when its
+//      shade number was part of it (`oldName`, "868 Leather"): unchanged
 //   3. else the one colorway in the yarn with the same hex: it was renamed
 //   4. else the one colorway in the yarn with the same name: it was sampled again
 //   5. else it's not listed any more
@@ -38,6 +39,8 @@ export type ColorwayRef = {
   hex: string;
   /** Empty when not known (a palette color has no name); then only the hex can match */
   name: string;
+  /** A catalog colorway's name from when its shade number was part of it */
+  oldName?: string;
 };
 
 export type ResolveVia = 'exact' | 'renamed' | 'resampled';
@@ -57,7 +60,7 @@ type YarnColorways<C> = {
   /** Lowercase hex → colorways with it */
   byHex: Map<string, C[]>;
   byName: Map<string, C[]>;
-  /** `hex|name` → the first colorway with both */
+  /** `hex|name` → the first colorway with both (its old name too) */
   exact: Map<string, C>;
 };
 
@@ -118,9 +121,12 @@ export function buildCatalogIndex<C extends ColorwayRef>(
     const hex = colorway.hex.toLowerCase();
     yarn.colorways.push(colorway);
     push(yarn.byHex, hex, colorway);
-    push(yarn.byName, colorway.name, colorway);
-    if (!yarn.exact.has(`${hex}|${colorway.name}`))
-      yarn.exact.set(`${hex}|${colorway.name}`, colorway);
+    for (const name of new Set([colorway.name, colorway.oldName])) {
+      if (name === undefined) continue;
+      push(yarn.byName, name, colorway);
+      if (!yarn.exact.has(`${hex}|${name}`))
+        yarn.exact.set(`${hex}|${name}`, colorway);
+    }
     const full = colorwayKey(colorway);
     if (!index.byKey.has(full)) index.byKey.set(full, colorway);
   }

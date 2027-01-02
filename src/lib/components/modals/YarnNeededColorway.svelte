@@ -22,6 +22,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   goes.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import StashAmount from '#lib/components/modals/StashAmount.svelte';
   import { yarnNeededStash } from '#lib/state/yarn-needed-stash.svelte.js';
@@ -95,7 +97,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const line = $derived(
     yarnNeededStash.lines.find((each) => each.key === lineKey),
   );
-  const name = $derived(line?.name || line?.hex || 'This color');
+  const name = $derived(colorwayTitle(line) || line?.hex || 'This color');
   const yarnName = $derived(
     [line?.brandName, line?.yarnName].filter(Boolean).join(' - '),
   );
@@ -115,7 +117,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     let show: (() => void) | undefined;
     const done = await runStash(
       () => myStash.add([ref]),
-      (d) => messageForAddOne(d, colorwayLabel(ref)),
+      (d) => messageForAddOne(d, colorwayLabel({ ...ref, shade: line.shade })),
       undefined,
       (s) => (show = s),
     );
@@ -147,7 +149,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     <div class="flex items-center gap-3">
       <ColorSwatch hex={line.hex} small />
       <p class="flex min-w-0 flex-col leading-tight">
-        <span class="font-semibold text-pretty break-words">{name}</span>
+        <span class="font-semibold text-pretty break-words"
+          ><ColorwayName color={line} /></span
+        >
         {#if yarnName}
           <span class="text-surface-700-300 text-xs text-pretty"
             >{yarnName}</span
@@ -176,6 +180,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             brandId: line.brandId ?? '',
             yarnId: line.yarnId ?? '',
             name: line.name ?? '',
+            shade: line.shade,
             hex: line.hex ?? '',
           },
           yarnName,

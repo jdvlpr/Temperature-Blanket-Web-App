@@ -41,6 +41,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <script lang="ts">
+  import { colorwayMatches } from '#lib/utils/colorway-name.js';
   import { browser, version } from '$app/env';
   import { PUBLIC_BASE_URL } from '$app/env/public';
   import AppShell from '#lib/components/AppShell.svelte';
@@ -453,7 +454,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         (!selectedYarnWeightId ||
           colorway.yarnWeightId === selectedYarnWeightId) &&
         (!hideUnavailable || !(colorway.unavailable || colorway.unlisted)) &&
-        (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
+        colorwayMatches(colorway, find) &&
         (!stashOnly || myStash.has(stashRef(colorway))),
     );
   });

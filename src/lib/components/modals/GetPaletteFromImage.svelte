@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import SegmentsScroller from '#lib/components/SegmentsScroller.svelte';
   import PaletteStripEditor from '#lib/components/PaletteStripEditor.svelte';
@@ -726,10 +727,12 @@ If not, see <https://www.gnu.org/licenses/>. -->
                             'outline-primary-600-400 outline-2 outline-offset-2',
                         ]}
                         style="background:{option.hex}"
-                        title="{option.brandName} - {option.yarnName}: {option.name}"
-                        aria-label="Use {option.brandName} {option.yarnName} {option.name}, {percent(
+                        title="{option.brandName} - {option.yarnName}: {colorwayTitle(
                           option,
                         )}"
+                        aria-label="Use {option.brandName} {option.yarnName} {colorwayTitle(
+                          option,
+                        )}, {percent(option)}"
                         aria-pressed={current}
                         onpointerenter={() => (previewYarn = option)}
                         onpointerleave={() => (previewYarn = null)}
@@ -738,7 +741,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
                         onclick={() => {
                           palette.setYarn(point.id, option);
                           previewYarn = null;
-                          yarnAnnouncement = `Changed to ${option.brandName} ${option.yarnName} ${option.name}`;
+                          yarnAnnouncement = `Changed to ${option.brandName} ${option.yarnName} ${colorwayTitle(option)}`;
                         }}
                       ></button>
                     {/each}

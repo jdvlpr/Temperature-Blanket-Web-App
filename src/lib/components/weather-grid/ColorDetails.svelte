@@ -19,6 +19,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   value bar (`inline`, one line).
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import type { ColorInfo } from '#lib/utils/color-utils.js';
 
   let {
@@ -46,7 +48,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         aria-hidden="true"
       ></span>
       <span class="truncate">
-        {[place, [info.name, yarn].filter(Boolean).join(', ')]
+        {[place, [colorwayTitle(info), yarn].filter(Boolean).join(', ')]
           .filter(Boolean)
           .join(': ')}
       </span>
@@ -66,7 +68,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
       aria-hidden="true"
     ></span>
     <div class="flex min-w-0 flex-col leading-snug">
-      <span class="font-bold">{info.name || place}</span>
+      <span class="font-bold"
+        ><ColorwayName color={info} fallback={place} /></span
+      >
       {#if yarn}<span>{yarn}</span>{/if}
       {#if info.name}<span class="text-xs opacity-70">{place}</span>{/if}
     </div>

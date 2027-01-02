@@ -21,6 +21,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   Best match comes first. `limit` keeps just the last one chosen.
 -->
 <script lang="ts">
+  import { colorwayMatches } from '#lib/utils/colorway-name.js';
   import { FIELD_GROUP } from '#lib/constants/class-constants.js';
   import DefaultYarnSuggestion from '#lib/components/DefaultYarnSuggestion.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
@@ -166,7 +167,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       selectedYarnWeightId,
     }).filter(
       (colorway) =>
-        (!find || (colorway.name ?? '').toLowerCase().includes(find)) &&
+        colorwayMatches(colorway, find) &&
         (!stashOnly || myStash.has(stashRef(colorway))),
     );
   });
@@ -220,6 +221,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       brandName,
       yarnName,
       variant_href,
+      shade,
+      multipleVersions,
     } = colorway;
     const id = selectionId(colorway);
 
@@ -234,6 +237,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
         brandName,
         yarnName,
         variant_href,
+        shade,
+        multipleVersions,
       };
       selectedColors = limit ? [color] : [...selectedColors, color];
     }

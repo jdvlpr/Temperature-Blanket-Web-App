@@ -25,7 +25,7 @@ import {
   sortColorsLightToDark,
 } from '#lib/utils/color-utils.js';
 import { error } from '@sveltejs/kit';
-import { readLimit } from '#lib/server/yarn-colorways-api.js';
+import { apiColorway, readLimit } from '#lib/server/yarn-colorways-api.js';
 import type { RequestHandler } from './$types';
 import chroma from 'chroma-js';
 import { currentYarnIdAnyBrand } from '#lib/utils/yarn-utils.js';
@@ -45,7 +45,7 @@ export const GET: RequestHandler = async ({ url, request }) => {
   const { searchParams } = url;
 
   await ensureYarnData();
-  let colorways = getAllColorways();
+  let colorways = getAllColorways().map(apiColorway);
 
   if (searchParams.has('brand')) {
     let brand = searchParams.get('brand');

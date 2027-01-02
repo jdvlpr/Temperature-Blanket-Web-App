@@ -22,6 +22,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   the colors aren't tab stops, and screen readers hear the control's name instead.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import { getTextColor } from '#lib/utils/color-utils.js';
   import { growIn, motionDuration } from '#lib/utils/feedback.svelte.js';
@@ -140,8 +142,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   function describe(color: Color) {
     return color.brandName && color.yarnName && color.name
-      ? `${color.brandName} - ${color.yarnName}: ${color.name}`
-      : (color.name ?? color.hex ?? WHITE);
+      ? `${color.brandName} - ${color.yarnName}: ${colorwayTitle(color)}`
+      : colorwayTitle(color) || (color.hex ?? WHITE);
   }
 
   $effect(() => {
@@ -330,9 +332,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
           <span class="text-xs">
             {activeColor.brandName} - {activeColor.yarnName}
           </span>
-          <span class="text-lg leading-tight">{activeColor.name}</span>
+          <span class="text-lg leading-tight"
+            ><ColorwayName color={activeColor} /></span
+          >
         {:else}
-          <span class="text-lg">{activeColor.name ?? activeColor.hex}</span>
+          <span class="text-lg"><ColorwayName color={activeColor} /></span>
         {/if}
         <span bind:this={tooltipArrow} class="popover-arrow"></span>
       </span>

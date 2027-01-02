@@ -8,6 +8,7 @@
   Never inside a button.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import ApproxFigure from '#lib/components/ApproxFigure.svelte';
   import { mutedText } from '#lib/components/yarn-colorways/fill-with-color.js';
   import type { NeedLineWithStash } from '#lib/state/yarn-needed-stash.svelte.js';
@@ -41,7 +42,7 @@
   }: Props = $props();
 
   const units = $derived(yarnNeededState.yarnUnits);
-  const name = $derived(line.name || line.hex || 'this colorway');
+  const name = $derived(colorwayTitle(line) || line.hex || 'this colorway');
   const combined = $derived(isCombined(line));
   const figure = $derived(
     formatNeededFigure(

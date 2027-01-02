@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { CHARACTERS_FOR_URL_HASH } from '#lib/constants/page-constants.js';
 import {
   allGaugesAttributes,
@@ -610,7 +611,7 @@ export const getColorName = ({
   for (const colorway of yarn.colorways) {
     for (const item of colorway.colors) {
       const delta = chroma.deltaE(color, item.hex ?? '#ffffff');
-      if (delta === 0) return item.name ?? null; // TODO: allow for setting the threshold?
+      if (delta === 0) return colorwayTitle(item) || null; // TODO: allow for setting the threshold?
     }
   }
   return getGenericColorName({
@@ -704,8 +705,8 @@ export const sortColorsByName = ({ colors }: { colors: Color[] }): Color[] => {
   const unlockedColors = colors
     .filter((color) => !color?.locked)
     .sort((a, b) => {
-      const textA = (a.name ?? '').toUpperCase();
-      const textB = (b.name ?? '').toUpperCase();
+      const textA = colorwayTitle(a).toUpperCase();
+      const textB = colorwayTitle(b).toUpperCase();
       return textA < textB ? -1 : textA > textB ? 1 : 0;
     });
   // Insert locked colors back into the sorted list based on their original index
@@ -730,8 +731,8 @@ export const sortColorsByNameZtoA = ({
   const unlockedColors = colors
     .filter((color) => !color?.locked)
     .sort((a, b) => {
-      const textA = (a.name ?? '').toUpperCase();
-      const textB = (b.name ?? '').toUpperCase();
+      const textA = colorwayTitle(a).toUpperCase();
+      const textB = colorwayTitle(b).toUpperCase();
       return textA > textB ? -1 : textA < textB ? 1 : 0;
     });
   // Insert locked colors back into the sorted list based on their original index

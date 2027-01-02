@@ -19,11 +19,20 @@
 //   { version, brands: [{ id, name, yarns: [{ id, name, w?, skein?, sources: [{
 //     site, href, accessed, gone?, unlisted?, multipleVersions?, added?, colors: [[name, hex, href?], …] }] }] }] }
 // "v1" in the route is this shape: a new shape gets a new route, so old apps
-// keep working. (An added optional key, like unlisted, is still v1: older apps
+// keep working. Apps through 1.0.6 read it, and know nothing of shade numbers,
+// so its names are as they were with the numbers in them (`nameWithShade`).
+//
+// v2 (GET /api/app/yarns-v2) gives each color as an object, with its shade
+// number and its own flags on it:
+//   yarns: [{ …, shadeInName?, sources: [{ site, href, accessed, gone?, unlisted?,
+//     colors: [{ name, hex, shade?, href?, multipleVersions?, added? }, …] }] }]
+// (`shadeInName` is where the number was in the yarn's old names, for finding
+// a My Stash entry saved with one.) (An added optional key, like unlisted, is still v1: older apps
 // skip keys they don't know.)
 
 import chroma from 'chroma-js';
 import type { Brand, Color } from '#lib/types/yarn-types.js';
+import { nameWithShade } from '#lib/utils/colorway-name.js';
 
 /** The header the app sends its key in (APP_YARNS_KEY, a Worker secret). */
 export const APP_KEY_HEADER = 'x-app-key';
@@ -99,10 +108,53 @@ export function buildAppYarnCatalog(
           ...versionKeys(colorway.colors),
           colors: colorway.colors.map((color) => {
             const hex = appHex(color);
-            const entry = [color.name ?? '', hex];
+            const entry = [nameWithShade(color, yarn.shadeInName), hex];
             if (color.variant_href) entry.push(color.variant_href);
             return entry;
           }),
+        })),
+      })),
+    })),
+  };
+}
+
+export interface AppYarnColor {
+  name: string;
+  hex: string;
+  shade?: string;
+  href?: string;
+  multipleVersions?: true;
+  /** YYYY-MM-DD: when it was added, apart from the others */
+  added?: string;
+}
+
+/** The v2 catalog (see the top) */
+export function buildAppYarnCatalogV2(brands: Brand[], version: string) {
+  return {
+    version,
+    brands: brands.map((brand) => ({
+      id: brand.id,
+      name: brand.name,
+      yarns: brand.yarns.map((yarn) => ({
+        id: yarn.id,
+        name: yarn.name,
+        ...(yarn.weightId && { w: yarn.weightId }),
+        ...(yarn.skein && { skein: yarn.skein }),
+        ...(yarn.shadeInName && { shadeInName: yarn.shadeInName }),
+        sources: yarn.colorways.map(({ source, colors }) => ({
+          site: source.name,
+          href: source.href,
+          accessed: source.accessed,
+          ...(source.unavailable && { gone: source.unavailable }),
+          ...(source.unlisted && { unlisted: source.unlisted }),
+          colors: colors.map((color): AppYarnColor => ({
+            name: color.name ?? '',
+            hex: appHex(color),
+            ...(color.shade && { shade: color.shade }),
+            ...(color.variant_href && { href: color.variant_href }),
+            ...(color.multipleVersions && { multipleVersions: true }),
+            ...(color.added && { added: color.added }),
+          })),
         })),
       })),
     })),
@@ -131,15 +183,21 @@ export function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
     .includes(etag);
 }
 
-let built: Promise<{ body: string; etag: string }> | null = null;
+const BUILDERS = { v1: buildAppYarnCatalog, v2: buildAppYarnCatalogV2 };
+export type AppYarnsShape = keyof typeof BUILDERS;
+
+const built: Partial<
+  Record<AppYarnsShape, Promise<{ body: string; etag: string }>>
+> = {};
 
 /** The catalog as JSON with its ETag, built once per Worker instance. */
 export function appYarnCatalogResponse(
   version: string,
+  shape: AppYarnsShape,
 ): Promise<{ body: string; etag: string }> {
-  built ??= (async () => {
+  return (built[shape] ??= (async () => {
     const { brands } = await import('#lib/data/yarns/brands.js');
-    const body = JSON.stringify(buildAppYarnCatalog(brands, version));
+    const body = JSON.stringify(BUILDERS[shape](brands, version));
     const digest = await crypto.subtle.digest(
       'SHA-256',
       new TextEncoder().encode(body),
@@ -148,6 +206,5 @@ export function appYarnCatalogResponse(
       b.toString(16).padStart(2, '0'),
     ).join('');
     return { body, etag: `"${hex.slice(0, 32)}"` };
-  })();
-  return built;
+  })());
 }

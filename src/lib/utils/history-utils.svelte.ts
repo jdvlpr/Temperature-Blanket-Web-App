@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { projectChanged } from '#lib/storage/autosave.svelte.js';
 import { browser } from '$app/env';
 import { ICONS } from '#lib/constants/icon-constants.js';
@@ -268,7 +269,8 @@ export function describeGaugeChange(
   const hexes = (state: GaugeChangeState) => state.colors.map((c) => c?.hex);
   const was = hexes(before);
   const now = hexes(after);
-  const colorName = (c: Color | undefined) => c?.name || c?.hex || 'a color';
+  const colorName = (c: Color | undefined) =>
+    colorwayTitle(c) || c?.hex || 'a color';
 
   if (was.join() !== now.join()) {
     const index = changedColorIndex(was, now);

@@ -238,16 +238,44 @@ describe('yarnNeeded', () => {
     expect(line(result, needKey(blue))?.grams).toBeCloseTo(30);
   });
 
-  it('adds one colorway used in several gauges (same brand, yarn and name) into one line', () => {
+  it('adds one colorway used in several gauges into one line', () => {
     const result = yarnNeeded({
-      pieces: equalDays(['#ff0000', '#ff0001', '#0000ff']),
+      pieces: equalDays(['#ff0000', '#ff0000', '#0000ff']),
       measure: swatch(10),
       countedDays: 3,
-      // The same colorway twice, as in two gauges, one with a slightly different hex
-      colors: [red, { ...red, hex: '#ff0001' }, blue],
+      // The same colorway twice, as in two gauges
+      colors: [red, { ...red, hex: '#FF0000' }, blue],
     });
     expect(result?.lines).toHaveLength(2);
     expect(line(result, needKey(red))?.grams).toBeCloseTo(20);
+  });
+
+  it('keeps two colorways with one name apart, each with its shade number', () => {
+    const violet25 = { ...red, name: 'Violet', shade: '25' };
+    const violet09 = { ...violet25, hex: '#ca4a86', shade: '09' };
+    const result = yarnNeeded({
+      pieces: equalDays(['#ff0000', '#ca4a86', '#ca4a86']),
+      measure: swatch(10),
+      countedDays: 3,
+      colors: [violet25, violet09],
+    });
+    expect(result?.lines.map((l) => [l.name, l.shade, l.hex])).toEqual([
+      ['Violet', '09', '#ca4a86'],
+      ['Violet', '25', '#ff0000'],
+    ]);
+    expect(line(result, needKey(violet25))?.grams).toBeCloseTo(10);
+  });
+
+  it('adds the versions of a colorway with Multiple Versions into one line', () => {
+    const plum = { ...red, name: 'Plum', multipleVersions: true };
+    const result = yarnNeeded({
+      pieces: equalDays(['#ff0000', '#78194f']),
+      measure: swatch(10),
+      countedDays: 2,
+      colors: [plum, { ...plum, hex: '#78194f' }],
+    });
+    expect(result?.lines).toHaveLength(1);
+    expect(result?.lines[0].grams).toBeCloseTo(20);
   });
 
   it('gives a custom hex its own line, not in the catalog', () => {

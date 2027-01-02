@@ -19,6 +19,7 @@ named copy. Choosing one opens it here in place of this one, which saves
 first. The open one is marked, not a button. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import { browser } from '$app/env';
   import { resolve } from '$app/paths';
   import { account } from '#lib/accounts/summary.svelte.js';
@@ -105,7 +106,7 @@ first. The open one is marked, not a button. -->
       matchesSearch(search, [
         item.label,
         ...item.colors.flatMap((color) => [
-          color.name,
+          colorwayTitle(color),
           color.brandName,
           color.yarnName,
         ]),

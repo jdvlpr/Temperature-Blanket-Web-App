@@ -28,6 +28,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   last day) fill the form, sent with the next Save like any other change.
 -->
 <script lang="ts" module>
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   export type RavelryState = {
     changed: boolean;
     canSave: boolean;
@@ -250,7 +251,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   // Each yarn and colorway once
   const appYarns: AppYarn[] = colors
-    .map((color) => ({ name: yarnName(color), colorway: color.name ?? '' }))
+    .map((color) => ({ name: yarnName(color), colorway: colorwayTitle(color) }))
     .filter(
       (yarn, i, all) =>
         all.findIndex(
@@ -260,9 +261,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
         ) === i,
     );
 
+  /** A colorway's words in any order, so "1558 Raspberry" (as it was named) is "Raspberry 1558" */
+  const words = (colorway: string | null | undefined) =>
+    normalize(colorway ?? '')
+      .split(' ')
+      .sort()
+      .join(' ');
+
   /** The same yarn: a colorway, and a name that is (or, for one linked to Ravelry's yarn, contains) ours */
   const samePack = (pack: RavelryPack, yarn: AppYarn) => {
-    if (normalize(pack.colorway) !== normalize(yarn.colorway)) return false;
+    if (words(pack.colorway) !== words(yarn.colorway)) return false;
     const a = normalize(pack.name);
     const b = normalize(yarn.name);
     return !a || !b || a === b || a.includes(b) || b.includes(a);

@@ -17,6 +17,7 @@
 // from its amount on the yarn's screen. Yarn Needed's colorway page shows the
 // same form in place (stashAmountProps). Nothing leaves the page.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import StashAmount from '#lib/components/modals/StashAmount.svelte';
 import { skeinSizeOf } from '#lib/stash/skein-sizes.js';
 import { addedAmountPrompt } from '#lib/stash/added-amount.js';
@@ -36,6 +37,7 @@ export type StashAmountTarget = {
   brandId: string;
   yarnId: string;
   name: string;
+  shade?: string;
   hex: string;
 } & StashAmountFields;
 
@@ -55,7 +57,7 @@ export function stashAmountProps(
 ) {
   return {
     entryId: colorway.entryId,
-    name: colorway.name || colorway.hex,
+    name: colorwayTitle(colorway) || colorway.hex,
     yarnName,
     hex: colorway.hex,
     current: {

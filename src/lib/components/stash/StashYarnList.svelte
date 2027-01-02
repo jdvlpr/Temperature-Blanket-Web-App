@@ -27,6 +27,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   picked, and there's no Add Yarn.
 -->
 <script lang="ts" module>
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import type { StashYarnSort } from '#lib/storage/stash.svelte.js';
 
   // The search and sort stay while a yarn's screen is open, so Back finds the
@@ -154,7 +155,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           matchesSearch(view.search, [
             yarn.brandName,
             yarn.yarnName,
-            ...yarn.colorways.map((colorway) => colorway.name),
+            ...yarn.colorways.map(colorwayTitle),
           ])),
     ),
   );

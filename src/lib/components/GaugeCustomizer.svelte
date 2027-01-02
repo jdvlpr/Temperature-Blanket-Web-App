@@ -28,6 +28,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 </script>
 
 <script lang="ts">
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import { page } from '$app/state';
   import {
     autoUpdate,
@@ -741,6 +742,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName,
     yarnName,
     variant_href,
+    shade,
+    multipleVersions,
   }: {
     index: number;
     hex?: string;
@@ -750,6 +753,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName?: string;
     yarnName?: string;
     variant_href?: string;
+    shade?: string;
+    multipleVersions?: boolean;
   }) {
     gauge.schemeId = 'Custom';
 
@@ -764,6 +769,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
           brandName,
           yarnName,
           variant_href,
+          shade,
+          multipleVersions,
         });
       } else {
         _colors.push(color);
@@ -904,7 +911,7 @@ and glows on undo or redo. -->
           ? 'truncate'
           : 'text-pretty'}"
       >
-        {color.name || color.hex}
+        <ColorwayName {color} />
       </span>
       <span
         class="{mutedText(filled)} text-xs {swatch

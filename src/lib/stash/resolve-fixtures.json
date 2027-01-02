@@ -1,5 +1,5 @@
 {
-  "about": "Shared by the web app (src/lib/stash/resolve.test.ts) and the iOS app (TBCore). A stash entry is {brandId, yarnId, hex, name}; resolution order: legacy yarn id -> same hex+name (exact) -> the one colorway in the yarn with the same hex (renamed) -> the one colorway in the yarn with the same name (resampled) -> not-listed. Hex is compared lowercase, names exactly. `changed` is true when the entry's yarnId, hex (ignoring case) or name differs from the resolved colorway's. Keys: brandId|yarnId|lowercase hex|name.",
+  "about": "Shared by the web app (src/lib/stash/resolve.test.ts) and the iOS app (TBCore). A stash entry is {brandId, yarnId, hex, name}; resolution order: legacy yarn id -> same hex+name, or hex+oldName, a catalog colorway's name from when its shade number was part of it (exact) -> the one colorway in the yarn with the same hex (renamed) -> the one colorway in the yarn with the same name or oldName (resampled) -> not-listed. Hex is compared lowercase, names exactly. `changed` is true when the entry's yarnId, hex (ignoring case) or name differs from the resolved colorway's. Keys: brandId|yarnId|lowercase hex|name.",
   "legacyYarnIds": {
     "drops": {
       "baby-merino": "baby_merino"
@@ -77,6 +77,34 @@
       "yarnId": "baby_merino",
       "hex": "#a31621",
       "name": "Cherry"
+    },
+    {
+      "brandId": "brandz",
+      "yarnId": "yarn_c",
+      "hex": "#2f2620",
+      "name": "Leather",
+      "oldName": "868 Leather"
+    },
+    {
+      "brandId": "brandz",
+      "yarnId": "yarn_c",
+      "hex": "#2f2620",
+      "name": "Grouse",
+      "oldName": "235 Grouse"
+    },
+    {
+      "brandId": "brandz",
+      "yarnId": "yarn_c",
+      "hex": "#ffffff",
+      "name": "White",
+      "oldName": "White 1001"
+    },
+    {
+      "brandId": "brandz",
+      "yarnId": "yarn_c",
+      "hex": "#eeeeee",
+      "name": "White",
+      "oldName": "White 1002"
     }
   ],
   "cases": [
@@ -401,6 +429,90 @@
           "name": "Twilight"
         },
         "via": "renamed",
+        "changed": true
+      }
+    },
+    {
+      "name": "the name from when its number was in it, two with one hex",
+      "entry": {
+        "brandId": "brandz",
+        "yarnId": "yarn_c",
+        "hex": "#2f2620",
+        "name": "868 Leather"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandz",
+          "yarnId": "yarn_c",
+          "hex": "#2f2620",
+          "name": "Leather",
+          "oldName": "868 Leather"
+        },
+        "via": "exact",
+        "changed": true
+      }
+    },
+    {
+      "name": "the other one of those two",
+      "entry": {
+        "brandId": "brandz",
+        "yarnId": "yarn_c",
+        "hex": "#2f2620",
+        "name": "235 Grouse"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandz",
+          "yarnId": "yarn_c",
+          "hex": "#2f2620",
+          "name": "Grouse",
+          "oldName": "235 Grouse"
+        },
+        "via": "exact",
+        "changed": true
+      }
+    },
+    {
+      "name": "the name without its number",
+      "entry": {
+        "brandId": "brandz",
+        "yarnId": "yarn_c",
+        "hex": "#2f2620",
+        "name": "Grouse"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandz",
+          "yarnId": "yarn_c",
+          "hex": "#2f2620",
+          "name": "Grouse",
+          "oldName": "235 Grouse"
+        },
+        "via": "exact",
+        "changed": false
+      }
+    },
+    {
+      "name": "re-sampled since its number left its name, which two share",
+      "entry": {
+        "brandId": "brandz",
+        "yarnId": "yarn_c",
+        "hex": "#ededed",
+        "name": "White 1002"
+      },
+      "expected": {
+        "status": "listed",
+        "colorway": {
+          "brandId": "brandz",
+          "yarnId": "yarn_c",
+          "hex": "#eeeeee",
+          "name": "White",
+          "oldName": "White 1002"
+        },
+        "via": "resampled",
         "changed": true
       }
     }

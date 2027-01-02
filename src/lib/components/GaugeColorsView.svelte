@@ -23,6 +23,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   with color, each card or row takes its color, grown out of its swatch.
 -->
 <script lang="ts">
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import { spaced } from '#lib/components/item-spacing.js';
   import {
@@ -96,7 +97,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       <span class="{mutedText(filled)} text-xs font-semibold">{label}</span>
     {/if}
     <span class="leading-tight font-semibold text-pretty">
-      {color.name || color.hex}
+      <ColorwayName {color} />
     </span>
     {#if color.brandName && color.yarnName}
       <span class="{mutedText(filled)} text-xs text-pretty">

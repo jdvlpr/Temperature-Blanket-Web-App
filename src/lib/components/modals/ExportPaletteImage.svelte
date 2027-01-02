@@ -78,9 +78,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let paletteColors = $derived(
     colors
       .filter((color): color is Color & { hex: string } => !!color.hex)
-      .map(({ hex, name, brandName, yarnName }) => ({
+      .map(({ hex, name, shade, brandName, yarnName }) => ({
         hex,
         name,
+        shade,
         brandName,
         yarnName,
       })),

@@ -31,6 +31,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   With View › Space between on, each row is its own card, apart from the next.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import { ROW_FOCUS } from '#lib/constants/class-constants.js';
   import type { Color } from '#lib/types/yarn-types.js';
   import ColorwayMoreMenu from './ColorwayMoreMenu.svelte';
@@ -119,7 +121,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
     ></span>
   </span>
   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="leading-tight font-semibold text-pretty">{colorway.name}</span>
+    <span class="leading-tight font-semibold text-pretty"
+      ><ColorwayName color={colorway} /></span
+    >
     <span class="{mutedText(filled)} text-xs text-pretty">
       {colorway.brandName} - {colorway.yarnName}
     </span>
@@ -147,7 +151,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       {#if amount}
         <StashAmountButton
           text={amount.text}
-          label={colorway.name || colorway.hex || 'colorway'}
+          label={colorwayTitle(colorway) || colorway.hex || 'colorway'}
           onedit={selection ? undefined : amount.onedit}
         />
       {/if}

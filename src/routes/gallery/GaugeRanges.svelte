@@ -23,6 +23,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   without a range (a preview's border or accent) show their role instead.
 -->
 <script lang="ts">
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import RangeValue from '#lib/components/RangeValue.svelte';
   import ColorwayMoreMenu from '#lib/components/yarn-colorways/ColorwayMoreMenu.svelte';
@@ -135,7 +136,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
           {/if}
           <span class="flex min-w-0 flex-col">
             <span class="leading-tight text-pretty">
-              {color.name || color.hex}
+              <ColorwayName {color} />
             </span>
             {#if mixedYarns && color.brandName && color.yarnName}
               <span class="text-surface-700-300 text-xs text-pretty">

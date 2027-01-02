@@ -14,6 +14,8 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import Spinner from '#lib/components/Spinner.svelte';
   import { getTextColor } from '#lib/utils/color-utils.js';
   import { LockKeyholeIcon } from '@lucide/svelte';
@@ -323,7 +325,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   function describe(point: PalettePoint, index: number) {
     const yarn = palette.mode === 'yarn' ? point.yarn : null;
     const name = yarn
-      ? `${yarn.brandName} ${yarn.yarnName} ${yarn.name}`
+      ? `${yarn.brandName} ${yarn.yarnName} ${colorwayTitle(yarn)}`
       : palette.colorOf(point);
     return `Color ${index + 1}: ${name}${point.locked ? ' (locked)' : ''}. Press Enter to edit it under the palette, arrow keys to move, Delete to remove.`;
   }
@@ -480,7 +482,9 @@ make the magnifier's fixed position relative to the photo, not the screen -->
       >
         {#if hover.yarn}
           <span>{hover.yarn.brandName} - {hover.yarn.yarnName}</span>
-          <span class="text-base leading-tight">{hover.yarn.name}</span>
+          <span class="text-base leading-tight"
+            ><ColorwayName color={hover.yarn} /></span
+          >
           <span class="opacity-80">{percent(hover.yarn)}</span>
         {:else}
           <span class="text-base">{hover.hex}</span>

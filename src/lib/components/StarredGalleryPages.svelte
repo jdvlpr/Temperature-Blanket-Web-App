@@ -31,6 +31,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   <name>", the whole row one control, with no star or menu.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import { publishedDay } from '#lib/utils/date-utils.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
@@ -230,7 +231,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         matchesSearch(filters.search, [
           palette.page.title,
           ...palette.colors.flatMap((color) => [
-            color.name,
+            colorwayTitle(color),
             color.brandName,
             color.yarnName,
           ]),

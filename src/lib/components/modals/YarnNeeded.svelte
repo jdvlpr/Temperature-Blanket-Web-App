@@ -32,6 +32,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
   are in $lib/utils/yarn-needed.ts.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import ProgressBar from '#lib/components/ProgressBar.svelte';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
@@ -261,7 +263,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   const chosenName = $derived(
     (() => {
       const line = yarnNeededStash.lines.find((each) => each.key === chosen);
-      return line?.name || line?.hex || 'this colorway';
+      return colorwayTitle(line) || line?.hex || 'this colorway';
     })(),
   );
 
@@ -716,10 +718,10 @@ else Done -->
             class="hover:preset-tonal-surface -mx-1.5 rounded-md px-1.5 py-1 text-left text-pretty {ROW_FOCUS}"
             onclick={() => choose(line.key)}
             aria-label={held && need.have !== null
-              ? `${held} of ${line.name || line.hex} in My Stash. Edit amount`
+              ? `${held} of ${colorwayTitle(line) || line.hex} in My Stash. Edit amount`
               : line.entry
-                ? `Add an amount of ${line.name || line.hex} in My Stash`
-                : `Add ${line.name || line.hex} to My Stash`}
+                ? `Add an amount of ${colorwayTitle(line) || line.hex} in My Stash`
+                : `Add ${colorwayTitle(line) || line.hex} to My Stash`}
           >
             {#if held && need.have !== null}
               {@render key('bg-primary-500/40')}{held} in My Stash<PencilIcon
@@ -781,7 +783,7 @@ else Done -->
 
 {#snippet names(line: NeedLineWithStash)}
   <span class="font-semibold text-pretty break-words">
-    {line.name || line.hex}
+    <ColorwayName color={line} />
   </span>
   {#if line.brandName && line.yarnName}
     <span class="text-surface-700-300 text-xs text-pretty">

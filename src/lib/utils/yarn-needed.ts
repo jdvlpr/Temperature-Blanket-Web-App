@@ -80,11 +80,18 @@ export type YarnUnit = 'row' | 'square' | 'round' | 'hexagon' | 'day' | 'week';
 /** A colorway as the estimate groups them */
 export type NeedColor = Pick<
   Color,
-  'hex' | 'name' | 'brandId' | 'brandName' | 'yarnId' | 'yarnName'
+  | 'hex'
+  | 'name'
+  | 'shade'
+  | 'multipleVersions'
+  | 'brandId'
+  | 'brandName'
+  | 'yarnId'
+  | 'yarnName'
 >;
 
 export type NeedLine = NeedColor & {
-  /** Same colorway, same line: brand, yarn and name; a color with no yarn is its hex */
+  /** Same colorway, same line (see `needKey`) */
   key: string;
   /** From a catalog yarn, so My Stash can hold it */
   inCatalog: boolean;
@@ -118,10 +125,14 @@ export type YarnNeeded = {
 
 const lower = (hex: string | undefined) => (hex ?? '').toLowerCase();
 
-/** A color's line: a catalog yarn's colorways by brand, yarn and name; else its hex */
+/**
+ * A color's line: a catalog yarn's colorways by brand, yarn, hex and name (two
+ * shades can share a name); else its hex. Colorways with Multiple Versions are
+ * one real yarn in several hexes, so they go by name without the hex.
+ */
 export function needKey(color: NeedColor): string {
   return color.brandId && color.yarnId && color.name
-    ? `${color.brandId}|${color.yarnId}|${color.name}`
+    ? `${color.brandId}|${color.yarnId}|${color.multipleVersions ? '' : lower(color.hex)}|${color.name}`
     : `hex|${lower(color.hex)}`;
 }
 
@@ -243,6 +254,8 @@ export function yarnNeeded({
         key,
         hex: lower(color.hex),
         name: color.name,
+        shade: color.shade,
+        multipleVersions: color.multipleVersions,
         brandId: color.brandId,
         brandName: color.brandName,
         yarnId: color.yarnId,

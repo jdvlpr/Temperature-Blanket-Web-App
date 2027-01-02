@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
+import type { ShadeStyle } from '#lib/utils/colorway-name.js';
 import type { TISO8601DateString } from './weather-types';
 
 export interface Brand {
@@ -84,6 +85,11 @@ export interface Yarn {
    * `scripts/fill-skein-sizes.mjs`; left out when unknown or when the yarn is
    * sold in several sizes. */
   skein?: { grams: number; yards: number };
+  /** Where the shade numbers (`Color.shade`) were when they were part of the
+   * names, for a yarn whose names had them: what already goes by those names
+   * (released iPhone apps, the API, My Stash) keeps them. Never set it on a
+   * yarn that always had them apart. */
+  shadeInName?: ShadeStyle;
 }
 
 export interface Colorway {
@@ -106,7 +112,15 @@ export interface Colorway {
 }
 
 export interface Color {
+  /** Without its shade number, which goes in `shade`. The number only when
+   * that's all the yarn's colors are called ("90001"). */
   name?: string;
+  /** The maker's (or shop's) number for the color, as text ("09", "2178-01").
+   * Shown after the name ("Violet 25", see `colorway-name.ts`). */
+  shade?: string;
+  /** Filled in from the yarn's `shadeInName`, never in the yarn data: the name
+   * as it was with the number in it ("White 1001") */
+  oldName?: string;
   /** HTML hex code */
   hex?: string;
   brandId?: string;

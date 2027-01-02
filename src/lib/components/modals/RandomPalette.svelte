@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import PaletteStripEditor from '#lib/components/PaletteStripEditor.svelte';
   import DefaultYarnSuggestion from '#lib/components/DefaultYarnSuggestion.svelte';
   import { yarnUses } from '#lib/storage/yarn-uses.svelte.js';
@@ -169,7 +170,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         if (lockedColor?.locked) {
           // Use the locked color instead of a random one
           color = lockedColor;
-          const colorId = `${color.hex}-${color.name}-${color.brandId}-${color.yarnId}`;
+          const colorId = `${color.hex}-${colorwayTitle(color)}-${color.brandId}-${color.yarnId}`;
           tempYarnColorways.push(color);
           existingColorways.add(colorId);
         } else {
@@ -180,7 +181,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
             }),
           };
           color.locked = false;
-          const colorId = `${color.hex}-${color.name}-${color.brandId}-${color.yarnId}`;
+          const colorId = `${color.hex}-${colorwayTitle(color)}-${color.brandId}-${color.yarnId}`;
           if (!existingColorways.has(colorId)) {
             // Add new colorway to the temporary array and update the set
             tempYarnColorways.push(color);

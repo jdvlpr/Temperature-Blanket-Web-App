@@ -42,6 +42,7 @@ import {
   type StashSkeinWeightUnit,
 } from '#lib/sync/protocol.js';
 import type { Color } from '#lib/types/yarn-types.js';
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { get, update } from 'idb-keyval';
 import { untrack } from 'svelte';
 
@@ -608,6 +609,8 @@ export type StashColorway = {
   brandId: string;
   yarnId: string;
   name: string;
+  /** The catalog's shade number for it, when listed */
+  shade?: string;
   hex: string;
   addedAt: number;
   /** False: "No longer listed". Its name and hex are as last saved; filters and matching skip it */
@@ -862,6 +865,7 @@ class MyStashState {
         brandId,
         yarnId,
         name: base.name,
+        shade: listed?.colorway.shade,
         hex: base.hex.toLowerCase(),
         addedAt: entry.addedAt,
         listed: !!listed,
@@ -872,7 +876,9 @@ class MyStashState {
     }
     const yarns = sortStashYarns([...byYarn.values()], 'name');
     for (const yarn of yarns)
-      yarn.colorways.sort((a, b) => collator.compare(a.name, b.name));
+      yarn.colorways.sort((a, b) =>
+        collator.compare(colorwayTitle(a), colorwayTitle(b)),
+      );
     return yarns;
   });
 
@@ -1083,7 +1089,9 @@ class MyStashState {
             brandId: colorway.brandId,
             yarnId: colorway.yarnId,
             hex: colorway.hex.toLowerCase(),
-            name: colorway.name,
+            // With its number, where names had it: an app from before shade
+            // numbers finds it by that, and it's the only one of its name
+            name: colorway.oldName ?? colorway.name,
             addedAt: now,
             updatedAt: now,
             sync: {

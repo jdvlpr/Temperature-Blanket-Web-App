@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import CopyIcon from '#lib/components/CopyIcon.svelte';
   import { copyToClipboard } from '#lib/utils/clipboard-utils.js';
   import { Flash } from '#lib/utils/feedback.svelte.js';
@@ -47,11 +48,13 @@ If not, see <https://www.gnu.org/licenses/>. -->
   let colorNames = $derived(
     colorNamesAsArray
       ? JSON.stringify(
-          colors.filter((n: Color) => n.name).map((n: Color) => n.name),
+          colors
+            .filter((n: Color) => n.name)
+            .map((n: Color) => colorwayTitle(n)),
         )
       : colors
           .filter((n: Color) => n.name)
-          .map((n: Color) => n.name)
+          .map((n: Color) => colorwayTitle(n))
           .join(', '),
   );
 

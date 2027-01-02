@@ -19,6 +19,7 @@ import {
   appKeyMatches,
   appYarnCatalogResponse,
   buildAppYarnCatalog,
+  buildAppYarnCatalogV2,
   etagMatches,
 } from './app-yarns.js';
 
@@ -104,6 +105,81 @@ describe('the iPhone app’s yarn catalog', () => {
     expect(sent.colors[1]).toEqual(['Plum', '#78194f']);
   });
 
+  describe('shade numbers', () => {
+    const source = {
+      name: 'a.com',
+      href: 'https://a.com',
+      accessed: '2025-04-27',
+    } as const;
+    const brand = (shadeInName?: string) =>
+      ({
+        id: 'b',
+        name: 'B',
+        yarns: [
+          {
+            id: 'y',
+            name: 'Y',
+            shadeInName,
+            colorways: [
+              {
+                source,
+                colors: [
+                  { hex: '#FFFFFF', name: 'White', shade: '01' },
+                  {
+                    hex: '#000000',
+                    name: 'Black',
+                    variant_href: 'https://a.com/black',
+                    multipleVersions: true,
+                    added: '2027-01-01',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }) as never;
+    const v1Names = (style?: string) =>
+      buildAppYarnCatalog(
+        [brand(style)],
+        '1',
+      ).brands[0].yarns[0].sources[0].colors.map((color) => color[0]);
+
+    it('v1 keeps the names as they were, for apps that know no numbers', () => {
+      expect(v1Names('name (number)')).toEqual(['White (01)', 'Black']);
+      expect(v1Names('number - name')).toEqual(['01 - White', 'Black']);
+      // Names that never had them stay without
+      expect(v1Names()).toEqual(['White', 'Black']);
+    });
+
+    it('v2 gives them apart, each color with its own flags', () => {
+      const [yarn] = buildAppYarnCatalogV2([brand('name number')], '1')
+        .brands[0].yarns;
+      expect(yarn.shadeInName).toBe('name number');
+      expect(yarn.sources[0].colors).toEqual([
+        { name: 'White', hex: '#ffffff', shade: '01' },
+        {
+          name: 'Black',
+          hex: '#000000',
+          href: 'https://a.com/black',
+          multipleVersions: true,
+          added: '2027-01-01',
+        },
+      ]);
+    });
+
+    it('v2 has the same colorways as v1', () => {
+      const flat = (catalog: {
+        brands: { yarns: { sources: { colors: unknown[] }[] }[] }[];
+      }) =>
+        catalog.brands.flatMap((b) =>
+          b.yarns.flatMap((y) => y.sources.flatMap((s) => s.colors)),
+        ).length;
+      expect(flat(buildAppYarnCatalogV2(brands, '1'))).toBe(
+        flat(buildAppYarnCatalog(brands, '1')),
+      );
+    });
+  });
+
   it('only matches the exact key', () => {
     expect(appKeyMatches('abc', 'abc')).toBe(true);
     expect(appKeyMatches('abd', 'abc')).toBe(false);
@@ -123,8 +199,8 @@ describe('the iPhone app’s yarn catalog', () => {
   });
 
   it('gives the same ETag for the same catalog', async () => {
-    const first = await appYarnCatalogResponse('7.1.0');
-    const again = await appYarnCatalogResponse('7.1.0');
+    const first = await appYarnCatalogResponse('7.1.0', 'v1');
+    const again = await appYarnCatalogResponse('7.1.0', 'v1');
     expect(again.etag).toBe(first.etag);
     expect(first.etag).toMatch(/^"[0-9a-f]{32}"$/);
     expect(JSON.parse(first.body).brands).toHaveLength(brands.length);

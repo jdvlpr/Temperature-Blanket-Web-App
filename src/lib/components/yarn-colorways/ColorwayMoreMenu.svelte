@@ -32,6 +32,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   phone (which has no hover) shows it too.
 -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import MenuPortal from '#lib/components/buttons/MenuPortal.svelte';
   import type { Color } from '#lib/types/yarn-types.js';
   import {
@@ -139,7 +140,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
 
   let copies = $derived(
     [
-      { value: 'copy-name', label: 'Copy Name', text: colorway.name },
+      { value: 'copy-name', label: 'Copy Name', text: colorwayTitle(colorway) },
       { value: 'copy-hex', label: 'Copy Color Code', text: colorway.hex },
     ].filter((copy): copy is typeof copy & { text: string } =>
       Boolean(copy.text),
@@ -209,7 +210,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
       ? 'btn-icon hover-on-color shrink-0 focus-visible:outline-2 focus-visible:outline-current active:bg-[color-mix(in_oklab,currentColor_18%,transparent)] data-[state=open]:bg-[color-mix(in_oklab,currentColor_18%,transparent)]'
       : 'btn-icon hover:preset-tonal-surface active:bg-surface-200-800 data-[state=open]:bg-surface-200-800 shrink-0'}
     style={on === 'color' ? `color:${iconColorOn(colorway.hex)}` : undefined}
-    aria-label="More for {colorway.name || colorway.hex}"
+    aria-label="More for {colorwayTitle(colorway) || colorway.hex}"
     title="More"
   >
     {#snippet element(attributes)}

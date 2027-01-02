@@ -22,6 +22,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   (`bind:selectedIndex`), as From an Image does when a photo's dot is pressed.
 -->
 <script lang="ts">
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import ColorSwatch from '#lib/components/ColorSwatch.svelte';
   import PaletteStrip from '#lib/components/PaletteStrip.svelte';
   import { menuTriggerClass } from '#lib/components/menu-styles.js';
@@ -201,7 +202,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         rather than squeezing it out -->
         <span class="flex min-w-0 flex-1 basis-48 flex-col">
           <span class="truncate text-sm leading-tight font-semibold">
-            {shown.name || shown.hex}
+            <ColorwayName color={shown} />
           </span>
           {#if shown.brandName && shown.yarnName}
             <span class="text-surface-700-300 truncate text-xs">

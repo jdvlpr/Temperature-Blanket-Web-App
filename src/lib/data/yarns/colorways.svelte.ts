@@ -13,7 +13,8 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-import type { Brand, Color } from '#lib/types/yarn-types.js';
+import type { Brand, Color, Yarn } from '#lib/types/yarn-types.js';
+import { nameWithShade } from '#lib/utils/colorway-name.js';
 import chroma from 'chroma-js';
 
 // The yarn brand dataset (~1.2MB) is heavy, so it's kept out of every
@@ -57,6 +58,12 @@ export function isYarnDataLoaded(): boolean {
   return brands.length > 0;
 }
 
+/** A colorway's name from when its number was part of it, if it ever was */
+const oldNameOf = (color: Color, yarn: Yarn): string | undefined =>
+  color.shade && yarn.shadeInName
+    ? nameWithShade(color, yarn.shadeInName)
+    : undefined;
+
 /** Every colorway with its link (`variant_href`: its own page, or its source's) */
 function buildColorwaysWithLinks(brandsList: Brand[]): Color[] {
   return brandsList.flatMap((brand) => {
@@ -72,6 +79,7 @@ function buildColorwaysWithLinks(brandsList: Brand[]): Color[] {
 
           return {
             ...color,
+            oldName: oldNameOf(color, yarn),
             hex,
             variant_href,
             brandName: brand.name,
@@ -100,6 +108,8 @@ function buildAllColorways(brandsList: Brand[]): Color[] {
           const hex = color.hex ? chroma(color.hex).hex() : color.hex;
           return {
             name: color.name,
+            shade: color.shade,
+            oldName: oldNameOf(color, yarn),
             hex,
             brandId: brand.id,
             brandName: brand.name,

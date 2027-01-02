@@ -17,6 +17,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
 colorway (`correcting`). On /yarn-search-request, and in a dialog
 (CorrectionDialog), where `oncancel` gives it the dialog's footer. -->
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
+  import ColorwayName from '#lib/components/ColorwayName.svelte';
   import { PUBLIC_BASE_DOMAIN_NAME } from '$app/env/public';
   import DialogFooter from '#lib/components/modals/DialogFooter.svelte';
   import Turnstile from '#lib/components/Turnstile.svelte';
@@ -83,7 +85,7 @@ colorway (`correcting`). On /yarn-search-request, and in a dialog
           brandName: correcting.brandName ?? '',
           yarnName: correcting.yarnName ?? '',
           colorway: correcting.name
-            ? `${correcting.name} (${correcting.hex})`
+            ? `${colorwayTitle(correcting)} (${correcting.hex})`
             : (correcting.hex ?? ''),
           webAddress: correcting.variant_href || correcting.href || '',
           problem,
@@ -135,7 +137,7 @@ colorway (`correcting`). On /yarn-search-request, and in a dialog
       ></span>
       <div class="min-w-0">
         <p class="font-bold break-words">
-          {correcting.name || correcting.hex}
+          <ColorwayName color={correcting} />
         </p>
         <p class="text-sm break-words">
           {correcting.brandName} - {correcting.yarnName}

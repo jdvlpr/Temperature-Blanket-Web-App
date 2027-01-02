@@ -31,6 +31,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName: Color['brandName'];
     yarnName: Color['yarnName'];
     variant_href: Color['variant_href'];
+    shade?: Color['shade'];
+    multipleVersions?: Color['multipleVersions'];
     onChangeColor: (color: Color & { index?: number }) => void;
   }
 
@@ -43,6 +45,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName,
     yarnName,
     variant_href,
+    shade,
+    multipleVersions,
     onChangeColor,
   }: Props = $props();
 
@@ -72,6 +76,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       brandName,
       yarnName,
       variant_href,
+      shade,
+      multipleVersions,
     },
   ]);
 
@@ -83,6 +89,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
     brandName = color?.brandName;
     yarnName = color?.yarnName;
     variant_href = color?.variant_href;
+    shade = color?.shade;
+    multipleVersions = color?.multipleVersions;
     hex = value;
   }
 
@@ -103,6 +111,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
       brandName,
       yarnName,
       variant_href,
+      shade,
+      multipleVersions,
     };
     if (index !== null) onChangeColor({ index, ...color });
     else onChangeColor(color);

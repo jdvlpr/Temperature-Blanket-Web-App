@@ -18,6 +18,7 @@
 // of the weather, each day with its colors. Drawn with jsPDF, all as text
 // and shapes, so it can be searched and copied from.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { PUBLIC_BASE_DOMAIN_NAME } from '$app/env/public';
 import { allGaugesAttributes, gauges } from '#lib/state/gauges-state.svelte.js';
 import { locations } from '#lib/state/location-state.svelte.js';
@@ -51,7 +52,7 @@ import { drawWeatherTable } from './sections/weather-table';
 /** What a color says about its yarn, as on the site */
 function yarnFields(color: Color, settings: PdfSettings) {
   const hex = color.hex ?? '#ffffff';
-  const name = color.name || hex;
+  const name = colorwayTitle(color) || hex;
   return {
     hex,
     name,

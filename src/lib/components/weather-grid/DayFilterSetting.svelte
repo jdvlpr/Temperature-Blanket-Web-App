@@ -19,6 +19,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   any, and which of its colors).
 -->
 <script lang="ts" generics="Row">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import { gauges } from '#lib/state/gauges-state.svelte.js';
   import { getTextColor } from '#lib/utils/color-utils.js';
   import { CheckIcon } from '@lucide/svelte';
@@ -126,9 +127,11 @@ If not, see <https://www.gnu.org/licenses/>. -->
               role="radio"
               aria-checked={on}
               aria-label="Color {index + 1}{color.name
-                ? `: ${color.name}`
+                ? `: ${colorwayTitle(color)}`
                 : ''}"
-              title="Color {index + 1}{color.name ? `: ${color.name}` : ''}"
+              title="Color {index + 1}{color.name
+                ? `: ${colorwayTitle(color)}`
+                : ''}"
               class={[
                 'flex size-8 items-center justify-center rounded-full ring-1 ring-black/25',
                 on &&

@@ -17,6 +17,7 @@
 // functions of the picks and the counts, so the wording and the limits are
 // tested without the page.
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import type { Color } from '#lib/types/yarn-types.js';
 
 /** The most colors a palette holds, so the most picks that can become one */
@@ -46,13 +47,15 @@ export const hexCodesText = (colors: Pick<Color, 'hex'>[]): string =>
 
 /** One colorway's full name: "Malabrigo Rios Teal" */
 export const fullName = (
-  color: Pick<Color, 'brandName' | 'yarnName' | 'name'>,
+  color: Pick<Color, 'brandName' | 'yarnName' | 'name' | 'shade'>,
 ): string =>
-  [color.brandName, color.yarnName, color.name].filter(Boolean).join(' ');
+  [color.brandName, color.yarnName, colorwayTitle(color)]
+    .filter(Boolean)
+    .join(' ');
 
 /** Copy Names: one "Brand Yarn Name" a line */
 export const namesText = (
-  colors: Pick<Color, 'brandName' | 'yarnName' | 'name'>[],
+  colors: Pick<Color, 'brandName' | 'yarnName' | 'name' | 'shade'>[],
 ): string => colors.map(fullName).join('\n');
 
 /** What the toast says was copied: "Copied 3 hex codes" */

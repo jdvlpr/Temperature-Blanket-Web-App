@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License along with Tem
 If not, see <https://www.gnu.org/licenses/>. -->
 
 <script lang="ts">
+  import { colorwayTitle } from '#lib/utils/colorway-name.js';
   import { PALETTE_LIST } from '#lib/constants/class-constants.js';
   import { page } from '$app/state';
   import { PUBLIC_BASE_URL } from '$app/env/public';
@@ -100,7 +101,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
         matchesSearch(f.search, [
           card.page?.title,
           ...card.colors.flatMap((color) => [
-            color.name,
+            colorwayTitle(color),
             color.brandName,
             color.yarnName,
           ]),

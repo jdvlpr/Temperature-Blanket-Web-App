@@ -17,6 +17,7 @@
 // as the gauge customizer's colors: filled with the color, or a round swatch
 // beside the text; a muted second line; ranges as "40 → 49" with a small unit
 
+import { colorwayTitle } from '#lib/utils/colorway-name.js';
 import { getTextColor } from '#lib/utils/color-utils.js';
 import {
   LINE_HEIGHT,
@@ -36,6 +37,7 @@ import {
 export type PaletteImageColor = {
   hex: string;
   name?: string;
+  shade?: string;
   brandName?: string;
   yarnName?: string;
 };
@@ -203,7 +205,7 @@ function getLines({
       measure: rangeMeasurer(ctx, runs),
     });
   }
-  if (labels.colorway && color.name) add(color.name, primary, 600);
+  if (labels.colorway && color.name) add(colorwayTitle(color), primary, 600);
   // Without a range or name, the first of the rest takes their place
   const lead = () => (lines.length ? secondary : primary);
   const yarn = [color.brandName, color.yarnName].filter(Boolean).join(' - ');
