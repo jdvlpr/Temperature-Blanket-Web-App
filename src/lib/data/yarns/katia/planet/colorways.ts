@@ -10,6 +10,7 @@ const colorways: Colorway[] = [
     colors: [
       {
         name: 'Light Salmon',
+        shade: '4022',
         hex: '#b5795f',
       },
       {
@@ -18,34 +19,42 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Saffron Yellow',
+        shade: '3987',
         hex: '#dc963b',
       },
       {
         name: 'Light Yellow',
+        shade: '4001',
         hex: '#db9d37',
       },
       {
         name: 'Yellow',
+        shade: '3978',
         hex: '#f7d064',
       },
       {
         name: 'Yellow Green',
+        shade: '4021',
         hex: '#c7c441',
       },
       {
         name: 'Pistachio',
+        shade: '3983',
         hex: '#9b9135',
       },
       {
         name: 'Bottle Green',
+        shade: '4011',
         hex: '#171f17',
       },
       {
         name: 'Dark Violet',
+        shade: '4023',
         hex: '#6d5d83',
       },
       {
         name: 'Dark Lilac',
+        shade: '3991',
         hex: '#924678',
       },
       {
@@ -54,6 +63,7 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Violet',
+        shade: '4017',
         hex: '#a27e88',
       },
       {
@@ -66,6 +76,7 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Dark Maroon',
+        shade: '3972',
         hex: '#531a21',
       },
       {
@@ -74,34 +85,42 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Raspberry Red',
+        shade: '4024',
         hex: '#a8514a',
       },
       {
         name: 'Red',
+        shade: '3970',
         hex: '#cd2c2f',
       },
       {
         name: 'Black',
+        shade: '3974',
         hex: '#221e1f',
       },
       {
         name: 'Very Dark Blue',
+        shade: '3973',
         hex: '#202030',
       },
       {
         name: 'Medium Blue',
+        shade: '3993',
         hex: '#4b4657',
       },
       {
         name: 'Blue',
+        shade: '3995',
         hex: '#7888a7',
       },
       {
         name: 'Sky Blue',
+        shade: '3977',
         hex: '#bdcce2',
       },
       {
         name: 'Night Blue',
+        shade: '3982',
         hex: '#1d4391',
       },
       {
@@ -114,6 +133,7 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Whitish Green',
+        shade: '4000',
         hex: '#5c868b',
       },
       {
@@ -122,26 +142,32 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Brown',
+        shade: '3988',
         hex: '#533f30',
       },
       {
         name: 'Stone Grey',
+        shade: '3989',
         hex: '#d0bbae',
       },
       {
         name: 'Beige',
+        shade: '3961',
         hex: '#d8c0a3',
       },
       {
         name: 'Ecru',
+        shade: '3951',
         hex: '#e9dbca',
       },
       {
         name: 'White',
+        shade: '3950',
         hex: '#e9e4df',
       },
       {
         name: 'Pearl Light Grey',
+        shade: '4009',
         hex: '#d9d7db',
       },
       {
@@ -150,14 +176,17 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Medium Grey',
+        shade: '3984',
         hex: '#867f7e',
       },
       {
         name: 'Anthracite Grey',
+        shade: '4006',
         hex: '#5c595d',
       },
       {
         name: 'Dark Brown',
+        shade: '3967',
         hex: '#3c2418',
       },
       {
@@ -166,6 +195,7 @@ const colorways: Colorway[] = [
       },
       {
         name: 'Clay Brown',
+        shade: '4016',
         hex: '#836146',
       },
     ],
