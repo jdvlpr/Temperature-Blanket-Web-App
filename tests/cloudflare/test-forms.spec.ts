@@ -48,22 +48,75 @@ test('sends a yarn request', async ({ page, request }) => {
 test('suggests a correction from a colorway’s menu', async ({
   page,
   request,
-  context,
 }) => {
   const note = `note ${Date.now()}`;
   await page.goto('/yarn-colorway-finder');
+  const finder = page.url();
   await page.getByRole('button', { name: /^More/ }).first().click();
-  const opened = context.waitForEvent('page');
   await page.getByRole('menuitem', { name: /Suggest a Correction/ }).click();
-  const form = await opened;
+  const form = page.getByRole('dialog', { name: 'Suggest a Correction' });
   const send = form.getByRole('button', { name: 'Send Correction' });
   await expect(send).toBeDisabled();
   await form.getByLabel('The color looks wrong').check();
   await expect(send).toBeDisabled();
   await form.getByLabel('How is it different?').fill(note);
   await send.click();
-  await expect(form).toHaveURL(/thank-you/);
+  await expect(page.getByText('Your correction was sent')).toBeVisible();
+  await expect(form).toBeHidden();
+  expect(page.url()).toBe(finder);
   await emailWith(request, note).toMatch(/^Yarn Correction: color, /);
+});
+
+test('a correction over Choose Colorways keeps what’s picked', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/yarn');
+  const choose = page.getByRole('menuitem', { name: /Choose Colorways/ });
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Get Colors' }).click();
+    await expect(choose).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await choose.click();
+  const dialog = page.getByRole('dialog');
+  const card = dialog.getByRole('listitem').first();
+  const toggle = card.getByRole('button').first();
+  const more = card.getByRole('button', { name: /^More for / });
+  await toggle.click();
+  const correct = async () => {
+    await more.click();
+    await page.getByRole('menuitem', { name: /Suggest a Correction/ }).click();
+    await expect(
+      dialog.getByRole('heading', { name: 'Suggest a Correction' }),
+    ).toBeVisible();
+  };
+
+  // Once its slide is done, it doesn't scroll sideways at 320px
+  await correct();
+  await expect
+    .poll(() =>
+      dialog.evaluate((el) =>
+        [...el.querySelectorAll('div, form')]
+          .filter(
+            (e) =>
+              getComputedStyle(e).overflowX === 'auto' &&
+              e.scrollWidth > e.clientWidth,
+          )
+          .map((e) => `${e.className}: ${e.scrollWidth} > ${e.clientWidth}`),
+      ),
+    )
+    .toEqual([]);
+  // Back leaves the picker as it was
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(more).toBeFocused();
+
+  // And so does sending
+  await correct();
+  await dialog.getByLabel('It’s not on the webpage anymore').check();
+  await dialog.getByRole('button', { name: 'Send Correction' }).click();
+  await expect(page.getByText('Your correction was sent')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('refuses a post without the robot check', async ({ request }) => {

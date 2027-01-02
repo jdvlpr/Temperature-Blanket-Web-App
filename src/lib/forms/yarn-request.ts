@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License along with Temperature-Blanket-Web-App.
 // If not, see <https://www.gnu.org/licenses/>.
 
-// Yarn requests and colorway corrections, shared by /yarn-search-request and
+// Yarn requests and colorway corrections, shared by the website's form and
 // /api/forms. The iPhone app sends the same fields (TBCore YarnRequest.swift).
 
 export const COLORWAY_PROBLEMS = [
@@ -121,19 +121,4 @@ export function yarnRequestText(request: YarnRequest): string {
 /** An email with the same subject and text, for when the form can't send. */
 export function mailtoHref(to: string, subject: string, text: string): string {
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-}
-
-/** /yarn-search-request as Suggest a Correction for one catalog colorway */
-export function correctionHref(colorway: {
-  brandId?: string;
-  yarnId?: string;
-  hex?: string;
-  name?: string;
-}): string {
-  const params = new URLSearchParams({
-    correct: `${colorway.brandId}-${colorway.yarnId}`,
-    hex: (colorway.hex ?? '').replace('#', ''),
-    ...(colorway.name && { name: colorway.name }),
-  });
-  return `/yarn-search-request?${params}`;
 }

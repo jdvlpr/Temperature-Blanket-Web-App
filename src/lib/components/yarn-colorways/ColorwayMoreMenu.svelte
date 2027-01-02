@@ -20,7 +20,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
   amount) for one in My Stash, outside an open dialog, Find Similar Colors (`onfindsimilar`, in a list with a
   color search) and Start a Palette with It (`onstartpalette`), View at its site (or, when that page is gone, Link
   Unavailable: where its colors came from) and Suggest a Correction (the
-  request form, in a new tab so an open dialog stays), then Copy Name and Copy Color
+  request form, in a dialog, or in an open one's place with Back), then Copy Name and Copy Color
   Code, each showing what it copies. For a color in a palette (`oninsert` or
   `onremove` given): Add a Color Before / After first, then the site, the
   copies and My Stash, and Remove last. `stash={false}` leaves My Stash out
@@ -68,10 +68,10 @@ If not, see <https://www.gnu.org/licenses/>. -->
     removeFromStash,
     stashRef,
   } from '#lib/utils/stash-actions.js';
-  import { correctionHref } from '#lib/forms/yarn-request.js';
   import { formatAmount } from '#lib/stash/amounts.js';
   import { dialog } from '#lib/state/page-state.svelte.js';
   import { myStash } from '#lib/storage/stash.svelte.js';
+  import { openCorrection } from '#lib/utils/open-correction.js';
   import { openStashAmount } from '#lib/utils/open-stash-amount.js';
   import {
     openLinkUnavailable,
@@ -201,6 +201,7 @@ If not, see <https://www.gnu.org/licenses/>. -->
     else if (details.value === 'unlisted') openUnlisted(colorway, trigger);
     else if (details.value === 'multiple-versions')
       openMultipleVersions(trigger);
+    else if (details.value === 'correction') openCorrection(colorway, trigger);
   }}
 >
   <Menu.Trigger
@@ -302,19 +303,8 @@ If not, see <https://www.gnu.org/licenses/>. -->
             {/if}
             {#if correctable}
               <Menu.Item value="correction" class={menuItemClass}>
-                {#snippet element(attributes)}
-                  <!-- eslint-disable svelte/no-navigation-without-resolve -- the address is built by correctionHref -->
-                  <a
-                    {...attributes as HTMLAnchorAttributes}
-                    href={correctionHref(colorway)}
-                    target="_blank"
-                  >
-                    <MessageCircleWarningIcon aria-hidden="true" />
-                    <span>Suggest a Correction</span>
-                    <span class="sr-only">(opens in a new tab)</span>
-                  </a>
-                  <!-- eslint-enable svelte/no-navigation-without-resolve -->
-                {/snippet}
+                <MessageCircleWarningIcon aria-hidden="true" />
+                <span>Suggest a Correction…</span>
               </Menu.Item>
             {/if}
           {:else if group === 'copy'}

@@ -77,7 +77,9 @@ If not, see <https://www.gnu.org/licenses/>. -->
   // the header, and Back returns to the dialog
   const headerTitle = $derived(
     dialog.help
-      ? HELP_TOPICS[dialog.help.topic].title
+      ? dialog.help.topic
+        ? HELP_TOPICS[dialog.help.topic].title
+        : (dialog.help.view?.title ?? '')
       : (dialog.options.title ?? ''),
   );
 
@@ -664,10 +666,16 @@ If not, see <https://www.gnu.org/licenses/>. -->
                   {/if}
                   {#if dialog.help}
                     <div in:fly={viewFly}>
-                      <HelpView
-                        topic={dialog.help.topic}
-                        props={dialog.help.props}
-                      />
+                      {#if dialog.help.topic}
+                        <HelpView
+                          topic={dialog.help.topic}
+                          props={dialog.help.props}
+                        />
+                      {:else if dialog.help.view?.ref}
+                        <dialog.help.view.ref
+                          {...dialog.help.view.props ?? {}}
+                        />
+                      {/if}
                     </div>
                   {/if}
                 {:else if dialog.type === 'confirm'}

@@ -47,6 +47,17 @@ export const entries: ChangelogItemGroup[] = [
               {
                 IconComponent: MessageCircleWarningIcon,
                 tag: 'feature',
+                text: `<span class="font-bold">Suggest a Correction</span>, in a yarn colorway's More menu, now opens over the page you're on, so you don't lose your place.`,
+                title: 'Suggest a Correction Without Leaving the Page',
+              },
+            ],
+            version: '7.13.0',
+          },
+          {
+            notes: [
+              {
+                IconComponent: MessageCircleWarningIcon,
+                tag: 'feature',
                 text: `If a yarn colorway's color, name or link is wrong, choose <span class="font-bold">Suggest a Correction</span> in its More menu. The <a href="/yarn-search-request" class="link">yarn request form</a> also has a place for the colorway you need.`,
                 title: 'Suggest a Correction',
               },

@@ -60,6 +60,9 @@ type DialogView = {
   scrollTop: number;
 };
 
+/** A view laid over the open dialog, as help is (Suggest a Correction) */
+type DialogOverView = DialogComponent & { title: string };
+
 /** How wide each dialog size is, in order */
 const SIZE_RANK: Record<NonNullable<DialogOptions['size']>, number> = {
   small: 0,
@@ -134,7 +137,9 @@ class DialogClass {
    * with Back. The dialog's own content stays as it was underneath, hidden,
    * so nothing in it (a chosen photo, a file) is lost. */
   help = $state<{
-    topic: HelpTopicId;
+    /** A help topic, or a view of its own (`showOver`) */
+    topic: HelpTopicId | null;
+    view?: DialogOverView;
     scrollTop: number;
     opener: HTMLElement | null;
     /** For the topic's content, as Yarn Sources' search */
@@ -283,12 +288,21 @@ class DialogClass {
     topic: HelpTopicId,
     opener: HTMLElement | null,
     props?: Record<string, unknown>,
+  ) => this.#layOver({ topic, props }, opener);
+
+  /** Another view laid over the open dialog the same way, for a form that
+   * shouldn't lose what's in the dialog; `hideHelp` goes back from it too */
+  showOver = (view: DialogOverView, opener: HTMLElement | null) =>
+    this.#layOver({ topic: null, view }, opener);
+
+  #layOver = (
+    shown: Pick<NonNullable<typeof this.help>, 'topic' | 'view' | 'props'>,
+    opener: HTMLElement | null,
   ) => {
     this.help = {
-      topic,
+      ...shown,
       scrollTop: this.help?.scrollTop ?? this.scrollElement?.scrollTop ?? 0,
       opener: this.help ? this.help.opener : opener,
-      props,
     };
     this.direction = 'forward';
     tick().then(() => {
