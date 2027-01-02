@@ -48,7 +48,7 @@ export const entries: ChangelogItemGroup[] = [
               {
                 IconComponent: HashIcon,
                 tag: 'feature',
-                text: `Some yarns use one name for more than one color. Their colorways now show the maker's <span class="font-bold">shade number</span> after the name, like "Violet 25", so you can tell them apart and buy the right one. You can search for a colorway by its number, too. The first yarns to have them are Ella Rae Superwash Classic, Hobby Lobby I Love This Cotton, Ice Yarns Lorena Worsted, Katia Merino Classic and Planet, LindeHobby Cotton 8/8 and Velvet Lux, and Scheepjes Colour Crafter.`,
+                text: `Some yarns use one name for more than one color. Their colorways now show the maker's <span class="font-bold">shade number</span> after the name, like "Violet 25", so you can tell them apart and buy the right one. You can search for a colorway by its number, too. The first yarns to have them are Ella Rae Superwash Classic, Hobby Lobby I Love This Cotton, Ice Yarns Lorena Worsted, Katia Merino Classic and Planet, LindeHobby Cotton 8/8 and Velvet Lux, and Scheepjes Colour Crafter. Yarns that had the number as part of the name, like Stylecraft Special DK and Cascade 220, now show it the same way.`,
                 title: 'Shade Numbers',
               },
               {

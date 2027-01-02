@@ -5,5 +5,6 @@ export const yarn: Yarn = {
   colorways,
   id: 'acid_dyes',
   name: 'Acid Dyes',
+  shadeInName: 'number name',
   weightId: 'any',
 };

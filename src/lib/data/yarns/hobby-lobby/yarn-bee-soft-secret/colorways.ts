@@ -12,265 +12,309 @@ const colorways: Colorway[] = [
         hex: '#4a2616',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35857',
-        name: '26 Cocoa',
+        name: 'Cocoa',
+        shade: '26',
       },
       {
         hex: '#ddd9d5',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35858',
-        name: '12 White',
+        name: 'White',
+        shade: '12',
       },
       {
         hex: '#d6c7b9',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35859',
-        name: '14 Ivory',
+        name: 'Ivory',
+        shade: '14',
       },
       {
         hex: '#693c13',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35860',
-        name: '24 Cognac',
+        name: 'Cognac',
+        shade: '24',
       },
       {
         hex: '#ecbfcb',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35861',
-        name: '70 Soft Pink',
+        name: 'Soft Pink',
+        shade: '70',
       },
       {
         hex: '#92b3c4',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35863',
-        name: '90 Sky Blue',
+        name: 'Sky Blue',
+        shade: '90',
       },
       {
         hex: '#668fb8',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35864',
-        name: '92 Light Denim',
+        name: 'Light Denim',
+        shade: '92',
       },
       {
         hex: '#3c4b6a',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35865',
-        name: '94 Denim',
+        name: 'Denim',
+        shade: '94',
       },
       {
         hex: '#070b1b',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35866',
-        name: '96 Navy',
+        name: 'Navy',
+        shade: '96',
       },
       {
         hex: '#030303',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35868',
-        name: '30 Black',
+        name: 'Black',
+        shade: '30',
       },
       {
         hex: '#a80308',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35869',
-        name: '40 Red',
+        name: 'Red',
+        shade: '40',
       },
       {
         hex: '#afcfa2',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35870',
-        name: '62 Seafoam',
+        name: 'Seafoam',
+        shade: '62',
       },
       {
         hex: '#c37eb8',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35871',
-        name: '80 Lilac',
+        name: 'Lilac',
+        shade: '80',
       },
       {
         hex: '#690e18',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35872',
-        name: '42 Garnet',
+        name: 'Garnet',
+        shade: '42',
       },
       {
         hex: '#c10450',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35874',
-        name: '76 Hot Pink',
+        name: 'Hot Pink',
+        shade: '76',
       },
       {
         hex: '#f98927',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35875',
-        name: '110 Hot Orange',
+        name: 'Hot Orange',
+        shade: '110',
       },
       {
         hex: '#a3cb3e',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35876',
-        name: '60 Lime',
+        name: 'Lime',
+        shade: '60',
       },
       {
         hex: '#133187',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35877',
-        name: '98 Bright Blue',
+        name: 'Bright Blue',
+        shade: '98',
       },
       {
         hex: '#8931a4',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35878',
-        name: '82 Violet',
+        name: 'Violet',
+        shade: '82',
       },
       {
         hex: '#4f4e4c',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35998',
-        name: '34 Smoke',
+        name: 'Smoke',
+        shade: '34',
       },
       {
         hex: '#949290',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/35999',
-        name: '38 Mist',
+        name: 'Mist',
+        shade: '38',
       },
       {
         hex: '#3b4d14',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37064',
-        name: '58 Olive',
+        name: 'Olive',
+        shade: '58',
       },
       {
         hex: '#1e1312',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37065',
-        name: '32 Shale',
+        name: 'Shale',
+        shade: '32',
       },
       {
         hex: '#c58326',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37066',
-        name: '22 Honey',
+        name: 'Honey',
+        shade: '22',
       },
       {
         hex: '#dcbb94',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37069',
-        name: '16 Biscuit',
+        name: 'Biscuit',
+        shade: '16',
       },
       {
         hex: '#183325',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37070',
-        name: '56 Forest',
+        name: 'Forest',
+        shade: '56',
       },
       {
         hex: '#e19eb3',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/37071',
-        name: '72 Pink',
+        name: 'Pink',
+        shade: '72',
       },
       {
         hex: '#ba8a57',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/4635',
-        name: '114 Mushroom',
+        name: 'Mushroom',
+        shade: '114',
       },
       {
         hex: '#512b3a',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80787897',
-        name: '124 French Lilac',
+        name: 'French Lilac',
+        shade: '124',
       },
       {
         hex: '#063c4e',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80787905',
-        name: '126 Blue Teal',
+        name: 'Blue Teal',
+        shade: '126',
       },
       {
         hex: '#aed8d6',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80787911',
-        name: '128 Pale Aqua',
+        name: 'Pale Aqua',
+        shade: '128',
       },
       {
         hex: '#838c50',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80787946',
-        name: '132 Avocado Green',
+        name: 'Avocado Green',
+        shade: '132',
       },
       {
         hex: '#9d504e',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80953522',
-        name: '134 Mauve',
+        name: 'Mauve',
+        shade: '134',
       },
       {
         hex: '#520205',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80953524',
-        name: '136 Chili Red',
+        name: 'Chili Red',
+        shade: '136',
       },
       {
         hex: '#802e0c',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/80953527',
-        name: '140 Pumpkin Spice',
+        name: 'Pumpkin Spice',
+        shade: '140',
       },
       {
         hex: '#62747c',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/81041556',
-        name: '142 Dusty Teal',
+        name: 'Dusty Teal',
+        shade: '142',
       },
       {
         hex: '#bc988a',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/81076322',
-        name: '144 Buffed Blush',
+        name: 'Buffed Blush',
+        shade: '144',
       },
       {
         hex: '#5b726e',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/81076326',
-        name: '148 Sage',
+        name: 'Sage',
+        shade: '148',
       },
       {
         hex: '#670231',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/81148053',
-        name: '156 Raspberry',
+        name: 'Raspberry',
+        shade: '156',
       },
       {
         hex: '#7f654a',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/81148054',
-        name: '150 Taupe',
+        name: 'Taupe',
+        shade: '150',
       },
       {
         hex: '#f8da72',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/96462',
-        name: '20 Butter',
+        name: 'Butter',
+        shade: '20',
       },
       {
         hex: '#48c1ca',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/96464',
-        name: '50 Aqua',
+        name: 'Aqua',
+        shade: '50',
       },
       {
         hex: '#0998aa',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/96465',
-        name: '52 Hot Turquoise',
+        name: 'Hot Turquoise',
+        shade: '52',
       },
       {
         hex: '#54047f',
         variant_href:
           'https://www.hobbylobby.com/yarn-needle-art/yarn-tools/yarn/yarn-bee-soft-secret-yarn/p/96467',
-        name: '86 Hot Grape',
+        name: 'Hot Grape',
+        shade: '86',
       },
       {
         hex: '#d1c8b6',

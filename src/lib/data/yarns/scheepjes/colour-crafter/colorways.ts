@@ -51,10 +51,12 @@ const colorways: Colorway[] = [
       {
         hex: '#b0405c',
         name: 'Kampen',
+        shade: '1023',
       },
       {
         hex: '#4a1218',
         name: 'Kampen',
+        shade: '1035',
       },
       {
         hex: '#b22c4f',

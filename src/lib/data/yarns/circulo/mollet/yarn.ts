@@ -4,6 +4,7 @@ import colorways from './colorways';
 export const yarn: Yarn = {
   colorways,
   name: 'Mollet',
+  shadeInName: 'number - name',
   id: 'mollet',
   weightId: 'w',
   skein: { grams: 100, yards: 219 },

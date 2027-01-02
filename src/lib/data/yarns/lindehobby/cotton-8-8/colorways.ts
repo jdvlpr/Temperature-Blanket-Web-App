@@ -31,6 +31,7 @@ const colorways: Colorway[] = [
       {
         hex: '#e9d4b0',
         name: 'Avion',
+        shade: '022',
       },
       {
         hex: '#e2caaf',
@@ -190,6 +191,7 @@ const colorways: Colorway[] = [
       {
         hex: '#ba3e2d',
         name: 'Light Acqua',
+        shade: '045',
       },
       {
         hex: '#e13d2c',
@@ -364,6 +366,7 @@ const colorways: Colorway[] = [
       {
         hex: '#3a495e',
         name: 'Avion',
+        shade: '007',
       },
       {
         hex: '#161a1f',
@@ -448,6 +451,7 @@ const colorways: Colorway[] = [
       {
         hex: '#b3d8c8',
         name: 'Light Acqua',
+        shade: '046',
       },
       {
         hex: '#bedcc9',

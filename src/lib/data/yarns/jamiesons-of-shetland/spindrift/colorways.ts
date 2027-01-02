@@ -12,1369 +12,1597 @@ const colorways: Colorway[] = [
         hex: '#8a251a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/205-hairst-spindrift',
-        name: '205 Hairst',
+        name: 'Hairst',
+        shade: '205',
       },
       {
         hex: '#211e1b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/101-shetland-black-spindrift-7-p',
-        name: '101 Shetland Black',
+        name: 'Shetland Black',
+        shade: '101',
       },
       {
         hex: '#48443e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/102-shaela-spindrift-23-p',
-        name: '102 Shaela',
+        name: 'Shaela',
+        shade: '102',
       },
       {
         hex: '#7e7b71',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/103-sholmit-spindrift-30-p',
-        name: '103 Sholmit',
+        name: 'Sholmit',
+        shade: '103',
       },
       {
         hex: '#ddd8bf',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/104-natural-white-spindrift-4-p',
-        name: '104 Natural White',
+        name: 'Natural White',
+        shade: '104',
       },
       {
         hex: '#c3baa5',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/105-eesit-spindrift-35-p',
-        name: '105 Eesit',
+        name: 'Eesit',
+        shade: '105',
       },
       {
         hex: '#a59b87',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/106-mooskit-spindrift-38-p',
-        name: '106 Mooskit',
+        name: 'Mooskit',
+        shade: '106',
       },
       {
         hex: '#83735f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/107-mogit-spindrift-41-p',
-        name: '107 Mogit',
+        name: 'Mogit',
+        shade: '107',
       },
       {
         hex: '#5a493a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/108-moorit-spindrift-44-p',
-        name: '108 Moorit',
+        name: 'Moorit',
+        shade: '108',
       },
       {
         hex: '#3f3a35',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/109-blackshaela-spindrift-47-p',
-        name: '109 Black/Shaela',
+        name: 'Black/Shaela',
+        shade: '109',
       },
       {
         hex: '#534f48',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/110-blacksholmit-spindrift-50-p',
-        name: '110 Black/Sholmit',
+        name: 'Black/Sholmit',
+        shade: '110',
       },
       {
         hex: '#6b675f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/111-sholmitshaela-spindrift-53-p',
-        name: '111 Sholmit/Shaela',
+        name: 'Sholmit/Shaela',
+        shade: '111',
       },
       {
         hex: '#838077',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/112-shaelawhite-spindrift-56-p',
-        name: '112 Shaela/White',
+        name: 'Shaela/White',
+        shade: '112',
       },
       {
         hex: '#a9a697',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/113-sholmitwhite-spindrift-59-p',
-        name: '113 Sholmit/White',
+        name: 'Sholmit/White',
+        shade: '113',
       },
       {
         hex: '#bdb5a0',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/114-mooskitwhite-spindrift-62-p',
-        name: '114 Mooskit/White',
+        name: 'Mooskit/White',
+        shade: '114',
       },
       {
         hex: '#767062',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/115-mooskitshaela-spindrift-65-p',
-        name: '115 Mooskit/Shaela',
+        name: 'Mooskit/Shaela',
+        shade: '115',
       },
       {
         hex: '#80715f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/116-mooriteesit-spindrift-68-p',
-        name: '116 Moorit/Eesit',
+        name: 'Moorit/Eesit',
+        shade: '116',
       },
       {
         hex: '#3c322a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/117-mooritblack-spindrift-71-p',
-        name: '117 Moorit/Black',
+        name: 'Moorit/Black',
+        shade: '117',
       },
       {
         hex: '#51473c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/118-mooritshaela-spindrift-74-p',
-        name: '118 Moorit/Shaela',
+        name: 'Moorit/Shaela',
+        shade: '118',
       },
       {
         hex: '#969081',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/119-sholmitmooskit-spindrift-77-p',
-        name: '119 Sholmit/Mooskit',
+        name: 'Sholmit/Mooskit',
+        shade: '119',
       },
       {
         hex: '#d2ccb7',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/120-eesitwhite-spindrift-80-p',
-        name: '120 Eesit/White',
+        name: 'Eesit/White',
+        shade: '120',
       },
       {
         hex: '#9e917e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/121-mogiteesit-spindrift-83-p',
-        name: '121 Mogit/Eesit',
+        name: 'Mogit/Eesit',
+        shade: '121',
       },
       {
         hex: '#ebeae1',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/304-white-spindrift-86-p',
-        name: '304 White',
+        name: 'White',
+        shade: '304',
       },
       {
         hex: '#d6cdb6',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/343-ivory-spindrift-92-p',
-        name: '343 Ivory',
+        name: 'Ivory',
+        shade: '343',
       },
       {
         hex: '#ccbca7',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/183-sand-spindrift-95-p',
-        name: '183 Sand',
+        name: 'Sand',
+        shade: '183',
       },
       {
         hex: '#c1a896',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/290-oyster-spindrift-98-p',
-        name: '290 Oyster',
+        name: 'Oyster',
+        shade: '290',
       },
       {
         hex: '#bf8780',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/301-salmon-spindrift-101-p',
-        name: '301 Salmon',
+        name: 'Salmon',
+        shade: '301',
       },
       {
         hex: '#965756',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/186-sunset-spindrift-104-p',
-        name: '186 Sunset',
+        name: 'Sunset',
+        shade: '186',
       },
       {
         hex: '#803d37',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/261-paprika-spindrift-137-p',
-        name: '261 Paprika',
+        name: 'Paprika',
+        shade: '261',
       },
       {
         hex: '#d96b5c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/271-flame-spindrift-131-p',
-        name: '271 Flame',
+        name: 'Flame',
+        shade: '271',
       },
       {
         hex: '#dfa090',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/185-sunglow-spindrift-107-p',
-        name: '185 Sunglow',
+        name: 'Sunglow',
+        shade: '185',
       },
       {
         hex: '#ebc3a3',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/440-peach-spindrift-110-p',
-        name: '440 Peach',
+        name: 'Peach',
+        shade: '440',
       },
       {
         hex: '#e6a882',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/435-apricot-spindrift-113-p',
-        name: '435 Apricot',
+        name: 'Apricot',
+        shade: '435',
       },
       {
         hex: '#f2844c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/308-tangerine-spindrift-116-p',
-        name: '308 Tangerine',
+        name: 'Tangerine',
+        shade: '308',
       },
       {
         hex: '#d3421f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/470-pumpkin-spindrift-119-p',
-        name: '470 Pumpkin',
+        name: 'Pumpkin',
+        shade: '470',
       },
       {
         hex: '#bd5422',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/478-amber-spindrift-122-p',
-        name: '478 Amber',
+        name: 'Amber',
+        shade: '478',
       },
       {
         hex: '#a61f1c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/462-ginger-spindrift-125-p',
-        name: '462 Ginger',
+        name: 'Ginger',
+        shade: '462',
       },
       {
         hex: '#a6272a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/524-poppy-spindrift-155-p',
-        name: '524 Poppy',
+        name: 'Poppy',
+        shade: '524',
       },
       {
         hex: '#ce1b2a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/500-scarlet-spindrift-152-p',
-        name: '500 Scarlet',
+        name: 'Scarlet',
+        shade: '500',
       },
       {
         hex: '#971824',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/525-crimson-spindrift-149-p',
-        name: '525 Crimson',
+        name: 'Crimson',
+        shade: '525',
       },
       {
         hex: '#721a1e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/587-madder-spindrift-146-p',
-        name: '587 Madder',
+        name: 'Madder',
+        shade: '587',
       },
       {
         hex: '#81211f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/578-rust-spindrift-128-p',
-        name: '578 Rust',
+        name: 'Rust',
+        shade: '578',
       },
       {
         hex: '#90402e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/870-cocoa-spindrift-143-p',
-        name: '870 Cocoa',
+        name: 'Cocoa',
+        shade: '870',
       },
       {
         hex: '#b66549',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1200-nutmeg-spindrift-140-p',
-        name: '1200 Nutmeg',
+        name: 'Nutmeg',
+        shade: '1200',
       },
       {
         hex: '#bb644b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/861-sandalwood-spindrift-134-p',
-        name: '861 Sandalwood',
+        name: 'Sandalwood',
+        shade: '861',
       },
       {
         hex: '#ab524a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/576-cinnamon-spindrift-158-p',
-        name: '576 Cinnamon',
+        name: 'Cinnamon',
+        shade: '576',
       },
       {
         hex: '#cf7b74',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/540-coral-spindrift-161-p',
-        name: '540 Coral',
+        name: 'Coral',
+        shade: '540',
       },
       {
         hex: '#ab373c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/526-spice-spindrift-164-p',
-        name: '526 Spice',
+        name: 'Spice',
+        shade: '526',
       },
       {
         hex: '#7c2629',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/577-chestnut-spindrift-167-p',
-        name: '577 Chestnut',
+        name: 'Chestnut',
+        shade: '577',
       },
       {
         hex: '#481d1d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/879-copper-spindrift-170-p',
-        name: '879 Copper',
+        name: 'Copper',
+        shade: '879',
       },
       {
         hex: '#471c1d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/187-sunrise-spindrift-173-p',
-        name: '187 Sunrise',
+        name: 'Sunrise',
+        shade: '187',
       },
       {
         hex: '#3c2221',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/242-ruby-spindrift-179-p',
-        name: '242 Ruby',
+        name: 'Ruby',
+        shade: '242',
       },
       {
         hex: '#2d1c1b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/198-peat-spindrift-176-p',
-        name: '198 Peat',
+        name: 'Peat',
+        shade: '198',
       },
       {
         hex: '#2a1f1f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/248-havana-spindrift-182-p',
-        name: '248 Havana',
+        name: 'Havana',
+        shade: '248',
       },
       {
         hex: '#624846',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/195-moorland-spindrift-185-p',
-        name: '195 Moorland',
+        name: 'Moorland',
+        shade: '195',
       },
       {
         hex: '#8a726d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/237-thistledown-spindrift-188-p',
-        name: '237 Thistledown',
+        name: 'Thistledown',
+        shade: '237',
       },
       {
         hex: '#a79a8e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/272-fog-spindrift-191-p',
-        name: '272 Fog',
+        name: 'Fog',
+        shade: '272',
       },
       {
         hex: '#635652',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/238-osprey-spindrift-194-p',
-        name: '238 Osprey',
+        name: 'Osprey',
+        shade: '238',
       },
       {
         hex: '#2f2620',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/868-leather-spindrift-197-p',
-        name: '868 Leather',
+        name: 'Leather',
+        shade: '868',
       },
       {
         hex: '#241a17',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/970-espresso-spindrift-200-p',
-        name: '970 Espresso',
+        name: 'Espresso',
+        shade: '970',
       },
       {
         hex: '#2f2620',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/235-grouse-spindrift-203-p',
-        name: '235 Grouse',
+        name: 'Grouse',
+        shade: '235',
       },
       {
         hex: '#3b3026',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/252-birch-spindrift-206-p',
-        name: '252 Birch',
+        name: 'Birch',
+        shade: '252',
       },
       {
         hex: '#3e3226',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/890-mocha-spindrift-209-p',
-        name: '890 Mocha',
+        name: 'Mocha',
+        shade: '890',
       },
       {
         hex: '#41281f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/880-coffee-spindrift-212-p',
-        name: '880 Coffee',
+        name: 'Coffee',
+        shade: '880',
       },
       {
         hex: '#a98e6a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/337-oatmeal-spindrift-224-p',
-        name: '337 Oatmeal',
+        name: 'Oatmeal',
+        shade: '337',
       },
       {
         hex: '#b09569',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/342-cashew-spindrift-227-p',
-        name: '342 Cashew',
+        name: 'Cashew',
+        shade: '342',
       },
       {
         hex: '#a08a71',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/141-camel-spindrift-221-p',
-        name: '141 Camel',
+        name: 'Camel',
+        shade: '141',
       },
       {
         hex: '#7a6954',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/246-wren-spindrift-218-p',
-        name: '246 Wren',
+        name: 'Wren',
+        shade: '246',
       },
       {
         hex: '#654131',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/190-tundra-spindrift-215-p',
-        name: '190 Tundra',
+        name: 'Tundra',
+        shade: '190',
       },
       {
         hex: '#7e4c28',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1190-burnt-umber-spindrift-236-p',
-        name: '1190 Burnt Umber',
+        name: 'Burnt Umber',
+        shade: '1190',
       },
       {
         hex: '#977840',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/423-burnt-ochre-spindrift-230-p',
-        name: '423 Burnt Ochre',
+        name: 'Burnt Ochre',
+        shade: '423',
       },
       {
         hex: '#a47731',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/230-yellow-ochre-spindrift-233-p',
-        name: '230 Yellow Ochre',
+        name: 'Yellow Ochre',
+        shade: '230',
       },
       {
         hex: '#cb9c3f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1160-scotch-broom-spindrift-239-p',
-        name: '1160 Scotch Broom',
+        name: 'Scotch Broom',
+        shade: '1160',
       },
       {
         hex: '#b99f4b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/289-gold-spindrift-242-p',
-        name: '289 Gold',
+        name: 'Gold',
+        shade: '289',
       },
       {
         hex: '#c3a660',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/375-flax-spindrift-254-p',
-        name: '375 Flax',
+        name: 'Flax',
+        shade: '375',
       },
       {
         hex: '#dac490',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/179-buttermilk-spindrift-257-p',
-        name: '179 Buttermilk',
+        name: 'Buttermilk',
+        shade: '179',
       },
       {
         hex: '#dfaa58',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/182-buttercup-spindrift-251-p',
-        name: '182 Buttercup',
+        name: 'Buttercup',
+        shade: '182',
       },
       {
         hex: '#c38420',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/425-mustard-spindrift-245-p',
-        name: '425 Mustard',
+        name: 'Mustard',
+        shade: '425',
       },
       {
         hex: '#dc9518',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/410-cornfield-spindrift-248-p',
-        name: '410 Cornfield',
+        name: 'Cornfield',
+        shade: '410',
       },
       {
         hex: '#e8d82d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/400-mimosa-spindrift-1006-p',
-        name: '400 Mimosa',
+        name: 'Mimosa',
+        shade: '400',
       },
       {
         hex: '#d3b949',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/390-daffodil-spindrift-260-p',
-        name: '390 Daffodil',
+        name: 'Daffodil',
+        shade: '390',
       },
       {
         hex: '#e5dc90',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/350-lemon-spindrift-263-p',
-        name: '350 Lemon',
+        name: 'Lemon',
+        shade: '350',
       },
       {
         hex: '#9f994c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/365-chartreuse-spindrift-266-p',
-        name: '365 Chartreuse',
+        name: 'Chartreuse',
+        shade: '365',
       },
       {
         hex: '#939851',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1140-granny-smith-spindrift-269-p',
-        name: '1140 Granny Smith',
+        name: 'Granny Smith',
+        shade: '1140',
       },
       {
         hex: '#978d4a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/791-pistachio-spindrift-272-p',
-        name: '791 Pistachio',
+        name: 'Pistachio',
+        shade: '791',
       },
       {
         hex: '#7a764f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/789-marjoram-spindrift-275-p',
-        name: '789 Marjoram',
+        name: 'Marjoram',
+        shade: '789',
       },
       {
         hex: '#c1c0a3',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/140-rye-spindrift-278-p',
-        name: '140 Rye',
+        name: 'Rye',
+        shade: '140',
       },
       {
         hex: '#a7a382',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1130-lichen-spindrift-281-p',
-        name: '1130 Lichen',
+        name: 'Lichen',
+        shade: '1130',
       },
       {
         hex: '#6f6347',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/226-thyme-spindrift-284-p',
-        name: '226 Thyme',
+        name: 'Thyme',
+        shade: '226',
       },
       {
         hex: '#62624f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/319-artichoke-spindrift-287-p',
-        name: '319 Artichoke',
+        name: 'Artichoke',
+        shade: '319',
       },
       {
         hex: '#5a5440',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/253-seaweed-spindrift-290-p',
-        name: '253 Seaweed',
+        name: 'Seaweed',
+        shade: '253',
       },
       {
         hex: '#2b2a20',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/227-earth-spindrift-293-p',
-        name: '227 Earth',
+        name: 'Earth',
+        shade: '227',
       },
       {
         hex: '#312d1e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/825-olive-spindrift-296-p',
-        name: '825 Olive',
+        name: 'Olive',
+        shade: '825',
       },
       {
         hex: '#5b4938',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/241-tan-green-spindrift-299-p',
-        name: '241 Tan Green',
+        name: 'Tan Green',
+        shade: '241',
       },
       {
         hex: '#685532',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/998-autumn-spindrift-302-p',
-        name: '998 Autumn',
+        name: 'Autumn',
+        shade: '998',
       },
       {
         hex: '#5d451f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/429-old-gold-spindrift-308-p',
-        name: '429 Old Gold',
+        name: 'Old Gold',
+        shade: '429',
       },
       {
         hex: '#705e2f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/231-bracken-spindrift-305-p',
-        name: '231 Bracken',
+        name: 'Bracken',
+        shade: '231',
       },
       {
         hex: '#3e3b27',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/233-spagnum-spindrift-311-p',
-        name: '233 Spagnum',
+        name: 'Spagnum',
+        shade: '233',
       },
       {
         hex: '#3e482a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/147-moss-spindrift-317-p',
-        name: '147 Moss',
+        name: 'Moss',
+        shade: '147',
       },
       {
         hex: '#444f32',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/815-ivy-spindrift-320-p',
-        name: '815 Ivy',
+        name: 'Ivy',
+        shade: '815',
       },
       {
         hex: '#78876d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/329-laurel-spindrift-323-p',
-        name: '329 Laurel',
+        name: 'Laurel',
+        shade: '329',
       },
       {
         hex: '#637a60',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/286-moorgrass-spindrift-326-p',
-        name: '286 Moorgrass',
+        name: 'Moorgrass',
+        shade: '286',
       },
       {
         hex: '#566456',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/144-turf-spindrift-329-p',
-        name: '144 Turf',
+        name: 'Turf',
+        shade: '144',
       },
       {
         hex: '#2f3e32',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/336-conifer-spindrift-338-p',
-        name: '336 Conifer',
+        name: 'Conifer',
+        shade: '336',
       },
       {
         hex: '#183224',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/800-tartan-spindrift-344-p',
-        name: '800 Tartan',
+        name: 'Tartan',
+        shade: '800',
       },
       {
         hex: '#182524',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/820-bottle-spindrift-335-p',
-        name: '820 Bottle',
+        name: 'Bottle',
+        shade: '820',
       },
       {
         hex: '#1f2829',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/292-pine-forest-spindrift-332-p',
-        name: '292 Pine Forest',
+        name: 'Pine Forest',
+        shade: '292',
       },
       {
         hex: '#2a3026',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/234-pine-spindrift-314-p',
-        name: '234 Pine',
+        name: 'Pine',
+        shade: '234',
       },
       {
         hex: '#354837',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/249-fern-spindrift-341-p',
-        name: '249 Fern',
+        name: 'Fern',
+        shade: '249',
       },
       {
         hex: '#21361e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/788-leaf-spindrift-347-p',
-        name: '788 Leaf',
+        name: 'Leaf',
+        shade: '788',
       },
       {
         hex: '#3d522d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/812-prairie-spindrift-350-p',
-        name: '812 Prairie',
+        name: 'Prairie',
+        shade: '812',
       },
       {
         hex: '#5d7f46',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/259-leprechaun-spindrift-353-p',
-        name: '259 Leprechaun',
+        name: 'Leprechaun',
+        shade: '259',
       },
       {
         hex: '#a3c14f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/780-lime-spindrift-1015-p',
-        name: '780 Lime',
+        name: 'Lime',
+        shade: '780',
       },
       {
         hex: '#88b37c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/785-apple-spindrift-359-p',
-        name: '785 Apple',
+        name: 'Apple',
+        shade: '785',
       },
       {
         hex: '#2f723b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/790-celtic-spindrift-356-p',
-        name: '790 Celtic',
+        name: 'Celtic',
+        shade: '790',
       },
       {
         hex: '#1b9065',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/792-emerald-spindrift-362-p',
-        name: '792 Emerald',
+        name: 'Emerald',
+        shade: '792',
       },
       {
         hex: '#238a78',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/787-jade-spindrift-368-p',
-        name: '787 Jade',
+        name: 'Jade',
+        shade: '787',
       },
       {
         hex: '#2a5742',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/805-spruce-spindrift-365-p',
-        name: '805 Spruce',
+        name: 'Spruce',
+        shade: '805',
       },
       {
         hex: '#457564',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/772-verdigris-spindrift-374-p',
-        name: '772 Verdigris',
+        name: 'Verdigris',
+        shade: '772',
       },
       {
         hex: '#6a9e87',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/770-mint-spindrift-371-p',
-        name: '770 Mint',
+        name: 'Mint',
+        shade: '770',
       },
       {
         hex: '#9cada5',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/720-dewdrop-spindrift-380-p',
-        name: '720 Dewdrop',
+        name: 'Dewdrop',
+        shade: '720',
       },
       {
         hex: '#a9b5ac',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/274-green-mist-spindrift-383-p',
-        name: '274 Green Mist',
+        name: 'Green Mist',
+        shade: '274',
       },
       {
         hex: '#93a188',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/769-willow-spindrift-377-p',
-        name: '769 Willow',
+        name: 'Willow',
+        shade: '769',
       },
       {
         hex: '#577268',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/794-eucalyptus-spindrift-386-p',
-        name: '794 Eucalyptus',
+        name: 'Eucalyptus',
+        shade: '794',
       },
       {
         hex: '#304642',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/821-rosemary-spindrift-389-p',
-        name: '821 Rosemary',
+        name: 'Rosemary',
+        shade: '821',
       },
       {
         hex: '#49554b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/766-sage-spindrift-392-p',
-        name: '766 Sage',
+        name: 'Sage',
+        shade: '766',
       },
       {
         hex: '#636764',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/243-storm-spindrift-440-p',
-        name: '243 Storm',
+        name: 'Storm',
+        shade: '243',
       },
       {
         hex: '#51544f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/318-woodgreen-spindrift-398-p',
-        name: '318 Woodgreen',
+        name: 'Woodgreen',
+        shade: '318',
       },
       {
         hex: '#302d2e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/236-rosewood-spindrift-401-p',
-        name: '236 Rosewood',
+        name: 'Rosewood',
+        shade: '236',
       },
       {
         hex: '#1c1c1a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1400-mirry-dancers-spindrift-404-p',
-        name: '1400 Mirry Dancers',
+        name: 'Mirry Dancers',
+        shade: '1400',
       },
       {
         hex: '#171616',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/999-black-spindrift-89-p',
-        name: '999 Black',
+        name: 'Black',
+        shade: '999',
       },
       {
         hex: '#222221',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/126-charcoal-spindrift-407-p',
-        name: '126 Charcoal',
+        name: 'Charcoal',
+        shade: '126',
       },
       {
         hex: '#353633',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/123-oxford-spindrift-410-p',
-        name: '123 Oxford',
+        name: 'Oxford',
+        shade: '123',
       },
       {
         hex: '#5e5d5d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/125-slate-spindrift-422-p',
-        name: '125 Slate',
+        name: 'Slate',
+        shade: '125',
       },
       {
         hex: '#aeaea4',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/122-granite-spindrift-425-p',
-        name: '122 Granite',
+        name: 'Granite',
+        shade: '122',
       },
       {
         hex: '#c4c2b0',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/127-pebble-spindrift-413-p',
-        name: '127 Pebble',
+        name: 'Pebble',
+        shade: '127',
       },
       {
         hex: '#969791',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/320-steel-spindrift-1012-p',
-        name: '320 Steel',
+        name: 'Steel',
+        shade: '320',
       },
       {
         hex: '#616261',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/315-heron-spindrift-419-p',
-        name: '315 Heron',
+        name: 'Heron',
+        shade: '315',
       },
       {
         hex: '#5e6263',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/630-dove-spindrift-416-p',
-        name: '630 Dove',
+        name: 'Dove',
+        shade: '630',
       },
       {
         hex: '#3b454d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/640-stonehenge-spindrift-428-p',
-        name: '640 Stonehenge',
+        name: 'Stonehenge',
+        shade: '640',
       },
       {
         hex: '#36464a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/677-stonewash-spindrift-434-p',
-        name: '677 Stonewash',
+        name: 'Stonewash',
+        shade: '677',
       },
       {
         hex: '#5c6f71',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/240-yell-sound-blue-spindrift-431-p',
-        name: '240 Yell Sound Blue',
+        name: 'Yell Sound Blue',
+        shade: '240',
       },
       {
         hex: '#586560',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/232-blue-lovat-spindrift-437-p',
-        name: '232 Blue Lovat',
+        name: 'Blue Lovat',
+        shade: '232',
       },
       {
         hex: '#4e5e60',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/151-titanic-spindrift-395-p',
-        name: '151 Titanic',
+        name: 'Titanic',
+        shade: '151',
       },
       {
         hex: '#345566',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/258-peacock-spindrift-443-p',
-        name: '258 Peacock',
+        name: 'Peacock',
+        shade: '258',
       },
       {
         hex: '#25434c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1020-nighthawk-spindrift-446-p',
-        name: '1020 Nighthawk',
+        name: 'Nighthawk',
+        shade: '1020',
       },
       {
         hex: '#2d6a6d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/688-mermaid-spindrift-449-p',
-        name: '688 Mermaid',
+        name: 'Mermaid',
+        shade: '688',
       },
       {
         hex: '#578592',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1010-seabright-spindrift-452-p',
-        name: '1010 Seabright',
+        name: 'Seabright',
+        shade: '1010',
       },
       {
         hex: '#95adab',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/135-surf-spindrift-461-p',
-        name: '135 Surf',
+        name: 'Surf',
+        shade: '135',
       },
       {
         hex: '#75a2a0',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/929-aqua-spindrift-455-p',
-        name: '929 Aqua',
+        name: 'Aqua',
+        shade: '929',
       },
       {
         hex: '#5c979d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/760-caspian-spindrift-458-p',
-        name: '760 Caspian',
+        name: 'Caspian',
+        shade: '760',
       },
       {
         hex: '#267e9b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/757-splash-spindrift-485-p',
-        name: '757 Splash',
+        name: 'Splash',
+        shade: '757',
       },
       {
         hex: '#3b6488',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/676-sapphire-spindrift-488-p',
-        name: '676 Sapphire',
+        name: 'Sapphire',
+        shade: '676',
       },
       {
         hex: '#274e79',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/750-petrol-spindrift-482-p',
-        name: '750 Petrol',
+        name: 'Petrol',
+        shade: '750',
       },
       {
         hex: '#426f96',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/680-lunar-spindrift-479-p',
-        name: '680 Lunar',
+        name: 'Lunar',
+        shade: '680',
       },
       {
         hex: '#6e8cab',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/660-lagoon-spindrift-476-p',
-        name: '660 Lagoon',
+        name: 'Lagoon',
+        shade: '660',
       },
       {
         hex: '#9cb4c6',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/655-china-blue-spindrift-473-p',
-        name: '655 China Blue',
+        name: 'China Blue',
+        shade: '655',
       },
       {
         hex: '#a8bfc2',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/764-cloud-spindrift-467-p',
-        name: '764 Cloud',
+        name: 'Cloud',
+        shade: '764',
       },
       {
         hex: '#b8bfb3',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/768-eggshell-spindrift-464-p',
-        name: '768 Eggshell',
+        name: 'Eggshell',
+        shade: '768',
       },
       {
         hex: '#8d9a9e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/130-sky-spindrift-470-p',
-        name: '130 Sky',
+        name: 'Sky',
+        shade: '130',
       },
       {
         hex: '#7f888b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1390-highland-mist-spindrift-554-p',
-        name: '1390 Highland Mist',
+        name: 'Highland Mist',
+        shade: '1390',
       },
       {
         hex: '#686e75',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/322-lomond-spindrift-497-p',
-        name: '322 Lomond',
+        name: 'Lomond',
+        shade: '322',
       },
       {
         hex: '#384047',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/150-atlantic-spindrift-491-p',
-        name: '150 Atlantic',
+        name: 'Atlantic',
+        shade: '150',
       },
       {
         hex: '#48505c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/763-pacific-spindrift-494-p',
-        name: '763 Pacific',
+        name: 'Pacific',
+        shade: '763',
       },
       {
         hex: '#536174',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/722-mirage-spindrift-506-p',
-        name: '722 Mirage',
+        name: 'Mirage',
+        shade: '722',
       },
       {
         hex: '#8b99b1',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/134-blue-danube-spindrift-509-p',
-        name: '134 Blue Danube',
+        name: 'Blue Danube',
+        shade: '134',
       },
       {
         hex: '#627aa9',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/136-teviot-spindrift-512-p',
-        name: '136 Teviot',
+        name: 'Teviot',
+        shade: '136',
       },
       {
         hex: '#5671a5',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/665-bluebell-spindrift-515-p',
-        name: '665 Bluebell',
+        name: 'Bluebell',
+        shade: '665',
       },
       {
         hex: '#475984',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/685-delph-spindrift-521-p',
-        name: '685 Delph',
+        name: 'Delph',
+        shade: '685',
       },
       {
         hex: '#43577c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/168-clyde-blue-spindrift-524-p',
-        name: '168 Clyde Blue',
+        name: 'Clyde Blue',
+        shade: '168',
       },
       {
         hex: '#2e3882',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/700-royal-spindrift-527-p',
-        name: '700 Royal',
+        name: 'Royal',
+        shade: '700',
       },
       {
         hex: '#2a325a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/684-cobalt-spindrift-530-p',
-        name: '684 Cobalt',
+        name: 'Cobalt',
+        shade: '684',
       },
       {
         hex: '#2b3247',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/726-prussian-spindrift-533-p',
-        name: '726 Prussian',
+        name: 'Prussian',
+        shade: '726',
       },
       {
         hex: '#1b1c1d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1340-cosmos-spindrift-536-p',
-        name: '1340 Cosmos',
+        name: 'Cosmos',
+        shade: '1340',
       },
       {
         hex: '#18181c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/730-dark-navy-spindrift-539-p',
-        name: '730 Dark Navy',
+        name: 'Dark Navy',
+        shade: '730',
       },
       {
         hex: '#21212e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/727-admiral-navy-spindrift-542-p',
-        name: '727 Admiral Navy',
+        name: 'Admiral Navy',
+        shade: '727',
       },
       {
         hex: '#201f2e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/707-eclipse-spindrift-545-p',
-        name: '707 Eclipse',
+        name: 'Eclipse',
+        shade: '707',
       },
       {
         hex: '#26253e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/710-gentian-spindrift-548-p',
-        name: '710 Gentian',
+        name: 'Gentian',
+        shade: '710',
       },
       {
         hex: '#313341',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/160-midnight-spindrift-500-p',
-        name: '160 Midnight',
+        name: 'Midnight',
+        shade: '160',
       },
       {
         hex: '#464a63',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/162-neptune-spindrift-503-p',
-        name: '162 Neptune',
+        name: 'Neptune',
+        shade: '162',
       },
       {
         hex: '#626678',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/170-fjord-spindrift-551-p',
-        name: '170 Fjord',
+        name: 'Fjord',
+        shade: '170',
       },
       {
         hex: '#696f7b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/175-twilight-spindrift-557-p',
-        name: '175 Twilight',
+        name: 'Twilight',
+        shade: '175',
       },
       {
         hex: '#9e999b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/180-mist-spindrift-560-p',
-        name: '180 Mist',
+        name: 'Mist',
+        shade: '180',
       },
       {
         hex: '#a8a2b0',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/620-lilac-spindrift-569-p',
-        name: '620 Lilac',
+        name: 'Lilac',
+        shade: '620',
       },
       {
         hex: '#7c778b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/615-hyacinth-spindrift-572-p',
-        name: '615 Hyacinth',
+        name: 'Hyacinth',
+        shade: '615',
       },
       {
         hex: '#51476c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/610-purple-spindrift-587-p',
-        name: '610 Purple',
+        name: 'Purple',
+        shade: '610',
       },
       {
         hex: '#656894',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/628-parma-spindrift-575-p',
-        name: '628 Parma',
+        name: 'Parma',
+        shade: '628',
       },
       {
         hex: '#48457e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/629-lupin-spindrift-578-p',
-        name: '629 Lupin',
+        name: 'Lupin',
+        shade: '629',
       },
       {
         hex: '#463970',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1300-aubretia-spindrift-584-p',
-        name: '1300 Aubretia',
+        name: 'Aubretia',
+        shade: '1300',
       },
       {
         hex: '#442c82',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/600-violet-spindrift-581-p',
-        name: '600 Violet',
+        name: 'Violet',
+        shade: '600',
       },
       {
         hex: '#826893',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/616-anemone-spindrift-590-p',
-        name: '616 Anemone',
+        name: 'Anemone',
+        shade: '616',
       },
       {
         hex: '#927f93',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/617-lavender-spindrift-593-p',
-        name: '617 Lavender',
+        name: 'Lavender',
+        shade: '617',
       },
       {
         hex: '#ac9291',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/153-wild-violet-spindrift-563-p',
-        name: '153 Wild Violet',
+        name: 'Wild Violet',
+        shade: '153',
       },
       {
         hex: '#c2b2b2',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/547-orchid-spindrift-566-p',
-        name: '547 Orchid',
+        name: 'Orchid',
+        shade: '547',
       },
       {
         hex: '#977c80',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/603-pot-pourri-spindrift-638-p',
-        name: '603 Pot-Pourri',
+        name: 'Pot-Pourri',
+        shade: '603',
       },
       {
         hex: '#916670',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/562-cyclamen-spindrift-596-p',
-        name: '562 Cyclamen',
+        name: 'Cyclamen',
+        shade: '562',
       },
       {
         hex: '#5a394c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/596-clover-spindrift-599-p',
-        name: '596 Clover',
+        name: 'Clover',
+        shade: '596',
       },
       {
         hex: '#272028',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/598-mulberry-spindrift-602-p',
-        name: '598 Mulberry',
+        name: 'Mulberry',
+        shade: '598',
       },
       {
         hex: '#2f2a37',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/165-dusk-spindrift-608-p',
-        name: '165 Dusk',
+        name: 'Dusk',
+        shade: '165',
       },
       {
         hex: '#554b53',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1270-purple-haze-spindrift-611-p',
-        name: '1270 Purple Haze',
+        name: 'Purple Haze',
+        shade: '1270',
       },
       {
         hex: '#5c4752',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/633-jupiter-spindrift-605-p',
-        name: '633 Jupiter',
+        name: 'Jupiter',
+        shade: '633',
       },
       {
         hex: '#37253d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/599-zodiac-spindrift-626-p',
-        name: '599 Zodiac',
+        name: 'Zodiac',
+        shade: '599',
       },
       {
         hex: '#3c2840',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1290-loganberry-spindrift-614-p',
-        name: '1290 Loganberry',
+        name: 'Loganberry',
+        shade: '1290',
       },
       {
         hex: '#2f1c21',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/293-port-wine-spindrift-617-p',
-        name: '293 Port Wine',
+        name: 'Port Wine',
+        shade: '293',
       },
       {
         hex: '#48282d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/239-purple-heather-spindrift-629-p',
-        name: '239 Purple Heather',
+        name: 'Purple Heather',
+        shade: '239',
       },
       {
         hex: '#382a36',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/294-blueberry-spindrift-620-p',
-        name: '294 Blueberry',
+        name: 'Blueberry',
+        shade: '294',
       },
       {
         hex: '#55373e',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/155-bramble-spindrift-635-p',
-        name: '155 Bramble',
+        name: 'Bramble',
+        shade: '155',
       },
       {
         hex: '#6f4760',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/273-foxglove-spindrift-623-p',
-        name: '273 Foxglove',
+        name: 'Foxglove',
+        shade: '273',
       },
       {
         hex: '#7e585b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/567-damask-spindrift-632-p',
-        name: '567 Damask',
+        name: 'Damask',
+        shade: '567',
       },
       {
         hex: '#925e5f',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/556-old-rose-spindrift-653-p',
-        name: '556 Old Rose',
+        name: 'Old Rose',
+        shade: '556',
       },
       {
         hex: '#7c364b',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/563-rouge-spindrift-641-p',
-        name: '563 Rouge',
+        name: 'Rouge',
+        shade: '563',
       },
       {
         hex: '#5a2032',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/517-mantilla-spindrift-644-p',
-        name: '517 Mantilla',
+        name: 'Mantilla',
+        shade: '517',
       },
       {
         hex: '#642f43',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1260-raspberry-spindrift-647-p',
-        name: '1260 Raspberry',
+        name: 'Raspberry',
+        shade: '1260',
       },
       {
         hex: '#6b1d29',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/323-cardinal-spindrift-683-p',
-        name: '323 Cardinal',
+        name: 'Cardinal',
+        shade: '323',
       },
       {
         hex: '#49161c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/595-maroon-spindrift-686-p',
-        name: '595 Maroon',
+        name: 'Maroon',
+        shade: '595',
       },
       {
         hex: '#8c414d',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/581-peony-spindrift-650-p',
-        name: '581 Peony',
+        name: 'Peony',
+        shade: '581',
       },
       {
         hex: '#752831',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/572-redcurrant-spindrift-689-p',
-        name: '572 Redcurrant',
+        name: 'Redcurrant',
+        shade: '572',
       },
       {
         hex: '#681827',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/580-cherry-spindrift-680-p',
-        name: '580 Cherry',
+        name: 'Cherry',
+        shade: '580',
       },
       {
         hex: '#b01f4a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/585-plum-spindrift-677-p',
-        name: '585 Plum',
+        name: 'Plum',
+        shade: '585',
       },
       {
         hex: '#de284a',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/530-fuchsia-spindrift-674-p',
-        name: '530 Fuchsia',
+        name: 'Fuchsia',
+        shade: '530',
       },
       {
         hex: '#e14f72',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/188-sherbet-spindrift-671-p',
-        name: '188 Sherbet',
+        name: 'Sherbet',
+        shade: '188',
       },
       {
         hex: '#aa3f5c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/575-lipstick-spindrift-668-p',
-        name: '575 Lipstick',
+        name: 'Lipstick',
+        shade: '575',
       },
       {
         hex: '#c57686',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/570-sorbet-spindrift-665-p',
-        name: '570 Sorbet',
+        name: 'Sorbet',
+        shade: '570',
       },
       {
         hex: '#dba6a4',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/555-blossom-spindrift-662-p',
-        name: '555 Blossom',
+        name: 'Blossom',
+        shade: '555',
       },
       {
         hex: '#d8b0b1',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/550-rose-spindrift-659-p',
-        name: '550 Rose',
+        name: 'Rose',
+        shade: '550',
       },
       {
         hex: '#d1b3b0',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/268-dog-rose-spindrift-656-p',
-        name: '268 Dog Rose',
+        name: 'Dog Rose',
+        shade: '268',
       },
       {
         hex: '#d7b867',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/437-honey-spindrift-3775-p',
-        name: '437 Honey',
+        name: 'Honey',
+        shade: '437',
       },
       {
         hex: '#46474c',
         variant_href:
           'https://www.jamiesonsofshetland.co.uk/products/1341-black-ice-spindrift-3777-p',
-        name: '1341 Black Ice',
+        name: 'Black Ice',
+        shade: '1341',
       },
     ],
   },

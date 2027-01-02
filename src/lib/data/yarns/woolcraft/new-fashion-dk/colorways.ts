@@ -12,500 +12,583 @@ const colorways: Colorway[] = [
         hex: '#aa5189',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2459/category/24',
-        name: '1558 Raspberry',
+        name: 'Raspberry',
+        shade: '1558',
       },
       {
         hex: '#859039',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2457/category/24',
-        name: '39 Olive',
+        name: 'Olive',
+        shade: '39',
       },
       {
         hex: '#d8fd04',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2455/category/24',
-        name: '448 Luminous',
+        name: 'Luminous',
+        shade: '448',
       },
       {
         hex: '#7a4128',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2020/category/24',
-        name: '1011 Chestnut',
+        name: 'Chestnut',
+        shade: '1011',
       },
       {
         hex: '#fc94d9',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1940/category/24',
-        name: '23253 Candy Twist',
+        name: 'Candy Twist',
+        shade: '23253',
       },
       {
         hex: '#899ba8',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2186/category/24',
-        name: '201 Cornflower',
+        name: 'Cornflower',
+        shade: '201',
       },
       {
         hex: '#c28d86',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2188/category/24',
-        name: '202 Pale Rose',
+        name: 'Pale Rose',
+        shade: '202',
       },
       {
         hex: '#bed5b1',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2196/category/24',
-        name: '210 Mojito',
+        name: 'Mojito',
+        shade: '210',
       },
       {
         hex: '#d68662',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2182/category/24',
-        name: '215 Mandarine',
+        name: 'Mandarine',
+        shade: '215',
       },
       {
         hex: '#67b8b6',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2250/category/24',
-        name: '216 Mallard',
+        name: 'Mallard',
+        shade: '216',
       },
       {
         hex: '#e9c0c1',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2178/category/24',
-        name: '208 Blush',
+        name: 'Blush',
+        shade: '208',
       },
       {
         hex: '#a24626',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2226/category/24',
-        name: '1012 Cognac',
+        name: 'Cognac',
+        shade: '1012',
       },
       {
         hex: '#fdf256',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2585/category/24',
-        name: '1126 Sunshine',
+        name: 'Sunshine',
+        shade: '1126',
       },
       {
         hex: '#91cef3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2587/category/24',
-        name: '1215 Cloud Mist',
+        name: 'Cloud Mist',
+        shade: '1215',
       },
       {
         hex: '#fde799',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2589/category/24',
-        name: '1542 Sunshine Mist',
+        name: 'Sunshine Mist',
+        shade: '1542',
       },
       {
         hex: '#b8d894',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2828/category/24',
-        name: '203 Whizz',
+        name: 'Whizz',
+        shade: '203',
       },
       {
         hex: '#d6c795',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2830/category/24',
-        name: '204 Maize',
+        name: 'Maize',
+        shade: '204',
       },
       {
         hex: '#aac7a4',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2826/category/24',
-        name: '206 Fern',
+        name: 'Fern',
+        shade: '206',
       },
       {
         hex: '#eaa148',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2832/category/24',
-        name: '209 Tangerine',
+        name: 'Tangerine',
+        shade: '209',
       },
       {
         hex: '#95cec9',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2824/category/24',
-        name: '211 Spearmint',
+        name: 'Spearmint',
+        shade: '211',
       },
       {
         hex: '#c5b0a3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2577/category/24',
-        name: '217 Peat',
+        name: 'Peat',
+        shade: '217',
       },
       {
         hex: '#bda98e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2947/category/24',
-        name: '218 Parchment',
+        name: 'Parchment',
+        shade: '218',
       },
       {
         hex: '#bfbfbf',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2579/category/24',
-        name: '241 Marble',
+        name: 'Marble',
+        shade: '241',
       },
       {
         hex: '#fdbee3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2581/category/24',
-        name: '243 Candy Mist',
+        name: 'Candy Mist',
+        shade: '243',
       },
       {
         hex: '#ad7a3e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2733/category/24',
-        name: '3578 Moon',
+        name: 'Moon',
+        shade: '3578',
       },
       {
         hex: '#b33540',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2772/category/24',
-        name: '3579 Oyster Pink',
+        name: 'Oyster Pink',
+        shade: '3579',
       },
       {
         hex: '#464e61',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2739/category/24',
-        name: '3583 Pool',
+        name: 'Pool',
+        shade: '3583',
       },
       {
         hex: '#562259',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2735/category/24',
-        name: '3584 Mauve',
+        name: 'Mauve',
+        shade: '3584',
       },
       {
         hex: '#963816',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2737/category/24',
-        name: '3593 Auburn',
+        name: 'Auburn',
+        shade: '3593',
       },
       {
         hex: '#176e4f',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2731/category/24',
-        name: '3598 Sage',
+        name: 'Sage',
+        shade: '3598',
       },
       {
         hex: '#be9557',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2948/category/24',
-        name: '420 Camel',
+        name: 'Camel',
+        shade: '420',
       },
       {
         hex: '#94e7fa',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2571/category/24',
-        name: '45 Aqua Mist',
+        name: 'Aqua Mist',
+        shade: '45',
       },
       {
         hex: '#80c9d7',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2573/category/24',
-        name: '73 Ocean Mist',
+        name: 'Ocean Mist',
+        shade: '73',
       },
       {
         hex: '#e8bff1',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2575/category/24',
-        name: '75 Lilac Mist',
+        name: 'Lilac Mist',
+        shade: '75',
       },
       {
         hex: '#b9d5ce',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2583/category/24',
-        name: '833 Mint Mist',
+        name: 'Mint Mist',
+        shade: '833',
       },
       {
         hex: '#678e4a',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2228/category/24',
-        name: '1013 Water Green',
+        name: 'Water Green',
+        shade: '1013',
       },
       {
         hex: '#870d29',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/359/category/24',
-        name: '132 Cardinal',
+        name: 'Cardinal',
+        shade: '132',
       },
       {
         hex: '#c4a4c4',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1123/category/24',
-        name: '139 Clematis',
+        name: 'Clematis',
+        shade: '139',
       },
       {
         hex: '#a88f77',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/393/category/24',
-        name: '8005 Beige',
+        name: 'Beige',
+        shade: '8005',
       },
       {
         hex: '#e69fc3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/366/category/24',
-        name: '291H Fondant',
+        name: 'Fondant',
+        shade: '291H',
       },
       {
         hex: '#3c5567',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/374/category/24',
-        name: '468 Teal',
+        name: 'Teal',
+        shade: '468',
       },
       {
         hex: '#363e3e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1865/category/24',
-        name: '480 Bottle Green',
+        name: 'Bottle Green',
+        shade: '480',
       },
       {
         hex: '#6b021c',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/387/category/24',
-        name: '732 Magenta',
+        name: 'Magenta',
+        shade: '732',
       },
       {
         hex: '#192f85',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/2481/category/24',
-        name: '234 Airforce',
+        name: 'Airforce',
+        shade: '234',
       },
       {
         hex: '#aa0a2b',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1867/category/24',
-        name: '1010 Signal Red',
+        name: 'Signal Red',
+        shade: '1010',
       },
       {
         hex: '#52252e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/357/category/24',
-        name: '110 Maroon',
+        name: 'Maroon',
+        shade: '110',
       },
       {
         hex: '#df2b35',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/361/category/24',
-        name: '160 Matador',
+        name: 'Matador',
+        shade: '160',
       },
       {
         hex: '#e4542e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/939/category/24',
-        name: '180 Blaze',
+        name: 'Blaze',
+        shade: '180',
       },
       {
         hex: '#fd6551',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/362/category/24',
-        name: '205 Jaffa',
+        name: 'Jaffa',
+        shade: '205',
       },
       {
         hex: '#b99ad0',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/364/category/24',
-        name: '223 Lilac',
+        name: 'Lilac',
+        shade: '223',
       },
       {
         hex: '#f9aad3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1946/category/24',
-        name: '23251 Pretty Pink',
+        name: 'Pretty Pink',
+        shade: '23251',
       },
       {
         hex: '#66dba0',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/371/category/24',
-        name: '407 Lime',
+        name: 'Lime',
+        shade: '407',
       },
       {
         hex: '#346b52',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/96/category/24',
-        name: '413 Emerald',
+        name: 'Emerald',
+        shade: '413',
       },
       {
         hex: '#cee683',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/97/category/24',
-        name: '439 Apple',
+        name: 'Apple',
+        shade: '439',
       },
       {
         hex: '#ea659e',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/376/category/24',
-        name: '488 Mexican Rose',
+        name: 'Mexican Rose',
+        shade: '488',
       },
       {
         hex: '#d0e6e5',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/378/category/24',
-        name: '509A Mint',
+        name: 'Mint',
+        shade: '509A',
       },
       {
         hex: '#292939',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/382/category/24',
-        name: '640 Navy',
+        name: 'Navy',
+        shade: '640',
       },
       {
         hex: '#c3d6e5',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/384/category/24',
-        name: '6F19 Cloud',
+        name: 'Cloud',
+        shade: '6F19',
       },
       {
         hex: '#7c57a9',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/385/category/24',
-        name: '718 Violet',
+        name: 'Violet',
+        shade: '718',
       },
       {
         hex: '#443885',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/386/category/24',
-        name: '723 Imperial',
+        name: 'Imperial',
+        shade: '723',
       },
       {
         hex: '#4f3e6d',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/753/category/24',
-        name: '725 Aubergine',
+        name: 'Aubergine',
+        shade: '725',
       },
       {
         hex: '#d71485',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/388/category/24',
-        name: '733 Fiesta',
+        name: 'Fiesta',
+        shade: '733',
       },
       {
         hex: '#87a58f',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/390/category/24',
-        name: '76 Glacia',
+        name: 'Glacia',
+        shade: '76',
       },
       {
         hex: '#d8d8d7',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/392/category/24',
-        name: '7F76 White',
+        name: 'White',
+        shade: '7F76',
       },
       {
         hex: '#2d2c30',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/396/category/24',
-        name: '940 Black',
+        name: 'Black',
+        shade: '940',
       },
       {
         hex: '#afb0b3',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/356/category/24',
-        name: '1000 Silver Cloud',
+        name: 'Silver Cloud',
+        shade: '1000',
       },
       {
         hex: '#6d6d71',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/93/category/24',
-        name: '1003 Charcoal',
+        name: 'Charcoal',
+        shade: '1003',
       },
       {
         hex: '#d89e32',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/1125/category/24',
-        name: '140 Mustard',
+        name: 'Mustard',
+        shade: '140',
       },
       {
         hex: '#fbbeb5',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/363/category/24',
-        name: '214 Peach',
+        name: 'Peach',
+        shade: '214',
       },
       {
         hex: '#dcc1b0',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/943/category/24',
-        name: '220 Face',
+        name: 'Face',
+        shade: '220',
       },
       {
         hex: '#618ac9',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/365/category/24',
-        name: '240 Saxe',
+        name: 'Saxe',
+        shade: '240',
       },
       {
         hex: '#ebc603',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/370/category/24',
-        name: '318 Inca',
+        name: 'Inca',
+        shade: '318',
       },
       {
         hex: '#e7e2c1',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/355/category/24',
-        name: '025 Cream',
+        name: 'Cream',
+        shade: '025',
       },
       {
         hex: '#f1e79a',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/372/category/24',
-        name: '4385 Lemon',
+        name: 'Lemon',
+        shade: '4385',
         added: '2027-01-02',
       },
       {
         hex: '#eee295',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/377/category/24',
-        name: '4F33 Butterscotch',
+        name: 'Butterscotch',
+        shade: '4F33',
       },
       {
         hex: '#408cb2',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/379/category/24',
-        name: '511 Kingfisher',
+        name: 'Kingfisher',
+        shade: '511',
       },
       {
         hex: '#364f98',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/381/category/24',
-        name: '622 Royal',
+        name: 'Royal',
+        shade: '622',
       },
       {
         hex: '#bbdce4',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/383/category/24',
-        name: '6F20 Turquoise',
+        name: 'Turquoise',
+        shade: '6F20',
       },
       {
         hex: '#687392',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/745/category/24',
-        name: '7134 Denim',
+        name: 'Denim',
+        shade: '7134',
       },
       {
         hex: '#8c7d6d',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/98/category/24',
-        name: '885 Walnut',
+        name: 'Walnut',
+        shade: '885',
       },
       {
         hex: '#443a34',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/395/category/24',
-        name: '892 Chocolate',
+        name: 'Chocolate',
+        shade: '892',
       },
       {
         hex: '#f6bcc5',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/368/category/24',
-        name: '2F79 Baby Pink',
+        name: 'Baby Pink',
+        shade: '2F79',
       },
       {
         hex: '#e42d59',
         variant_href:
           'https://woolcraftbfd.co.uk/shade/picture.php?/360/category/24',
-        name: '155 Lipstick',
+        name: 'Lipstick',
+        shade: '155',
       },
     ],
   },

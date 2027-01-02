@@ -5,6 +5,7 @@ export const yarn: Yarn = {
   colorways,
   id: 'anne',
   name: 'Anne',
+  shadeInName: 'number - name',
   weightId: 't',
   skein: { grams: 147, yards: 547 },
 };

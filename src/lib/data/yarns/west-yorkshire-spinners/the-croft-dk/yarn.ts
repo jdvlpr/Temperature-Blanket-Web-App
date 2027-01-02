@@ -5,6 +5,7 @@ export const yarn: Yarn = {
   colorways,
   id: 'the_croft_dk',
   name: 'The Croft DK',
+  shadeInName: 'name number',
   weightId: 'd',
   skein: { grams: 100, yards: 246 },
 };
